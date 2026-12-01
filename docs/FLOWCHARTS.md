@@ -46,6 +46,8 @@ flowchart LR
 
 ## Vehicle accident with an injured employee
 
+The property damage form works the same way: if an employee was hurt, it offers a linked employee injury report.
+
 ```mermaid
 flowchart TD
     A["Vehicle accident report"] --> B{"Was one of your employees injured?"}

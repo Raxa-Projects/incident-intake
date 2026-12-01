@@ -48,6 +48,16 @@ const OUT = path.resolve(__dirname, '..', 'assets'); fs.mkdirSync(OUT, { recursi
   await page.fill('#f_otherParties0_name', 'Pat Sample'); await page.selectOption('#f_otherParties0_role', 'driver'); await page.fill('#f_otherParties0_insurer', 'Example Mutual (made up)'); await page.fill('#f_otherParties0_policy', 'EX-000001');
   await top(); await shot('vehicle', true);
 
+  // Property damage or loss: the what happened step, with a theft
+  await page.click('#homeLink'); await page.waitForSelector('#new');
+  await page.click('#new'); await page.click('[data-type="PD"]'); await page.waitForSelector('[data-f="location"]');
+  await fill({ reporterName: 'Morgan Ellis', reporterTitle: 'Shop manager', reporterPhone: '555-0101', location: 'Main warehouse', area: 'Tool crib' }); await page.click('#nx');
+  await fill({ propType: 'equipment', ownership: 'leased' }); await fill({ ownerInfo: 'Example Rentals (made up), 555-0177', propDesc: 'One portable generator, serial EX-0001.' }); await page.click('#nx');
+  await fill({ incidentDate: '2026-11-23', dateEstimated: 1, timeUnknown: 1, cause: 'theft' });
+  await fill({ forcedEntry: 'yes', whatHappened: 'The generator was missing from the tool crib when the crew arrived. The padlock was cut.', foundBy: 'Morgan Ellis', foundDate: '2026-11-23', foundTime: '06:50', lastGood: 'The evening before at lock up, about 5:30 PM' });
+  await page.evaluate(() => document.activeElement && document.activeElement.blur());
+  await top(); await shot('property', true);
+
   // README banner, built from tools/banner.html and the wizard screenshot
   const b = await browser.newPage({ viewport: { width: 1280, height: 440 }, deviceScaleFactor: 2 });
   await b.goto('file://' + path.resolve(__dirname, 'banner.html'));

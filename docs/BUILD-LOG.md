@@ -24,6 +24,9 @@ No employer or client data, forms, or proprietary material was given to the assi
 | 2026-12-01 | Source check | Assistant | Fetched 29 CFR 1904.39 again and read paragraph (b)(3) on motor vehicle accidents on public streets. Added the exception to the OSHA reporting banner. | osha.gov |
 | 2026-12-01 | Test | Assistant | Automated run extended to the vehicle form: two other parties, add and remove, linked injury report, amendment, vehicle Excel log opened by two spreadsheet readers. 45 checks passed. | Made up data only |
 | 2026-12-01 | Repository | Assistant drafts, author approves | Author asked for a repository with a designed README. Created as a private repository first. Added the banner and screenshots (all taken from the built in demo, made up data), sample logs, and the scripts that retake the pictures. It stays private until the remaining forms, the author's review and the legal review are done. | Author's request. Screenshots of the tool's own demo |
+| 2026-12-01 | Go ahead | Author | Said OK after seeing the vehicle form and asked for the repository. Taken as approval to continue to the next form. | Author's request |
+| 2026-12-01 | Build v0.3.0 | Assistant | Added the property damage or loss form: what was damaged or lost and who owns it, cause, when it happened and who found it, how bad, emergency steps, police and fire, camera footage, insurance, its own yearly Excel log. An injured employee leads into a linked injury report, the same way as the vehicle form. | The approved brief's field list for this form, which is common property loss report items. No government form is behind it |
+| 2026-12-01 | Test | Assistant | Automated run extended to the property form: a theft of leased equipment with an unknown date, required fields, Spanish wording, linked injury report, Excel log opened by two spreadsheet readers. 58 checks passed. | Made up data only |
 
 ## What the source check changed
 
@@ -39,11 +42,11 @@ Checking the brief against osha.gov on 2026-11-30 confirmed the rules and added 
 | A permanent job modification stops the restricted day count, with at least one day counted | 29 CFR 1904.7(b)(4)(xi) | Added as a work status |
 | Form 301 items 14 to 17 ask for no personal identifiers | OSHA forms package | Added a help note on those fields |
 
-## Known limits of v0.2.0
+## Known limits of v0.3.0
 
 | Limit | Note |
 |---|---|
-| Employee injury and vehicle accident forms are built | Property damage and non-employee injury are planned |
+| Employee injury, vehicle accident, and property damage forms are built | Non-employee injury is planned |
 | Saving to a real folder was tested through the browser's private test folder, not a folder picked by a person | The folder picker needs a human click. First thing to try by hand |
 | Excel log was opened with LibreOffice and a Python reader, not Microsoft Excel itself | Needs a check in Excel |
 | On-device translation button is untested | The test browser has no built in translator |

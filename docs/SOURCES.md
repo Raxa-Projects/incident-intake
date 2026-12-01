@@ -8,9 +8,9 @@ Incident Intake was built from three kinds of input only:
 
 1. Public OSHA material: the recordkeeping regulation at 29 CFR Part 1904 and the published OSHA Forms 300, 300A, and 301. These are free on osha.gov.
 2. General industry practice: questions a typical incident report asks, such as witnesses or root cause.
-3. The author's general risk management knowledge: the list of things the author asked the tool to capture, spoken from memory on the project's first day.
+3. The author's general risk management knowledge: the list of things the author asked the tool to capture, described on the project's first day.
 
-The employee injury form follows public OSHA forms. The vehicle accident form has no government form behind it. It uses the items the author asked for (drivers, vehicles, other party insurance, police report, photos) plus common accident report questions.
+The employee injury form follows public OSHA forms. The vehicle accident form has no government form behind it. It uses the items the author asked for (drivers, vehicles, other party insurance, police report, photos) plus common accident report questions. The property damage or loss form has no government form behind it either. Its questions are common property loss report items, proposed during the build and approved by the author in the design brief.
 
 No employer or client data, forms, screenshots, field lists, procedures, or proprietary material was used. No vendor software was copied or referenced. All sample data in the tool is made up.
 
@@ -254,6 +254,86 @@ The tables below are generated from the tool's own code, so they can't drift fro
 | Due date | General industry practice, proposed during the AI assisted build |  |
 | Date completed | General industry practice, proposed during the AI assisted build |  |
 
+### Property damage or loss form
+
+#### The basics
+
+| Field | Source type | Citation or note |
+|---|---|---|
+| Date reported | Requested by the author from general risk management knowledge | Auto filled to today |
+| Reported by (full name) | Requested by the author from general risk management knowledge |  |
+| Reporter's title | General industry practice, proposed during the AI assisted build |  |
+| Reporter's phone | General industry practice, proposed during the AI assisted build |  |
+| Business location | Requested by the author from general risk management knowledge | Free text, or a dropdown if locations are listed in setup |
+| Exact spot | General industry practice, proposed during the AI assisted build |  |
+
+#### What was damaged or lost
+
+| Field | Source type | Citation or note |
+|---|---|---|
+| What kind of property? | General industry practice, proposed during the AI assisted build |  |
+| Who owns it? | General industry practice, proposed during the AI assisted build |  |
+| Owner's or leasing company's name and phone | General industry practice, proposed during the AI assisted build |  |
+| Describe what was damaged or lost | General industry practice, proposed during the AI assisted build |  |
+
+#### What happened and when
+
+| Field | Source type | Citation or note |
+|---|---|---|
+| Date it happened | Requested by the author from general risk management knowledge | The author asked that every report capture the actual date |
+| The exact date is not known | General industry practice, proposed during the AI assisted build |  |
+| Time it happened | General industry practice, proposed during the AI assisted build |  |
+| Time cannot be determined | General industry practice, proposed during the AI assisted build |  |
+| Cause | General industry practice, proposed during the AI assisted build |  |
+| Any sign of forced entry? | General industry practice, proposed during the AI assisted build |  |
+| What happened? | Requested by the author from general risk management knowledge | Description of the incident |
+| Who found it? | General industry practice, proposed during the AI assisted build |  |
+| Date found | General industry practice, proposed during the AI assisted build |  |
+| Time found | General industry practice, proposed during the AI assisted build |  |
+| When was it last known to be fine? | General industry practice, proposed during the AI assisted build |  |
+
+#### How bad it is and what was done
+
+| Field | Source type | Citation or note |
+|---|---|---|
+| How bad is the damage or loss? | General industry practice, proposed during the AI assisted build |  |
+| Rough cost estimate | General industry practice, proposed during the AI assisted build |  |
+| Is anything out of service? | General industry practice, proposed during the AI assisted build |  |
+| What is out of service, and until when? | General industry practice, proposed during the AI assisted build |  |
+| Did it stop or slow down the business? | General industry practice, proposed during the AI assisted build |  |
+| Emergency steps taken | General industry practice, proposed during the AI assisted build |  |
+| Was a repair or cleanup company called? | General industry practice, proposed during the AI assisted build |  |
+| Company name and phone | General industry practice, proposed during the AI assisted build |  |
+
+#### Injuries, police, fire, and witnesses
+
+| Field | Source type | Citation or note |
+|---|---|---|
+| Was anyone injured? | General industry practice, proposed during the AI assisted build |  |
+| Who was injured, how, and where were they taken? | General industry practice, proposed during the AI assisted build |  |
+| Was one of your employees injured? | General industry practice, proposed during the AI assisted build | Leads to a linked employee injury report |
+| Were police called? | General industry practice, proposed during the AI assisted build |  |
+| Police agency | General industry practice, proposed during the AI assisted build |  |
+| Police report number | General industry practice, proposed during the AI assisted build |  |
+| Was the fire department called? | General industry practice, proposed during the AI assisted build |  |
+| Fire department | General industry practice, proposed during the AI assisted build |  |
+| Fire report or incident number | General industry practice, proposed during the AI assisted build |  |
+| Is there camera footage? | General industry practice, proposed during the AI assisted build |  |
+| Witnesses (name and phone, one per line) | General industry practice, proposed during the AI assisted build |  |
+
+#### Insurance and follow up
+
+| Field | Source type | Citation or note |
+|---|---|---|
+| Reported to your insurance carrier or agent? | General industry practice, proposed during the AI assisted build |  |
+| Date reported to insurance | General industry practice, proposed during the AI assisted build |  |
+| Claim number | General industry practice, proposed during the AI assisted build |  |
+| What contributed to the damage or loss? | General industry practice, proposed during the AI assisted build |  |
+| Corrective action | Requested by the author from general risk management knowledge |  |
+| Who will do it? | General industry practice, proposed during the AI assisted build |  |
+| Due date | General industry practice, proposed during the AI assisted build |  |
+| Date completed | General industry practice, proposed during the AI assisted build |  |
+
 ## Help notes
 
 | Form | Field | Help note | Based on |
@@ -285,12 +365,24 @@ The tables below are generated from the tool's own code, so they can't drift fro
 | Vehicle accident | Other party: Insurance company | Copy it from the other driver's insurance card, or take a photo of the card. | Other party insurance |
 | Vehicle accident | Was one of your employees injured? | If yes, you'll be asked to start a linked employee injury report after you submit this one. That form holds the OSHA questions. | Leads to a linked employee injury report |
 | Vehicle accident | Police report number | The report or incident number the officer gives you. You'll need it for the insurance claim. | Police report |
+| Property damage or loss | What kind of property? | Pick "Vehicle (parked)" only if the vehicle was parked. If it was being driven, use the vehicle accident form. | General industry practice, proposed during the AI assisted build |
+| Property damage or loss | Owner's or leasing company's name and phone | Record the owner's name and phone. Stick to facts, and don't promise to pay for it. | General industry practice, proposed during the AI assisted build |
+| Property damage or loss | Date it happened | If you don't know when it happened, enter the date it was found and check "The exact date is not known". | The author asked that every report capture the actual date |
+| Property damage or loss | What happened? | Write what happened, in order. Facts only. Don't guess at the cause or at who is to blame. | Description of the incident |
+| Property damage or loss | When was it last known to be fine? | The last time someone saw it undamaged or in its place. This helps narrow down when it happened. | General industry practice, proposed during the AI assisted build |
+| Property damage or loss | Rough cost estimate | A rough number is fine. Leave it blank if you have no idea. | General industry practice, proposed during the AI assisted build |
+| Property damage or loss | Emergency steps taken | Do what is reasonable and safe to stop more damage, such as shutting off water or covering a broken window. Keep receipts. Keep damaged items until your insurance company has seen them or says you can throw them away. | General industry practice, proposed during the AI assisted build |
+| Property damage or loss | Was one of your employees injured? | If yes, you'll be asked to start a linked employee injury report after you submit this one. That form holds the OSHA questions. | Leads to a linked employee injury report |
+| Property damage or loss | Police report number | The report or incident number the officer gives you. You'll need it for the insurance claim. | General industry practice, proposed during the AI assisted build |
+| Property damage or loss | Is there camera footage? | Save a copy now. Many camera systems record over old footage within days. | General industry practice, proposed during the AI assisted build |
 
 ## Dropdown lists
 
 The body part, type of injury, cause, and side of body lists are short plain language lists written for this tool. They are general terms, not copied from any classification system or software. The six injury and illness categories are the column M headings on OSHA Form 300. The work status list uses OSHA's terms from Form 300 and 29 CFR 1904.7.
 
 The vehicle accident lists (weather, road conditions, light, whose vehicle, who the other party is) are short plain language lists written for this tool.
+
+The property damage lists (kind of property, who owns it, cause) are short plain language lists written for this tool.
 
 ## Not yet verified
 

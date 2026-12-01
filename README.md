@@ -7,7 +7,7 @@
   <img alt="Works offline" src="https://img.shields.io/badge/works-offline-0f5e75">
   <img alt="No outside libraries" src="https://img.shields.io/badge/outside%20libraries-none-0f5e75">
   <img alt="English and Spanish" src="https://img.shields.io/badge/languages-English%20%7C%20Espa%C3%B1ol-0f5e75">
-  <img alt="Status: early draft" src="https://img.shields.io/badge/status-early%20draft%20v0.2.0-8a5a00">
+  <img alt="Status: early draft" src="https://img.shields.io/badge/status-early%20draft%20v0.3.0-8a5a00">
 </p>
 
 Something happens at work. Somebody gets hurt, or a truck gets hit. Six months later the insurance company asks what day it was, and nobody remembers.
@@ -17,7 +17,7 @@ Incident Intake is for the business that has no form for that. You double click 
 Nothing leaves your computer. There is no server, no account and no subscription.
 
 <p align="center">
-  <img src="assets/home.png" alt="The home screen with five made up sample incidents, their work status, days away and days restricted" width="820">
+  <img src="assets/home.png" alt="The home screen with six made up sample incidents, their work status, days away and days restricted" width="820">
 </p>
 
 <p align="center"><sub>Every name, business and number in these pictures is made up.</sub></p>
@@ -46,12 +46,18 @@ Firefox, Safari, phones and tablets are not supported, because they can't save i
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <img src="assets/form300.png" alt="An OSHA Form 300 equivalent built from the sample incidents, with a privacy case shown without a name">
-      <p><b>OSHA 300, 300A and 301 equivalents.</b><br>Built from your reports. Days away from work and days of job transfer or restriction are counted from short case updates, with the 180 day cap. Privacy cases keep the name off the log.</p>
+      <img src="assets/property.png" alt="The what happened step of the property damage form, filled in with a made up theft of a rented generator">
+      <p><b>Property damage or loss.</b><br>Fire, water, weather, theft, vandalism and the rest. It asks who found it, when it was last known to be fine, what was done to stop more damage, and whether there is camera footage to save.</p>
     </td>
     <td width="50%" valign="top">
       <img src="assets/spanish.png" alt="The same form shown in Spanish">
       <p><b>English and Spanish.</b><br>One switch at the top. Logs and OSHA forms always print in English, and typed answers are kept exactly as written.</p>
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2" valign="top">
+      <img src="assets/form300.png" alt="An OSHA Form 300 equivalent built from the sample incidents, with a privacy case shown without a name">
+      <p><b>OSHA 300, 300A and 301 equivalents.</b><br>Built from your reports. Days away from work and days of job transfer or restriction are counted from short case updates, with the 180 day cap. Privacy cases keep the name off the log.</p>
     </td>
   </tr>
 </table>
@@ -79,7 +85,7 @@ More diagrams are in [docs/FLOWCHARTS.md](docs/FLOWCHARTS.md).
 |---|---|
 | Employee injury or illness | Built |
 | Vehicle accident | Built |
-| Property damage or loss | Planned |
+| Property damage or loss | Built |
 | Non-employee injury (customer, visitor, vendor) | Planned |
 
 ## What it saves
@@ -100,11 +106,17 @@ Incident Records/
         2026-VA-001 Incident Report.html
         2026-VA-001 data.json
         2026-VA-001 photo 01.jpg
+    Property Damage/
+      2026 Property Damage Log.xlsx
+      2026-PD-001 2026-05-02 Water/
+        2026-PD-001 Incident Report.html
+        2026-PD-001 data.json
+        2026-PD-001 photo 01.jpg
 ```
 
 Reports are filed by the year the incident happened. The `data.json` files are the source of truth, and the Excel log is rebuilt from them every time something changes, so don't type in the log. Submitted reports lock. Changes go through **Amend**, which keeps a history of what changed, who changed it and why.
 
-Two sample logs, made from the made up demo data, are in [samples/](samples/).
+Three sample logs, built from the made up demo data, are in [samples/](samples/).
 
 ## What it does not do
 
