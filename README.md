@@ -1,0 +1,161 @@
+<p align="center">
+  <img src="assets/banner.png" alt="Incident Intake. A free incident form for small businesses. One file you double click. No install, no account, no cloud." width="100%">
+</p>
+
+<p align="center">
+  <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-0f5e75">
+  <img alt="Works offline" src="https://img.shields.io/badge/works-offline-0f5e75">
+  <img alt="No outside libraries" src="https://img.shields.io/badge/outside%20libraries-none-0f5e75">
+  <img alt="English and Spanish" src="https://img.shields.io/badge/languages-English%20%7C%20Espa%C3%B1ol-0f5e75">
+  <img alt="Status: early draft" src="https://img.shields.io/badge/status-early%20draft%20v0.2.0-8a5a00">
+</p>
+
+Something happens at work. Somebody gets hurt, or a truck gets hit. Six months later the insurance company asks what day it was, and nobody remembers.
+
+Incident Intake is for the business that has no form for that. You double click one file, answer guided questions, and it files the report in a folder on your own computer. It keeps a yearly Excel log up to date and prints equivalents of OSHA Forms 300, 300A and 301.
+
+Nothing leaves your computer. There is no server, no account and no subscription.
+
+<p align="center">
+  <img src="assets/home.png" alt="The home screen with five made up sample incidents, their work status, days away and days restricted" width="820">
+</p>
+
+<p align="center"><sub>Every name, business and number in these pictures is made up.</sub></p>
+
+## Try it in two minutes
+
+1. Download [`incident-intake.html`](incident-intake.html). On that page, use the download button at the top right.
+2. Double click the file. It opens in Google Chrome or Microsoft Edge on a computer.
+3. Click **Try the demo first**. You can look around and nothing is saved.
+4. When you're ready to use it for real, click **Pick my records folder** and choose a folder such as `Incident Records`.
+
+Firefox, Safari, phones and tablets are not supported, because they can't save into a folder on your computer.
+
+## What it does
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="assets/outcome.png" alt="The outcome step of the employee injury form, with a 24 hour OSHA reporting notice and a recordability suggestion">
+      <p><b>It suggests. You decide.</b><br>The form asks the OSHA questions in plain words, flags the 8 hour and 24 hour reporting rules, and suggests whether a case is recordable. The final call is yours.</p>
+    </td>
+    <td width="50%" valign="top">
+      <img src="assets/vehicle.png" alt="The other parties step of the vehicle accident form, with fields for the other driver, vehicle and insurance">
+      <p><b>Vehicle accidents with as many other parties as you need.</b><br>Other drivers, their vehicles and their insurance, the police report, and a photo checklist. If an employee was hurt, one click starts a linked injury report.</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="assets/form300.png" alt="An OSHA Form 300 equivalent built from the sample incidents, with a privacy case shown without a name">
+      <p><b>OSHA 300, 300A and 301 equivalents.</b><br>Built from your reports. Days away from work and days of job transfer or restriction are counted from short case updates, with the 180 day cap. Privacy cases keep the name off the log.</p>
+    </td>
+    <td width="50%" valign="top">
+      <img src="assets/spanish.png" alt="The same form shown in Spanish">
+      <p><b>English and Spanish.</b><br>One switch at the top. Logs and OSHA forms always print in English, and typed answers are kept exactly as written.</p>
+    </td>
+  </tr>
+</table>
+
+## How it works
+
+```mermaid
+flowchart LR
+    A([Something happens]) --> B[Open the file]
+    B --> C[Pick the incident type]
+    C --> D[Answer the guided questions]
+    D --> E[Add photos, sign, submit]
+    E --> F[(Report saved in your folder)]
+    F --> G[Yearly Excel log rebuilt]
+    F --> H[OSHA form equivalents ready to print]
+    F --> I[Short case updates until the person is back to full duty]
+    I --> G
+```
+
+More diagrams are in [docs/FLOWCHARTS.md](docs/FLOWCHARTS.md).
+
+## Incident types
+
+| Type | Status |
+|---|---|
+| Employee injury or illness | Built |
+| Vehicle accident | Built |
+| Property damage or loss | Planned |
+| Non-employee injury (customer, visitor, vendor) | Planned |
+
+## What it saves
+
+```
+Incident Records/
+  settings.json
+  2026/
+    Employee Injury/
+      2026 Employee Injury Log.xlsx
+      2026-EI-001 2026-03-10 Rivera J/
+        2026-EI-001 Incident Report.html
+        2026-EI-001 data.json
+        2026-EI-001 photo 01.jpg
+    Vehicle Accident/
+      2026 Vehicle Accident Log.xlsx
+      2026-VA-001 2026-04-22 Unit 3/
+        2026-VA-001 Incident Report.html
+        2026-VA-001 data.json
+        2026-VA-001 photo 01.jpg
+```
+
+Reports are filed by the year the incident happened. The `data.json` files are the source of truth, and the Excel log is rebuilt from them every time something changes, so don't type in the log. Submitted reports lock. Changes go through **Amend**, which keeps a history of what changed, who changed it and why.
+
+Two sample logs, made from the made up demo data, are in [samples/](samples/).
+
+## What it does not do
+
+- It does not send anything anywhere.
+- It does not report to OSHA, your insurance carrier, or anyone else.
+- It does not decide whether a case is OSHA recordable. It suggests, you decide.
+- It does not send reminders.
+- It does not replace a full risk management information system. If you have many locations or a dedicated claims person, you have outgrown this.
+
+## Where the content comes from
+
+Everything in this tool comes from public OSHA sources, general industry practice, and the author's general risk management knowledge. No employer or client data, forms, or proprietary material was used.
+
+| File | What it shows |
+|---|---|
+| [docs/SOURCES.md](docs/SOURCES.md) | Every field, rule and help note, each with its source |
+| [docs/BUILD-LOG.md](docs/BUILD-LOG.md) | A dated log of how the tool was built, including the AI assisted process |
+| [docs/FLOWCHARTS.md](docs/FLOWCHARTS.md) | The design, as diagrams |
+
+The same source list is inside the tool under **About and sources**. All demo, sample and test data is made up.
+
+## Not yet checked
+
+This is an early draft. These are open, and the build log tracks them:
+
+| Open item | Note |
+|---|---|
+| Saving into a folder picked by a person | Tested through the browser's private test folder so far |
+| Opening the logs in Microsoft Excel | Opened with two other spreadsheet readers so far |
+| On-device translation button | Optional, and untested |
+| Spanish wording | Needs a fluent reviewer |
+| Legal review | Planned |
+
+## Disclaimer
+
+This tool is free and provided as is, with no warranty. It is a recordkeeping aid, not legal, safety, or insurance advice. It does not report anything to OSHA, your insurance carrier, or anyone else. Your business owns and is responsible for its records, their accuracy, their security, and meeting all federal and state requirements. Some states run their own OSHA plan with stricter or faster rules. When in doubt, talk to your attorney, insurance carrier, or a safety professional.
+
+Injury records contain personal and medical information. Keep the folder somewhere only the right people can open, and back it up.
+
+## Change it
+
+MIT licensed. Use it, change it, have your developer tailor it. The whole tool is one readable HTML file with no outside libraries.
+
+| Command | What it does |
+|---|---|
+| `npm install` | Gets Playwright, the browser test runner. Only needed for the two commands below |
+| `npm test` | Runs the automated check in a headless browser, on made up data |
+| `npm run screenshots` | Retakes the pictures in `assets/` from the demo |
+
+`tools/patch_v02.py` is kept as a record of how version 0.1.0 became 0.2.0. Nothing needs it to run.
+
+## Author
+
+Built by RaxaRisk, LLC. If you'd like help tailoring this to your business, get in touch.

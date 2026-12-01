@@ -1,0 +1,14 @@
+{
+  "name": "incident-intake",
+  "version": "0.2.0",
+  "description": "Free, offline incident intake form for small businesses. One HTML file.",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "test": "node tests/e2e.js",
+    "screenshots": "node tools/screenshots.js"
+  },
+  "devDependencies": {
+    "playwright": "^1.63.0"
+  }
+}

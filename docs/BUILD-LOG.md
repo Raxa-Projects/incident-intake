@@ -1,0 +1,51 @@
+# Build log
+
+A dated record of how Incident Intake was made. It is kept on purpose, so anyone can see what went in.
+
+## How it was built
+
+The author is a risk management professional and a beginner at code. The tool was built with an AI coding assistant (Claude, by Anthropic). The author described what was wanted and made the decisions. The assistant drafted the design, wrote the code, and checked the rules against public OSHA pages. A person approved each step before the next one started.
+
+No employer or client data, forms, or proprietary material was given to the assistant or used at any point.
+
+## Log
+
+| Date | Step | Who | What happened | Inputs used |
+|---|---|---|---|---|
+| 2026-11-30 | Idea | Author | Described the tool out loud: a simple intake form for small businesses with no process, saved locally, feeding OSHA logs. Listed the fields a basic incident report needs. | Author's general risk management knowledge. The example in mind was a small business with no incident form at all. |
+| 2026-11-30 | Plan | Assistant drafts, author approves | Four step plan: design brief, build employee injury flow, build other types, publish. Decisions: one HTML file, Chrome and Edge, calendar year, MIT license. | The author's request |
+| 2026-11-30 | Design brief | Assistant drafts, author approves | Flowcharts, field tables mapped to OSHA forms, file naming, help notes, case update form for day counting. 11 decisions listed and approved. | General knowledge of 29 CFR 1904 and OSHA Forms 300, 300A, 301 |
+| 2026-11-30 | Name and language | Author | Asked for a generic name with no company branding, and an English and Spanish switch. | Author's request |
+| 2026-11-30 | Source check | Assistant | Fetched 29 CFR 1904.1, 1904.5, 1904.7, 1904.29, 1904.32, 1904.33, 1904.39 and the OSHA forms package from osha.gov and compared them to the brief. | osha.gov pages listed in SOURCES.md |
+| 2026-11-30 | Build v0.1.0 | Assistant | Wrote `incident-intake.html`: setup, employee injury form, case updates, day counting, Excel log, OSHA equivalent forms, English and Spanish, demo with made up data. | The approved brief and the osha.gov pages |
+| 2026-11-30 | Test | Assistant | Automated run in Chromium: demo from a double clicked file, full Spanish report saved to a browser folder, case update, amendment, Excel log opened by two spreadsheet readers, 29 checks passed. | Made up data only |
+| 2026-12-01 | Go ahead | Author | Said to continue to the other incident types, one form at a time, each shown for approval. | Author's request |
+| 2026-12-01 | Build v0.2.0 | Assistant | Reworked the tool to hold more than one incident type. Added the vehicle accident form: our driver and vehicle, repeatable other parties with insurance, injuries, police report, photo checklist, its own yearly Excel log. Added linked reports, so a crash with an injured employee leads into an injury report with shared details copied. | The approved brief. The author's list for this form: drivers, vehicles, other party insurance, police report, photos. Other questions are common accident report items |
+| 2026-12-01 | Source check | Assistant | Fetched 29 CFR 1904.39 again and read paragraph (b)(3) on motor vehicle accidents on public streets. Added the exception to the OSHA reporting banner. | osha.gov |
+| 2026-12-01 | Test | Assistant | Automated run extended to the vehicle form: two other parties, add and remove, linked injury report, amendment, vehicle Excel log opened by two spreadsheet readers. 45 checks passed. | Made up data only |
+| 2026-12-01 | Repository | Assistant drafts, author approves | Author asked for a repository with a designed README. Created as a private repository first. Added the banner and screenshots (all taken from the built in demo, made up data), sample logs, and the scripts that retake the pictures. It stays private until the remaining forms, the author's review and the legal review are done. | Author's request. Screenshots of the tool's own demo |
+
+## What the source check changed
+
+Checking the brief against osha.gov on 2026-11-30 confirmed the rules and added these details:
+
+| Finding | Source | Change to the tool |
+|---|---|---|
+| In-patient hospitalization is reportable only when it is for care or treatment, not observation or tests | 29 CFR 1904.39(b)(9), (b)(10) | Added a follow up question before the 24 hour banner shows |
+| A death is reportable if it occurs within 30 days of the incident; the others within 24 hours of the incident | 29 CFR 1904.39(b)(6) | Added to the banner wording |
+| An equivalent 300A must carry the employee access and penalty statements | 29 CFR 1904.32(b)(2)(iii) | Added both statements to the 300A equivalent |
+| A separate confidential list of privacy case names must be kept | 29 CFR 1904.29(b)(6) | Tool writes a separate privacy case list file |
+| A motor vehicle accident on a public street or highway outside a construction work zone does not have to be reported to OSHA, but is still recorded | 29 CFR 1904.39(b)(3) | Added to the banner (2026-12-01) |
+| A permanent job modification stops the restricted day count, with at least one day counted | 29 CFR 1904.7(b)(4)(xi) | Added as a work status |
+| Form 301 items 14 to 17 ask for no personal identifiers | OSHA forms package | Added a help note on those fields |
+
+## Known limits of v0.2.0
+
+| Limit | Note |
+|---|---|
+| Employee injury and vehicle accident forms are built | Property damage and non-employee injury are planned |
+| Saving to a real folder was tested through the browser's private test folder, not a folder picked by a person | The folder picker needs a human click. First thing to try by hand |
+| Excel log was opened with LibreOffice and a Python reader, not Microsoft Excel itself | Needs a check in Excel |
+| On-device translation button is untested | The test browser has no built in translator |
+| Spanish wording is unreviewed | Needs a fluent reviewer |
+| No legal review yet | Planned before public release |

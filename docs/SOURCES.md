@@ -1,0 +1,301 @@
+# Sources
+
+This file lists where every field, rule, and help note in Incident Intake comes from.
+
+## Statement
+
+Incident Intake was built from three kinds of input only:
+
+1. Public OSHA material: the recordkeeping regulation at 29 CFR Part 1904 and the published OSHA Forms 300, 300A, and 301. These are free on osha.gov.
+2. General industry practice: questions a typical incident report asks, such as witnesses or root cause.
+3. The author's general risk management knowledge: the list of things the author asked the tool to capture, spoken from memory on the project's first day.
+
+The employee injury form follows public OSHA forms. The vehicle accident form has no government form behind it. It uses the items the author asked for (drivers, vehicles, other party insurance, police report, photos) plus common accident report questions.
+
+No employer or client data, forms, screenshots, field lists, procedures, or proprietary material was used. No vendor software was copied or referenced. All sample data in the tool is made up.
+
+## Public sources consulted
+
+Each page below was fetched from osha.gov on 2026-11-30 and the rules in the tool were checked against it. 29 CFR 1904.39 was fetched again on 2026-12-01 for paragraph (b)(3).
+
+| Source | Link | Used for |
+|---|---|---|
+| OSHA Forms 300, 300A, 301 and instructions | https://www.osha.gov/sites/default/files/OSHA-RK-Forms-Package.pdf | Field names, column letters, item numbers, required statements |
+| OSHA recordkeeping forms page | https://www.osha.gov/recordkeeping/forms | Where the forms live, Spanish forms package |
+| 29 CFR 1904.1 | https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.1 | Partial exemption note |
+| 29 CFR 1904.5 | https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.5 | Work relatedness |
+| 29 CFR 1904.7 | https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.7 | Recording criteria, day counting, first aid list |
+| 29 CFR 1904.29 | https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.29 | Equivalent forms, 7 day rule, privacy cases |
+| 29 CFR 1904.32 | https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.32 | Annual summary |
+| 29 CFR 1904.33 | https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.33 | Retention and updating |
+| 29 CFR 1904.39 | https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.39 | Severe event reporting |
+| Chrome Translator API docs | https://developer.chrome.com/docs/ai/translator-api | Optional on-device translation |
+| Edge Translator API docs | https://learn.microsoft.com/en-us/microsoft-edge/web-ai/translator-api | Optional on-device translation |
+
+## How to read the tables
+
+| Source type | Meaning |
+|---|---|
+| OSHA (public) | The field or rule exists because a public OSHA form or regulation asks for it. The citation says which one. |
+| Requested by the author from general risk management knowledge | The author listed it in the original project request. |
+| General industry practice, proposed during the AI assisted build | The AI assistant proposed it as a common incident report question and the author approved it in the design brief. |
+
+The tables below are generated from the tool's own code, so they can't drift from what the tool does. The same list is inside the tool under "About and sources".
+
+## Rules built into the tool
+
+| Rule | Source |
+|---|---|
+| A case is suggested as recordable when it is work related and results in death, days away from work, restricted work or job transfer, medical treatment beyond first aid, loss of consciousness, or a significant diagnosed injury or illness. | [29 CFR 1904.7(a); 1904.5(a)](https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.7) |
+| Day counts use calendar days and start the day after the injury. Weekends and holidays count. | [29 CFR 1904.7(b)(3)(i) and (iv)](https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.7) |
+| Days away plus days of job transfer or restriction stop at 180 total. | [29 CFR 1904.7(b)(3)(vii)](https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.7) |
+| Counting stops when the employee leaves for a reason unrelated to the injury. If they leave because of the injury, an estimate is entered. | [29 CFR 1904.7(b)(3)(viii)](https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.7) |
+| A case is recorded only in the year of injury. Open cases at year end use an estimate that is corrected later. | [29 CFR 1904.7(b)(3)(ix)](https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.7) |
+| Restricted days are counted the same way as days away. A permanent job modification stops the count, with at least one day counted. | [29 CFR 1904.7(b)(4)(xi)](https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.7) |
+| First aid list used in the help note. | [29 CFR 1904.7(b)(5)(ii)](https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.7) |
+| One box is marked per case in columns G to J, for the most serious outcome. | [OSHA Form 300 instructions](https://www.osha.gov/recordkeeping/forms) |
+| Equivalent forms are allowed if they have the same information, are as readable, and use the same instructions. Records may be kept on a computer. | [29 CFR 1904.29(a), (b)(4), (b)(5)](https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.29) |
+| Recordable cases are entered within 7 calendar days. | [29 CFR 1904.29(b)(3)](https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.29) |
+| Privacy concern cases show "Privacy case" instead of the name on the 300, and a separate confidential list is kept. | [29 CFR 1904.29(b)(6) to (b)(9)](https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.29) |
+| The banner notes that a motor vehicle accident on a public street or highway outside a construction work zone does not have to be reported. | [29 CFR 1904.39(b)(3)](https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.39) |
+| Severe event banner: death within 8 hours; in-patient hospitalization, amputation, or loss of an eye within 24 hours. Phone 1-800-321-OSHA (6742). | [29 CFR 1904.39(a), (b)(6), (b)(9) to (b)(11)](https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.39) |
+| Year end summary: totals of the 300, establishment and employment information, executive certification, posting February 1 to April 30. An equivalent summary carries the employee access and penalty statements. | [29 CFR 1904.32](https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.32) |
+| Records are kept 5 years after the year they cover and updated when a case changes. Amendments keep a history. | [29 CFR 1904.33](https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.33) |
+| Partial exemption note for employers with 10 or fewer employees. | [29 CFR 1904.1(a)(1)](https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.1) |
+| Form field names and numbering for the 300, 300A, and 301. | [OSHA Forms for Recording Work-Related Injuries and Illnesses](https://www.osha.gov/sites/default/files/OSHA-RK-Forms-Package.pdf) |
+
+## Fields
+
+### Employee injury or illness form
+
+#### The basics
+
+| Field | Source type | Citation or note |
+|---|---|---|
+| Date reported | Requested by the author from general risk management knowledge | Auto filled to today |
+| Reported by (full name) | OSHA (public) | Form 301, "Completed by" |
+| Reporter's title | OSHA (public) | Form 301, "Title" |
+| Reporter's phone | OSHA (public) | Form 301, "Phone" |
+| Location | Requested by the author from general risk management knowledge | Free text, or a dropdown if locations are listed in setup |
+| Where exactly did it happen? | OSHA (public) | Form 300 column E |
+
+#### The employee
+
+| Field | Source type | Citation or note |
+|---|---|---|
+| Employee's full name | OSHA (public) | Form 300 column B; Form 301 item 1 |
+| Job title | OSHA (public) | Form 300 column C |
+| Home street address | OSHA (public) | Form 301 item 2 |
+| City | OSHA (public) | Form 301 item 2 |
+| State | OSHA (public) | Form 301 item 2 |
+| ZIP | OSHA (public) | Form 301 item 2 |
+| Date of birth | OSHA (public) | Form 301 item 3 |
+| Date hired | OSHA (public) | Form 301 item 4 |
+| Sex | OSHA (public) | Form 301 item 5 |
+| Supervisor | General industry practice, proposed during the AI assisted build |  |
+
+#### What happened
+
+| Field | Source type | Citation or note |
+|---|---|---|
+| Date of injury or onset of illness | OSHA (public) | Form 300 column D; Form 301 item 11 |
+| Time employee began work | OSHA (public) | Form 301 item 12 |
+| Time of event | OSHA (public) | Form 301 item 13 |
+| Time cannot be determined | OSHA (public) | Form 301 item 13 |
+| What was the employee doing just before the incident? | OSHA (public) | Form 301 item 14 |
+| What happened? How did the injury occur? | OSHA (public) | Form 301 item 15 |
+| What was the injury or illness? | OSHA (public) | Form 301 item 16; Form 300 column F |
+| Body part affected | Requested by the author from general risk management knowledge | Also feeds Form 300 column F |
+| Side of body | General industry practice, proposed during the AI assisted build |  |
+| What object or substance directly harmed the employee? | OSHA (public) | Form 301 item 17; Form 300 column F |
+| Type of injury | Requested by the author from general risk management knowledge | List wording is general practice |
+| Cause | Requested by the author from general risk management knowledge | List wording is general practice |
+| Witnesses (name and phone, one per line) | General industry practice, proposed during the AI assisted build |  |
+
+#### Treatment
+
+| Field | Source type | Citation or note |
+|---|---|---|
+| Treatment received | Requested by the author from general risk management knowledge | First aid list from 29 CFR 1904.7(b)(5)(ii) |
+| Name of physician or other health care professional | OSHA (public) | Form 301 item 6 |
+| If treated away from the worksite, facility name | OSHA (public) | Form 301 item 7 |
+| Facility street | OSHA (public) | Form 301 item 7 |
+| Facility city, state, ZIP | OSHA (public) | Form 301 item 7 |
+| Was the employee treated in an emergency room? | OSHA (public) | Form 301 item 8 |
+| Was the employee hospitalized overnight as an in-patient? | OSHA (public) | Form 301 item 9 |
+| Was the admission for care or treatment, not only observation or tests? | OSHA (public) | 29 CFR 1904.39(b)(9) and (b)(10) |
+
+#### Outcome and OSHA questions
+
+| Field | Source type | Citation or note |
+|---|---|---|
+| Is it work related? | OSHA (public) | 29 CFR 1904.5(a) |
+| Did the employee die? | OSHA (public) | Form 300 column G; 29 CFR 1904.7(a) |
+| Date of death | OSHA (public) | Form 301 item 18 |
+| Any days away from work? | OSHA (public) | Form 300 columns H and K; 29 CFR 1904.7(b)(3) |
+| First day away from work | Requested by the author from general risk management knowledge | Needed to count days under 29 CFR 1904.7(b)(3) |
+| Any job transfer or restriction? | OSHA (public) | Form 300 columns I and L; 29 CFR 1904.7(b)(4) |
+| First day of transfer or restriction | Requested by the author from general risk management knowledge | Needed to count days under 29 CFR 1904.7(b)(4)(xi) |
+| Restriction details | General industry practice, proposed during the AI assisted build |  |
+| Loss of consciousness? | OSHA (public) | 29 CFR 1904.7(b)(6) |
+| Significant injury or illness diagnosed by a doctor? | OSHA (public) | 29 CFR 1904.7(b)(7) |
+| Amputation? | OSHA (public) | 29 CFR 1904.39(a)(2) and (b)(11) |
+| Loss of an eye? | OSHA (public) | 29 CFR 1904.39(a)(2) |
+| Injury or illness category | OSHA (public) | Form 300 column M (1) to (6) |
+| Is this a privacy concern case? | OSHA (public) | 29 CFR 1904.29(b)(6) to (b)(8) |
+| Record this case on the OSHA log? | OSHA (public) | 29 CFR 1904.7(a); the owner makes the decision |
+
+#### Investigation and corrective action
+
+| Field | Source type | Citation or note |
+|---|---|---|
+| Was PPE required for the task? | Requested by the author from general risk management knowledge |  |
+| Was it being worn? | Requested by the author from general risk management knowledge |  |
+| Which PPE? | Requested by the author from general risk management knowledge |  |
+| Was the employee trained on the task? | General industry practice, proposed during the AI assisted build |  |
+| Equipment or tool involved | General industry practice, proposed during the AI assisted build |  |
+| Unsafe condition or action that contributed | General industry practice, proposed during the AI assisted build |  |
+| Root cause, in your own words | General industry practice, proposed during the AI assisted build |  |
+| Employee's own statement (optional) | General industry practice, proposed during the AI assisted build |  |
+| Corrective action | Requested by the author from general risk management knowledge |  |
+| Who will do it? | General industry practice, proposed during the AI assisted build |  |
+| Due date | General industry practice, proposed during the AI assisted build |  |
+| Date completed | General industry practice, proposed during the AI assisted build |  |
+
+### Vehicle accident form
+
+#### The basics
+
+| Field | Source type | Citation or note |
+|---|---|---|
+| Date reported | Requested by the author from general risk management knowledge | Auto filled to today |
+| Reported by (full name) | Requested by the author from general risk management knowledge |  |
+| Reporter's title | General industry practice, proposed during the AI assisted build |  |
+| Reporter's phone | General industry practice, proposed during the AI assisted build |  |
+| Business location the vehicle works from | Requested by the author from general risk management knowledge | Free text, or a dropdown if locations are listed in setup |
+
+#### The accident
+
+| Field | Source type | Citation or note |
+|---|---|---|
+| Date of accident | Requested by the author from general risk management knowledge | The author asked that every report capture the actual date |
+| Time of accident | General industry practice, proposed during the AI assisted build |  |
+| Time cannot be determined | General industry practice, proposed during the AI assisted build |  |
+| Where did it happen? | General industry practice, proposed during the AI assisted build |  |
+| Weather | General industry practice, proposed during the AI assisted build |  |
+| Road conditions | General industry practice, proposed during the AI assisted build |  |
+| Light | General industry practice, proposed during the AI assisted build |  |
+| Our vehicle's direction of travel | General industry practice, proposed during the AI assisted build |  |
+| What happened? | Requested by the author from general risk management knowledge | Description of the incident |
+
+#### Our driver and vehicle
+
+| Field | Source type | Citation or note |
+|---|---|---|
+| Driver's full name | Requested by the author from general risk management knowledge | Drivers |
+| Is the driver an employee? | General industry practice, proposed during the AI assisted build |  |
+| Driver's license number | Requested by the author from general risk management knowledge | Drivers |
+| License state | Requested by the author from general risk management knowledge | Drivers |
+| On company business at the time? | General industry practice, proposed during the AI assisted build |  |
+| Whose vehicle? | Requested by the author from general risk management knowledge | Vehicles |
+| Vehicle year | Requested by the author from general risk management knowledge | Vehicles |
+| Make | Requested by the author from general risk management knowledge | Vehicles |
+| Model | Requested by the author from general risk management knowledge | Vehicles |
+| License plate and state | Requested by the author from general risk management knowledge | Vehicles |
+| VIN | Requested by the author from general risk management knowledge | Vehicles |
+| Unit or fleet number, if any | General industry practice, proposed during the AI assisted build |  |
+| Damage to our vehicle | Requested by the author from general risk management knowledge | Vehicles |
+| Is our vehicle drivable? | General industry practice, proposed during the AI assisted build |  |
+| Towed to (shop or yard, and phone) | General industry practice, proposed during the AI assisted build |  |
+| Passengers in our vehicle (name and phone, one per line) | General industry practice, proposed during the AI assisted build |  |
+
+#### Other people, vehicles, or property
+
+| Field | Source type | Citation or note |
+|---|---|---|
+| Was another vehicle, person, or someone else's property involved? | Requested by the author from general risk management knowledge | Other party |
+| Other party | Requested by the author from general risk management knowledge | Other party, repeatable |
+| Other party: Who are they? | General industry practice, proposed during the AI assisted build |  |
+| Other party: Full name | Requested by the author from general risk management knowledge | Other party |
+| Other party: Phone | Requested by the author from general risk management knowledge | Other party |
+| Other party: Address | General industry practice, proposed during the AI assisted build |  |
+| Other party: Driver's license number and state | General industry practice, proposed during the AI assisted build |  |
+| Other party: Vehicle (year, make, model, color) | Requested by the author from general risk management knowledge | Other party |
+| Other party: License plate and state | Requested by the author from general risk management knowledge | Other party |
+| Other party: Insurance company | Requested by the author from general risk management knowledge | Other party insurance |
+| Other party: Policy number | Requested by the author from general risk management knowledge | Other party insurance |
+| Other party: Their damage or injury, as observed | General industry practice, proposed during the AI assisted build |  |
+
+#### Injuries, police, and witnesses
+
+| Field | Source type | Citation or note |
+|---|---|---|
+| Was anyone injured? | General industry practice, proposed during the AI assisted build |  |
+| Who was injured, how, and where were they taken? | General industry practice, proposed during the AI assisted build |  |
+| Was one of your employees injured? | General industry practice, proposed during the AI assisted build | Leads to a linked employee injury report |
+| Were police called? | Requested by the author from general risk management knowledge | Police report |
+| Police agency | Requested by the author from general risk management knowledge | Police report |
+| Police report number | Requested by the author from general risk management knowledge | Police report |
+| Officer name and badge number | General industry practice, proposed during the AI assisted build |  |
+| Were any tickets issued? | General industry practice, proposed during the AI assisted build |  |
+| Ticket issued to whom, and for what? | General industry practice, proposed during the AI assisted build |  |
+| Witnesses (name and phone, one per line) | General industry practice, proposed during the AI assisted build |  |
+
+#### Insurance and follow up
+
+| Field | Source type | Citation or note |
+|---|---|---|
+| Reported to your insurance carrier or agent? | General industry practice, proposed during the AI assisted build |  |
+| Date reported to insurance | General industry practice, proposed during the AI assisted build |  |
+| Claim number | General industry practice, proposed during the AI assisted build |  |
+| What contributed to the accident? | General industry practice, proposed during the AI assisted build |  |
+| Corrective action | Requested by the author from general risk management knowledge |  |
+| Who will do it? | General industry practice, proposed during the AI assisted build |  |
+| Due date | General industry practice, proposed during the AI assisted build |  |
+| Date completed | General industry practice, proposed during the AI assisted build |  |
+
+## Help notes
+
+| Form | Field | Help note | Based on |
+|---|---|---|---|
+| Employee injury or illness | Home street address | OSHA's Form 301 asks for this. It stays in your folder on your computer. | Form 301 item 2 |
+| Employee injury or illness | Date of birth | OSHA's Form 301 asks for this. It stays in your folder on your computer. | Form 301 item 3 |
+| Employee injury or illness | Date hired | OSHA's Form 301 asks for this. It stays in your folder on your computer. | Form 301 item 4 |
+| Employee injury or illness | Sex | OSHA's Form 301 asks for this. It stays in your folder on your computer. | Form 301 item 5 |
+| Employee injury or illness | Time employee began work | Start of that day's shift. OSHA's Form 301 asks for it. | Form 301 item 12 |
+| Employee injury or illness | What was the employee doing just before the incident? | Describe what happened without names, phone numbers, or Social Security numbers in this box. | Form 301 item 14 |
+| Employee injury or illness | What happened? How did the injury occur? | Describe what happened without names, phone numbers, or Social Security numbers in this box. | Form 301 item 15 |
+| Employee injury or illness | What object or substance directly harmed the employee? | The thing that directly did the harm. Examples: box cutter, wet floor, forklift, cleaning solvent. Leave blank if it does not apply. | Form 301 item 17; Form 300 column F |
+| Employee injury or illness | Treatment received | First aid means things like bandages, cleaning a wound, non-prescription medicine at normal strength, hot or cold packs, a tetanus shot, eye flushing, or an elastic wrap. First aid alone does not make a case recordable. | First aid list from 29 CFR 1904.7(b)(5)(ii) |
+| Employee injury or illness | Was the employee hospitalized overnight as an in-patient? | Formally admitted to a hospital or clinic. An emergency room visit with same day release is not in-patient. | Form 301 item 9 |
+| Employee injury or illness | Was the admission for care or treatment, not only observation or tests? | OSHA's 24 hour reporting rule applies to admission for care or treatment. Admission only for observation or tests does not count. | 29 CFR 1904.39(b)(9) and (b)(10) |
+| Employee injury or illness | Is it work related? | Generally yes if something at work caused or contributed to it, or made an old condition significantly worse. There are exceptions, such as the common cold or flu, or an injury from a purely personal task outside work hours. | 29 CFR 1904.5(a) |
+| Employee injury or illness | Any days away from work? | Calendar days the employee could not work because of the injury, weekends and holidays included. The day of the injury does not count. You don't enter the number; the tool counts it from your case updates. | Form 300 columns H and K; 29 CFR 1904.7(b)(3) |
+| Employee injury or illness | Any job transfer or restriction? | The employee is working, but can't do one or more routine job duties or a full workday, or was moved to another job because of the injury. | Form 300 columns I and L; 29 CFR 1904.7(b)(4) |
+| Employee injury or illness | Loss of consciousness? | Any loss of consciousness counts, no matter how short. | 29 CFR 1904.7(b)(6) |
+| Employee injury or illness | Significant injury or illness diagnosed by a doctor? | Cancer, a chronic irreversible disease, a fractured or cracked bone, or a punctured eardrum, diagnosed by a doctor or other licensed health care professional. | 29 CFR 1904.7(b)(7) |
+| Employee injury or illness | Amputation? | Loss of a limb or other external body part, including a fingertip, with or without bone loss. | 29 CFR 1904.39(a)(2) and (b)(11) |
+| Employee injury or illness | Injury or illness category | Most cases are "Injury". Pick an illness category for things like a rash from chemicals, breathing problems from fumes, or work related hearing loss. | Form 300 column M (1) to (6) |
+| Employee injury or illness | Is this a privacy concern case? | Only these: injury to an intimate body part or the reproductive system, sexual assault, mental illness, HIV, hepatitis, tuberculosis, a needlestick or cut from a sharp object contaminated with another person's blood, or another illness where the employee asks to keep their name off the log. The name stays off the OSHA 300. | 29 CFR 1904.29(b)(6) to (b)(8) |
+| Employee injury or illness | Record this case on the OSHA log? | The tool's suggestion comes from your answers. You make the final call. When unsure, check with your insurance carrier, broker, or a safety professional. | 29 CFR 1904.7(a); the owner makes the decision |
+| Vehicle accident | What happened? | Write what happened, in order. Facts only. Don't guess, and don't say who was at fault. | Description of the incident |
+| Vehicle accident | On company business at the time? | Was the driver doing something for the business at the time, such as a delivery or a job site visit? Commuting usually does not count. | General industry practice, proposed during the AI assisted build |
+| Vehicle accident | VIN | The 17 character vehicle ID, on the registration, insurance card, or driver's door jamb. | Vehicles |
+| Vehicle accident | Other party | Add one entry for each other driver, pedestrian, cyclist, passenger, or owner of property that was hit. | Other party, repeatable |
+| Vehicle accident | Other party: Insurance company | Copy it from the other driver's insurance card, or take a photo of the card. | Other party insurance |
+| Vehicle accident | Was one of your employees injured? | If yes, you'll be asked to start a linked employee injury report after you submit this one. That form holds the OSHA questions. | Leads to a linked employee injury report |
+| Vehicle accident | Police report number | The report or incident number the officer gives you. You'll need it for the insurance claim. | Police report |
+
+## Dropdown lists
+
+The body part, type of injury, cause, and side of body lists are short plain language lists written for this tool. They are general terms, not copied from any classification system or software. The six injury and illness categories are the column M headings on OSHA Form 300. The work status list uses OSHA's terms from Form 300 and 29 CFR 1904.7.
+
+The vehicle accident lists (weather, road conditions, light, whose vehicle, who the other party is) are short plain language lists written for this tool.
+
+## Not yet verified
+
+| Item | Status |
+|---|---|
+| Spanish wording | Written during the build. Needs review by a fluent speaker against OSHA's Spanish forms package. |
+| State plan rules | Not covered. The tool shows a note that states can be stricter. |
+| Legal review | Not done. |
