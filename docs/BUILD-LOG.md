@@ -28,6 +28,10 @@ No employer or client data, forms, or proprietary material was given to the assi
 | 2026-12-01 | Build v0.3.0 | Assistant | Added the property damage or loss form: what was damaged or lost and who owns it, cause, when it happened and who found it, how bad, emergency steps, police and fire, camera footage, insurance, its own yearly Excel log. An injured employee leads into a linked injury report, the same way as the vehicle form. | The approved brief's field list for this form, which is common property loss report items. No government form is behind it |
 | 2026-12-01 | Test | Assistant | Automated run extended to the property form: a theft of leased equipment with an unknown date, required fields, Spanish wording, linked injury report, Excel log opened by two spreadsheet readers. 58 checks passed. | Made up data only |
 | 2026-12-01 | Repository | Author asks, assistant does | Author asked for the repository to live under a different account name and moved it there. Same files, same commit history. It is still private. | Author's request |
+| 2026-12-01 | Go ahead | Author | Approved the property damage or loss form. It was merged into the main branch. | Author's approval |
+| 2026-12-01 | Source check | Assistant | Fetched 29 CFR 1904.31 from osha.gov and read paragraphs (a), (b)(2) and (b)(3): an employer records injuries to workers who are not on its payroll if it supervises them day to day. | https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.31 |
+| 2026-12-01 | Build v0.4.0 | Assistant | Added the non-employee injury form for customers, visitors and vendors: the injured person and why they were here, what happened and what they said, conditions at the spot (floor or ground, lighting, weather, warning signs or cones, footwear), the injury as seen, first aid, ambulance, whether help was turned down, witnesses, photos, camera footage, insurance, its own yearly Excel log. Help notes say to record facts only and not to discuss fault or promise to pay bills. A help note sends supervised temp and contract workers to the employee injury form. | The approved brief's field list for this form, which is common premises incident report items. No government form is behind it. One help note from 29 CFR 1904.31 |
+| 2026-12-01 | Test | Assistant | Automated run extended to the non-employee form: a delivery driver who rolled an ankle on a curb, required fields, Spanish wording, questions that appear only when they apply, printed report labels, Excel log opened by two spreadsheet readers. 76 checks passed. | Made up data only |
 
 ## What the source check changed
 
@@ -43,11 +47,11 @@ Checking the brief against osha.gov on 2026-11-30 confirmed the rules and added 
 | A permanent job modification stops the restricted day count, with at least one day counted | 29 CFR 1904.7(b)(4)(xi) | Added as a work status |
 | Form 301 items 14 to 17 ask for no personal identifiers | OSHA forms package | Added a help note on those fields |
 
-## Known limits of v0.3.0
+## Known limits of v0.4.0
 
 | Limit | Note |
 |---|---|
-| Employee injury, vehicle accident, and property damage forms are built | Non-employee injury is planned |
+| All four incident types are built | The non-employee injury form is waiting for the author's approval |
 | Saving to a real folder was tested through the browser's private test folder, not a folder picked by a person | The folder picker needs a human click. First thing to try by hand |
 | Excel log was opened with LibreOffice and a Python reader, not Microsoft Excel itself | Needs a check in Excel |
 | On-device translation button is untested | The test browser has no built in translator |

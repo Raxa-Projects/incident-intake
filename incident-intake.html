@@ -82,7 +82,7 @@ fieldset.grp{border:1px solid var(--line);border-radius:8px;margin:0 0 12px;padd
 /* =====================================================================
    1. Small helpers
    ===================================================================== */
-const VERSION = '0.3.0';
+const VERSION = '0.4.0';
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const pad = n => String(n).padStart(2, '0');
@@ -122,8 +122,7 @@ const UI = {
   caseNo: ['Case no.', 'Caso n.º'], date: ['Date', 'Fecha'], employee: ['Employee', 'Empleado'], status: ['Work status', 'Estado laboral'], daysA: ['Days away', 'Días fuera'], daysR: ['Days restricted', 'Días restringidos'], lastUpd: ['Last update', 'Última actualización'], osha: ['OSHA log', 'Registro OSHA'],
   daysAgo: ['days ago', 'días atrás'], onLog: ['On log', 'En el registro'], notOnLog: ['Not on log', 'No está en el registro'], privacyCase: ['Privacy case', 'Caso de privacidad'],
   typeT: ['What kind of incident?', '¿Qué tipo de incidente?'],
-  tEI: ['Employee injury or illness', 'Lesión o enfermedad de un empleado'], tVA: ['Vehicle accident', 'Accidente de vehículo'], tPD: ['Property damage or loss', 'Daño o pérdida de propiedad'], tTP: ['Non-employee injury', 'Lesión de una persona que no es empleado'],
-  soon: ['Coming in a later version', 'Disponible en una versión futura'],
+  tEI: ['Employee injury or illness', 'Lesión o enfermedad de un empleado'], tVA: ['Vehicle accident', 'Accidente de vehículo'], tPD: ['Property damage or loss', 'Daño o pérdida de propiedad'], tTP: ['Non-employee injury (customer, visitor, vendor)', 'Lesión de alguien que no es empleado (cliente, visitante, proveedor)'],
   stepOf: ['Step', 'Paso'], of: ['of', 'de'], required: ['Required', 'Obligatorio'], fixErrs: ['Please fill in the required fields.', 'Complete los campos obligatorios.'],
   yes: ['Yes', 'Sí'], no: ['No', 'No'], unsure: ['Not sure', 'No estoy seguro'], choose: ['Choose…', 'Elija…'],
   filesT: ['Photos and files', 'Fotos y archivos'], filesP: ['Add photos of the area, equipment, or injury paperwork. They are copied into this incident\'s folder.', 'Agregue fotos del área, del equipo o documentos de la lesión. Se copian en la carpeta de este incidente.'],
@@ -167,6 +166,8 @@ const UI = {
   remove: ['Remove', 'Quitar'], addParty: ['Add another party', 'Agregar otra parte'], type: ['Type', 'Tipo'], who: ['Person, vehicle, or property', 'Persona, vehículo o propiedad'],
   filesVA: ['Photo checklist: all four sides of each vehicle, license plates, the scene and road, the other driver\'s license and insurance card, and any property that was hit.', 'Lista de fotos: los cuatro lados de cada vehículo, las placas, el lugar y el camino, la licencia y la tarjeta de seguro del otro conductor, y cualquier propiedad golpeada.'],
   filesPD: ['Photo checklist: take photos before cleanup if it is safe. Wide shots of the area, close ups of the damage, serial number plates, and anything that shows the cause.', 'Lista de fotos: tome fotos antes de limpiar si es seguro. Tomas amplias del área, acercamientos del daño, placas de número de serie y cualquier cosa que muestre la causa.'],
+  filesTP: ['Photo checklist: the spot exactly as it was found, before cleanup if it is safe. The floor or ground, any object involved, warning signs or cones, and the lighting. Keep any broken item that was involved.', 'Lista de fotos: el lugar exactamente como se encontró, antes de limpiar si es seguro. El piso o suelo, cualquier objeto involucrado, los letreros o conos de advertencia y la iluminación. Conserve cualquier objeto roto que haya estado involucrado.'],
+  n5: ['Be kind and helpful, but don\'t discuss fault or promise to pay bills. Let your insurance carrier handle that.', 'Sea amable y ayude, pero no hable de culpa ni prometa pagar cuentas. Deje que su aseguradora se encargue de eso.'],
   linked: ['Linked reports', 'Informes vinculados'], startLinked: ['Start a linked employee injury report', 'Iniciar un informe vinculado de lesión de empleado'],
   linkedP: ['An employee was injured. OSHA questions live on the employee injury form, so file a linked report. Shared details are copied over.', 'Un empleado resultó lesionado. Las preguntas de OSHA están en el formulario de lesión de empleado, así que presente un informe vinculado. Los datos compartidos se copian.'],
   sevRoad: ['Exception: OSHA does not require this report for a motor vehicle accident on a public street or highway outside a construction work zone. The case may still belong on your log.', 'Excepción: OSHA no exige este reporte por un accidente de vehículo en una calle o carretera pública fuera de una zona de construcción. El caso aún puede pertenecer a su registro.'],
@@ -198,6 +199,10 @@ const POWN = [['owned', 'The business owns it', 'Es del negocio'], ['leased', 'L
 const PCAUSE = [['fire', 'Fire or smoke', 'Incendio o humo'], ['water', 'Water', 'Agua'], ['weather', 'Weather', 'Clima'], ['theft', 'Theft', 'Robo'], ['vandalism', 'Vandalism', 'Vandalismo'], ['equipment', 'Equipment failure', 'Falla de equipo'], ['impact', 'Hit by a vehicle', 'Golpeado por un vehículo'], ['other', 'Other', 'Otro']];
 const PCAUSE_SHORT = { fire: 'Fire', water: 'Water', weather: 'Weather', theft: 'Theft', vandalism: 'Vandalism', equipment: 'Equipment Failure', impact: 'Vehicle Impact' };
 const PTYPE_SHORT = { building: 'Building', equipment: 'Equipment', inventory: 'Inventory', vehicle: 'Parked Vehicle' };
+const PWHY = [['customer', 'Customer', 'Cliente'], ['visitor', 'Visitor or guest', 'Visitante o invitado'], ['vendor', 'Vendor, contractor, or delivery person', 'Proveedor, contratista o repartidor'], ['other', 'Other', 'Otro']];
+const SURFACE = [['dry', 'Dry and clear', 'Seco y despejado'], ['wet', 'Wet or slippery', 'Mojado o resbaloso'], ['icy', 'Ice or snow', 'Hielo o nieve'], ['uneven', 'Uneven, cracked, or damaged', 'Desnivelado, agrietado o dañado'], ['object', 'Object or clutter in the way', 'Objeto o desorden en el paso'], ['mat', 'Loose mat, rug, or cord', 'Tapete, alfombra o cable suelto'], ['stairs', 'Stairs, step, or curb', 'Escaleras, escalón o banqueta'], ['other', 'Other', 'Otro'], ['na', 'Does not apply', 'No aplica']];
+const LIT = [['good', 'Well lit', 'Bien iluminado'], ['dim', 'Dim', 'Poca luz'], ['dark', 'Dark', 'Oscuro']];
+const WARN = [['yes', 'Yes', 'Sí'], ['no', 'No', 'No'], ['na', 'There was no hazard to mark', 'No había un peligro que señalar'], ['unsure', 'Not sure', 'No estoy seguro']];
 const optLabel = (opts, code, lang = LANG) => { const o = (opts || []).find(o => o[0] === code); return o ? o[lang === 'es' ? 2 : 1] : (code ?? ''); };
 
 /* =====================================================================
@@ -464,6 +469,83 @@ const STEPS_PD = [
     { id: 'caDone', type: 'date', l: ['Date completed', 'Fecha de finalización'], src: 'P|' },
   ] },
 ];
+/* ---- Non-employee injury form (customer, visitor, vendor). Sources: R = asked for by the author on every
+   report (who reported it, the actual date, where, what happened, corrective action). P = common premises
+   incident report questions proposed during the build and approved by the author in the design brief.
+   The help note on "Why were they here?" is based on 29 CFR 1904.31. ---- */
+const HT = {
+  who: ['If the person is your employee, use the employee injury form. The same goes for a temp or contract worker you supervise day to day. OSHA puts their injuries on your log.', 'Si la persona es su empleado, use el formulario de lesión de empleado. Lo mismo aplica para un trabajador temporal o por contrato que usted supervisa día a día. OSHA pone sus lesiones en el registro de usted.'],
+  contact: ['Ask politely. If they would rather not give it, write "declined" and move on.', 'Pregunte con amabilidad. Si prefiere no darlo, escriba "no quiso darlo" y continúe.'],
+  facts: ['Write what happened, in order. Facts only. Don\'t guess at the cause, don\'t say who was at fault, and don\'t promise to pay medical bills.', 'Escriba lo que pasó, en orden. Solo hechos. No adivine la causa, no diga quién tuvo la culpa y no prometa pagar cuentas médicas.'],
+  words: ['Write what they said as closely as you can, and only if they offered it. Don\'t press them for a statement.', 'Escriba lo que dijo lo más fielmente posible, y solo si lo ofreció. No presione a la persona para que declare.'],
+  warn: ['A wet floor sign, cones, caution tape, or a barrier that was already in place when it happened.', 'Un letrero de piso mojado, conos, cinta de precaución o una barrera que ya estaba puesta cuando ocurrió.'],
+  footwear: ['Only what you saw. Examples: sandals, work boots, high heels. Don\'t ask them to explain it.', 'Solo lo que vio. Ejemplos: sandalias, botas de trabajo, tacones altos. No le pida que lo explique.'],
+  saw: ['Only what you could see, such as swelling, a cut, or limping. Don\'t diagnose.', 'Solo lo que pudo ver, como hinchazón, una cortada o cojera. No diagnostique.'],
+  declined: ['If they say they are fine and don\'t want help, write that down. An injury can show up later, and this records that help was offered.', 'Si dice que está bien y no quiere ayuda, anótelo. Una lesión puede aparecer después, y esto deja constancia de que se ofreció ayuda.'],
+  photos: ['Take them before anything is cleaned up or moved, if it is safe.', 'Tómelas antes de limpiar o mover algo, si es seguro.'],
+};
+const STEPS_TP = [
+  { id: 'basics', t: ['The basics', 'Lo básico'], fields: [
+    { id: 'dateReported', type: 'date', l: ['Date reported', 'Fecha del reporte'], req: 1, src: 'R|Auto filled to today' },
+    { id: 'reporterName', type: 'text', l: ['Reported by (full name)', 'Reportado por (nombre completo)'], req: 1, src: 'R|' },
+    { id: 'reporterTitle', type: 'text', l: ['Reporter\'s title', 'Cargo de quien reporta'], src: 'P|' },
+    { id: 'reporterPhone', type: 'text', l: ['Reporter\'s phone', 'Teléfono de quien reporta'], src: 'P|' },
+    { id: 'location', type: 'loc', l: ['Business location', 'Ubicación del negocio'], req: 1, src: 'R|Free text, or a dropdown if locations are listed in setup' },
+    { id: 'area', type: 'text', l: ['Exact spot', 'Lugar exacto'], ph: ['Example: front entrance, aisle 4, parking lot row B', 'Ejemplo: entrada principal, pasillo 4, fila B del estacionamiento'], req: 1, src: 'P|' },
+  ] },
+  { id: 'person', t: ['The injured person', 'La persona lesionada'], fields: [
+    { id: 'personName', type: 'text', l: ['Injured person\'s full name', 'Nombre completo de la persona lesionada'], req: 1, src: 'P|' },
+    { id: 'personType', type: 'select', opts: PWHY, l: ['Why were they here?', '¿Por qué estaba aquí?'], help: HT.who, req: 1, src: 'P|Help note based on 29 CFR 1904.31(a), (b)(2) and (b)(3)' },
+    { id: 'personTypeOther', type: 'text', l: ['Describe why they were here', 'Describa por qué estaba aquí'], showIf: d => d.personType === 'other', src: 'P|' },
+    { id: 'personCompany', type: 'text', l: ['Their company', 'Su empresa'], showIf: d => d.personType === 'vendor', src: 'P|' },
+    { id: 'personPhone', type: 'text', l: ['Phone', 'Teléfono'], help: HT.contact, src: 'P|' },
+    { id: 'personAddress', type: 'text', l: ['Address', 'Dirección'], full: 1, src: 'P|' },
+  ] },
+  { id: 'event', t: ['What happened', 'Qué pasó'], fields: [
+    { id: 'incidentDate', type: 'date', l: ['Date it happened', 'Fecha en que ocurrió'], req: 1, src: 'R|The author asked that every report capture the actual date' },
+    { id: 'incidentTime', type: 'time', l: ['Time it happened', 'Hora en que ocurrió'], showIf: d => !d.timeUnknown, src: 'P|' },
+    { id: 'timeUnknown', type: 'check', l: ['Time cannot be determined', 'No se puede determinar la hora'], src: 'P|' },
+    { id: 'activity', type: 'long', free: 1, l: ['What was the person doing just before?', '¿Qué estaba haciendo la persona justo antes?'], src: 'P|' },
+    { id: 'whatHappened', type: 'long', free: 1, l: ['What happened?', '¿Qué pasó?'], help: HT.facts, req: 1, src: 'R|Description of the incident' },
+    { id: 'theirWords', type: 'long', free: 1, l: ['What the person said happened, in their own words', 'Lo que la persona dijo que pasó, en sus propias palabras'], help: HT.words, src: 'P|' },
+  ] },
+  { id: 'conditions', t: ['Conditions at the spot', 'Condiciones del lugar'], fields: [
+    { id: 'surface', type: 'select', opts: SURFACE, l: ['Floor or ground', 'Piso o suelo'], src: 'P|' },
+    { id: 'lighting', type: 'select', opts: LIT, l: ['Lighting', 'Iluminación'], src: 'P|' },
+    { id: 'surfaceDetail', type: 'text', l: ['Describe the floor, ground, or hazard', 'Describa el piso, el suelo o el peligro'], full: 1, src: 'P|' },
+    { id: 'outdoors', type: 'yn', l: ['Did it happen outdoors?', '¿Ocurrió al aire libre?'], src: 'P|' },
+    { id: 'weather', type: 'select', opts: WEATHER, l: ['Weather', 'Clima'], showIf: d => d.outdoors === 'yes', src: 'P|' },
+    { id: 'warnings', type: 'select', opts: WARN, l: ['Were warning signs or cones in place?', '¿Había letreros o conos de advertencia?'], help: HT.warn, src: 'P|' },
+    { id: 'footwear', type: 'text', l: ['Footwear, as observed', 'Calzado, según lo observado'], help: HT.footwear, src: 'P|' },
+  ] },
+  { id: 'injury', t: ['The injury and what was done', 'La lesión y lo que se hizo'], fields: [
+    { id: 'complaint', type: 'long', free: 1, l: ['What did the person say hurts?', '¿Qué dijo la persona que le duele?'], src: 'P|' },
+    { id: 'visibleInjury', type: 'long', free: 1, l: ['Injury you could see', 'Lesión que usted pudo ver'], help: HT.saw, src: 'P|' },
+    { id: 'bodyPart', type: 'select', opts: BODY, l: ['Body part', 'Parte del cuerpo'], src: 'P|' },
+    { id: 'side', type: 'select', opts: SIDE, l: ['Side of body', 'Lado del cuerpo'], src: 'P|' },
+    { id: 'firstAidOffered', type: 'yn', l: ['Was first aid offered?', '¿Se ofrecieron primeros auxilios?'], req: 1, src: 'P|' },
+    { id: 'firstAidDetail', type: 'text', l: ['What first aid was given, and by whom?', '¿Qué primeros auxilios se dieron y quién los dio?'], showIf: d => d.firstAidOffered === 'yes', src: 'P|' },
+    { id: 'ambulance', type: 'yn', l: ['Was an ambulance or 911 called?', '¿Se llamó a una ambulancia o al 911?'], req: 1, src: 'P|' },
+    { id: 'declined', type: 'ynu', l: ['Did the person turn down medical help?', '¿La persona rechazó la ayuda médica?'], help: HT.declined, src: 'P|' },
+    { id: 'takenWhere', type: 'text', l: ['Where did the person go afterward?', '¿A dónde fue la persona después?'], ph: ['Example: hospital by ambulance, urgent care, went home, stayed', 'Ejemplo: hospital en ambulancia, clínica de urgencias, se fue a casa, se quedó'], full: 1, src: 'P|' },
+  ] },
+  { id: 'evidence', t: ['Witnesses and evidence', 'Testigos y evidencia'], fields: [
+    { id: 'witnesses', type: 'long', l: ['Witnesses (name and phone, one per line)', 'Testigos (nombre y teléfono, uno por línea)'], src: 'P|' },
+    { id: 'photosTaken', type: 'yn', l: ['Were photos taken of the spot as it was found?', '¿Se tomaron fotos del lugar tal como se encontró?'], help: HT.photos, src: 'P|' },
+    { id: 'cameras', type: 'ynu', l: ['Is there camera footage?', '¿Hay video de cámaras?'], help: HP.cameras, src: 'P|' },
+    { id: 'videoSaved', type: 'yn', l: ['Has a copy of the footage been saved?', '¿Se guardó una copia del video?'], showIf: d => d.cameras === 'yes', src: 'P|' },
+  ] },
+  { id: 'followup', t: ['Insurance and follow up', 'Seguro y seguimiento'], fields: [
+    { id: 'reportedCarrier', type: 'yn', l: ['Reported to your insurance carrier or agent?', '¿Se reportó a su aseguradora o agente?'], src: 'P|' },
+    { id: 'carrierDate', type: 'date', l: ['Date reported to insurance', 'Fecha del reporte al seguro'], showIf: d => d.reportedCarrier === 'yes', src: 'P|' },
+    { id: 'claimNo', type: 'text', l: ['Claim number', 'Número de reclamo'], showIf: d => d.reportedCarrier === 'yes', src: 'P|' },
+    { id: 'factors', type: 'long', free: 1, l: ['What contributed to the incident?', '¿Qué contribuyó al incidente?'], src: 'P|' },
+    { id: 'corrective', type: 'long', free: 1, l: ['Corrective action', 'Acción correctiva'], src: 'R|' },
+    { id: 'caOwner', type: 'text', l: ['Who will do it?', '¿Quién la hará?'], src: 'P|' },
+    { id: 'caDue', type: 'date', l: ['Due date', 'Fecha límite'], src: 'P|' },
+    { id: 'caDone', type: 'date', l: ['Date completed', 'Fecha de finalización'], src: 'P|' },
+  ] },
+];
 const lastFirst = name => { const p = String(name || '').trim().split(/\s+/); return `${p[p.length - 1] || ''} ${(p.length > 1 ? p[0] : '').charAt(0)}`.trim(); };
 const vehText = d => [d.vehYear, d.vehMake, d.vehModel].filter(Boolean).join(' ');
 /* One entry per incident type. Adding a type means adding a form above and an entry here. */
@@ -471,6 +553,7 @@ const TYPES = {
   EI: { dir: 'Employee Injury', t: UI.tEI, steps: STEPS_EI, dateField: 'injuryDate', defaults: { category: 'injury' }, who: d => d.empName, label: d => d.privacy === 'yes' ? 'Privacy Case' : (lastFirst(d.empName) || 'Employee') },
   VA: { dir: 'Vehicle Accident', t: UI.tVA, steps: STEPS_VA, dateField: 'incidentDate', defaults: {}, filesHint: UI.filesVA, who: d => [d.driverName, d.vehUnit ? 'Unit ' + d.vehUnit : vehText(d)].filter(Boolean).join(' · '), label: d => d.vehUnit ? 'Unit ' + d.vehUnit : (d.vehPlate || lastFirst(d.driverName) || 'Vehicle') },
   PD: { dir: 'Property Damage', t: UI.tPD, steps: STEPS_PD, dateField: 'incidentDate', defaults: {}, filesHint: UI.filesPD, who: d => [optLabel(PTYPE, d.propType, LANG), optLabel(PCAUSE, d.cause, LANG)].filter(Boolean).join(' · '), label: d => PCAUSE_SHORT[d.cause] || PTYPE_SHORT[d.propType] || 'Property' },
+  TP: { dir: 'Non-Employee Injury', t: UI.tTP, steps: STEPS_TP, dateField: 'incidentDate', defaults: {}, filesHint: UI.filesTP, who: d => [d.personName, optLabel(PWHY, d.personType, LANG)].filter(Boolean).join(' · '), label: d => lastFirst(d.personName) || 'Visitor' },
 };
 const stepsOf = type => TYPES[type].steps;
 const fieldsOf = type => stepsOf(type).flatMap(s => s.fields);
@@ -498,6 +581,7 @@ const RULES = [
   ['Year end summary: totals of the 300, establishment and employment information, executive certification, posting February 1 to April 30. An equivalent summary carries the employee access and penalty statements.', '29 CFR 1904.32', OSHA + '1904.32'],
   ['Records are kept 5 years after the year they cover and updated when a case changes. Amendments keep a history.', '29 CFR 1904.33', OSHA + '1904.33'],
   ['Partial exemption note for employers with 10 or fewer employees.', '29 CFR 1904.1(a)(1)', OSHA + '1904.1'],
+  ['The non-employee injury form sends you to the employee injury form for a temp or contract worker you supervise day to day, because those cases go on your own log.', '29 CFR 1904.31(a), (b)(2), (b)(3)', OSHA + '1904.31'],
   ['Form field names and numbering for the 300, 300A, and 301.', 'OSHA Forms for Recording Work-Related Injuries and Illnesses', 'https://www.osha.gov/sites/default/files/OSHA-RK-Forms-Package.pdf'],
 ];
 const SRC_KIND = { O: 'OSHA (public)', R: 'Requested by the author from general risk management knowledge', P: 'General industry practice, proposed during the AI assisted build' };
@@ -551,7 +635,7 @@ async function saveIncident(inc, newFiles = [], quiet) {
   return rebuildLog(inc.year, inc.type, quiet);
 }
 const logName = (y, type = 'EI') => `${y} ${TYPES[type].dir} Log.xlsx`;
-const buildLog = (year, type, list) => ({ EI: buildWorkbook, VA: buildWorkbookVA, PD: buildWorkbookPD })[type](year, list);
+const buildLog = (year, type, list) => ({ EI: buildWorkbook, VA: buildWorkbookVA, PD: buildWorkbookPD, TP: buildWorkbookTP })[type](year, list);
 async function rebuildLog(year, type, quiet) {
   const list = await loadYear(year, type);
   try { const td = await typeDir(type, year, true); await writeFile(td, logName(year, type), buildLog(year, type, list));
@@ -720,6 +804,13 @@ function buildWorkbookPD(year, list) {
     rows.push([inc.caseNo, d.dateReported, d.incidentDate, d.dateEstimated ? 'No' : 'Yes', d.timeUnknown ? 'Cannot be determined' : d.incidentTime, d.location, d.area, optLabel(PTYPE, d.propType, 'en'), en(inc, 'propDesc'), optLabel(POWN, d.ownership, 'en'), d.ownerInfo, optLabel(PCAUSE, d.cause, 'en'), yn(d.forcedEntry), en(inc, 'whatHappened'), d.foundBy, d.foundDate, d.foundTime, d.lastGood, en(inc, 'extent'), d.estimate, yn(d.outOfService), d.outDetail, yn(d.businessSlowed), en(inc, 'emergencySteps'), d.vendorCalled === 'yes' ? (d.vendorInfo || 'Yes') : yn(d.vendorCalled), yn(d.anyoneInjured), yn(d.empInjured), yn(d.policeCalled), d.policeAgency, d.policeReport, yn(d.fireCalled), d.fireAgency, d.fireReport, yn(d.cameras), yn(d.reportedCarrier), d.carrierDate, d.claimNo, en(inc, 'corrective'), d.caDue, d.caDone, d.reporterName, inc.lang === 'es' ? 'Spanish' : 'English', inc.translations ? 'Yes' : 'No', (inc.linked || []).join(', '), (inc.amendments || []).length, inc.folder]); }
   return xlsx([{ name: 'Incident Log', rows, head: [1], bold: [0], widths: [14, 12, 12, 9, 9, 18, 20, 20, 40, 20, 24, 16, 9, 44, 18, 12, 9, 26, 40, 12, 9, 24, 10, 36, 26, 9, 9, 9, 20, 16, 9, 20, 16, 9, 10, 12, 16, 30, 12, 12, 18, 10, 10, 16, 10, 34] }]);
 }
+function buildWorkbookTP(year, list) {
+  const NOTE = 'This file is rebuilt by Incident Intake every time a report changes. Do not type in it; changes here are overwritten. Make changes in the tool.';
+  const rows = [[NOTE], ['Case no.', 'Date reported', 'Date it happened', 'Time', 'Business location', 'Exact spot', 'Injured person', 'Why they were here', 'Their company', 'Phone', 'Address', 'What they were doing', 'What happened', 'In their own words', 'Floor or ground', 'Floor, ground, or hazard detail', 'Outdoors', 'Weather', 'Lighting', 'Warning signs or cones', 'Footwear, as observed', 'What they said hurts', 'Injury seen', 'Body part', 'Side', 'First aid offered', 'First aid given', 'Ambulance or 911 called', 'Turned down medical help', 'Where they went afterward', 'Witnesses', 'Photos of the spot taken', 'Camera footage', 'Footage saved', 'Reported to insurance', 'Date reported to insurance', 'Claim number', 'Corrective action', 'Corrective action due', 'Corrective action done', 'Reported by', 'Entered in', 'Machine translated', 'Linked reports', 'Amendments', 'Folder']];
+  for (const inc of list) { const d = inc.data;
+    rows.push([inc.caseNo, d.dateReported, d.incidentDate, d.timeUnknown ? 'Cannot be determined' : d.incidentTime, d.location, d.area, d.personName, d.personType === 'other' && d.personTypeOther ? 'Other: ' + d.personTypeOther : optLabel(PWHY, d.personType, 'en'), d.personCompany, d.personPhone, d.personAddress, en(inc, 'activity'), en(inc, 'whatHappened'), en(inc, 'theirWords'), optLabel(SURFACE, d.surface, 'en'), d.surfaceDetail, yn(d.outdoors), d.outdoors === 'yes' ? optLabel(WEATHER, d.weather, 'en') : '', optLabel(LIT, d.lighting, 'en'), optLabel(WARN, d.warnings, 'en'), d.footwear, en(inc, 'complaint'), en(inc, 'visibleInjury'), optLabel(BODY, d.bodyPart, 'en'), optLabel(SIDE, d.side, 'en'), yn(d.firstAidOffered), d.firstAidDetail, yn(d.ambulance), yn(d.declined), d.takenWhere, d.witnesses, yn(d.photosTaken), yn(d.cameras), d.cameras === 'yes' ? yn(d.videoSaved) : '', yn(d.reportedCarrier), d.carrierDate, d.claimNo, en(inc, 'corrective'), d.caDue, d.caDone, d.reporterName, inc.lang === 'es' ? 'Spanish' : 'English', inc.translations ? 'Yes' : 'No', (inc.linked || []).join(', '), (inc.amendments || []).length, inc.folder]); }
+  return xlsx([{ name: 'Incident Log', rows, head: [1], bold: [0], widths: [14, 12, 12, 9, 18, 22, 22, 24, 20, 14, 30, 36, 44, 40, 22, 30, 9, 12, 12, 20, 20, 30, 30, 16, 12, 9, 28, 10, 10, 28, 30, 10, 9, 9, 10, 12, 16, 30, 12, 12, 18, 10, 10, 16, 10, 34] }]);
+}
 function buildPrivacyList(year, list) {
   const rows = [[`Confidential list of privacy concern cases, ${year}. Keep separate from the OSHA 300 Log. 29 CFR 1904.29(b)(6).`], ['Case no.', "Employee's name"]];
   for (const i of list) if (i.data.privacy === 'yes') rows.push([i.caseNo, i.data.empName]);
@@ -867,7 +958,7 @@ const SCREENS = {
   },
   /* ---------- pick a type ---------- */
   async type() {
-    app().innerHTML = `<div class="card"><h2>${esc(t('typeT'))}</h2><div class="grid"><button class="primary" data-type="EI" style="padding:18px">${esc(t('tEI'))}</button><button class="primary" data-type="VA" style="padding:18px">${esc(t('tVA'))}</button><button class="primary" data-type="PD" style="padding:18px">${esc(t('tPD'))}</button>${['tTP'].map(k => `<button disabled style="padding:18px">${esc(t(k))}<div class="small mute">${esc(t('soon'))}</div></button>`).join('')}</div><p style="margin-top:14px"><button id="back">${esc(t('back'))}</button></p></div>`;
+    app().innerHTML = `<div class="card"><h2>${esc(t('typeT'))}</h2><div class="grid"><button class="primary" data-type="EI" style="padding:18px">${esc(t('tEI'))}</button><button class="primary" data-type="VA" style="padding:18px">${esc(t('tVA'))}</button><button class="primary" data-type="PD" style="padding:18px">${esc(t('tPD'))}</button><button class="primary" data-type="TP" style="padding:18px">${esc(t('tTP'))}</button></div><p style="margin-top:14px"><button id="back">${esc(t('back'))}</button></p></div>`;
     app().querySelectorAll('[data-type]').forEach(b => b.onclick = () => startDraft(b.dataset.type));
     $('#back').onclick = () => go('home');
   },
@@ -929,7 +1020,7 @@ const SCREENS = {
   /* ---------- after submit ---------- */
   async done() {
     const inc = await findCase(VIEW.arg), d = inc.data, needEI = inc.type !== 'EI' && d.empInjured === 'yes' && !(inc.linked || []).length;
-    app().innerHTML = `<div class="card"><h2>✓ ${esc(t('doneT'))} · ${esc(inc.caseNo)}</h2><p>${esc(t('doneP'))}</p><p class="mute small">${esc(inc.year + ' / ' + TYPES[inc.type].dir + ' / ' + inc.folder)}</p>${bannersHtml(d)}${needEI ? `<div class="note warn"><p>${esc(t('linkedP'))}</p><button class="primary" id="lk">${esc(t('startLinked'))}</button></div>` : ''}<h3>${esc(t('nextT'))}</h3><ul>${(inc.type === 'EI' ? ['n1', 'n2', 'n3', 'n4'] : ['n1', 'n3']).map(k => `<li>${esc(t(k))}</li>`).join('')}</ul><div class="row"><button class="primary" id="v">${esc(t('viewInc'))}</button><button id="h">${esc(t('home'))}</button></div></div>`;
+    app().innerHTML = `<div class="card"><h2>✓ ${esc(t('doneT'))} · ${esc(inc.caseNo)}</h2><p>${esc(t('doneP'))}</p><p class="mute small">${esc(inc.year + ' / ' + TYPES[inc.type].dir + ' / ' + inc.folder)}</p>${bannersHtml(d)}${needEI ? `<div class="note warn"><p>${esc(t('linkedP'))}</p><button class="primary" id="lk">${esc(t('startLinked'))}</button></div>` : ''}<h3>${esc(t('nextT'))}</h3><ul>${(inc.type === 'EI' ? ['n1', 'n2', 'n3', 'n4'] : inc.type === 'TP' ? ['n1', 'n5', 'n3'] : ['n1', 'n3']).map(k => `<li>${esc(t(k))}</li>`).join('')}</ul><div class="row"><button class="primary" id="v">${esc(t('viewInc'))}</button><button id="h">${esc(t('home'))}</button></div></div>`;
     $('#v').onclick = () => go('incident', inc.caseNo); $('#h').onclick = () => go('home');
     if ($('#lk')) $('#lk').onclick = () => startLinkedEI(inc);
   },
@@ -1036,6 +1127,9 @@ async function loadDemo() {
   const g = iso(dn - 15);
   list.push({ schema: 1, tool: 'Incident Intake ' + VERSION + ' (sample)', type: 'PD', year: y, lang: 'en', createdAt: g + 'T12:00:00.000Z', linked: [], updates: [], amendments: [], files: [], signature: { name: 'Morgan Lee', title: 'Operations Manager', phone: '555-0100', at: g + 'T12:00:00.000Z', drawn: '' },
     data: { dateReported: g, reporterName: 'Morgan Lee', reporterTitle: 'Operations Manager', reporterPhone: '555-0100', location: 'Main warehouse', area: 'Back storage room', propType: 'inventory', ownership: 'owned', propDesc: '12 cartons of paper goods on the bottom shelf. The water heater itself also needs replacing.', incidentDate: g, timeUnknown: true, cause: 'water', whatHappened: 'The water heater in the back storage room leaked overnight. Water spread across the floor and soaked the bottom shelf.', foundBy: 'Jordan Rivera', foundDate: g, foundTime: '06:45', lastGood: 'The evening before at closing, about 6 PM. Morgan Lee locked up.', extent: 'About an inch of water over half the room. 12 cartons soaked through. Drywall wet along one wall.', estimate: '$2,400', outOfService: 'yes', outDetail: 'Water heater, until replaced', businessSlowed: 'no', emergencySteps: 'Shut off the water supply to the heater. Moved dry stock to upper shelves. Set up two fans.', vendorCalled: 'yes', vendorInfo: 'Example Plumbing (made up), 555-0166', anyoneInjured: 'no', policeCalled: 'no', fireCalled: 'no', cameras: 'no', reportedCarrier: 'yes', carrierDate: g, claimNo: 'CLM-000002', factors: 'The water heater was past its expected service life.', corrective: 'Add the water heater to a yearly inspection list. Keep stock off the floor on pallets.', caOwner: 'Morgan Lee', caDue: iso(dn + 14) } });
+  const h = iso(dn - 8);
+  list.push({ schema: 1, tool: 'Incident Intake ' + VERSION + ' (sample)', type: 'TP', year: y, lang: 'en', createdAt: h + 'T12:00:00.000Z', linked: [], updates: [], amendments: [], files: [], signature: { name: 'Morgan Lee', title: 'Operations Manager', phone: '555-0100', at: h + 'T12:00:00.000Z', drawn: '' },
+    data: { dateReported: h, reporterName: 'Morgan Lee', reporterTitle: 'Operations Manager', reporterPhone: '555-0100', location: 'Front office', area: 'Front entrance, just inside the door', personName: 'Jamie Flores', personType: 'customer', personPhone: '555-0122', personAddress: '78 Sample Lane, Springfield, CA 90000', incidentDate: h, incidentTime: '10:40', activity: 'Walking in from the parking lot to pick up an order.', whatHappened: 'The customer slipped on the tile just inside the front door and landed on the right knee. It had been raining and the floor was wet.', theirWords: '"My foot just went out from under me."', surface: 'wet', lighting: 'good', surfaceDetail: 'Tile floor, wet from rain tracked in. The entrance mat was in place.', outdoors: 'no', warnings: 'yes', footwear: 'Flat sandals', complaint: 'Right knee', visibleInjury: 'Some swelling on the right knee. Walked with a slight limp.', bodyPart: 'knee', side: 'right', firstAidOffered: 'yes', firstAidDetail: 'Cold pack, given by Morgan Lee', ambulance: 'no', declined: 'yes', takenWhere: 'Said they would go home and rest. Left on their own.', witnesses: 'Alex Kim, front desk, 555-0100', photosTaken: 'yes', cameras: 'yes', videoSaved: 'yes', reportedCarrier: 'yes', carrierDate: h, claimNo: 'CLM-000003', factors: 'Rain. One mat was not enough for the amount of water tracked in.', corrective: 'Add a second, longer mat on rainy days. Dry mop the entrance every 30 minutes while it rains.', caOwner: 'Morgan Lee', caDue: iso(dn + 3) } });
   for (const inc of list) await saveIncident(inc, [], true);
 }
 

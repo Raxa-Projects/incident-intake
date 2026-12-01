@@ -26,7 +26,7 @@ flowchart TD
 
 ## Incident types
 
-Version 0.2.0 builds the employee injury or illness branch and the vehicle accident branch.
+Version 0.4.0 builds all four branches.
 
 ```mermaid
 flowchart LR
@@ -37,7 +37,7 @@ flowchart LR
     EI --> EI2["Employee, what happened, treatment, OSHA outcome, investigation"]
     VA --> VA2["Driver, vehicles, other party, police, injuries"]
     PD --> PD2["What was damaged, cause, estimate, police or fire"]
-    TP --> TP2["Injured person, what happened, conditions, treatment, witnesses"]
+    TP --> TP2["Injured person, what happened, conditions, first aid, witnesses"]
     EI2 --> S["Photos, corrective action, sign, submit"]
     VA2 --> S
     PD2 --> S

@@ -10,13 +10,13 @@ Incident Intake was built from three kinds of input only:
 2. General industry practice: questions a typical incident report asks, such as witnesses or root cause.
 3. The author's general risk management knowledge: the list of things the author asked the tool to capture, described on the project's first day.
 
-The employee injury form follows public OSHA forms. The vehicle accident form has no government form behind it. It uses the items the author asked for (drivers, vehicles, other party insurance, police report, photos) plus common accident report questions. The property damage or loss form has no government form behind it either. Its questions are common property loss report items, proposed during the build and approved by the author in the design brief.
+The employee injury form follows public OSHA forms. The vehicle accident form has no government form behind it. It uses the items the author asked for (drivers, vehicles, other party insurance, police report, photos) plus common accident report questions. The property damage or loss form has no government form behind it either. Its questions are common property loss report items, proposed during the build and approved by the author in the design brief. The non-employee injury form (customer, visitor, vendor) has no government form behind it either. Its questions are common premises incident report items from the same approved brief. One help note on it comes from OSHA: 29 CFR 1904.31, which says a temp or contract worker you supervise day to day goes on your own log.
 
 No employer or client data, forms, screenshots, field lists, procedures, or proprietary material was used. No vendor software was copied or referenced. All sample data in the tool is made up.
 
 ## Public sources consulted
 
-Each page below was fetched from osha.gov on 2026-11-30 and the rules in the tool were checked against it. 29 CFR 1904.39 was fetched again on 2026-12-01 for paragraph (b)(3).
+Each page below was fetched from osha.gov on 2026-11-30 and the rules in the tool were checked against it. 29 CFR 1904.39 was fetched again on 2026-12-01 for paragraph (b)(3). 29 CFR 1904.31 was fetched on 2026-12-01.
 
 | Source | Link | Used for |
 |---|---|---|
@@ -26,6 +26,7 @@ Each page below was fetched from osha.gov on 2026-11-30 and the rules in the too
 | 29 CFR 1904.5 | https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.5 | Work relatedness |
 | 29 CFR 1904.7 | https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.7 | Recording criteria, day counting, first aid list |
 | 29 CFR 1904.29 | https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.29 | Equivalent forms, 7 day rule, privacy cases |
+| 29 CFR 1904.31 | https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.31 | Covered employees: who goes on your own log |
 | 29 CFR 1904.32 | https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.32 | Annual summary |
 | 29 CFR 1904.33 | https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.33 | Retention and updating |
 | 29 CFR 1904.39 | https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.39 | Severe event reporting |
@@ -62,6 +63,7 @@ The tables below are generated from the tool's own code, so they can't drift fro
 | Year end summary: totals of the 300, establishment and employment information, executive certification, posting February 1 to April 30. An equivalent summary carries the employee access and penalty statements. | [29 CFR 1904.32](https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.32) |
 | Records are kept 5 years after the year they cover and updated when a case changes. Amendments keep a history. | [29 CFR 1904.33](https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.33) |
 | Partial exemption note for employers with 10 or fewer employees. | [29 CFR 1904.1(a)(1)](https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.1) |
+| The non-employee injury form sends you to the employee injury form for a temp or contract worker you supervise day to day, because those cases go on your own log. | [29 CFR 1904.31(a), (b)(2), (b)(3)](https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.31) |
 | Form field names and numbering for the 300, 300A, and 301. | [OSHA Forms for Recording Work-Related Injuries and Illnesses](https://www.osha.gov/sites/default/files/OSHA-RK-Forms-Package.pdf) |
 
 ## Fields
@@ -334,6 +336,89 @@ The tables below are generated from the tool's own code, so they can't drift fro
 | Due date | General industry practice, proposed during the AI assisted build |  |
 | Date completed | General industry practice, proposed during the AI assisted build |  |
 
+### Non-employee injury (customer, visitor, vendor) form
+
+#### The basics
+
+| Field | Source type | Citation or note |
+|---|---|---|
+| Date reported | Requested by the author from general risk management knowledge | Auto filled to today |
+| Reported by (full name) | Requested by the author from general risk management knowledge |  |
+| Reporter's title | General industry practice, proposed during the AI assisted build |  |
+| Reporter's phone | General industry practice, proposed during the AI assisted build |  |
+| Business location | Requested by the author from general risk management knowledge | Free text, or a dropdown if locations are listed in setup |
+| Exact spot | General industry practice, proposed during the AI assisted build |  |
+
+#### The injured person
+
+| Field | Source type | Citation or note |
+|---|---|---|
+| Injured person's full name | General industry practice, proposed during the AI assisted build |  |
+| Why were they here? | General industry practice, proposed during the AI assisted build | Help note based on 29 CFR 1904.31(a), (b)(2) and (b)(3) |
+| Describe why they were here | General industry practice, proposed during the AI assisted build |  |
+| Their company | General industry practice, proposed during the AI assisted build |  |
+| Phone | General industry practice, proposed during the AI assisted build |  |
+| Address | General industry practice, proposed during the AI assisted build |  |
+
+#### What happened
+
+| Field | Source type | Citation or note |
+|---|---|---|
+| Date it happened | Requested by the author from general risk management knowledge | The author asked that every report capture the actual date |
+| Time it happened | General industry practice, proposed during the AI assisted build |  |
+| Time cannot be determined | General industry practice, proposed during the AI assisted build |  |
+| What was the person doing just before? | General industry practice, proposed during the AI assisted build |  |
+| What happened? | Requested by the author from general risk management knowledge | Description of the incident |
+| What the person said happened, in their own words | General industry practice, proposed during the AI assisted build |  |
+
+#### Conditions at the spot
+
+| Field | Source type | Citation or note |
+|---|---|---|
+| Floor or ground | General industry practice, proposed during the AI assisted build |  |
+| Lighting | General industry practice, proposed during the AI assisted build |  |
+| Describe the floor, ground, or hazard | General industry practice, proposed during the AI assisted build |  |
+| Did it happen outdoors? | General industry practice, proposed during the AI assisted build |  |
+| Weather | General industry practice, proposed during the AI assisted build |  |
+| Were warning signs or cones in place? | General industry practice, proposed during the AI assisted build |  |
+| Footwear, as observed | General industry practice, proposed during the AI assisted build |  |
+
+#### The injury and what was done
+
+| Field | Source type | Citation or note |
+|---|---|---|
+| What did the person say hurts? | General industry practice, proposed during the AI assisted build |  |
+| Injury you could see | General industry practice, proposed during the AI assisted build |  |
+| Body part | General industry practice, proposed during the AI assisted build |  |
+| Side of body | General industry practice, proposed during the AI assisted build |  |
+| Was first aid offered? | General industry practice, proposed during the AI assisted build |  |
+| What first aid was given, and by whom? | General industry practice, proposed during the AI assisted build |  |
+| Was an ambulance or 911 called? | General industry practice, proposed during the AI assisted build |  |
+| Did the person turn down medical help? | General industry practice, proposed during the AI assisted build |  |
+| Where did the person go afterward? | General industry practice, proposed during the AI assisted build |  |
+
+#### Witnesses and evidence
+
+| Field | Source type | Citation or note |
+|---|---|---|
+| Witnesses (name and phone, one per line) | General industry practice, proposed during the AI assisted build |  |
+| Were photos taken of the spot as it was found? | General industry practice, proposed during the AI assisted build |  |
+| Is there camera footage? | General industry practice, proposed during the AI assisted build |  |
+| Has a copy of the footage been saved? | General industry practice, proposed during the AI assisted build |  |
+
+#### Insurance and follow up
+
+| Field | Source type | Citation or note |
+|---|---|---|
+| Reported to your insurance carrier or agent? | General industry practice, proposed during the AI assisted build |  |
+| Date reported to insurance | General industry practice, proposed during the AI assisted build |  |
+| Claim number | General industry practice, proposed during the AI assisted build |  |
+| What contributed to the incident? | General industry practice, proposed during the AI assisted build |  |
+| Corrective action | Requested by the author from general risk management knowledge |  |
+| Who will do it? | General industry practice, proposed during the AI assisted build |  |
+| Due date | General industry practice, proposed during the AI assisted build |  |
+| Date completed | General industry practice, proposed during the AI assisted build |  |
+
 ## Help notes
 
 | Form | Field | Help note | Based on |
@@ -375,6 +460,16 @@ The tables below are generated from the tool's own code, so they can't drift fro
 | Property damage or loss | Was one of your employees injured? | If yes, you'll be asked to start a linked employee injury report after you submit this one. That form holds the OSHA questions. | Leads to a linked employee injury report |
 | Property damage or loss | Police report number | The report or incident number the officer gives you. You'll need it for the insurance claim. | General industry practice, proposed during the AI assisted build |
 | Property damage or loss | Is there camera footage? | Save a copy now. Many camera systems record over old footage within days. | General industry practice, proposed during the AI assisted build |
+| Non-employee injury (customer, visitor, vendor) | Why were they here? | If the person is your employee, use the employee injury form. The same goes for a temp or contract worker you supervise day to day. OSHA puts their injuries on your log. | Help note based on 29 CFR 1904.31(a), (b)(2) and (b)(3) |
+| Non-employee injury (customer, visitor, vendor) | Phone | Ask politely. If they would rather not give it, write "declined" and move on. | General industry practice, proposed during the AI assisted build |
+| Non-employee injury (customer, visitor, vendor) | What happened? | Write what happened, in order. Facts only. Don't guess at the cause, don't say who was at fault, and don't promise to pay medical bills. | Description of the incident |
+| Non-employee injury (customer, visitor, vendor) | What the person said happened, in their own words | Write what they said as closely as you can, and only if they offered it. Don't press them for a statement. | General industry practice, proposed during the AI assisted build |
+| Non-employee injury (customer, visitor, vendor) | Were warning signs or cones in place? | A wet floor sign, cones, caution tape, or a barrier that was already in place when it happened. | General industry practice, proposed during the AI assisted build |
+| Non-employee injury (customer, visitor, vendor) | Footwear, as observed | Only what you saw. Examples: sandals, work boots, high heels. Don't ask them to explain it. | General industry practice, proposed during the AI assisted build |
+| Non-employee injury (customer, visitor, vendor) | Injury you could see | Only what you could see, such as swelling, a cut, or limping. Don't diagnose. | General industry practice, proposed during the AI assisted build |
+| Non-employee injury (customer, visitor, vendor) | Did the person turn down medical help? | If they say they are fine and don't want help, write that down. An injury can show up later, and this records that help was offered. | General industry practice, proposed during the AI assisted build |
+| Non-employee injury (customer, visitor, vendor) | Were photos taken of the spot as it was found? | Take them before anything is cleaned up or moved, if it is safe. | General industry practice, proposed during the AI assisted build |
+| Non-employee injury (customer, visitor, vendor) | Is there camera footage? | Save a copy now. Many camera systems record over old footage within days. | General industry practice, proposed during the AI assisted build |
 
 ## Dropdown lists
 
@@ -383,6 +478,8 @@ The body part, type of injury, cause, and side of body lists are short plain lan
 The vehicle accident lists (weather, road conditions, light, whose vehicle, who the other party is) are short plain language lists written for this tool.
 
 The property damage lists (kind of property, who owns it, cause) are short plain language lists written for this tool.
+
+The non-employee injury lists (why the person was here, floor or ground, lighting, warning signs or cones) are short plain language lists written for this tool. The body part and side of body lists are the same ones the employee injury form uses.
 
 ## Not yet verified
 

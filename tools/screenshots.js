@@ -58,6 +58,16 @@ const OUT = path.resolve(__dirname, '..', 'assets'); fs.mkdirSync(OUT, { recursi
   await page.evaluate(() => document.activeElement && document.activeElement.blur());
   await top(); await shot('property', true);
 
+  // Non-employee injury: the conditions step, with a customer who slipped at the entrance
+  await page.click('#homeLink'); await page.waitForSelector('#new');
+  await page.click('#new'); await page.click('[data-type="TP"]'); await page.waitForSelector('[data-f="location"]');
+  await fill({ reporterName: 'Morgan Ellis', reporterTitle: 'Shop manager', reporterPhone: '555-0101', location: 'Front office', area: 'Front entrance, just inside the door' }); await page.click('#nx');
+  await fill({ personName: 'Jamie Flores', personType: 'customer', personPhone: '555-0122' }); await page.click('#nx');
+  await fill({ incidentDate: '2026-11-24', incidentTime: '10:40', activity: 'Walking in from the parking lot.', whatHappened: 'The customer slipped on the tile just inside the front door and landed on the right knee.' }); await page.click('#nx');
+  await fill({ surface: 'wet', lighting: 'good', surfaceDetail: 'Tile floor, wet from rain tracked in. The entrance mat was in place.', outdoors: 'no', warnings: 'yes', footwear: 'Flat sandals' });
+  await page.evaluate(() => document.activeElement && document.activeElement.blur());
+  await top(); await shot('visitor', true);
+
   // README banner, built from tools/banner.html and the wizard screenshot
   const b = await browser.newPage({ viewport: { width: 1280, height: 440 }, deviceScaleFactor: 2 });
   await b.goto('file://' + path.resolve(__dirname, 'banner.html'));
