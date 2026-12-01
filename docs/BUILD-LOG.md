@@ -32,6 +32,10 @@ No employer or client data, forms, or proprietary material was given to the assi
 | 2026-12-01 | Source check | Assistant | Fetched 29 CFR 1904.31 from osha.gov and read paragraphs (a), (b)(2) and (b)(3): an employer records injuries to workers who are not on its payroll if it supervises them day to day. | https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.31 |
 | 2026-12-01 | Build v0.4.0 | Assistant | Added the non-employee injury form for customers, visitors and vendors: the injured person and why they were here, what happened and what they said, conditions at the spot (floor or ground, lighting, weather, warning signs or cones, footwear), the injury as seen, first aid, ambulance, whether help was turned down, witnesses, photos, camera footage, insurance, its own yearly Excel log. Help notes say to record facts only and not to discuss fault or promise to pay bills. A help note sends supervised temp and contract workers to the employee injury form. | The approved brief's field list for this form, which is common premises incident report items. No government form is behind it. One help note from 29 CFR 1904.31 |
 | 2026-12-01 | Test | Assistant | Automated run extended to the non-employee form: a delivery driver who rolled an ankle on a curb, required fields, Spanish wording, questions that appear only when they apply, printed report labels, Excel log opened by two spreadsheet readers. 76 checks passed. | Made up data only |
+| 2026-12-01 | Decision | Author | All made up data must look made up at a glance: placeholder names such as John Doe and Sarah Smith, a business called Acme Corporation, a town called Anytown, and an amusement park as the setting. | Author's request |
+| 2026-12-01 | Decision | Author | New disclaimer wording: not legal advice; based on federal OSHA rules with a link to osha.gov; a bold note that some states have different requirements; free and open source, so bugs are possible; not for sale; an address to write to for setup help. | Author's request |
+| 2026-12-01 | Build v0.4.1 | Assistant | Replaced every sample incident, test, picture and sample log with the new made up data. Rewrote the disclaimer in English and Spanish on the welcome, setup and About screens and in the README. Added a note on the OSHA form screens that the forms follow federal rules and states can differ. Made the examples inside help notes general (knife, ladder, bank run). No questions were added or removed. | Author's decisions above; links to https://www.osha.gov/recordkeeping and https://www.osha.gov/stateplans checked the same day |
+| 2026-12-01 | Test | Assistant | Automated run extended to the disclaimer: wording, both links, the bold state note, Spanish, the setup screen and the OSHA form screens. 82 checks passed. | Made up data only |
 
 ## What the source check changed
 
@@ -47,7 +51,7 @@ Checking the brief against osha.gov on 2026-11-30 confirmed the rules and added 
 | A permanent job modification stops the restricted day count, with at least one day counted | 29 CFR 1904.7(b)(4)(xi) | Added as a work status |
 | Form 301 items 14 to 17 ask for no personal identifiers | OSHA forms package | Added a help note on those fields |
 
-## Known limits of v0.4.0
+## Known limits of v0.4.1
 
 | Limit | Note |
 |---|---|

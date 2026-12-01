@@ -7,7 +7,7 @@
   <img alt="Works offline" src="https://img.shields.io/badge/works-offline-0f5e75">
   <img alt="No outside libraries" src="https://img.shields.io/badge/outside%20libraries-none-0f5e75">
   <img alt="English and Spanish" src="https://img.shields.io/badge/languages-English%20%7C%20Espa%C3%B1ol-0f5e75">
-  <img alt="Status: early draft" src="https://img.shields.io/badge/status-early%20draft%20v0.4.0-8a5a00">
+  <img alt="Status: early draft" src="https://img.shields.io/badge/status-early%20draft%20v0.4.1-8a5a00">
 </p>
 
 Something happens at work. Somebody gets hurt, a truck gets hit, or a customer slips at the front door. Six months later the insurance company asks what day it was, and nobody remembers.
@@ -50,7 +50,7 @@ Firefox, Safari, phones and tablets are not supported, because they can't save i
       <p><b>Property damage or loss.</b><br>Fire, water, weather, theft, vandalism and the rest. It asks who found it, when it was last known to be fine, what was done to stop more damage, and whether there is camera footage to save.</p>
     </td>
     <td width="50%" valign="top">
-      <img src="assets/visitor.png" alt="The conditions step of the non-employee injury form, filled in with a made up customer who slipped on a wet floor">
+      <img src="assets/visitor.png" alt="The conditions step of the non-employee injury form, filled in with a made up park guest who slipped on a wet walkway">
       <p><b>Injured customers, visitors and vendors.</b><br>Who they are and why they were here, what happened in plain facts, the floor, lighting and warning signs, first aid offered, and whether they turned down help. Help notes remind you not to discuss fault or promise to pay bills.</p>
     </td>
   </tr>
@@ -100,7 +100,7 @@ Incident Records/
   2026/
     Employee Injury/
       2026 Employee Injury Log.xlsx
-      2026-EI-001 2026-03-10 Rivera J/
+      2026-EI-001 2026-03-10 Smith J/
         2026-EI-001 Incident Report.html
         2026-EI-001 data.json
         2026-EI-001 photo 01.jpg
@@ -118,7 +118,7 @@ Incident Records/
         2026-PD-001 photo 01.jpg
     Non-Employee Injury/
       2026 Non-Employee Injury Log.xlsx
-      2026-TP-001 2026-06-14 Flores J/
+      2026-TP-001 2026-06-14 Public J/
         2026-TP-001 Incident Report.html
         2026-TP-001 data.json
         2026-TP-001 photo 01.jpg
@@ -162,7 +162,17 @@ This is an early draft. These are open, and the build log tracks them:
 
 ## Disclaimer
 
-This tool is free and provided as is, with no warranty. It is a recordkeeping aid, not legal, safety, or insurance advice. It does not report anything to OSHA, your insurance carrier, or anyone else. Your business owns and is responsible for its records, their accuracy, their security, and meeting all federal and state requirements. Some states run their own OSHA plan with stricter or faster rules. When in doubt, talk to your attorney, insurance carrier, or a safety professional.
+**Not legal advice.** Incident Intake is a free tool for keeping your own incident records. It is not legal, safety, or insurance advice, and using it does not make your business compliant with OSHA or any other law.
+
+It is based on federal OSHA injury and illness recordkeeping rules (29 CFR Part 1904). Rules change, and this tool may be out of date or wrong. Check the current rules yourself at [osha.gov/recordkeeping](https://www.osha.gov/recordkeeping).
+
+**Please note: some states have different or additional requirements. Check with your state OSHA program at [osha.gov/stateplans](https://www.osha.gov/stateplans).**
+
+This tool is free and open source, provided as is, with no warranty of any kind. Because it is open source, you may run into bugs. Check everything it produces before you rely on it.
+
+It does not report anything to OSHA, your insurance carrier, or anyone else. Your business owns and is responsible for its records, their accuracy, their security, and meeting every federal, state, and local requirement. When in doubt, talk to your attorney, insurance carrier, or a safety professional.
+
+This tool is not for sale. If you would like help setting it up or tailoring it to your business, reach out at [info@raxarisk.com](mailto:info@raxarisk.com).
 
 Injury records contain personal and medical information. Keep the folder somewhere only the right people can open, and back it up.
 

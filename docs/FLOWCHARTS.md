@@ -26,7 +26,7 @@ flowchart TD
 
 ## Incident types
 
-Version 0.4.0 builds all four branches.
+Version 0.4.1 builds all four branches.
 
 ```mermaid
 flowchart LR

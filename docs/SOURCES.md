@@ -22,6 +22,8 @@ Each page below was fetched from osha.gov on 2026-11-30 and the rules in the too
 |---|---|---|
 | OSHA Forms 300, 300A, 301 and instructions | https://www.osha.gov/sites/default/files/OSHA-RK-Forms-Package.pdf | Field names, column letters, item numbers, required statements |
 | OSHA recordkeeping forms page | https://www.osha.gov/recordkeeping/forms | Where the forms live, Spanish forms package |
+| OSHA recordkeeping page | https://www.osha.gov/recordkeeping | Linked from the disclaimer so a business can check the current federal rules itself (link checked 2026-12-01) |
+| OSHA State Plans page | https://www.osha.gov/stateplans | Linked from the disclaimer and the OSHA form screens: some states run their own program with different or additional requirements (link checked 2026-12-01) |
 | 29 CFR 1904.1 | https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.1 | Partial exemption note |
 | 29 CFR 1904.5 | https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.5 | Work relatedness |
 | 29 CFR 1904.7 | https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.7 | Recording criteria, day counting, first aid list |
@@ -430,7 +432,7 @@ The tables below are generated from the tool's own code, so they can't drift fro
 | Employee injury or illness | Time employee began work | Start of that day's shift. OSHA's Form 301 asks for it. | Form 301 item 12 |
 | Employee injury or illness | What was the employee doing just before the incident? | Describe what happened without names, phone numbers, or Social Security numbers in this box. | Form 301 item 14 |
 | Employee injury or illness | What happened? How did the injury occur? | Describe what happened without names, phone numbers, or Social Security numbers in this box. | Form 301 item 15 |
-| Employee injury or illness | What object or substance directly harmed the employee? | The thing that directly did the harm. Examples: box cutter, wet floor, forklift, cleaning solvent. Leave blank if it does not apply. | Form 301 item 17; Form 300 column F |
+| Employee injury or illness | What object or substance directly harmed the employee? | The thing that directly did the harm. Examples: knife, wet floor, ladder, cleaning solvent. Leave blank if it does not apply. | Form 301 item 17; Form 300 column F |
 | Employee injury or illness | Treatment received | First aid means things like bandages, cleaning a wound, non-prescription medicine at normal strength, hot or cold packs, a tetanus shot, eye flushing, or an elastic wrap. First aid alone does not make a case recordable. | First aid list from 29 CFR 1904.7(b)(5)(ii) |
 | Employee injury or illness | Was the employee hospitalized overnight as an in-patient? | Formally admitted to a hospital or clinic. An emergency room visit with same day release is not in-patient. | Form 301 item 9 |
 | Employee injury or illness | Was the admission for care or treatment, not only observation or tests? | OSHA's 24 hour reporting rule applies to admission for care or treatment. Admission only for observation or tests does not count. | 29 CFR 1904.39(b)(9) and (b)(10) |
@@ -444,7 +446,7 @@ The tables below are generated from the tool's own code, so they can't drift fro
 | Employee injury or illness | Is this a privacy concern case? | Only these: injury to an intimate body part or the reproductive system, sexual assault, mental illness, HIV, hepatitis, tuberculosis, a needlestick or cut from a sharp object contaminated with another person's blood, or another illness where the employee asks to keep their name off the log. The name stays off the OSHA 300. | 29 CFR 1904.29(b)(6) to (b)(8) |
 | Employee injury or illness | Record this case on the OSHA log? | The tool's suggestion comes from your answers. You make the final call. When unsure, check with your insurance carrier, broker, or a safety professional. | 29 CFR 1904.7(a); the owner makes the decision |
 | Vehicle accident | What happened? | Write what happened, in order. Facts only. Don't guess, and don't say who was at fault. | Description of the incident |
-| Vehicle accident | On company business at the time? | Was the driver doing something for the business at the time, such as a delivery or a job site visit? Commuting usually does not count. | General industry practice, proposed during the AI assisted build |
+| Vehicle accident | On company business at the time? | Was the driver doing something for the business at the time, such as a bank run or a supply pickup? Commuting usually does not count. | General industry practice, proposed during the AI assisted build |
 | Vehicle accident | VIN | The 17 character vehicle ID, on the registration, insurance card, or driver's door jamb. | Vehicles |
 | Vehicle accident | Other party | Add one entry for each other driver, pedestrian, cyclist, passenger, or owner of property that was hit. | Other party, repeatable |
 | Vehicle accident | Other party: Insurance company | Copy it from the other driver's insurance card, or take a photo of the card. | Other party insurance |
