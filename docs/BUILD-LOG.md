@@ -36,6 +36,7 @@ No employer or client data, forms, or proprietary material was given to the assi
 | 2026-12-01 | Decision | Author | New disclaimer wording: not legal advice; based on federal OSHA rules with a link to osha.gov; a bold note that some states have different requirements; free and open source, so bugs are possible; not for sale; an address to write to for setup help. | Author's request |
 | 2026-12-01 | Build v0.4.1 | Assistant | Replaced every sample incident, test, picture and sample log with the new made up data. Rewrote the disclaimer in English and Spanish on the welcome, setup and About screens and in the README. Added a note on the OSHA form screens that the forms follow federal rules and states can differ. Made the examples inside help notes general (knife, ladder, bank run). No questions were added or removed. | Author's decisions above; links to https://www.osha.gov/recordkeeping and https://www.osha.gov/stateplans checked the same day |
 | 2026-12-01 | Test | Assistant | Automated run extended to the disclaimer: wording, both links, the bold state note, Spanish, the setup screen and the OSHA form screens. 82 checks passed. | Made up data only |
+| 2026-12-01 | Fix | Assistant | The disclaimer line at the bottom of each saved report now reads as one short line in the report's language. The README banner picture and the tools folder were brought in line with the new sample data. 83 checks passed. | Found by an outside review of v0.4.1 |
 
 ## What the source check changed
 

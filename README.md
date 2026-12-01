@@ -186,7 +186,6 @@ MIT licensed. Use it, change it, have your developer tailor it. The whole tool i
 | `npm test` | Runs the automated check in a headless browser, on made up data |
 | `npm run screenshots` | Retakes the pictures in `assets/` from the demo |
 
-`tools/patch_v02.py` is kept as a record of how version 0.1.0 became 0.2.0. Nothing needs it to run.
 
 ## Author
 

@@ -264,6 +264,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   ok(tp.data.personType === 'vendor' && tp.data.warnings === 'na' && tp.data.bodyPart === 'ankle' && tp.data.personCompany.includes('Example Vending'), 'non-employee answers saved as codes and text');
   const tpRep = dump4[tf + `${tpNo} Incident Report.html`];
   ok(tpRep.includes('Sarah Smith') && tpRep.includes('Vendor, contractor, or delivery person') && tpRep.includes('There was no hazard to mark'), 'printed report shows the labels, not the codes');
+  ok(tpRep.includes('Not legal advice. Made with a free, open source tool based on federal OSHA rules.') && !tpRep.includes('{b}') && !tpRep.includes('No es asesoría'), 'saved report carries a short one language disclaimer line');
   await page.click('#v'); await page.waitForSelector('#a');
   ok(await page.locator('#u').count() === 0 && await page.locator('#p301').count() === 0, 'non-employee report has no OSHA buttons');
   await page.screenshot({ path: path.join(OUT, 'non-employee-incident.png'), fullPage: true });
