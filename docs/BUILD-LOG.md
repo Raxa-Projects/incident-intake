@@ -27,7 +27,7 @@ No employer or client data, forms, or proprietary material was given to the assi
 | 2026-12-01 | Go ahead | Author | Said OK after seeing the vehicle form and asked for the repository. Taken as approval to continue to the next form. | Author's request |
 | 2026-12-01 | Build v0.3.0 | Assistant | Added the property damage or loss form: what was damaged or lost and who owns it, cause, when it happened and who found it, how bad, emergency steps, police and fire, camera footage, insurance, its own yearly Excel log. An injured employee leads into a linked injury report, the same way as the vehicle form. | The approved brief's field list for this form, which is common property loss report items. No government form is behind it |
 | 2026-12-01 | Test | Assistant | Automated run extended to the property form: a theft of leased equipment with an unknown date, required fields, Spanish wording, linked injury report, Excel log opened by two spreadsheet readers. 58 checks passed. | Made up data only |
-| 2026-12-01 | Repository | Author asks, assistant does | Author asked for the repository to live under a different account name. Copied it there with the same files and the same commit history. It is still private. | Author's request |
+| 2026-12-01 | Repository | Author asks, assistant does | Author asked for the repository to live under a different account name and moved it there. Same files, same commit history. It is still private. | Author's request |
 
 ## What the source check changed
 
