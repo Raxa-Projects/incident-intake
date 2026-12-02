@@ -8,6 +8,18 @@ checks["2B1"] = async page => {
   for (const phrase of expected) require('assert').ok(sheet.includes(phrase), phrase);
 };
 
+checks["2B2"] = async page => {
+  const actual = await page.evaluate(() => {
+    const permanent = { status: 'permanent', effective: '2026-03-12' };
+    return [[], [{ status: 'away', effective: '2026-03-02' }]].map(prior => {
+      const inc = { data: { injuryDate: '2026-03-01', recordable: 'yes' }, updates: [...prior, permanent] };
+      const c = countDays(inc);
+      return [c.away, c.restr, classify(inc, c)];
+    });
+  });
+  require('assert').deepStrictEqual(actual, [[0, 1, 'I'], [10, 1, 'H']]);
+};
+
 // Next regression
 
 async function runChecks(browser, ok, only) {

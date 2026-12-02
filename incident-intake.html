@@ -814,11 +814,11 @@ function timeline(inc, all) {   // all: voided case updates too, for the history
 function countDays(inc, asOf = today()) {
   const ev = timeline(inc), inj = dayNum(inc.data.injuryDate), now = dayNum(asOf);
   const dth = inc.data.death === 'yes' && inc.data.deathDate && !badDate(inc.data.deathDate) ? dayNum(inc.data.deathDate) : null;   // no days are counted from the date of death on
-  let away = 0, restr = 0, est = false, hadRestr = false, lastKind = '';
+  let away = 0, restr = 0, est = false, lastKind = '';
   ev.forEach((e, i) => {
     if (e.status === 'left_related' && +e.estDays > 0 && lastKind) { if (lastKind === 'away') away += +e.estDays; else restr += +e.estDays; est = true; }
     if (e.status !== 'away' && e.status !== 'restricted') return;
-    lastKind = e.status; if (e.status === 'restricted') hadRestr = true;
+    lastKind = e.status;
     const start = Math.max(dayNum(e.effective), inj + 1), nx = ev[i + 1]; let end;
     if (nx) end = dayNum(nx.effective) - 1;
     else { end = now; if (e.expected && dayNum(e.expected) - 1 > now) end = dayNum(e.expected) - 1; }
@@ -827,7 +827,7 @@ function countDays(inc, asOf = today()) {
     const n = Math.max(0, end - start + 1);
     if (e.status === 'away') away += n; else restr += n;
   });
-  if (hadRestr && restr === 0 && ev.some(e => e.status === 'permanent')) restr = 1;
+  if (restr === 0 && ev.some(e => e.status === 'permanent')) restr = 1;
   let capped = false;
   if (away + restr > 180) { capped = true; away = Math.min(away, 180); restr = Math.min(restr, 180 - away); }
   const last = ev[ev.length - 1];
