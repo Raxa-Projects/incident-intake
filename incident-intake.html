@@ -720,7 +720,7 @@ class MemDir { constructor(n) { this.kind = 'directory'; this.name = n; this.kid
 let ROOT = null, MODE = '', SETTINGS = null;
 async function writeFile(dir, name, content) { const h = await dir.getFileHandle(name, { create: true }); const w = await h.createWritable(); await w.write(content); await w.close(); }
 async function readText(dir, name) { const h = await dir.getFileHandle(name); return (await h.getFile()).text(); }
-const safeName = s => String(s).replace(/[\\/:*?"<>|\x00-\x1f]/g, '').replace(/\s+/g, ' ').trim().slice(0, 60);
+const safeName = s => String(s).replace(/[\\/:*?"<>|\x00-\x1f]/g, '').replace(/\s+/g, ' ').trim().slice(0, 60).replace(/[. ]+$/, '');
 
 function idb() { return new Promise((res, rej) => { const r = indexedDB.open('incident-intake', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
 async function kvGet(k) { try { const db = await idb(); return await new Promise((res, rej) => { const q = db.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); } catch { return null; } }

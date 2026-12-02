@@ -248,6 +248,11 @@ checks["2M7"] = async page => {
   require('assert').deepStrictEqual(flags,[true,true,false]);
 };
 
+checks["m1"] = async page => {
+  const names = await page.evaluate(() => ['Unit 7.', 'Unit 7 ', 'Unit 7. .', 'a'.repeat(59)+'.more'].map(safeName));
+  require('assert').deepStrictEqual(names,['Unit 7','Unit 7','Unit 7','a'.repeat(59)]);
+};
+
 // Next regression
 
 async function runChecks(browser, ok, only) {
