@@ -140,6 +140,20 @@ checks['m10'] = async page => {
   }
 };
 
+checks['m12'] = async page => {
+  await demo(page); await page.click('#logs');
+  for (const lang of ['en','es']) {
+    await language(page,lang);
+    const note = page.locator('#yeNote'), lines = await note.locator('p').allTextContents();
+    assert.equal(lines.length,3);
+    assert.match(lines[0],lang === 'en' ? /where notices to employees.*no cases/ : /avisos para los empleados.*no hubo casos/);
+    assert.equal(lines[1],lang === 'en' ? 'Keep these records for 5 years after the year ends.' : 'Conserve estos registros durante 5 años después de terminar el año.');
+    assert.match(lines[2],lang === 'en' ? /March 2.*250.*20 to 249.*100.*300 and 301/ : /2 de marzo.*250.*20 y 249.*100.*300 y del 301/);
+    assert.doesNotMatch(lines[2],/check whether that applies to you|verifique si eso le aplica/);
+    assert.deepEqual(await note.locator('a[target="_blank"]').evaluateAll(a=>a.map(el=>el.href)),['https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.32','https://www.osha.gov/injuryreporting','https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.41']);
+  }
+};
+
 // Checks
 
 module.exports = async function batch6(browser, ok) {
