@@ -173,6 +173,22 @@ checks["2M3"] = async page => {
   require('assert').deepStrictEqual(actual, [['a.png','retry','b.png','c.png'], ['a','b','c']]);
 };
 
+checks["2M4"] = async page => {
+  const result = await page.evaluate(async () => {
+    const root = new MemDir('Synthetic records'), damaged = '{"business":';
+    await writeFile(root, 'settings.json', damaged);
+    await enterRoot(root,'folder'); await RENDERING;
+    const warning = app().textContent;
+    const backups = []; for await (const [name] of root.entries()) if (name !== 'settings.json') backups.push(await readText(root,name));
+    $('#b_name').value = 'Sample shop'; $('#acc').checked = true;
+    window.confirm = () => false; await $('#save').onclick(); const kept = await readText(root,'settings.json');
+    window.confirm = () => true; await $('#save').onclick(); await RENDERING;
+    return [warning, backups, kept, JSON.parse(await readText(root,'settings.json')).business.name];
+  });
+  require('assert').match(result[0], /settings file is damaged/i);
+  require('assert').deepStrictEqual(result.slice(1), [['{"business":'], '{"business":', 'Sample shop']);
+};
+
 // Next regression
 
 async function runChecks(browser, ok, only) {

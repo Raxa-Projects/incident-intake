@@ -188,6 +188,9 @@ const UI = {
   exec: ['Company executive certifying', 'Ejecutivo de la empresa que certifica'], execTitle: ['Title', 'Cargo'], execPhone: ['Phone', 'Teléfono'],
   yeNote: ['Post the 300A from February 1 to April 30 of the following year. Keep these records for 5 years after the year ends. This tool does not submit anything to OSHA electronically; check whether that applies to you.', 'Publique el 300A del 1 de febrero al 30 de abril del año siguiente. Conserve estos registros durante 5 años después de terminar el año. Esta herramienta no envía nada electrónicamente a OSHA; verifique si eso le aplica.'],
   logNotUpdated: ['The incident was saved. The yearly log was not updated. It may be open in another program. Close it and reopen the records folder to retry.', 'Se guardó el incidente. El registro anual no se actualizó. Puede estar abierto en otro programa. Ciérrelo y vuelva a abrir la carpeta de registros para reintentar.'],
+  settingsDamaged: ['The settings file is damaged. Backup:', 'El archivo de configuración está dañado. Copia de seguridad:'],
+  settingsNoBackup: ['A backup could not be made. The original settings will be kept.', 'No se pudo crear una copia de seguridad. Se conservará la configuración original.'],
+  replaceSettings: ['Replace the damaged settings file with the settings entered here?', '¿Reemplazar el archivo de configuración dañado con los datos ingresados aquí?'],
   logBusy: ['The Excel log could not be saved. If it is open in Excel, close it and try again. Your incident data is safe.', 'No se pudo guardar el registro de Excel. Si está abierto en Excel, ciérrelo e intente de nuevo. Los datos del incidente están a salvo.'],
   logOk: ['Excel log saved.', 'Registro de Excel guardado.'],
   through: ['Days counted through', 'Días contados hasta'],
@@ -717,7 +720,25 @@ function idb() { return new Promise((res, rej) => { const r = indexedDB.open('in
 async function kvGet(k) { try { const db = await idb(); return await new Promise((res, rej) => { const q = db.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); } catch { return null; } }
 async function kvSet(k, v) { try { const db = await idb(); await new Promise((res, rej) => { const tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').put(v, k); tx.oncomplete = res; tx.onerror = () => rej(tx.error); }); } catch { } }
 
-async function loadSettings() { try { SETTINGS = JSON.parse(await readText(ROOT, 'settings.json')); } catch { SETTINGS = null; } }
+let settingsDamage = null;
+async function loadSettings() {
+  SETTINGS = null; settingsDamage = null;
+  let file;
+  try {
+    file = await (await ROOT.getFileHandle('settings.json')).getFile();
+    const parsed = JSON.parse(await file.text());
+    if (!parsed?.business || typeof parsed.business !== 'object' || Array.isArray(parsed.business) ||
+        (parsed.locations != null && !Array.isArray(parsed.locations))) throw Error('Invalid settings');
+    SETTINGS = parsed;
+  } catch (error) {
+    if (error.name === 'NotFoundError' && !file) return;
+    settingsDamage = { backup: '' };
+    if (file) {
+      const name = 'settings-backup-' + crypto.randomUUID() + '.json';
+      try { await writeFile(ROOT, name, file); settingsDamage.backup = name; } catch (backupError) { console.warn(backupError); }
+    }
+  }
+}
 async function saveSettings() { await writeFile(ROOT, 'settings.json', JSON.stringify(SETTINGS, null, 2)); }
 /* An unfinished report is kept as draft.json in the records folder, so a reload or a closed tab does not lose it. Attached files and the drawn signature are not kept. */
 let DRAFT_T = 0, DRAFT_W = Promise.resolve();
@@ -1239,7 +1260,7 @@ const SCREENS = {
       <div class="card"><h3 style="margin-top:0">${esc(t('disclaimerT'))}</h3><div id="disc">${disclaimerHtml()}</div><p class="small"><button class="link" id="about">${esc(t('about'))}</button></p></div>`;
     if ($('#pick')) $('#pick').onclick = pickFolder;
     if ($('#re')) $('#re').onclick = async () => { try { if (await PENDING.requestPermission({ mode: 'readwrite' }) === 'granted') enterRoot(PENDING, 'folder'); } catch (e) { toast(e.message); } };
-    $('#demo').onclick = async () => { const m = new MemDir('Demo'); ROOT = m; MODE = 'demo'; SETTINGS = { business: { name: 'Acme Corporation (made up)', street: '123 Main Street', city: 'Anytown', state: 'XX', zip: '00000', industry: 'Amusement park (made up)', naics: '' }, locations: ['Main park', 'Front gate', 'Food court', 'Parking lot'], peakEmp: { [new Date().getFullYear() - 1]: 12 }, acceptedAt: nowStamp(), yearEnd: {} }; await saveSettings(); await loadDemo(); setBadge(); go('home'); };
+    $('#demo').onclick = async () => { const m = new MemDir('Demo'); ROOT = m; MODE = 'demo'; settingsDamage = null; SETTINGS = { business: { name: 'Acme Corporation (made up)', street: '123 Main Street', city: 'Anytown', state: 'XX', zip: '00000', industry: 'Amusement park (made up)', naics: '' }, locations: ['Main park', 'Front gate', 'Food court', 'Parking lot'], peakEmp: { [new Date().getFullYear() - 1]: 12 }, acceptedAt: nowStamp(), yearEnd: {} }; await saveSettings(); await loadDemo(); setBadge(); go('home'); };
     $('#about').onclick = () => go('about');
   },
   /* ---------- setup / settings ---------- */
@@ -1247,7 +1268,7 @@ const SCREENS = {
     const s = SETTINGS || { business: {}, locations: [], yearEnd: {} }, b = s.business, first = !SETTINGS, KEYS = ['name', 'street', 'city', 'state', 'zip', 'industry', 'naics'], LY = new Date().getFullYear() - 1;
     const F = VIEW.f || (VIEW.f = { ...b, locs: (s.locations || []).join('\n'), acc: !!s.acceptedAt, peak: (s.peakEmp && s.peakEmp[LY]) ?? '' });   // what is typed survives a language switch
     const inp = (k, lab, cls = '') => `<div class="${cls}"><label class="f" for="b_${k}">${esc(lab)}</label><input type="text" id="b_${k}" value="${esc(F[k] || '')}"></div>`;
-    app().innerHTML = `<div class="card"><h2>${esc(first ? t('setup') : t('settings'))}</h2><div class="grid">${inp('name', t('bizName') + ' *', 'full')}${inp('street', t('street'))}${inp('city', t('city'))}${inp('state', t('state'))}${inp('zip', t('zip'))}${inp('industry', t('industry'))}${inp('naics', t('naics'))}
+    app().innerHTML = `<div class="card"><h2>${esc(first ? t('setup') : t('settings'))}</h2>${settingsDamage ? `<div class="note bad" id="settingsDamage" role="alert">${esc(t('settingsDamaged'))} ${esc(settingsDamage.backup || t('settingsNoBackup'))}</div>` : ''}<div class="grid">${inp('name', t('bizName') + ' *', 'full')}${inp('street', t('street'))}${inp('city', t('city'))}${inp('state', t('state'))}${inp('zip', t('zip'))}${inp('industry', t('industry'))}${inp('naics', t('naics'))}
       <div class="full"><label class="f" for="locs">${esc(t('locations'))}</label><textarea id="locs">${esc(F.locs)}</textarea><div class="mute small">${esc(t('locationsH'))}</div><div class="note warn small" id="multiLoc" style="display:none">${esc(t('multiLoc'))}</div></div>
       <div class="full"><label class="f" for="peak">${esc(t('peakEmp').replace('{p}', LY))}</label><input type="number" min="0" step="1" id="peak" value="${esc(F.peak ?? '')}" style="max-width:180px"><div class="mute small">${esc(t('peakH'))}</div></div></div>
       <div class="note warn small" id="exNote">${esc(t('exempt'))}</div><div class="note small" id="privNote">${esc(t('privacyP'))}</div>
@@ -1257,9 +1278,10 @@ const SCREENS = {
     $('#locs').oninput = e => { F.locs = e.target.value; many(); }; $('#peak').oninput = e => { F.peak = e.target.value; }; $('#acc').onchange = e => { F.acc = e.target.checked; };
     $('#save').onclick = guarded(async () => { const nb = {}; for (const k of KEYS) nb[k] = $('#b_' + k).value.trim();
       if (!nb.name || !$('#acc').checked) return toast(t('fixErrs'));
+      if (settingsDamage && (!settingsDamage.backup || !confirm(t('replaceSettings')))) return;
       const pk = $('#peak').value.trim(), peakEmp = { ...(s.peakEmp || {}) }; if (pk === '' || !(+pk >= 0)) delete peakEmp[LY]; else peakEmp[LY] = Math.floor(+pk);
       const next = { ...s, business: nb, locations: $('#locs').value.split('\n').map(x => x.trim()).filter(Boolean), peakEmp, acceptedAt: s.acceptedAt || nowStamp() }, old = SETTINGS;
-      SETTINGS = next; try { await saveSettings(); } catch (e) { SETTINGS = old; throw e; } go('home'); });
+      SETTINGS = next; try { await saveSettings(); settingsDamage = null; } catch (e) { SETTINGS = old; throw e; } go('home'); });
     if ($('#cancel')) $('#cancel').onclick = () => go('home');
   },
   /* ---------- home ---------- */
