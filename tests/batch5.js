@@ -189,6 +189,22 @@ checks["2M4"] = async page => {
   require('assert').deepStrictEqual(result.slice(1), [['{"business":'], '{"business":', 'Sample shop']);
 };
 
+checks["2M5"] = async page => {
+  await page.click('#demo'); await page.waitForSelector('#new');
+  const result = await page.evaluate(async () => {
+    const original = (await loadYear(YEAR,'EI'))[0], td = await typeDir('EI',YEAR,false), name = original.folder + ' - Copy';
+    const copy = await td.getDirectoryHandle(name,{create:true});
+    const data = {...original, data:{...original.data, jobTitle:'Updated synthetic title'}};
+    await writeFile(copy,original.caseNo+' data.json',JSON.stringify(data));
+    const list = await loadYear(YEAR,'EI'), newest = list.find(i=>i.caseNo===original.caseNo);
+    await SCREENS.home(); const warning = document.querySelector('#duplicates')?.textContent || '';
+    const table = new DOMParser().parseFromString(form300(YEAR,list),'text/html');
+    const rows = [...table.querySelectorAll('tr')].filter(row=>row.firstElementChild?.textContent===original.caseNo);
+    return [rows.length, totals(list).H, newest.data.jobTitle, warning.includes(original.folder) && warning.includes(name)];
+  });
+  require('assert').deepStrictEqual(result,[1,1,'Updated synthetic title',true]);
+};
+
 // Next regression
 
 async function runChecks(browser, ok, only) {
