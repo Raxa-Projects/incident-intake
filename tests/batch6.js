@@ -67,7 +67,7 @@ checks['2M11'] = async page => {
   for (const lang of ['en','es']) {
     await language(page, lang);
     const id = await page.evaluate(async () => {
-      const inc = (await loadYear(YEAR,'EI'))[0];
+      const inc = (await loadYear(YEAR,'EI')).find(i => i.data.recordable === 'yes');
       inc.data.injuryDate = '2025-01-01'; await saveIncident(inc); go('update',inc.caseNo); await RENDERING;
       return inc.caseNo;
     });
@@ -87,7 +87,8 @@ checks['2M11'] = async page => {
     await page.waitForSelector('#updateAlerts [data-sev="sev8"]');
     await page.fill('#ue','2025-02-01');
     assert.match(await page.innerText('#updateAlerts'),lang === 'en' ? /more than 30 days/ : /más de 30 días/);
-    await page.check('[data-f="uEyeLoss"][value=yes]'); await page.fill('#ub','Sample owner');
+    await page.check('[data-f="uEyeLoss"][value=yes]'); await page.evaluate(() => RENDERING);
+    await page.fill('#ub','Sample owner');
     await page.click('#s'); await page.waitForSelector('#u');
     const values = await page.evaluate(async id => {
       const inc = await findCase(id), u = inc.updates.at(-1);
@@ -109,6 +110,19 @@ checks['2M12'] = async page => {
     assert.deepEqual(note.urls,['https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.5','https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.5','https://www.osha.gov/recordkeeping']);
   }
   assert.ok(fs.readFileSync(path.join(root,'docs/FLOWCHARTS.md'),'utf8').includes("No suggestion. Check OSHA's rule, 29 CFR 1904.5"));
+};
+
+checks['2M20'] = async page => {
+  await demo(page); await page.click('#logs');
+  for (const lang of ['en','es']) {
+    await language(page,lang);
+    const note = page.locator('#exNote');
+    assert.match(await note.innerText(),lang === 'en' ? /6 digit code/ : /código de 6 dígitos/);
+    assert.doesNotMatch(await note.innerText(),/Check your NAICS code|Compare su código NAICS/);
+    assert.equal(await note.locator('a[href="https://www.census.gov/naics/"][target="_blank"]').count(),1);
+    const list = note.locator('a[href="https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904SubpartBAppA"][target="_blank"]');
+    assert.equal(await list.innerText(), lang === 'en' ? "OSHA's list of partly exempt industries" : 'la lista de OSHA de industrias parcialmente exentas');
+  }
 };
 
 // Checks
