@@ -309,6 +309,50 @@ checks["Y4"] = async page => {
   require('assert').deepStrictEqual(result,[false,false,'data:image/png;base64,AAAA','Synthetic signer',false]);
 };
 
+checks['legacy-departure'] = async page => {
+  const assert = require('node:assert/strict');
+  for (const [kind, lang] of [['away', 'en'], ['restricted', 'es']]) {
+    const no = await page.evaluate(async lang => {
+      LANG = lang; YEAR = 2026; ROOT = new MemDir('Synthetic records'); MODE = 'folder';
+      SETTINGS = {business: {name: 'Sample shop'}, locations: []};
+      const inc = {type:'EI', year:YEAR, lang, data:{injuryDate:'2026-01-05', recordable:'yes', category:'injury'},
+        updates:[{status:'left_related', effective:'2026-01-06', date:'2026-01-06', estDays:30, by:'Sample owner'}]};
+      await saveIncident(inc); go('home'); await RENDERING; return inc.caseNo;
+    }, lang);
+    const row = page.locator('tr').filter({has:page.locator('[data-open="'+no+'"]')});
+    assert.match(await row.innerText(), lang === 'en' ? /30 estimated days/ : /30 días estimados/);
+    await row.locator('[data-estimate-case]').click();
+    const choice = page.locator('#departureKind'), save = page.locator('#saveDepartureKind');
+    assert.equal(await choice.inputValue(), '');
+    assert.equal(await save.isDisabled(), true);
+    assert.match(await page.locator('#departureReview').innerText(), /30/);
+    await choice.selectOption(kind); await save.click();
+    await page.waitForFunction(() => !document.querySelector('#departureReview'));
+    const actual = await page.evaluate(async no => {
+      const inc = await findCase(no);
+      go('form', {kind:'300'}); await RENDERING;
+      const row = [...document.querySelectorAll('.formdoc tr')].find(r => r.cells[0].textContent === no);
+      const form300 = Array.from(row.cells, c => c.textContent).slice(6,12);
+      go('form', {kind:'300A'}); await RENDERING;
+      const form300a = [...document.querySelectorAll('.formdoc tr')].slice(0,6).map(r => Number(r.cells[1].textContent));
+      const dir = await typeDir('EI',YEAR,false), book = await readText(dir, logName(YEAR,'EI'));
+      const sheetRows = n => {
+        const xml = book.split('sheet'+n+'.xml<?xml')[1].split('</worksheet>')[0];
+        return [...new DOMParser().parseFromString('<?xml'+xml+'</worksheet>','application/xml').querySelectorAll('row')];
+      };
+      const excelRow = sheetRows(2).find(r => r.querySelector('c')?.textContent === no);
+      const excel300 = [...'GHIJKL'].map(col => excelRow.querySelector('c[r="'+col+excelRow.getAttribute('r')+'"]')?.textContent || '');
+      const excel300a = sheetRows(3).filter(r => /\([G-L]\)$/.test(r.querySelector('c')?.textContent)).map(r => Number(r.lastElementChild.textContent));
+      go('home'); await RENDERING;
+      return {kind:inc.updates[0].estKind, days:inc.updates[0].estDays, updates:inc.updates.length,
+        form300, form300a, excel300, excel300a, stillPending:!!document.querySelector('[data-estimate-case]')};
+    }, no);
+    const log = kind === 'away' ? ['', 'X', '', '', '30', '0'] : ['', '', 'X', '', '0', '30'];
+    const summary = kind === 'away' ? [0,1,0,0,30,0] : [0,0,1,0,0,30];
+    assert.deepEqual(actual,{kind,days:30,updates:1,form300:log,form300a:summary,excel300:log,excel300a:summary,stillPending:false});
+  }
+};
+
 // Next regression
 
 async function runChecks(browser, ok, only) {

@@ -173,6 +173,10 @@ const UI = {
   addUpd: ['Add case update', 'Agregar actualización del caso'], amend: ['Correct or change', 'Corregir o cambiar'], addFiles: ['Add files', 'Agregar archivos'], printRep: ['Print report', 'Imprimir informe'], p301: ['OSHA 301 equivalent', 'Equivalente a OSHA 301'],
   updates: ['Case updates', 'Actualizaciones del caso'], amends: ['Change history', 'Historial de cambios'], files: ['Files', 'Archivos'], noUpd: ['No updates yet.', 'Aún no hay actualizaciones.'],
   uDate: ['Update date', 'Fecha de actualización'], uStatus: ['New work status', 'Nuevo estado laboral'], uEff: ['Effective date (first day of the new status)', 'Fecha efectiva (primer día del nuevo estado)'],
+  estOneDay: ['1 estimated day', '1 día estimado'], estDayCount: ['{n} estimated days', '{n} días estimados'],
+  estUncounted: ['These days are not counted until you choose a category.', 'Estos días no se cuentan hasta que elija una categoría.'],
+  classifyEstimate: ['Classify estimate', 'Clasificar estimación'],
+  estimateChanged: ['The case changed. Review the current estimate before saving.', 'El caso cambió. Revise la estimación actual antes de guardar.'],
   uEstKind: ['What kind of days are you estimating?', '¿Qué tipo de días está estimando?'],
   needsUpdate: ['Needs an update', 'Necesita una actualización'],
   uExp: ['Expected return or change date (estimate, optional)', 'Fecha esperada de regreso o cambio (estimado, opcional)'], uRestr: ['Restriction details', 'Detalles de la restricción'], uEst: ['Estimated remaining days (enter 0 if none)', 'Días restantes estimados (escriba 0 si no hay)'], uEstReq: ['Enter the estimated remaining days. When an employee leaves because of the injury, OSHA asks for an estimate of the total days.', 'Escriba los días restantes estimados. Cuando un empleado se va a causa de la lesión, OSHA pide un estimado del total de días.'],
@@ -889,10 +893,12 @@ function countDays(inc, asOf = today()) {
   const ev = timeline(inc), inj = dayNum(inc.data.injuryDate), now = dayNum(asOf);
   const dth = inc.data.death === 'yes' && inc.data.deathDate && !badDate(inc.data.deathDate) ? dayNum(inc.data.deathDate) : null;   // no days are counted from the date of death on
   let away = 0, restr = 0, est = false, lastKind = '';
+  let departure = null, departureKind = '';
   const lastEstimate = ev.findLast(e => e.status === 'left_related');
   ev.forEach((e, i) => {
     if (e === lastEstimate && +e.estDays > 0) {
       const kind = e.estKind || lastKind; // Older updates stored only the preceding work status.
+      departure = e; departureKind = kind;
       const start = Math.max(inj + 1, dayNum(e.effective));
       const next = ev[i + 1];
       const end = Math.min(start + Number(e.estDays), next ? dayNum(next.effective) : Infinity, dth ?? Infinity);
@@ -918,7 +924,7 @@ function countDays(inc, asOf = today()) {
   const current = inc.data.death === 'yes' ? 'deceased' : (last ? last.status : 'full');
   const lastUpdate = liveUps(inc).reduce((m, u) => u.date > m ? u.date : m, (inc.createdAt || '').slice(0, 10));
   const overdue = (current === 'away' || current === 'restricted') && !!last.expected && last.expected < asOf;
-  return { away, restr, est, capped, current, lastUpdate, overdue, open: (current === 'away' || current === 'restricted') && !capped };
+  return { away, restr, est, capped, current, lastUpdate, overdue, departure, departureKind, open: (current === 'away' || current === 'restricted') && !capped };
 }
 /* Work statuses on a case update that are a recordable outcome by themselves, 29 CFR 1904.7(b)(1). */
 const LOGSTAT = ['away', 'restricted', 'permanent', 'left_related', 'deceased'];
@@ -1132,12 +1138,15 @@ function summaryHtml(inc, lang = LANG) {
     if (rows) h += `<h3>${esc(L(s.t, lang))}</h3><dl class="kv">${rows}</dl>`; }
   return h;
 }
-function countsHtml(inc, lang = LANG) { const c = countDays(inc);
+function estimateDaysText(days, lang = LANG) {
+  return Number(days) === 1 ? L(UI.estOneDay, lang) : L(UI.estDayCount, lang).replace('{n}', String(Number(days)));
+}
+function countsHtml(inc, lang = LANG, c = countDays(inc)) {
   return `<dl class="kv"><dt>${esc(L(UI.status, lang))}</dt><dd>${esc(optLabel(WSTATUS, c.current, lang))}</dd><dt>${esc(L(WSTATUS[0].slice(1), lang))}</dt><dd>${c.away}</dd><dt>${esc(L(WSTATUS[1].slice(1), lang))}</dt><dd>${c.restr}${c.capped ? ' · ' + esc(L(UI.capped, lang)) : ''}${c.est ? ' · ' + esc(L(UI.incEst, lang)) : ''}</dd><dt>${esc(L(UI.osha, lang))}</dt><dd>${esc(lang === 'es' && inc.data.recordable !== 'yes' ? L(UI.notOnLog, lang) : CLASS_LABEL[classify(inc, c)])}</dd>${c.open ? `<dt>${esc(L(UI.through, lang))}</dt><dd data-through>${esc(today())}</dd>` : ''}</dl>`; }
 function historyHtml(inc, lang = LANG, live) {   // live: the incident screen, where an update can be voided
   const ups = inc.type === 'EI' ? timeline(inc, true) : [], canVoid = live && !isVoid(inc), vd = e => e.void ? ' style="text-decoration:line-through;color:#5b6875"' : ''; let h = inc.type === 'EI' ? `<h3>${esc(L(UI.updates, lang))}</h3>` : '';
   if ((inc.linked || []).length) h += `<p><b>${esc(L(UI.linked, lang))}:</b> ${inc.linked.map(c => `<span data-link="${esc(c)}">${esc(c)}</span>`).join(', ')}</p>`;
-  if (inc.type === 'EI') h += ups.length ? `<table><tr><th>${esc(L(UI.uEff, lang))}</th><th>${esc(L(UI.status, lang))}</th><th>${esc(L(UI.uNotes, lang))}</th><th>${esc(L(UI.uBy, lang))}</th></tr>${ups.map(e => `<tr><td${vd(e)}>${esc(e.effective)}</td><td><span${vd(e)}>${esc(optLabel(WSTATUS, e.status, lang))}</span>${e.expected ? `<div class="small mute">${esc(L(UI.uExp, lang))}: ${esc(e.expected)}</div>` : ''}${e.void ? `<div class="small" data-voided><b>${esc(L(UI.voided, lang))}</b> ${esc(e.void.at.slice(0, 10))} · ${esc(e.void.by)}: ${esc(e.void.why)}</div>` : ''}</td><td${vd(e)}>${esc([e.restriction, e.notes].filter(Boolean).join(' · '))}</td><td>${esc(e.by || inc.data.reporterName)}${canVoid && !e.void && e.from !== 'intake' ? ` <button type="button" class="link noprint" data-voidu="${inc.updates.indexOf(e)}">${esc(L(UI.voidU, lang))}</button>` : ''}</td></tr>`).join('')}</table>` : `<p class="mute">${esc(L(UI.noUpd, lang))}</p>`;
+  if (inc.type === 'EI') h += ups.length ? `<table><tr><th>${esc(L(UI.uEff, lang))}</th><th>${esc(L(UI.status, lang))}</th><th>${esc(L(UI.uNotes, lang))}</th><th>${esc(L(UI.uBy, lang))}</th></tr>${ups.map(e => `<tr><td${vd(e)}>${esc(e.effective)}</td><td><span${vd(e)}>${esc(optLabel(WSTATUS, e.status, lang))}</span>${e.status === 'left_related' && Number(e.estDays) > 0 ? `<div class="small">${esc(estimateDaysText(e.estDays, lang))}${e.estKind ? ' · ' + esc(optLabel(WSTATUS, e.estKind, lang)) : ''}</div>` : ''}${e.expected ? `<div class="small mute">${esc(L(UI.uExp, lang))}: ${esc(e.expected)}</div>` : ''}${e.void ? `<div class="small" data-voided><b>${esc(L(UI.voided, lang))}</b> ${esc(e.void.at.slice(0, 10))} · ${esc(e.void.by)}: ${esc(e.void.why)}</div>` : ''}</td><td${vd(e)}>${esc([e.restriction, e.notes].filter(Boolean).join(' · '))}</td><td>${esc(e.by || inc.data.reporterName)}${canVoid && !e.void && e.from !== 'intake' ? ` <button type="button" class="link noprint" data-voidu="${inc.updates.indexOf(e)}">${esc(L(UI.voidU, lang))}</button>` : ''}</td></tr>`).join('')}</table>` : `<p class="mute">${esc(L(UI.noUpd, lang))}</p>`;
   if ((inc.amendments || []).length) h += `<h3>${esc(L(UI.amends, lang))}</h3><table><tr><th>${esc(L(UI.date, lang))}</th><th>${esc(L(UI.amendBy, lang))}</th><th>${esc(L(UI.amendWhy, lang))}</th><th>${esc(L(UI.field, lang))}</th></tr>${inc.amendments.map(a => `<tr><td>${esc(a.at.slice(0, 10))}</td><td>${esc(a.by)}</td><td>${esc(a.reason)}</td><td>${a.changes.map(c => `${esc(L((fieldsOf(inc.type).find(f => f.id === c.field) || {}).l || c.field, lang))}: <s>${esc(c.from)}</s> → ${esc(c.to)}`).join('<br>')}</td></tr>`).join('')}</table>`;
   if ((inc.logReviews || []).length) h += `<h3>${esc(L(UI.lrHist, lang))}</h3><table><tr><th>${esc(L(UI.date, lang))}</th><th>${esc(L(UI.lrBy, lang))}</th><th>${esc(L(UI.osha, lang))}</th><th>${esc(L(UI.lrWhy, lang))}</th></tr>${inc.logReviews.map(r => `<tr><td>${esc(r.at.slice(0, 10))}</td><td>${esc(r.by)}</td><td>${esc(L(r.decision === 'yes' ? UI.lrAdded : UI.lrKept, lang))}</td><td>${esc(r.why)}</td></tr>`).join('')}</table>`;
   if ((inc.voids || []).length) h += `<h3>${esc(L(UI.voidHist, lang))}</h3><table><tr><th>${esc(L(UI.date, lang))}</th><th>${esc(L(UI.voidAct, lang))}</th><th>${esc(L(UI.uBy, lang))}</th><th>${esc(L(UI.voidWhy, lang))}</th></tr>${inc.voids.map(v => `<tr><td>${esc(v.at.slice(0, 10))}</td><td>${esc(L(v.action === 'void' ? UI.voided : UI.restored, lang))}</td><td>${esc(v.by)}</td><td>${esc(v.why)}</td></tr>`).join('')}</table>`;
@@ -1313,7 +1322,8 @@ const SCREENS = {
       ${list.map(i => { const T = TYPES[i.type];
         if (isVoid(i)) { const v = i.voids[i.voids.length - 1]; return `<tr class="mute"><td><button class="link" data-open="${esc(i.caseNo)}">${esc(i.caseNo)}</button></td><td>${esc(L(T.t))}</td><td>${esc(i.data[T.dateField])}</td><td>${esc(T.who(i.data))}</td><td colspan="3"><span class="badge bad" data-voidrow="${esc(i.caseNo)}">${esc(t('voided'))}</span> ${esc(v.at.slice(0, 10))} · ${esc(v.by)}</td></tr>`; }
         if (i.type !== 'EI') return `<tr><td><button class="link" data-open="${esc(i.caseNo)}">${esc(i.caseNo)}</button></td><td>${esc(L(T.t))}</td><td>${esc(i.data[T.dateField])}</td><td>${esc(T.who(i.data))}</td><td></td><td>${esc((i.amendments || []).reduce((m, a) => a.at.slice(0, 10) > m ? a.at.slice(0, 10) : m, (i.createdAt || '').slice(0, 10)))}</td><td></td></tr>`;
-        const c = countDays(i), ago = dayNum(td) - dayNum(c.lastUpdate || td); return `<tr><td><button class="link" data-open="${esc(i.caseNo)}">${esc(i.caseNo)}</button></td><td>${esc(L(T.t))}</td><td>${esc(i.data.injuryDate)}</td><td>${esc(i.data.empName)}${i.data.privacy === 'yes' ? ` <span class="badge">${esc(t('privacyCase'))}</span>` : ''}</td><td>${c.open ? `<span class="badge warn">${esc(optLabel(WSTATUS, c.current))}</span>` : esc(optLabel(WSTATUS, c.current))}${c.overdue ? `<span class="badge bad">${esc(t('needsUpdate'))}</span>` : ''}${c.away || c.restr ? `<div class="small mute">${esc(t('daysA'))} <b data-away>${c.away}</b> · ${esc(t('daysR'))} <b data-restr>${c.restr}</b></div>` : ''}</td><td>${c.open ? `${ago} ${esc(t('daysAgo'))}` : esc(c.lastUpdate)}</td><td>${i.data.recordable === 'yes' ? `<span class="badge ok">${esc(t('onLog'))}</span>` : needsLogReview(i) ? `<span class="badge bad" data-check="${esc(i.caseNo)}">${esc(t('checkLog'))}</span>` : `<span class="mute">${esc(t('notOnLog'))}</span>`}</td></tr>`; }).join('')}</table></div>` : `<p class="mute">${esc(t('none'))}</p>`}</div>`;
+        const c = countDays(i), ago = dayNum(td) - dayNum(c.lastUpdate || td); return `<tr><td><button class="link" data-open="${esc(i.caseNo)}">${esc(i.caseNo)}</button></td><td>${esc(L(T.t))}</td><td>${esc(i.data.injuryDate)}</td><td>${esc(i.data.empName)}${i.data.privacy === 'yes' ? ` <span class="badge">${esc(t('privacyCase'))}</span>` : ''}</td><td>${c.open ? `<span class="badge warn">${esc(optLabel(WSTATUS, c.current))}</span>` : esc(optLabel(WSTATUS, c.current))}${c.departure ? `<div class="small">${esc(estimateDaysText(c.departure.estDays))} · ${c.departureKind ? esc(optLabel(WSTATUS, c.departureKind)) : `<button class="link" data-estimate-case="${esc(i.caseNo)}">${esc(t('classifyEstimate'))}</button>`}</div>` : ''}${c.overdue ? `<span class="badge bad">${esc(t('needsUpdate'))}</span>` : ''}${c.away || c.restr ? `<div class="small mute">${esc(t('daysA'))} <b data-away>${c.away}</b> · ${esc(t('daysR'))} <b data-restr>${c.restr}</b></div>` : ''}</td><td>${c.open ? `${ago} ${esc(t('daysAgo'))}` : esc(c.lastUpdate)}</td><td>${i.data.recordable === 'yes' ? `<span class="badge ok">${esc(t('onLog'))}</span>` : needsLogReview(i) ? `<span class="badge bad" data-check="${esc(i.caseNo)}">${esc(t('checkLog'))}</span>` : `<span class="mute">${esc(t('notOnLog'))}</span>`}</td></tr>`; }).join('')}</table></div>` : `<p class="mute">${esc(t('none'))}</p>`}</div>`;
+    app().querySelectorAll('[data-estimate-case]').forEach(b => b.onclick = () => go('incident', b.dataset.estimateCase));
     $('#yr').onchange = e => { YEAR = +e.target.value; render(); };
     $('#new').onclick = () => go('type'); $('#logs').onclick = () => go('logs'); $('#set').onclick = () => go('setup'); $('#about').onclick = () => go('about');
     app().querySelectorAll('[data-open]').forEach(b => b.onclick = () => go('incident', b.dataset.open));
@@ -1426,15 +1436,36 @@ const SCREENS = {
   /* ---------- one incident ---------- */
   async incident() {
     const inc = await findCase(VIEW.arg); if (!inc) return go('home');
+    const counts = inc.type === 'EI' && !isVoid(inc) ? countDays(inc) : null;
+    const pending = counts?.departure && !counts.departureKind ? counts.departure : null;
     const vd = isVoid(inc), hasTr = 'Translator' in self, ei = inc.type === 'EI', needEI = !vd && inc.type !== 'EI' && inc.data.empInjured === 'yes' && !(inc.linked || []).length;
     app().innerHTML = `<div class="card"><div class="row noprint"><button id="h">← ${esc(t('home'))}</button><span style="flex:1"></span>${vd ? `<button id="p">${esc(t('printRep'))}</button><button id="rs">${esc(t('restore'))}</button>` : `${ei ? `<button class="primary" id="u">${esc(t('addUpd'))}</button>` : ''}<button id="a">${esc(t('amend'))}</button><label class="btn">${esc(t('addFiles'))}<input type="file" id="af" multiple hidden></label><button id="p">${esc(t('printRep'))}</button>${ei ? `<button id="p301">${esc(t('p301'))}</button>` : ''}<button id="vr">${esc(t('voidR'))}</button>`}</div>
       <p class="mute small" style="margin:14px 0 0">${esc(L(TYPES[inc.type].t))}</p><h2>${esc(inc.caseNo)} · ${esc(TYPES[inc.type].who(inc.data))} ${inc.data.privacy === 'yes' ? `<span class="badge">${esc(t('privacyCase'))}</span>` : ''} ${inc.lang === 'es' ? `<span class="badge warn">${esc(t('enteredEs'))}</span>` : ''}</h2>
-      ${voidBannerHtml(inc)}${VIEW.note ? `<div class="note warn noprint" id="vNote">${esc(VIEW.note)}</div>` : ''}${vd ? '' : bannersHtml(inc.data)}${logReviewHtml(inc)}${ei && !vd ? countsHtml(inc) : ''}${needEI ? `<div class="note warn noprint"><p>${esc(t('linkedP'))}</p><button class="primary" id="lk">${esc(t('startLinked'))}</button></div>` : ''}
+      ${voidBannerHtml(inc)}${VIEW.note ? `<div class="note warn noprint" id="vNote">${esc(VIEW.note)}</div>` : ''}${vd ? '' : bannersHtml(inc.data)}${logReviewHtml(inc)}${pending ? `<div class="note warn" id="departureReview"><b>${esc(estimateDaysText(pending.estDays))}</b> · ${esc(pending.effective)}<p>${esc(t('estUncounted'))}</p>
+        <label class="f" for="departureKind">${esc(t('uEstKind'))}</label><select id="departureKind"><option value="">${esc(t('choose'))}</option>${['away','restricted'].map(kind => `<option value="${kind}">${esc(optLabel(WSTATUS, kind))}</option>`).join('')}</select>
+        <button id="saveDepartureKind" disabled>${esc(t('save'))}</button></div>` : ''}${counts ? countsHtml(inc, LANG, counts) : ''}${needEI ? `<div class="note warn noprint"><p>${esc(t('linkedP'))}</p><button class="primary" id="lk">${esc(t('startLinked'))}</button></div>` : ''}
       ${inc.lang === 'es' && !inc.translations && !vd ? `<div class="note noprint">${hasTr ? `<button id="tr">${esc(t('translate'))}</button>` : esc(t('noTr'))}</div>` : ''}
       ${summaryHtml(inc)}${historyHtml(inc, LANG, true)}<p class="mute small printonly" id="printFoot">Incident Intake ${VERSION}. ${esc(t('repFoot'))}</p></div>`;
     $('#h').onclick = () => go('home'); $('#p').onclick = () => window.print();
     app().querySelectorAll('[data-link]').forEach(el => { el.style.cssText = 'color:var(--brand);text-decoration:underline;cursor:pointer'; el.onclick = () => go('incident', el.dataset.link); });
     if (vd) { $('#rs').onclick = () => go('voidReport', inc.caseNo); return; }
+    if (pending) {
+      const choice = $('#departureKind'), save = $('#saveDepartureKind'), index = inc.updates.indexOf(pending);
+      choice.onchange = () => { save.disabled = !choice.value; };
+      save.onclick = guardCaseSave(async () => {
+        const kind = choice.value;
+        if (kind !== 'away' && kind !== 'restricted') return;
+        const latest = await findCase(inc.caseNo);
+        if (!latest) return go('home');
+        const c = countDays(latest), update = latest.updates?.[index];
+        if (isVoid(latest) || c.departureKind || c.departure !== update || JSON.stringify(update) !== JSON.stringify(pending)) {
+          return go('incident', inc.caseNo, { note: t('estimateChanged') });
+        }
+        update.estKind = kind;
+        const logUpdated = await saveIncident(latest);
+        go('incident', inc.caseNo, logUpdated ? {} : { note: t('logNotUpdated') });
+      });
+    }
     $('#vr').onclick = () => go('voidReport', inc.caseNo);
     app().querySelectorAll('[data-voidu]').forEach(b => b.onclick = () => go('voidUpdate', { caseNo: inc.caseNo, i: +b.dataset.voidu }));
     if (ei) { $('#u').onclick = () => go('update', inc.caseNo); $('#p301').onclick = () => go('form', { kind: '301', caseNo: inc.caseNo }); }
