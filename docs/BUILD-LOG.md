@@ -99,6 +99,7 @@ Checking the brief against osha.gov on 2026-11-30 confirmed the rules and added 
 | The workers' comp fields are a reminder and a place to keep the date and claim number | The tool does not know any state's deadline and does not file a claim |
 | The full notice still shows in full where it did before | The review suggested a shorter version on most screens. Its wording waits for the attorney. A one line notice was added at the foot of every screen |
 | No form questions were removed | The review suggested cutting questions OSHA does not ask. Type of injury and cause became optional. The rest stay until the author decides |
+| The suggestion does not check whether this is a new case | If the employee already has a recorded injury or illness of the same type affecting the same body part and had not fully recovered, it is not a new case (29 CFR 1904.6) |
 | The suggestion does not check the special rules for hearing loss, medical removal or tuberculosis | The tool says so next to the suggestion |
 | The tool states OSHA's deadlines. It does not track them or remind anyone | Reminders are planned for a later version |
 | Day counts are as of the last time the tool was opened | A log left unopened goes stale. Each log and form says the date its counts run through |

@@ -125,6 +125,21 @@ checks['2M20'] = async page => {
   }
 };
 
+checks['m10'] = async page => {
+  await demo(page);
+  for (const lang of ['en','es']) {
+    await language(page,lang);
+    await page.evaluate(async () => {
+      const inc = (await loadYear(YEAR,'EI'))[0];
+      DRAFT = {mode:'new',type:'EI',step:wizOf('EI').indexOf('outcome'),data:{...inc.data},files:[],sign:{}};
+      go('wizard'); await RENDERING;
+    });
+    const scope = await page.innerText('#sug');
+    assert.match(scope,lang === 'en' ? /new case.*same type.*same part.*not fully recovered/ : /caso nuevo.*mismo tipo.*misma parte.*recuperado por completo/);
+    assert.ok(scope.includes('29 CFR 1904.6'));
+  }
+};
+
 // Checks
 
 module.exports = async function batch6(browser, ok) {
