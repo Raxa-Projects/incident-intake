@@ -68,7 +68,7 @@ The tool suggests. The owner decides, and the tool never fills in the answer. So
 ```mermaid
 flowchart TD
     A{"Work related?"} -- No --> N["Suggest: not recordable. Still saved in the incident log"]
-    A -- Not sure --> Q["No suggestion. Ask the carrier, broker, or a safety professional"]
+    A -- Not sure --> Q["No suggestion. Check OSHA's rule, 29 CFR 1904.5"]
     A -- Yes --> B{"Any of these? Death, days away, restriction or transfer, medical treatment beyond first aid, loss of consciousness, significant diagnosed injury, amputation, loss of an eye, admission for care, contaminated needlestick or sharp"}
     B -- No --> N
     B -- Yes --> R["Suggest: recordable"]

@@ -97,6 +97,20 @@ checks['2M11'] = async page => {
   }
 };
 
+checks['2M12'] = async page => {
+  for (const lang of ['en','es']) {
+    await language(page,lang);
+    const note = await page.evaluate(() => {
+      const box = document.createElement('div'); box.innerHTML = helpHtml(H.work);
+      return {text:box.textContent, urls:[...box.querySelectorAll('a[target="_blank"]')].map(a => a.href)};
+    });
+    assert.match(note.text,lang === 'en' ? /solely outside work.*mental illness/ : /exclusivamente ajena al trabajo.*enfermedad mental/);
+    assert.doesNotMatch(note.text,/carrier|broker|aseguradora|corredor/i);
+    assert.deepEqual(note.urls,['https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.5','https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.5','https://www.osha.gov/recordkeeping']);
+  }
+  assert.ok(fs.readFileSync(path.join(root,'docs/FLOWCHARTS.md'),'utf8').includes("No suggestion. Check OSHA's rule, 29 CFR 1904.5"));
+};
+
 // Checks
 
 module.exports = async function batch6(browser, ok) {
