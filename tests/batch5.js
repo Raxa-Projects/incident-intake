@@ -70,6 +70,27 @@ checks["2B5"] = async page => {
   }
 };
 
+checks["2B6"] = async page => {
+  await page.click('#demo'); await page.waitForSelector('#new');
+  const no = await page.evaluate(async () => (await loadYear(YEAR, 'EI')).find(i => i.data.recordable === 'no').caseNo);
+  await page.click('[data-open="' + no + '"]'); await page.click('#a');
+  await page.fill('[data-f="area"]', 'Sample loading bay'); await page.click('#bk');
+  await page.waitForSelector('#u'); await page.click('#u');
+  await page.selectOption('#us', 'deceased'); await page.fill('#ub', 'Sample reviewer');
+  await page.click('#s'); await page.waitForSelector('#lrb');
+  await page.check('[data-f="decision"][value="yes"]'); await page.fill('#lrb', 'Sample reviewer');
+  await page.click('#s'); await page.waitForSelector('#a'); await page.click('#h');
+  await page.click('#dCont'); await page.waitForFunction(() => document.querySelector('#freshCorrection') || document.querySelector('#nx'));
+  const message = await page.locator('#app').innerText();
+  require('assert').match(message, /Sample loading bay/);
+  require('assert').match(message, /death|die/i);
+  await page.click('#freshCorrection'); await page.waitForSelector('#nx');
+  const data = await page.evaluate(() => DRAFT.data);
+  require('assert').strictEqual(data.death, 'yes');
+  require('assert').strictEqual(data.recordable, 'yes');
+  require('assert').notStrictEqual(data.area, 'Sample loading bay');
+};
+
 // Next regression
 
 async function runChecks(browser, ok, only) {
