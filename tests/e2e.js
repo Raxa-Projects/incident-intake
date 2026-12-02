@@ -44,6 +44,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   const f300 = await page.innerText('.formdoc');
   ok((await page.innerText('#formNote')).includes('Some states have different or additional requirements'), 'OSHA form screen carries the state rules note');
   ok(f300.includes('Privacy case') && !f300.includes('Jane Roe'), '300 hides the name on a privacy case');
+  ok(f300.includes('OSHA has not reviewed or approved this tool') && !f300.includes('Printed from Incident Intake as an equivalent form under'), '300 footer says the tool is not reviewed by OSHA');
   ok(!f300.includes('Richard Roe'), '300 leaves out the first aid only case');
   await page.screenshot({ path: path.join(OUT, 'form300.png'), fullPage: true });
   await page.click('#b'); await page.click('#f300a'); await page.waitForSelector('.formdoc');
@@ -67,18 +68,35 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   const fill = async o => { for (const [k, v] of Object.entries(o)) { const el = page.locator(`[data-f="${k}"]`).first(); const tag = await el.evaluate(e => e.tagName + ':' + (e.type || ''));
     if (tag.startsWith('SELECT')) await el.selectOption(v); else if (tag.endsWith(':radio')) await page.check(`[data-f="${k}"][value="${v}"]`); else if (tag.endsWith(':checkbox')) await el.check(); else await el.fill(v); } };
   await page.click('#nx'); ok(await page.locator('.err').count() > 0, 'required fields are enforced');
+  ok((await page.innerText('#sevFirst')).includes('1-800-321-OSHA'), 'step 1 of an employee injury report says when to call OSHA');
   await fill({ reporterName: 'Jane Doe', reporterTitle: 'Supervisora del parque', reporterPhone: '555-0101', location: 'Parque principal', area: 'Plataforma del carrusel' }); await page.click('#nx');
   await fill({ empName: 'John Doe', jobTitle: 'Operador de juegos mecánicos', empStreet: '123 Main Street', empCity: 'Anytown', empState: 'XX', empZip: '00000', dob: '1988-01-01', hireDate: '2020-01-06', sex: 'male' }); await page.click('#nx');
   await fill({ injuryDate: inj, timeBegan: '07:00', timeEvent: '09:30', activityBefore: 'Ayudando a los visitantes a bajar del carrusel.', whatHappened: 'Se resbaló al bajar de la plataforma del carrusel y cayó sobre la muñeca.', injuryDesc: 'Fractura', bodyPart: 'wrist', side: 'right', object: 'piso de la plataforma', nature: 'fracture', cause: 'slip' }); await page.click('#nx');
-  await fill({ treatment: 'medical' }); await fill({ physician: 'Dr. C. Example', facility: 'Hospital de Ejemplo', er: 'yes', inpatient: 'yes' }); await fill({ inpatientCare: 'yes' }); await page.click('#nx');
-  await fill({ workRelated: 'yes', death: 'no', daysAway: 'yes' }); await fill({ firstDayAway: iso(-9) < inj ? inj : iso(-9), restricted: 'no', loc: 'no', significant: 'yes', amputation: 'no', eyeLoss: 'no', privacy: 'no' });
+  const faNote = await page.locator('#app').innerHTML();
+  ok(faNote.includes('La lista de primeros auxilios de OSHA es completa') && faNote.includes('Protectores para dedos') && faNote.includes('Tomar líquidos por estrés de calor') && faNote.includes('puntos, grapas'), 'first aid help note carries the full OSHA list and medical treatment examples');
+  await fill({ treatment: 'medical' }); await fill({ physician: 'Dr. C. Example', facility: 'Hospital de Ejemplo', er: 'yes', inpatient: 'no', inpatientCare: 'no' });
+  ok(await page.locator('[data-sev]').count() === 0, 'no OSHA call banner without an admission for care');
+  await fill({ inpatientCare: 'yes' });
+  ok((await page.getAttribute('[data-sev]', 'data-sev')) === 'sev24' && (await page.innerText('[data-sev]')).includes('fax o correo electrónico no cuenta'), 'admission for care of any length shows the 24 hour banner on the treatment step, with the voicemail warning');
+  ok(!(await page.innerText('[data-sev]')).includes('carretera'), 'road exception stays off a case with no vehicle cause');
+  await fill({ inpatient: 'yes' }); await page.click('#nx');
+  await fill({ workRelated: 'yes', death: 'no', daysAway: 'yes' }); await fill({ firstDayAway: iso(-9) < inj ? inj : iso(-9), restricted: 'no', loc: 'no', significant: 'yes', amputation: 'no', eyeLoss: 'no', sharps: 'no', privacy: 'no' });
   const outcome = await page.innerText('#app');
   ok(outcome.includes('24 horas'), '24 hour OSHA banner shows for in-patient hospitalization');
-  ok(await page.isChecked('[data-f="recordable"][value="yes"]'), 'tool suggests recordable and pre-selects yes');
+  ok((await page.getAttribute('#sug', 'data-sug')) === 'yes' && !(await page.isChecked('[data-f="recordable"][value="yes"]')) && !(await page.isChecked('[data-f="recordable"][value="no"]')), 'tool suggests recordable but picks nothing for the owner');
+  ok(outcome.includes('1904.9 a 1904.11'), 'suggestion says which special rules it does not check');
+  await fill({ workRelated: 'no' });
+  ok(await page.locator('[data-sev]').count() === 1 && (await page.innerText('[data-sev]')).includes('presume') && !(await page.locator('#sug').getAttribute('class')).includes('ok'), 'OSHA call banner stays up when work related is No, with no green "not recordable" box');
+  await fill({ workRelated: 'yes', sharps: 'yes' });
+  ok((await page.innerText('#sug')).includes('caso de privacidad'), 'contaminated sharps answer brings up the record as injury and privacy case advice');
+  await fill({ sharps: 'no' });
+  await page.click('#nx'); ok(await page.locator('.err').count() > 0 && await page.locator('[data-f="recordable"]').count() === 2, 'the log question has to be answered by hand');
+  await fill({ recordable: 'yes' });
   await page.screenshot({ path: path.join(OUT, 'outcome-es.png'), fullPage: true });
   await page.click('#nx');
   await fill({ ppeRequired: 'no', rootCause: 'Escalón mojado.', corrective: 'Colocar cinta antideslizante.' }); await page.click('#nx');
   await page.setInputFiles('#fi', { name: 'foto.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64') }); await page.click('#nx');
+  ok((await page.innerText('#app')).includes('revise que cada dato esté correcto y completo') && (await page.locator('[data-sev]').count()) === 1, 'sign step repeats the banner and says to check the log entry, not that saving meets the 7 day rule');
   await page.check('#sCert'); await page.click('#nx'); await page.waitForSelector('#v');
   const caseNo = `${inj.slice(0, 4)}-EI-001`;
   ok((await page.innerText('#app')).includes(caseNo), 'case number assigned: ' + caseNo);
@@ -114,8 +132,10 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
     est: countDays(mk({ daysAway: 'yes', firstDayAway: '2026-03-11' }, [{ status: 'away', effective: '2026-03-11', expected: '2026-03-31' }]), '2026-03-15'),
     perm: countDays(mk({ restricted: 'yes', restrictStart: '2026-03-11' }, [{ status: 'permanent', effective: '2026-03-11' }]), '2026-06-01'),
     cls: [classify(mk({ death: 'yes', daysAway: 'yes' })), classify(mk({ daysAway: 'yes' })), classify(mk({ restricted: 'yes' })), classify(mk({})), classify(mk({ recordable: 'no', daysAway: 'yes' }))],
-    sug: [suggestion({ workRelated: 'yes', treatment: 'firstaid' }), suggestion({ workRelated: 'yes', treatment: 'medical' }), suggestion({ workRelated: 'no', treatment: 'medical' }), suggestion({ workRelated: 'unsure' }), suggestion({ workRelated: 'yes', treatment: 'none', loc: 'yes' })],
-    sev: [severe({ death: 'yes' }), severe({ inpatient: 'yes', inpatientCare: 'no' }), severe({ inpatient: 'yes', inpatientCare: 'yes' }), severe({ amputation: 'yes' }), severe({ workRelated: 'no', death: 'yes' })],
+    sug: [suggestion({ workRelated: 'yes', treatment: 'firstaid' }), suggestion({ workRelated: 'yes', treatment: 'medical' }), suggestion({ workRelated: 'no', treatment: 'medical' }), suggestion({ workRelated: 'unsure' }), suggestion({ workRelated: 'yes', treatment: 'none', loc: 'yes' }), suggestion({ workRelated: 'yes', treatment: 'firstaid', sharps: 'yes' }), suggestion({ workRelated: 'yes', treatment: 'firstaid', amputation: 'yes' }), suggestion({ workRelated: 'yes', treatment: 'none' }, { updates: [{ status: 'away' }] }), suggestion({ workRelated: 'yes', treatment: 'none' }, { updates: [{ status: 'full' }] })],
+    sev: [severe({ death: 'yes' }), severe({ inpatient: 'yes', inpatientCare: 'no' }), severe({ inpatient: 'yes', inpatientCare: 'yes' }), severe({ amputation: 'yes' }), severe({ workRelated: 'no', death: 'yes' }), severe({ inpatient: 'no', inpatientCare: 'yes' })],
+    ban: [bannersHtml({ death: 'yes', cause: 'vehicle' }).includes('carretera'), bannersHtml({ death: 'yes', cause: 'slip' }).includes('carretera'), bannersHtml({ death: 'yes', workRelated: 'unsure' }).includes('presume')],
+    rev: [needsLogReview({ type: 'EI', data: { recordable: 'no' }, updates: [{ status: 'away', at: '2026-03-12T00:00:00Z' }] }), needsLogReview({ type: 'EI', data: { recordable: 'no' }, updates: [{ status: 'full', at: '2026-03-12T00:00:00Z' }] }), needsLogReview({ type: 'EI', data: { recordable: 'yes' }, updates: [{ status: 'away', at: '2026-03-12T00:00:00Z' }] }), needsLogReview({ type: 'EI', data: { recordable: 'no' }, updates: [{ status: 'away', at: '2026-03-12T00:00:00Z' }], logReviews: [{ at: '2026-03-13T00:00:00Z', decision: 'no' }] }), needsLogReview({ type: 'EI', data: { recordable: 'no' }, updates: [{ status: 'away', at: '2026-03-12T00:00:00Z' }, { status: 'deceased', at: '2026-03-20T00:00:00Z' }], logReviews: [{ at: '2026-03-13T00:00:00Z', decision: 'no' }] })],
   }; });
   console.log(JSON.stringify(logic));
   ok(logic.ex.away === 7 && logic.ex.restr === 14, 'brief example: 7 away, 14 restricted');
@@ -126,8 +146,10 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   ok(logic.est.away === 20 && logic.est.est, 'open case uses the expected return date as an estimate');
   ok(logic.perm.restr === 1, 'permanent modification counts at least one restricted day');
   ok(logic.cls.join() === 'G,H,I,J,', 'most serious outcome picked for columns G to J');
-  ok(logic.sug.join() === 'no,yes,no,unsure,yes', 'recordability suggestion');
-  ok(JSON.stringify(logic.sev) === '[["sev8"],[],["sev24"],["sev24"],[]]', 'severe event banner rules');
+  ok(logic.sug.join() === 'no,yes,no,unsure,yes,yes,yes,yes,no', 'recordability suggestion, including contaminated sharps, amputation and case updates');
+  ok(JSON.stringify(logic.sev) === '[["sev8"],[],["sev24"],["sev24"],["sev8"],["sev24"]]', 'severe event banner rules, whatever the work related answer');
+  ok(logic.ban.join() === 'true,false,true', 'road exception only on vehicle cases; presumption note when work related is not Yes');
+  ok(logic.rev.join() === 'true,false,false,false,true', 'log check is needed after an away, restricted or death update on an off log case, until someone decides');
   await page.screenshot({ path: path.join(OUT, 'incident-es.png'), fullPage: true });
   // ---- Part 3: vehicle accident with two other parties and an injured employee, then a linked injury report ----
   await page.click('#h'); await page.waitForSelector('#new'); await page.click('[data-lang="en"]'); await page.waitForFunction(() => document.querySelector('#new') && document.querySelector('#new').innerText.includes('New incident'));
@@ -157,8 +179,8 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   await fill({ jobTitle: 'Shuttle driver' }); await page.click('#nx');
   ok(await page.inputValue('[data-f="injuryDate"]') === inj, 'linked report copies the date');
   await fill({ timeBegan: '07:00', activityBefore: 'Driving the guest shuttle van.', injuryDesc: 'Neck strain', bodyPart: 'neck', nature: 'sprain' }); await page.click('#nx');
-  await fill({ treatment: 'medical', er: 'no', inpatient: 'no' }); await page.click('#nx');
-  await fill({ workRelated: 'yes', death: 'no', daysAway: 'no', restricted: 'no', loc: 'no', significant: 'no', amputation: 'no', eyeLoss: 'no', privacy: 'no' }); await page.click('#nx'); await page.click('#nx'); await page.click('#nx');
+  await fill({ treatment: 'medical', er: 'no', inpatient: 'no', inpatientCare: 'no' }); await page.click('#nx');
+  await fill({ workRelated: 'yes', death: 'no', daysAway: 'no', restricted: 'no', loc: 'no', significant: 'no', amputation: 'no', eyeLoss: 'no', sharps: 'no', privacy: 'no', recordable: 'yes' }); await page.click('#nx'); await page.click('#nx'); await page.click('#nx');
   await page.check('#sCert'); await page.click('#nx'); await page.waitForSelector('#v');
   const dump2 = await page.evaluate(async () => { const out = {}; async function walk(dir, p) { for await (const [n, h] of dir.entries()) { if (h.kind === 'directory') await walk(h, p + n + '/'); else { const f = await h.getFile(); out[p + n] = n.endsWith('.xlsx') ? Array.from(new Uint8Array(await f.arrayBuffer())) : n.endsWith('.json') ? await f.text() : f.size; } } } await walk(ROOT, ''); return out; });
   const n2 = Object.keys(dump2).sort(); console.log(n2.filter(n => n.includes('Vehicle')).join('\n'));
@@ -268,6 +290,43 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   await page.click('#v'); await page.waitForSelector('#a');
   ok(await page.locator('#u').count() === 0 && await page.locator('#p301').count() === 0, 'non-employee report has no OSHA buttons');
   await page.screenshot({ path: path.join(OUT, 'non-employee-incident.png'), fullPage: true });
+  await page.click('#homeLink'); await page.waitForSelector('#new');
+
+  // ---- Part 6: a first aid case kept off the log, then case updates that change the outcome ----
+  await page.click('#new'); await page.click('[data-type="EI"]'); await page.waitForSelector('[data-f="reporterName"]');
+  await fill({ reporterName: 'Jane Doe', location: 'Front gate', area: 'Turnstile 1' }); await page.click('#nx');
+  await fill({ empName: 'Jane Smith', jobTitle: 'Greeter' }); await page.click('#nx');
+  await fill({ injuryDate: inj, activityBefore: 'Handing out park maps.', whatHappened: 'Twisted the left ankle stepping off the curb.', injuryDesc: 'Sprain', bodyPart: 'ankle', nature: 'sprain', cause: 'slip' }); await page.click('#nx');
+  await fill({ treatment: 'firstaid', er: 'no', inpatient: 'no', inpatientCare: 'no' }); await page.click('#nx');
+  await fill({ workRelated: 'yes', death: 'no', daysAway: 'no', restricted: 'no', loc: 'no', significant: 'no', amputation: 'no', eyeLoss: 'no', sharps: 'no', category: 'injury', privacy: 'no' });
+  ok((await page.getAttribute('#sug', 'data-sug')) === 'no' && (await page.locator('#sug').getAttribute('class')).includes('ok'), 'first aid only case is suggested as not recordable');
+  await fill({ recordable: 'no' }); await page.click('#nx'); await page.click('#nx'); await page.click('#nx');
+  await page.check('#sCert'); await page.click('#nx'); await page.waitForSelector('#v');
+  const ei3 = (await page.innerText('#app h2')).match(/\d{4}-EI-\d{3}/)[0];
+  await page.click('#v'); await page.waitForSelector('#u');
+  ok(await page.locator('#lrNote').count() === 0, 'no log check asked for while the case has no qualifying update');
+  await page.click('#u'); await page.selectOption('#us', 'away'); await page.fill('#ue', iso(-2) < inj ? inj : iso(-2)); await page.fill('#ub', 'Jane Doe'); await page.click('#s'); await page.waitForSelector('#lrb');
+  ok((await page.innerText('#app')).includes('Check the OSHA log') && (await page.getAttribute('#sug', 'data-sug')) === 'yes', 'a days away update on an off log case opens the log check, and the tool now suggests recordable');
+  await page.click('#c'); await page.waitForSelector('#lrNote');
+  ok(true, 'deciding later leaves a warning on the incident page');
+  await page.click('#h'); await page.waitForSelector('#new');
+  ok(await page.locator(`[data-check="${ei3}"]`).count() === 1, 'home list flags the case with "Check log"');
+  await page.click(`[data-open="${ei3}"]`); await page.waitForSelector('#lr'); await page.click('#lr'); await page.waitForSelector('#lrb');
+  await page.check('[data-f="decision"][value="no"]'); await page.waitForSelector('#lrw'); await page.fill('#lrb', 'Jane Doe'); await page.click('#s');
+  ok(await page.locator('#lrb').count() === 1, 'keeping a case off the log needs a reason');
+  await page.fill('#lrw', 'Made up reason for the test.'); await page.click('#s'); await page.waitForSelector('#u');
+  ok(await page.locator('#lrNote').count() === 0 && (await page.innerText('#app')).includes('Kept off the OSHA log') && (await page.innerText('#app')).includes('Made up reason for the test.'), 'the decision, name and reason are kept in the history');
+  await page.click('#u'); await page.selectOption('#us', 'restricted'); await page.fill('#ue', iso(-1) < inj ? inj : iso(-1)); await page.fill('#ub', 'Jane Doe'); await page.click('#s'); await page.waitForSelector('#lrb');
+  ok(await page.inputValue('#lrw') === 'Made up reason for the test.', 'a later qualifying update asks again, with the earlier reason filled in');
+  await page.check('[data-f="decision"][value="yes"]'); await page.waitForSelector('#lrw'); await page.fill('#lrw', 'Doctor took the employee off work.'); await page.click('#s'); await page.waitForSelector('#u');
+  const d6 = await page.evaluate(async no => { const i = await findCase(no); return { rec: i.data.recordable, am: i.amendments, lr: i.logReviews, cls: classify(i) }; }, ei3);
+  ok(d6.rec === 'yes' && d6.am.length === 1 && d6.am[0].changes[0].field === 'recordable' && d6.am[0].changes[0].from === 'No' && d6.am[0].changes[0].to === 'Yes' && d6.lr.length === 2 && d6.cls === 'H', 'choosing Yes puts the case on the log with an amendment record, classed as days away');
+  await page.click('#p301'); await page.waitForSelector('.formdoc');
+  const miss = await page.innerText('#miss301');
+  ok(miss.includes('3) Date of birth') && miss.includes('12) Time employee began work') && !miss.includes('1) Full name'), '301 screen lists the items left blank');
+  ok((await page.innerText('.formdoc')).includes('OSHA has not reviewed or approved this tool'), '301 footer says the tool is not reviewed by OSHA');
+  await page.click('#homeLink'); await page.waitForSelector('#new'); await page.click('#logs'); await page.click('#f300'); await page.waitForSelector('.formdoc');
+  ok((await page.innerText('.formdoc')).includes('Jane Smith'), 'the case now shows on the 300');
   await page.click('#homeLink'); await page.waitForSelector('#new');
 
   ok(errors.length === 0, 'no browser errors' + (errors.length ? ': ' + errors.join(' | ') : ''));

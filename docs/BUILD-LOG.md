@@ -37,6 +37,11 @@ No employer or client data, forms, or proprietary material was given to the assi
 | 2026-12-01 | Build v0.4.1 | Assistant | Replaced every sample incident, test, picture and sample log with the new made up data. Rewrote the disclaimer in English and Spanish on the welcome, setup and About screens and in the README. Added a note on the OSHA form screens that the forms follow federal rules and states can differ. Made the examples inside help notes general (knife, ladder, bank run). No questions were added or removed. | Author's decisions above; links to https://www.osha.gov/recordkeeping and https://www.osha.gov/stateplans checked the same day |
 | 2026-12-01 | Test | Assistant | Automated run extended to the disclaimer: wording, both links, the bold state note, Spanish, the setup screen and the OSHA form screens. 82 checks passed. | Made up data only |
 | 2026-12-01 | Fix | Assistant | The disclaimer line at the bottom of each saved report now reads as one short line in the report's language. The README banner picture and the tools folder were brought in line with the new sample data. 83 checks passed. | Found by an outside review of v0.4.1 |
+| 2026-12-01 | Review | Assistant runs, author reads | Outside review of v0.4.1: five fresh reviewers with no knowledge of the project, each acting as a business of about 10 employees. They found gaps and ranked them. Nothing was changed without the author's say so. | The repository as it stood. Made up data only |
+| 2026-12-01 | Decision | Author | Approved the first batch of fixes from the review, the ones about OSHA safety. The other batches wait for a separate go ahead. | Author's approval |
+| 2026-12-01 | Source check | Assistant | Read 29 CFR 1904.4, 1904.5, 1904.7(b)(5), 1904.8, 1904.29(b)(3) and (b)(4), 1904.33(b)(1) and 1904.39(a) and (b)(1) to (b)(11) on osha.gov and compared them to the wording in the tool. | osha.gov pages listed in SOURCES.md |
+| 2026-12-01 | Build v0.4.2 | Assistant | Six fixes. After a case update that shows days away from work, a job transfer or restriction, or a death on a case that is off the log, the tool now asks whether to add it and keeps the answer, the name and the reason. The OSHA call banner no longer disappears when work related is answered No. The log question is never filled in by the tool, and a contaminated sharps question was added. The first aid help note carries OSHA's complete list. The banner says when the clock starts, how to report, and that a voicemail does not count; the road exception shows only on vehicle cases; the admission question covers any length of stay. The 7 day note and the form footers no longer suggest that saving or printing is enough, and the 301 screen lists blank items. | The review findings and the osha.gov pages |
+| 2026-12-01 | Test | Assistant | Automated run extended to every fix above, including a first aid case that becomes recordable through case updates. 107 checks passed. | Made up data only |
 
 ## What the source check changed
 
@@ -51,8 +56,15 @@ Checking the brief against osha.gov on 2026-11-30 confirmed the rules and added 
 | A motor vehicle accident on a public street or highway outside a construction work zone does not have to be reported to OSHA, but is still recorded | 29 CFR 1904.39(b)(3) | Added to the banner (2026-12-01) |
 | A permanent job modification stops the restricted day count, with at least one day counted | 29 CFR 1904.7(b)(4)(xi) | Added as a work status |
 | Form 301 items 14 to 17 ask for no personal identifiers | OSHA forms package | Added a help note on those fields |
+| The first aid list is complete: anything not on it is medical treatment. Recommended treatment counts even if not followed | 29 CFR 1904.7(b)(5)(ii), (iii), (v) | The first aid help note now carries the whole list and the common medical treatment examples (2026-12-01) |
+| Work relatedness is presumed for events in the work environment. A heart attack at work is still reported | 29 CFR 1904.5(a); 1904.39(b)(5) | The OSHA call banner stays up when work related is answered No or Not sure (2026-12-01) |
+| The reporting clock can start when the employer or its agent learns of the event. A message, fax or email to a closed Area Office does not count | 29 CFR 1904.39(b)(1), (b)(7), (b)(8) | Added to the banner wording (2026-12-01) |
+| Formal admission for care or treatment is reportable whatever the length of stay | 29 CFR 1904.39(b)(9) | The admission question is asked on every case, apart from Form 301's overnight question (2026-12-01) |
+| An event on a commercial or public transportation system is not reported, but is still recorded | 29 CFR 1904.39(b)(4) | Added to the exception line, which now shows only on vehicle cases (2026-12-01) |
+| Every work-related needlestick or cut from a contaminated sharp is recorded, as an injury, with the name kept off the log | 29 CFR 1904.8(a) | Added a question and advice next to the suggestion (2026-12-01) |
+| The log has to be updated when a case's outcome changes | 29 CFR 1904.33(b)(1) | Added the log check after case updates (2026-12-01) |
 
-## Known limits of v0.4.1
+## Known limits of v0.4.2
 
 | Limit | Note |
 |---|---|
@@ -61,4 +73,7 @@ Checking the brief against osha.gov on 2026-11-30 confirmed the rules and added 
 | Excel log was opened with LibreOffice and a Python reader, not Microsoft Excel itself | Needs a check in Excel |
 | On-device translation button is untested | The test browser has no built in translator |
 | Spanish wording is unreviewed | Needs a fluent reviewer |
+| Only the first batch of fixes from the outside review is in | The other findings wait for the author's go ahead. Until then the tool is not ready for real records |
+| The suggestion does not check the special rules for hearing loss, medical removal or tuberculosis | The tool says so next to the suggestion |
+| The tool states OSHA's deadlines. It does not track them or remind anyone | Reminders are planned for a later version |
 | No legal review yet | Planned before public release |

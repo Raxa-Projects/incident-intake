@@ -16,7 +16,7 @@ No employer or client data, forms, screenshots, field lists, procedures, or prop
 
 ## Public sources consulted
 
-Each page below was fetched from osha.gov on 2026-11-30 and the rules in the tool were checked against it. 29 CFR 1904.39 was fetched again on 2026-12-01 for paragraph (b)(3). 29 CFR 1904.31 was fetched on 2026-12-01.
+Each page below was fetched from osha.gov on 2026-11-30 and the rules in the tool were checked against it. 29 CFR 1904.39 was fetched again on 2026-12-01 for paragraph (b)(3). 29 CFR 1904.31 was fetched on 2026-12-01. 29 CFR 1904.4, 1904.5, 1904.7, 1904.8, 1904.29, 1904.33 and 1904.39 were read again on 2026-12-01 for the changes in v0.4.2.
 
 | Source | Link | Used for |
 |---|---|---|
@@ -25,13 +25,15 @@ Each page below was fetched from osha.gov on 2026-11-30 and the rules in the too
 | OSHA recordkeeping page | https://www.osha.gov/recordkeeping | Linked from the disclaimer so a business can check the current federal rules itself (link checked 2026-12-01) |
 | OSHA State Plans page | https://www.osha.gov/stateplans | Linked from the disclaimer and the OSHA form screens: some states run their own program with different or additional requirements (link checked 2026-12-01) |
 | 29 CFR 1904.1 | https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.1 | Partial exemption note |
-| 29 CFR 1904.5 | https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.5 | Work relatedness |
-| 29 CFR 1904.7 | https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.7 | Recording criteria, day counting, first aid list |
+| 29 CFR 1904.4 | https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.4 | What makes a case recordable: work related, a new case, and one of the criteria in 1904.7 to 1904.12 |
+| 29 CFR 1904.5 | https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.5 | Work relatedness, the presumption for events in the work environment, the listed exceptions |
+| 29 CFR 1904.7 | https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.7 | Recording criteria, day counting, the complete first aid list and what counts as medical treatment |
+| 29 CFR 1904.8 | https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.8 | Needlesticks and cuts from contaminated sharps |
 | 29 CFR 1904.29 | https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.29 | Equivalent forms, 7 day rule, privacy cases |
 | 29 CFR 1904.31 | https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.31 | Covered employees: who goes on your own log |
 | 29 CFR 1904.32 | https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.32 | Annual summary |
-| 29 CFR 1904.33 | https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.33 | Retention and updating |
-| 29 CFR 1904.39 | https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.39 | Severe event reporting |
+| 29 CFR 1904.33 | https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.33 | Retention, and updating the log when a case changes |
+| 29 CFR 1904.39 | https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.39 | Severe event reporting: deadlines, how to report, when the clock starts, heart attacks, road and public transportation exceptions, definitions |
 | Chrome Translator API docs | https://developer.chrome.com/docs/ai/translator-api | Optional on-device translation |
 | Edge Translator API docs | https://learn.microsoft.com/en-us/microsoft-edge/web-ai/translator-api | Optional on-device translation |
 
@@ -49,19 +51,24 @@ The tables below are generated from the tool's own code, so they can't drift fro
 
 | Rule | Source |
 |---|---|
-| A case is suggested as recordable when it is work related and results in death, days away from work, restricted work or job transfer, medical treatment beyond first aid, loss of consciousness, or a significant diagnosed injury or illness. | [29 CFR 1904.7(a); 1904.5(a)](https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.7) |
+| A case is suggested as recordable when it is work related and results in death, days away from work, restricted work or job transfer, medical treatment beyond first aid, loss of consciousness, or a significant diagnosed injury or illness. Case updates that show one of those outcomes count too. The owner picks the answer; the tool never fills it in. | [29 CFR 1904.4(a); 1904.5(a); 1904.7(a)](https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.7) |
+| An amputation, the loss of an eye, or an in-patient admission for care or treatment is suggested as recordable, because none of them is on OSHA's complete first aid list. | [29 CFR 1904.7(b)(5)(ii) and (iii)](https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.7) |
+| A work-related needlestick or cut from a sharp object contaminated with another person's blood or other potentially infectious material is suggested as recordable, as an Injury and a privacy case. | [29 CFR 1904.8(a); 1904.29(b)(7)](https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.8) |
+| The suggestion does not check the special criteria for medical removal, hearing loss, or tuberculosis. The tool says so next to the suggestion. | [29 CFR 1904.4(a); 1904.9 to 1904.11](https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.4) |
+| When a case update shows days away from work, a job transfer or restriction, or a death on a case that is not on the log, the tool asks whether to add it and keeps the answer, the name, and the reason. | [29 CFR 1904.33(b)(1); 1904.7(b)(1)](https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.33) |
 | Day counts use calendar days and start the day after the injury. Weekends and holidays count. | [29 CFR 1904.7(b)(3)(i) and (iv)](https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.7) |
 | Days away plus days of job transfer or restriction stop at 180 total. | [29 CFR 1904.7(b)(3)(vii)](https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.7) |
 | Counting stops when the employee leaves for a reason unrelated to the injury. If they leave because of the injury, an estimate is entered. | [29 CFR 1904.7(b)(3)(viii)](https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.7) |
 | A case is recorded only in the year of injury. Open cases at year end use an estimate that is corrected later. | [29 CFR 1904.7(b)(3)(ix)](https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.7) |
 | Restricted days are counted the same way as days away. A permanent job modification stops the count, with at least one day counted. | [29 CFR 1904.7(b)(4)(xi)](https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.7) |
-| First aid list used in the help note. | [29 CFR 1904.7(b)(5)(ii)](https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.7) |
+| The first aid help note carries OSHA's complete first aid list and the common examples of medical treatment. | [29 CFR 1904.7(b)(5)(i) to (v)](https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.7) |
 | One box is marked per case in columns G to J, for the most serious outcome. | [OSHA Form 300 instructions](https://www.osha.gov/recordkeeping/forms) |
 | Equivalent forms are allowed if they have the same information, are as readable, and use the same instructions. Records may be kept on a computer. | [29 CFR 1904.29(a), (b)(4), (b)(5)](https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.29) |
-| Recordable cases are entered within 7 calendar days. | [29 CFR 1904.29(b)(3)](https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.29) |
+| Recordable cases are entered on the 300 and the 301 within 7 calendar days of learning that a recordable case occurred. The tool states the deadline. It does not track it. | [29 CFR 1904.29(b)(3)](https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.29) |
 | Privacy concern cases show "Privacy case" instead of the name on the 300, and a separate confidential list is kept. | [29 CFR 1904.29(b)(6) to (b)(9)](https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.29) |
-| The banner notes that a motor vehicle accident on a public street or highway outside a construction work zone does not have to be reported. | [29 CFR 1904.39(b)(3)](https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.39) |
-| Severe event banner: death within 8 hours; in-patient hospitalization, amputation, or loss of an eye within 24 hours. Phone 1-800-321-OSHA (6742). | [29 CFR 1904.39(a), (b)(6), (b)(9) to (b)(11)](https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.39) |
+| On cases with a vehicle cause, the banner notes that a motor vehicle accident on a public street or highway outside a construction work zone, or an event on a commercial or public transportation system, does not have to be reported but is still recorded. | [29 CFR 1904.39(b)(3) and (b)(4)](https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.39) |
+| Severe event banner: a death within 8 hours; a formal in-patient admission for care or treatment, an amputation, or the loss of an eye within 24 hours, counted from the event or from when the employer or its agent learns of it. Phone 1-800-321-OSHA (6742), the Area Office, or osha.gov. A message, fax, or email does not count. | [29 CFR 1904.39(a), (b)(1), (b)(6) to (b)(11)](https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.39) |
+| The severe event banner stays up when the answer to work related is No or Not sure, with a note that work relatedness is presumed for events in the work environment and that a heart attack at work is still reported. | [29 CFR 1904.5(a); 1904.39(b)(5)](https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.39) |
 | Year end summary: totals of the 300, establishment and employment information, executive certification, posting February 1 to April 30. An equivalent summary carries the employee access and penalty statements. | [29 CFR 1904.32](https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.32) |
 | Records are kept 5 years after the year they cover and updated when a case changes. Amendments keep a history. | [29 CFR 1904.33](https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.33) |
 | Partial exemption note for employers with 10 or fewer employees. | [29 CFR 1904.1(a)(1)](https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.1) |
@@ -120,20 +127,20 @@ The tables below are generated from the tool's own code, so they can't drift fro
 
 | Field | Source type | Citation or note |
 |---|---|---|
-| Treatment received | Requested by the author from general risk management knowledge | First aid list from 29 CFR 1904.7(b)(5)(ii) |
+| Treatment received | Requested by the author from general risk management knowledge | First aid list and medical treatment examples from 29 CFR 1904.7(b)(5)(i) to (v) |
 | Name of physician or other health care professional | OSHA (public) | Form 301 item 6 |
 | If treated away from the worksite, facility name | OSHA (public) | Form 301 item 7 |
 | Facility street | OSHA (public) | Form 301 item 7 |
 | Facility city, state, ZIP | OSHA (public) | Form 301 item 7 |
 | Was the employee treated in an emergency room? | OSHA (public) | Form 301 item 8 |
 | Was the employee hospitalized overnight as an in-patient? | OSHA (public) | Form 301 item 9 |
-| Was the admission for care or treatment, not only observation or tests? | OSHA (public) | 29 CFR 1904.39(b)(9) and (b)(10) |
+| Was the employee formally admitted to a hospital or clinic for care or treatment, for any length of time? | OSHA (public) | 29 CFR 1904.39(a)(2), (b)(9) and (b)(10) |
 
 #### Outcome and OSHA questions
 
 | Field | Source type | Citation or note |
 |---|---|---|
-| Is it work related? | OSHA (public) | 29 CFR 1904.5(a) |
+| Is it work related? | OSHA (public) | 29 CFR 1904.5(a) and (b)(2) |
 | Did the employee die? | OSHA (public) | Form 300 column G; 29 CFR 1904.7(a) |
 | Date of death | OSHA (public) | Form 301 item 18 |
 | Any days away from work? | OSHA (public) | Form 300 columns H and K; 29 CFR 1904.7(b)(3) |
@@ -145,9 +152,10 @@ The tables below are generated from the tool's own code, so they can't drift fro
 | Significant injury or illness diagnosed by a doctor? | OSHA (public) | 29 CFR 1904.7(b)(7) |
 | Amputation? | OSHA (public) | 29 CFR 1904.39(a)(2) and (b)(11) |
 | Loss of an eye? | OSHA (public) | 29 CFR 1904.39(a)(2) |
+| Needlestick or cut from a sharp object contaminated with another person's blood or other potentially infectious material? | OSHA (public) | 29 CFR 1904.8(a) |
 | Injury or illness category | OSHA (public) | Form 300 column M (1) to (6) |
 | Is this a privacy concern case? | OSHA (public) | 29 CFR 1904.29(b)(6) to (b)(8) |
-| Record this case on the OSHA log? | OSHA (public) | 29 CFR 1904.7(a); the owner makes the decision |
+| Record this case on the OSHA log? | OSHA (public) | 29 CFR 1904.4(a), 1904.7(a), 1904.8(a); the owner makes the decision |
 
 #### Investigation and corrective action
 
@@ -433,18 +441,19 @@ The tables below are generated from the tool's own code, so they can't drift fro
 | Employee injury or illness | What was the employee doing just before the incident? | Describe what happened without names, phone numbers, or Social Security numbers in this box. | Form 301 item 14 |
 | Employee injury or illness | What happened? How did the injury occur? | Describe what happened without names, phone numbers, or Social Security numbers in this box. | Form 301 item 15 |
 | Employee injury or illness | What object or substance directly harmed the employee? | The thing that directly did the harm. Examples: knife, wet floor, ladder, cleaning solvent. Leave blank if it does not apply. | Form 301 item 17; Form 300 column F |
-| Employee injury or illness | Treatment received | First aid means things like bandages, cleaning a wound, non-prescription medicine at normal strength, hot or cold packs, a tetanus shot, eye flushing, or an elastic wrap. First aid alone does not make a case recordable. | First aid list from 29 CFR 1904.7(b)(5)(ii) |
-| Employee injury or illness | Was the employee hospitalized overnight as an in-patient? | Formally admitted to a hospital or clinic. An emergency room visit with same day release is not in-patient. | Form 301 item 9 |
-| Employee injury or illness | Was the admission for care or treatment, not only observation or tests? | OSHA's 24 hour reporting rule applies to admission for care or treatment. Admission only for observation or tests does not count. | 29 CFR 1904.39(b)(9) and (b)(10) |
-| Employee injury or illness | Is it work related? | Generally yes if something at work caused or contributed to it, or made an old condition significantly worse. There are exceptions, such as the common cold or flu, or an injury from a purely personal task outside work hours. | 29 CFR 1904.5(a) |
+| Employee injury or illness | Treatment received | OSHA's first aid list is complete. Anything not on it is medical treatment.<br>First aid is only:<br>• Non-prescription medicine at non-prescription strength<br>• Tetanus shots (other shots, such as hepatitis B or rabies, are medical treatment)<br>• Cleaning, flushing, or soaking a wound on the surface of the skin<br>• Bandages, gauze pads, butterfly bandages, or Steri-Strips<br>• Hot or cold therapy<br>• Elastic bandages, wraps, or non-rigid back belts<br>• A temporary splint, sling, neck collar, or back board used only to move the injured person<br>• Drilling a fingernail or toenail to relieve pressure, or draining a blister<br>• Eye patches<br>• Removing something from the eye with only irrigation or a cotton swab<br>• Removing a splinter or other material from anywhere else with irrigation, tweezers, or a cotton swab<br>• Finger guards<br>• Massage<br>• Drinking fluids for heat stress<br>Medical treatment includes stitches, staples, prescription medicine (or a non-prescription one at prescription strength), rigid splints or other devices that hold a body part still, physical therapy, and chiropractic care. It counts even if the employee does not follow the recommended treatment. It does not matter who gives the care. A visit only for observation, counseling, or tests such as X-rays is not medical treatment. | First aid list and medical treatment examples from 29 CFR 1904.7(b)(5)(i) to (v) |
+| Employee injury or illness | Was the employee hospitalized overnight as an in-patient? | OSHA's Form 301 asks this. It means formally admitted and kept overnight. An emergency room visit with same day release is not in-patient. | Form 301 item 9 |
+| Employee injury or illness | Was the employee formally admitted to a hospital or clinic for care or treatment, for any length of time? | OSHA's 24 hour reporting rule covers a formal admission to the in-patient service of a hospital or clinic for care or treatment, even for less than a night. Admission only for observation or diagnostic testing does not count. An emergency room visit with no admission does not count. | 29 CFR 1904.39(a)(2), (b)(9) and (b)(10) |
+| Employee injury or illness | Is it work related? | OSHA presumes it is work related when an event or exposure in the work environment caused or contributed to it, or made an old condition significantly worse. The exceptions are narrow. Examples: the common cold or flu, symptoms that show up at work but come only from something outside work, eating or drinking for personal use, personal grooming or self medication, a personal task outside assigned work hours, or a car accident in the company parking lot while commuting. When unsure, pick "Not sure" and ask your insurance carrier, broker, or a safety professional. | 29 CFR 1904.5(a) and (b)(2) |
 | Employee injury or illness | Any days away from work? | Calendar days the employee could not work because of the injury, weekends and holidays included. The day of the injury does not count. You don't enter the number; the tool counts it from your case updates. | Form 300 columns H and K; 29 CFR 1904.7(b)(3) |
 | Employee injury or illness | Any job transfer or restriction? | The employee is working, but can't do one or more routine job duties or a full workday, or was moved to another job because of the injury. | Form 300 columns I and L; 29 CFR 1904.7(b)(4) |
 | Employee injury or illness | Loss of consciousness? | Any loss of consciousness counts, no matter how short. | 29 CFR 1904.7(b)(6) |
 | Employee injury or illness | Significant injury or illness diagnosed by a doctor? | Cancer, a chronic irreversible disease, a fractured or cracked bone, or a punctured eardrum, diagnosed by a doctor or other licensed health care professional. | 29 CFR 1904.7(b)(7) |
-| Employee injury or illness | Amputation? | Loss of a limb or other external body part, including a fingertip, with or without bone loss. | 29 CFR 1904.39(a)(2) and (b)(11) |
+| Employee injury or illness | Amputation? | Loss of all or part of a limb or other external body part, including a fingertip, with or without bone loss, and a part that was cut off and reattached. Not an amputation: skin torn away, a scalping, a severed ear, or a broken or chipped tooth. | 29 CFR 1904.39(a)(2) and (b)(11) |
+| Employee injury or illness | Needlestick or cut from a sharp object contaminated with another person's blood or other potentially infectious material? | A needle, lancet, scalpel, broken glass, or other sharp object that had another person's blood or other potentially infectious material on it. A clean needle or a cut from a clean tool is not this. | 29 CFR 1904.8(a) |
 | Employee injury or illness | Injury or illness category | Most cases are "Injury". Pick an illness category for things like a rash from chemicals, breathing problems from fumes, or work related hearing loss. | Form 300 column M (1) to (6) |
 | Employee injury or illness | Is this a privacy concern case? | Only these: injury to an intimate body part or the reproductive system, sexual assault, mental illness, HIV, hepatitis, tuberculosis, a needlestick or cut from a sharp object contaminated with another person's blood, or another illness where the employee asks to keep their name off the log. The name stays off the OSHA 300. | 29 CFR 1904.29(b)(6) to (b)(8) |
-| Employee injury or illness | Record this case on the OSHA log? | The tool's suggestion comes from your answers. You make the final call. When unsure, check with your insurance carrier, broker, or a safety professional. | 29 CFR 1904.7(a); the owner makes the decision |
+| Employee injury or illness | Record this case on the OSHA log? | The tool's suggestion comes from your answers and any case updates. Nothing is picked for you. You make the final call. When unsure, check with your insurance carrier, broker, or a safety professional. | 29 CFR 1904.4(a), 1904.7(a), 1904.8(a); the owner makes the decision |
 | Vehicle accident | What happened? | Write what happened, in order. Facts only. Don't guess, and don't say who was at fault. | Description of the incident |
 | Vehicle accident | On company business at the time? | Was the driver doing something for the business at the time, such as a bank run or a supply pickup? Commuting usually does not count. | General industry practice, proposed during the AI assisted build |
 | Vehicle accident | VIN | The 17 character vehicle ID, on the registration, insurance card, or driver's door jamb. | Vehicles |

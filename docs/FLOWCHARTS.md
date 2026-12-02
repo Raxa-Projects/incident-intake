@@ -26,7 +26,7 @@ flowchart TD
 
 ## Incident types
 
-Version 0.4.1 builds all four branches.
+Version 0.4.2 builds all four branches.
 
 ```mermaid
 flowchart LR
@@ -63,17 +63,48 @@ flowchart TD
 
 ## How the tool suggests recordability
 
-The tool suggests. The owner decides. Sources: 29 CFR 1904.5(a), 1904.7(a), 1904.29(b)(3), 1904.39.
+The tool suggests. The owner decides, and the tool never fills in the answer. Sources: 29 CFR 1904.4(a), 1904.5(a), 1904.7(a), 1904.8(a), 1904.29(b)(3), 1904.33(b)(1), 1904.39.
 
 ```mermaid
 flowchart TD
     A{"Work related?"} -- No --> N["Suggest: not recordable. Still saved in the incident log"]
-    A -- Yes --> B{"Any of these? Death, days away, restriction or transfer, medical treatment beyond first aid, loss of consciousness, significant diagnosed injury"}
+    A -- Not sure --> Q["No suggestion. Ask the carrier, broker, or a safety professional"]
+    A -- Yes --> B{"Any of these? Death, days away, restriction or transfer, medical treatment beyond first aid, loss of consciousness, significant diagnosed injury, amputation, loss of an eye, admission for care, contaminated needlestick or sharp"}
     B -- No --> N
-    B -- Yes --> R["Suggest: recordable. Goes on the 300 once the owner confirms"]
-    R --> S{"Death, in-patient hospitalization for care or treatment, amputation, or loss of an eye?"}
-    S -- Yes --> U["Red banner: report to OSHA. 8 hours for a death, 24 hours for the others. Notes the public road exception"]
-    S -- No --> V["Reminder: enter on the log within 7 calendar days"]
+    B -- Yes --> R["Suggest: recordable"]
+    R --> O{"Owner picks Yes or No"}
+    N --> O
+    Q --> O
+    O -- Yes --> V["On the 300. Note: 7 calendar days from learning of the case, and check the entry"]
+    O -- No --> W["Kept in the incident log only"]
+```
+
+## The OSHA call banner
+
+The banner does not depend on the work related answer. Sources: 29 CFR 1904.5(a), 1904.39.
+
+```mermaid
+flowchart TD
+    S{"Death, formal admission for care or treatment, amputation, or loss of an eye?"} -- No --> X["No banner"]
+    S -- Yes --> U["Red banner on every step: 8 hours for a death, 24 hours for the others, how to report, a voicemail does not count"]
+    U --> Y{"Work related answered No or Not sure?"}
+    Y -- Yes --> Z["Adds: work relatedness is presumed for events at work. If it happened at work, call and ask"]
+    U --> T{"Vehicle cause?"}
+    T -- Yes --> T2["Adds the public road and public transportation exception"]
+```
+
+## The log check after a case update
+
+Source: 29 CFR 1904.33(b)(1).
+
+```mermaid
+flowchart TD
+    A["Case update saved"] --> B{"Case off the OSHA log, and the update shows days away, restriction or transfer, or a death?"}
+    B -- No --> C["Back to the incident"]
+    B -- Yes --> D["Log check screen with the tool's suggestion"]
+    D -- "Yes, with name" --> E["Case goes on the 300. An amendment row records the change"]
+    D -- "No, with name and reason" --> F["Stays off the log. The decision is kept in the history"]
+    D -- "Decide later" --> G["Warning on the incident, Check log flag on the home list"]
 ```
 
 ## Work status and day counting

@@ -30,7 +30,7 @@ const OUT = path.resolve(__dirname, '..', 'assets'); fs.mkdirSync(OUT, { recursi
   await top(); await shot('wizard');
   await page.click('#nx');
   await fill({ treatment: 'medical' }); await fill({ physician: 'Dr. C. Example', facility: 'Example Hospital', er: 'yes', inpatient: 'yes' }); await fill({ inpatientCare: 'yes' }); await page.click('#nx');
-  await fill({ workRelated: 'yes', death: 'no', daysAway: 'yes' }); await fill({ firstDayAway: '2026-11-19', restricted: 'no', loc: 'no', significant: 'yes', amputation: 'no', eyeLoss: 'no', privacy: 'no' });
+  await fill({ workRelated: 'yes', death: 'no', daysAway: 'yes' }); await fill({ firstDayAway: '2026-11-19', restricted: 'no', loc: 'no', significant: 'yes', amputation: 'no', eyeLoss: 'no', sharps: 'no', privacy: 'no', recordable: 'yes' });
   await top(); await shot('outcome', true);
 
   // Same step in Spanish
