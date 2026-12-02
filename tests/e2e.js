@@ -501,6 +501,7 @@ const DUMP = async () => { const out = {}; async function walk(dir, p) { for awa
   const st = await p8.evaluate(() => [nowStamp(), today(), new Date().toISOString(), stampText(nowStamp()), stampText('2026-03-10T12:00:00.000Z')]);
   ok(st[0].slice(0, 10) === st[1] && st[0].slice(0, 10) !== st[2].slice(0, 10) && !st[3].includes('UTC') && st[4].endsWith('UTC'), `in ${tz} a record is stamped with the local date ${st[1]}, not the UTC date ${st[2].slice(0, 10)}`);
   await ctx.close();
+  await require('./batch5')(browser, ok);
   await browser.close(); srv.close();
   console.log(fails ? `\n${fails} FAILED` : '\nALL PASSED'); process.exit(fails ? 1 : 0);
 })();
