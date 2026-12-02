@@ -60,6 +60,16 @@ checks["2B4"] = async page => {
   require('assert').deepStrictEqual(result, [1, 1, 1, 50, 49]);
 };
 
+checks["2B5"] = async page => {
+  const fields = await page.evaluate(() => fieldsOf('EI').filter(f => ['daysAway', 'restricted'].includes(f.id)).map(f => [f.l, f.help]));
+  for (const [question, help] of fields) {
+    require('assert').match(question[0], /licensed health care professional.*employer/);
+    require('assert').match(question[1], /profesional de la salud autorizado.*empleador/);
+    require('assert').match(help[0], /even if/);
+    require('assert').match(help[1], /aunque/);
+  }
+};
+
 // Next regression
 
 async function runChecks(browser, ok, only) {
