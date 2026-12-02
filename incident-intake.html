@@ -198,6 +198,10 @@ const UI = {
   dl301: ['Download the 301 data file (confidential)', 'Descargar el archivo de datos del 301 (confidencial)'],
   filesNote: ['The 301 data and the privacy case list are saved as their own files next to the log. They hold names, home addresses, and birth dates. Keep them out of anything you hand over, and check 29 CFR 1904.35 for who may see what.', 'Los datos del 301 y la lista de casos de privacidad se guardan como archivos propios junto al registro. Contienen nombres, direcciones y fechas de nacimiento. No los incluya en lo que entregue, y revise 29 CFR 1904.35 para saber quién puede ver qué.'],
   privFolder: ['This is now a privacy case, but its folder could not be renamed, so the folder name still shows the employee. Close any open files from that folder and save again, or rename the folder by hand.', 'Este es ahora un caso de privacidad, pero no se pudo cambiar el nombre de su carpeta, así que la carpeta aún muestra al empleado. Cierre los archivos abiertos de esa carpeta y guarde de nuevo, o cambie el nombre de la carpeta a mano.'],
+  futureDate: ['This date cannot be in the future.', 'Esta fecha no puede ser futura.'],
+  beforeInjury: ['This date cannot be before the injury.', 'Esta fecha no puede ser anterior a la lesión.'],
+  birthAfter: ['Date of birth cannot be after the injury.', 'La fecha de nacimiento no puede ser posterior a la lesión.'],
+  confirmAge: ['The age on the injury date is under 14 or over 100. Confirm these dates?', 'La edad en la fecha de la lesión es menor de 14 o mayor de 100 años. ¿Confirma estas fechas?'],
   badDate: ['Check this date. The year needs all four digits.', 'Revise esta fecha. El año necesita los cuatro dígitos.'],
   uBefore: ['The effective date can\'t be before the date of injury.', 'La fecha efectiva no puede ser anterior a la fecha de la lesión.'],
   yearLocked: ['A report stays in the year it was filed under. To move it to another year, void this report and start a corrected copy.', 'Un informe permanece en el año en que se registró. Para moverlo a otro año, anule este informe e inicie una copia corregida.'],
@@ -867,6 +871,14 @@ async function refreshOpenLogs() {
 /* =====================================================================
    6. OSHA logic: day counting, classification, suggestions
    ===================================================================== */
+function dateError(id, value, injury) {
+  if (!value) return '';
+  if (badDate(value)) return t('badDate');
+  if (id !== 'expected' && value > today()) return t('futureDate');
+  if (injury && id === 'dob' && value > injury) return t('birthAfter');
+  if (injury && ['firstDayAway','restrictStart','deathDate','effective','expected','updateDate'].includes(id) && value < injury) return t('beforeInjury');
+  return '';
+}
 function timeline(inc, all) {   // all: voided case updates too, for the history
   const d = inc.data, ev = [];
   if (d.daysAway === 'yes' && d.firstDayAway) ev.push({ status: 'away', effective: d.firstDayAway, from: 'intake' });
@@ -1357,10 +1369,27 @@ const SCREENS = {
       const kept = await leaveDraft(); go(amend ? 'incident' : 'home', amend ? W.inc.caseNo : undefined); if (kept) toast(t('draftKept'), 7000); };
     $('#nx').onclick = async () => {
       const e = {}; W.saveErr = '';
-      if (STEPS[W.step]) { for (const f of STEPS[W.step].fields) { if (f.showIf && !f.showIf(d)) continue; if (f.req && !d[f.id]) e[f.id] = t('required'); else if (f.type === 'date' && badDate(d[f.id])) e[f.id] = t('badDate'); }
-        const td = today(), hasDF = STEPS[W.step].fields.some(f => f.id === DF); if (hasDF && d[DF] && !e[DF] && d[DF] > td) e[DF] = '≤ ' + td;
-        if (sid === 'outcome') { if (d.firstDayAway && d.daysAway === 'yes' && d.firstDayAway < d.injuryDate) e.firstDayAway = '≥ ' + d.injuryDate; if (d.restrictStart && d.restricted === 'yes' && d.restrictStart < d.injuryDate) e.restrictStart = '≥ ' + d.injuryDate; }
+      if (STEPS[W.step]) { for (const f of STEPS[W.step].fields) { if (f.showIf && !f.showIf(d)) continue; if (f.req && !d[f.id]) e[f.id] = t('required'); else if (f.type === 'date') { const message = dateError(f.id, d[f.id], d.injuryDate); if (message) e[f.id] = message; } }
+        const hasDF = STEPS[W.step].fields.some(f => f.id === DF);
+        if (hasDF && d.dob && d.injuryDate && d.dob > d.injuryDate) e[DF] = t('birthAfter');
         if (amend && hasDF && d[DF] && !e[DF] && +d[DF].slice(0, 4) !== W.inc.year) e[DF] = t('yearLocked'); }
+      if (sid === 'sign') {
+        for (const [index, step] of STEPS.entries()) {
+          for (const f of step.fields) if (f.type === 'date' && (!f.showIf || f.showIf(d))) {
+            const message = dateError(f.id, d[f.id], d.injuryDate);
+            if (message) e[f.id] = message;
+          }
+          if (Object.keys(e).length) { W.step = index; break; }
+        }
+      }
+      if (W.type === 'EI' && d.dob && d.injuryDate && !Object.keys(e).length && (sid === 'sign' || STEPS[W.step]?.fields.some(f => f.id === DF))) {
+        const dates = d.dob + '/' + d.injuryDate;
+        const age = Number(d.injuryDate.slice(0,4)) - Number(d.dob.slice(0,4)) - Number(d.injuryDate.slice(5) < d.dob.slice(5));
+        if ((age < 14 || age > 100) && W.confirmedAge !== dates) {
+          if (!confirm(t('confirmAge'))) return;
+          W.confirmedAge = dates;
+        }
+      }
       if (Object.keys(e).length) { W.errs = e; render(); return; }
       W.errs = null;
       if (sid !== 'sign') { W.step++; queueDraft(); render(); window.scrollTo(0, 0); return; }
@@ -1434,8 +1463,9 @@ const SCREENS = {
     $('#s').onclick = guardCaseSave(async () => { if (!U.status || !U.effective || !U.by) return toast(t('fixErrs'));
       if (U.status === 'left_related' && !(String(U.estDays ?? '').trim() !== '' && Number.isInteger(+U.estDays) && +U.estDays >= 0)) return toast(t('uEstReq'), 9000);
       if (U.status === 'left_related' && !['away', 'restricted'].includes(U.estKind)) return toast(t('uEstKind'));
-      if (badDate(U.effective) || badDate(U.date) || badDate(U.expected)) return toast(t('badDate'), 7000);
-      if (U.effective < inc.data.injuryDate) return toast(t('uBefore') + ' (' + inc.data.injuryDate + ')', 7000);
+      if (!openSt) delete U.expected;
+      const problem = dateError('effective', U.effective, inc.data.injuryDate) || dateError('updateDate', U.date, inc.data.injuryDate) || dateError('expected', U.expected, inc.data.injuryDate);
+      if (problem) return toast(problem, 7000);
       const f = $('#uf').files[0] || VIEW.file, was = JSON.stringify(inc);
       try { inc.updates = inc.updates || []; inc.updates.push({ ...U, at: nowStamp(), ...(U.status === 'deceased' ? { setDeath: inc.data.death !== 'yes' } : {}) }); if (U.status === 'deceased') { inc.data.death = 'yes'; inc.data.deathDate = inc.data.deathDate || U.effective; }
         await saveIncident(inc, f ? [{ file: f, kind: 'update', tag: U.effective }] : []); } catch (e) { const folder = inc.folder; Object.assign(inc, JSON.parse(was)); inc.folder = folder; throw e; }

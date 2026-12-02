@@ -140,7 +140,7 @@ checks["2M2"] = async page => {
       if (name === logName(YEAR, 'PD')) throw new Error('locked');
       return original(dir, name, data);
     };
-    DRAFT = { mode: 'new', type: 'PD', step: wizOf('PD').indexOf('sign'), data: { ...source.data, propDesc: 'Synthetic new item' }, files: [], sign: { name: 'Sample owner', cert: true } };
+    DRAFT = { mode: 'new', type: 'PD', step: wizOf('PD').indexOf('sign'), data: { ...source.data, caDue: today(), propDesc: 'Synthetic new item' }, files: [], sign: { name: 'Sample owner', cert: true } };
     await SCREENS.wizard(); await document.querySelector('#nx').onclick(); await RENDERING;
     const warning = app().textContent, stale = await readText(td, logName(YEAR, 'PD'));
     writeFile = original; await enterRoot(ROOT, 'folder'); await RENDERING;
@@ -155,7 +155,7 @@ checks["2M3"] = async page => {
   const actual = await page.evaluate(async () => {
     const source = (await loadYear(YEAR, 'PD'))[0];
     const files = ['a','b','c'].map(n => ({file: new File([n], n+'.png', {type:'image/png'})}));
-    DRAFT = { mode:'new', type:'PD', step:wizOf('PD').indexOf('sign'), data: {...source.data}, files, sign:{name:'Sample owner',cert:true} };
+    DRAFT = { mode:'new', type:'PD', step:wizOf('PD').indexOf('sign'), data: {...source.data, caDue: today()}, files, sign:{name:'Sample owner',cert:true} };
     VIEW.name = 'wizard'; const original = writeFile, writes = [];
     writeFile = async (dir, name, content) => {
       if (name.endsWith('.png')) {
@@ -203,6 +203,31 @@ checks["2M5"] = async page => {
     return [rows.length, totals(list).H, newest.data.jobTitle, warning.includes(original.folder) && warning.includes(name)];
   });
   require('assert').deepStrictEqual(result,[1,1,'Updated synthetic title',true]);
+};
+
+checks["2M6"] = async page => {
+  await page.click('#demo'); await page.waitForSelector('#new');
+  const result = await page.evaluate(async () => {
+    const inc = (await loadYear(YEAR, 'EI'))[0], errors = [];
+    VIEW = {name:'update',arg:inc.caseNo,u:{status:'full',by:'Sample owner',date:today(),effective:'2066-05-05'}};
+    await SCREENS.update(); await $('#s').onclick(); await RENDERING;
+    errors.push(!!$('#us') && $('#toast').textContent.includes('future'));
+    for (const [field,value] of [['deathDate','2000-01-01'],['dob','2099-05-05']]) {
+      const data = {...inc.data,death:'yes',[field]:value};
+      DRAFT = {mode:'new',type:'EI',step:stepsOf('EI').findIndex(s=>s.fields.some(f=>f.id===field)),data,files:[],sign:{}};
+      VIEW = {name:'wizard'}; await SCREENS.wizard(); await $('#nx').onclick(); await RENDERING;
+      errors.push(!!DRAFT.errs?.[field]);
+    }
+    for (const dob of ['2020-01-01','1905-01-01']) {
+      let prompts = 0; window.confirm = () => { prompts++; return true; };
+      DRAFT = {mode:'new',type:'EI',step:wizOf('EI').indexOf('sign'),data:{...inc.data,dob},files:[],sign:{name:'Sample owner',cert:true}};
+      VIEW = {name:'wizard'}; await SCREENS.wizard(); await $('#nx').onclick(); await RENDERING;
+      errors.push(prompts === 1 && VIEW.name === 'done');
+    }
+    errors.push(dateError('expected','2066-01-01',inc.data.injuryDate) === '');
+    return errors;
+  });
+  require('assert').deepStrictEqual(result,[true,true,true,true,true,true]);
 };
 
 // Next regression
