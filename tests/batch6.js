@@ -191,6 +191,14 @@ checks['2M21'] = async page => {
   assert.ok(fs.readFileSync(path.join(root,'README.md'),'utf8').includes('The rest are marked general industry practice.'));
 };
 
+checks['2M21 source statement'] = async page => {
+  const generated = await page.evaluate(() => sourcesMarkdown());
+  assert.ok(generated.startsWith('# Sources\n\n'));
+  const statement = generated.split('\n## Statement\n')[1]?.split('\n## ')[0];
+  assert.ok(statement?.includes('No employer or client data, forms, screenshots, field lists, procedures, or proprietary material was used.'));
+  assert.match(generated, /^## Public sources consulted$/m);
+};
+
 checks['2M22'] = async page => {
   const docs = ['README.md',...fs.readdirSync(path.join(root,'docs')).filter(f=>f.endsWith('.md')).map(f=>'docs/'+f)];
   for (const file of docs) assert.doesNotMatch(fs.readFileSync(path.join(root,file),'utf8'),/outside review|\b(?:2[MB]\d+|[MmBY]\d+b?)\b|drawn signature/i,file);

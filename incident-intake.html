@@ -1669,7 +1669,62 @@ function setBadge() { $('#modeBadge').innerHTML = MODE === 'demo' ? `<span class
 
 /* Markdown list of every field and rule with its source. Used to write docs/SOURCES.md. */
 function sourcesMarkdown() {
-  let m = '## Rules built into the tool\n\nThe employee injury Excel workbook includes the OSHA 300 log.\n\n| Rule | Source |\n|---|---|\n' + RULES.map(r => `| ${r[0]} | [${r[1]}](${r[2]}) |`).join('\n') + '\n\n## Next steps, photo checklists and other guidance\n\n| Guidance | Source |\n|---|---|\n' + GUIDANCE_SOURCES.map(s => `| ${UI[s.key][0]} | ${s.url ? `[${s.rule}](${s.url})` : SRC_KIND.P} |`).join('\n') + '\n\n## Fields\n';
+  let m = `# Sources
+
+This file lists where every field, rule, and help note in Incident Intake comes from.
+
+## Statement
+
+Incident Intake was built from three kinds of input only:
+
+1. Public OSHA material: the recordkeeping regulation at 29 CFR Part 1904 and the published OSHA Forms 300, 300A, and 301. These are free on osha.gov.
+2. General industry practice: questions a typical incident report asks, such as witnesses or root cause.
+3. The author's general risk management knowledge: the list of things the author asked the tool to capture, described on the project's first day.
+
+The employee injury form follows public OSHA forms. The vehicle accident form has no government form behind it. It uses the items the author asked for (drivers, vehicles, other party insurance, police report, photos) plus common accident report questions. The property damage or loss form has no government form behind it either. Its questions are common property loss report items, proposed during the build and approved by the author in the design brief. The non-employee injury form (customer, visitor, vendor) has no government form behind it either. Its questions are common premises incident report items from the same approved brief. One help note on it comes from OSHA: 29 CFR 1904.31, which says a temp or contract worker you supervise day to day goes on your own log.
+
+No employer or client data, forms, screenshots, field lists, procedures, or proprietary material was used. No vendor software was copied or referenced. All sample data in the tool is made up.
+
+## Public sources consulted
+
+Each page below was fetched from osha.gov on 2026-11-30 and the rules in the tool were checked against it. 29 CFR 1904.39 was fetched again on 2026-12-01 for paragraph (b)(3). 29 CFR 1904.31 was fetched on 2026-12-01. 29 CFR 1904.4, 1904.5, 1904.7, 1904.8, 1904.29, 1904.33 and 1904.39 were read again on 2026-12-01 for the changes in v0.4.2. 29 CFR 1904.35 was fetched on 2026-12-01 for the changes in v0.4.3. 29 CFR 1904.33 was read again on 2026-12-01 for the changes in v0.4.4. 29 CFR 1904.1, 1904.2, 1904.7, 1904.30, 1904.31 and 1904.32 were read on 2026-12-02 for the changes in v0.4.5.
+
+For batch 6 on 2026-12-02, the following pages were also read on osha.gov: 29 CFR 1904.1, 1904.5, 1904.6, 1904.31, 1904.32, 1904.35, 1904.39, 1904.40, 1904.41, Appendix A to Subpart B, osha.gov/stateplans and osha.gov/injuryreporting. The NAICS lookup at census.gov/naics was also read that day.
+
+| Source | Link | Used for |
+|---|---|---|
+| OSHA Forms 300, 300A, 301 and instructions | https://www.osha.gov/sites/default/files/OSHA-RK-Forms-Package.pdf | Field names, column letters, item numbers, required statements |
+| OSHA recordkeeping forms page | https://www.osha.gov/recordkeeping/forms | Where the forms live, Spanish forms package |
+| OSHA recordkeeping page | https://www.osha.gov/recordkeeping | Linked from the disclaimer so a business can check the current federal rules itself (link checked 2026-12-01) |
+| OSHA State Plans page | https://www.osha.gov/stateplans | Linked from the disclaimer and the OSHA form screens: some states run their own program with different or additional requirements (link checked 2026-12-01) |
+| 29 CFR 1904.1 | https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.1 | Size exemption: 10 or fewer employees at all times in the last calendar year, counted across the whole company at its peak, and what every employer still has to report |
+| 29 CFR 1904.2 | https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.2 | Partial exemption for establishments in listed low hazard industries. The tool points to the list and does not check it |
+| 29 CFR 1904.4 | https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.4 | What makes a case recordable: work related, a new case, and one of the criteria in 1904.7 to 1904.12 |
+| 29 CFR 1904.5 | https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.5 | Work relatedness, the presumption for events in the work environment, the listed exceptions |
+| 29 CFR 1904.7 | https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.7 | Recording criteria, day counting, estimates for open cases and for an employee who leaves because of the injury, the complete first aid list and what counts as medical treatment |
+| 29 CFR 1904.8 | https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.8 | Needlesticks and cuts from contaminated sharps |
+| 29 CFR 1904.30 | https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.30 | A separate 300 log for each establishment expected to operate a year or longer. Why the tool says to use one records folder for each |
+| 29 CFR 1904.29 | https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.29 | Equivalent forms, 7 day rule, privacy cases |
+| 29 CFR 1904.31 | https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.31 | Covered employees: who goes on your own log. Owners and partners of a sole proprietorship or partnership are not employees |
+| 29 CFR 1904.32 | https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.32 | Annual summary, and who may certify it |
+| 29 CFR 1904.33 | https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.33 | Retention, and updating the log when a case changes. Why a voided entry is lined out and kept, not erased |
+| 29 CFR 1904.35 | https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.35 | Who may see the 300 log and a 301, and what is removed first. Why the 301 data is kept in its own file |
+| 29 CFR 1904.39 | https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.39 | Severe event reporting: deadlines, how to report, when the clock starts, heart attacks, road and public transportation exceptions, definitions |
+| Chrome Translator API docs | https://developer.chrome.com/docs/ai/translator-api | Optional on-device translation |
+| Edge Translator API docs | https://learn.microsoft.com/en-us/microsoft-edge/web-ai/translator-api | Optional on-device translation |
+
+## How to read the tables
+
+| Source type | Meaning |
+|---|---|
+| OSHA (public) | The field or rule exists because a public OSHA form or regulation asks for it. The citation says which one. |
+| Requested by the author from general risk management knowledge | The author listed it in the original project request. |
+| General industry practice, proposed during the AI assisted build | The AI assistant proposed it as a common incident report question and the author approved it in the design brief. |
+
+The tables below are generated from the tool's own code, so they can't drift from what the tool does. The same list is inside the tool under "About and sources".
+
+`;
+  m += '## Rules built into the tool\n\nThe employee injury Excel workbook includes the OSHA 300 log.\n\n| Rule | Source |\n|---|---|\n' + RULES.map(r => `| ${r[0]} | [${r[1]}](${r[2]}) |`).join('\n') + '\n\n## Next steps, photo checklists and other guidance\n\n| Guidance | Source |\n|---|---|\n' + GUIDANCE_SOURCES.map(s => `| ${UI[s.key][0]} | ${s.url ? `[${s.rule}](${s.url})` : SRC_KIND.P} |`).join('\n') + '\n\n## Fields\n';
   for (const T of Object.values(TYPES)) { m += `\n### ${T.t[0]} form\n`; for (const s of T.steps) m += `\n#### ${s.t[0]}\n\n| Field | Source type | Citation or note |\n|---|---|---|\n` + srcFields(s).map(f => { const [k, c] = f.src.split('|'); return `| ${f.l[0]} | ${SRC_KIND[k]} | ${c || ''} |`; }).join('\n') + '\n'; }
   m += '\n## Help notes\n\n| Form | Field | Help note | Based on |\n|---|---|---|---|\n' + Object.values(TYPES).flatMap(T => T.steps.flatMap(srcFields).filter(f => f.help).map(f => `| ${T.t[0]} | ${f.l[0]} | ${f.help[0].replaceAll('{rule5}', `[29 CFR 1904.5](${OSHA}1904.5)`).replaceAll('{osha}', `[osha.gov/recordkeeping](${OSHA_RK})`).replace(/\n/g, '<br>')} | ${f.src.startsWith('O|') ? f.src.slice(2) : srcText(f, 'en')} |`)).join('\n') + '\n';
   return m;
