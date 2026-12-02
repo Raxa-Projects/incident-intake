@@ -29,6 +29,7 @@ No employer or client data, forms, or proprietary material was given to the assi
 | 2026-12-01 | Test | Assistant | Automated run extended to the property form: a theft of leased equipment with an unknown date, required fields, Spanish wording, linked injury report, Excel log opened by two spreadsheet readers. 58 checks passed. | Made up data only |
 | 2026-12-01 | Repository | Author asks, assistant does | Author asked for the repository to live under a different account name and moved it there. Same files, same commit history. It is still private. | Author's request |
 | 2026-12-02 | Wording | Author asks, assistant does | Added the state OSHA plan sentence to the in-tool disclaimer, in English and Spanish, to match the README. Made it clear in the README that the tool is free and that setup help is a separate paid service. | Author's request after a wording review |
+| 2026-12-02 | Repository | Author asks, assistant does | Author made the repository public, including for use as a portfolio piece. The author's attorney was asked to review it the same day; that review has not been completed. | Author's request |
 
 ## What the source check changed
 
@@ -53,4 +54,4 @@ Checking the brief against osha.gov on 2026-11-30 confirmed the rules and added 
 | Excel log was opened with LibreOffice and a Python reader, not Microsoft Excel itself | Needs a check in Excel |
 | On-device translation button is untested | The test browser has no built in translator |
 | Spanish wording is unreviewed | Needs a fluent reviewer |
-| No legal review yet | Planned before public release |
+| No legal review yet | Requested on 2026-12-02. Not completed yet |

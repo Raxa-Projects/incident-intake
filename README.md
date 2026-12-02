@@ -148,7 +148,7 @@ This is an early draft. These are open, and the build log tracks them:
 | Opening the logs in Microsoft Excel | Opened with two other spreadsheet readers so far |
 | On-device translation button | Optional, and untested |
 | Spanish wording | Needs a fluent reviewer |
-| Legal review | Planned |
+| Legal review | Requested, not completed yet |
 
 ## Disclaimer
 
