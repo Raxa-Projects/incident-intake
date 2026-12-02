@@ -120,7 +120,7 @@ flowchart TD
     E -- Discard --> G["draft.json removed"]
 ```
 
-Attached files and the drawn signature are not kept in an unfinished report. In the demo it lasts only until the tab is closed or reloaded, and the home screen says so.
+Add attached files again before submitting an unfinished report. In the demo it lasts only until the tab is closed or reloaded, and the home screen says so.
 
 ## Voiding a mistake
 

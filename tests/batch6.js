@@ -191,6 +191,20 @@ checks['2M21'] = async page => {
   assert.ok(fs.readFileSync(path.join(root,'README.md'),'utf8').includes('The rest are marked general industry practice.'));
 };
 
+checks['2M22'] = async page => {
+  const docs = ['README.md',...fs.readdirSync(path.join(root,'docs')).filter(f=>f.endsWith('.md')).map(f=>'docs/'+f)];
+  for (const file of docs) assert.doesNotMatch(fs.readFileSync(path.join(root,file),'utf8'),/outside review|\b(?:2[MB]\d+|[MmBY]\d+b?)\b|drawn signature/i,file);
+  const log = fs.readFileSync(path.join(root,'docs/BUILD-LOG.md'),'utf8');
+  for (const n of [5,6]) assert.ok(log.includes('| 2026-12-02 | Batch '+n+' | AI coding assistant |'));
+  const readme = fs.readFileSync(path.join(root,'README.md'),'utf8');
+  assert.ok(readme.includes('Two rounds of review by AI reviewers'));
+  assert.match(readme,/works.offline/i);
+  const requests = [];
+  page.on('request', request => { if (/^https?:/i.test(request.url())) requests.push(request.url()); });
+  await page.reload(); await demo(page); await page.click('#logs'); await page.waitForSelector('#only300');
+  assert.deepEqual(requests,[]);
+};
+
 // Checks
 
 module.exports = async function batch6(browser, ok) {

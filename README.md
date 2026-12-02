@@ -26,7 +26,7 @@ This is an early draft. Before you trust it with real records, these are still o
 | Opening the logs in Microsoft Excel | Opened with two other spreadsheet readers so far |
 | On-device translation button | Optional, and untested |
 | Spanish wording | Needs a fluent reviewer |
-| Outside review | Its fixes are in. The review has not been run again on the result |
+| AI review | Two rounds of review by AI reviewers, the same kind of AI that built the tool, not people. Fixes from the second round are going in batch by batch. No human or legal review yet. |
 | Legal review | Planned |
 
 <p align="center">
@@ -155,7 +155,7 @@ Reports are filed by the year the incident happened. The `data.json` files are t
 
 The yearly employee injury log holds no home addresses or birth dates. Those sit in the 301 data file, and names of privacy cases sit in the privacy case list. Both are marked confidential and saved as their own files, so the log can be shared on its own. The Logs screen also has a download that holds only the 300, and a note on who can ask for records and how fast. A privacy case's folder is named `Privacy Case` in place of the employee's name.
 
-A report in progress is kept in the records folder as `draft.json`, so a closed tab or a reload does not lose it. The home screen offers to continue or discard it. Attached files and the drawn signature are added again before submitting.
+A report in progress is kept in the records folder as `draft.json`, so a closed tab or a reload does not lose it. The home screen offers to continue or discard it. Attached files are added again before submitting.
 
 Nothing is ever deleted by the tool. A case update or a whole report entered by mistake is voided with a name and a reason. A voided update stays in the history, lined out. A voided report leaves the logs and OSHA forms, moves to a Voided sheet in the yearly log, keeps its folder, and can be restored. A report filed under the wrong year is voided and a corrected copy started from the same answers.
 
