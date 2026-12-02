@@ -181,6 +181,16 @@ checks['m11b'] = async page => {
   }
 };
 
+checks['2M21'] = async page => {
+  const generated = await page.evaluate(() => sourcesMarkdown());
+  assert.equal(generated, fs.readFileSync(path.join(root,'docs/SOURCES.md'),'utf8'));
+  assert.match(generated,/Reporter's title \| General industry practice/);
+  assert.match(generated,/Reporter's phone \| General industry practice/);
+  for (const marker of ['Next steps','Photo checklist:','Year-end electronic filing of OSHA forms','https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.41']) assert.ok(generated.includes(marker));
+  assert.doesNotMatch(generated,/\| (?:Vehicles|Police report|Other party insurance|Description of the incident) \|\n|\{rule5\}|\{osha\}/);
+  assert.ok(fs.readFileSync(path.join(root,'README.md'),'utf8').includes('The rest are marked general industry practice.'));
+};
+
 // Checks
 
 module.exports = async function batch6(browser, ok) {

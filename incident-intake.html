@@ -198,6 +198,7 @@ const UI = {
   yeT: ['Year end information for the 300A', 'Información de fin de año para el 300A'], avgEmp: ['Annual average number of employees', 'Promedio anual de empleados'], hours: ['Total hours worked by all employees last year', 'Total de horas trabajadas por todos los empleados el año pasado'],
   exec: ['Company executive certifying', 'Ejecutivo de la empresa que certifica'], execTitle: ['Title', 'Cargo'], execPhone: ['Phone', 'Teléfono'],
   yeNote: ["Post the 300A in each establishment where notices to employees are usually posted, from February 1 to April 30 of the following year. Post it even if there were no cases that year. ({rule32})\nKeep these records for 5 years after the year ends.\nSome establishments must also send their 300A data to OSHA online by March 2: those with 250 or more employees, and those with 20 to 249 employees in industries OSHA lists. Establishments with 100 or more employees in certain industries also send 300 and 301 data. See {filing}. This tool does not send anything to OSHA. ({rule41})","Publique el 300A en cada establecimiento donde se suelen colocar avisos para los empleados, del 1 de febrero al 30 de abril del año siguiente. Publíquelo incluso si no hubo casos ese año. ({rule32})\nConserve estos registros durante 5 años después de terminar el año.\nAlgunos establecimientos también deben enviar sus datos del 300A a OSHA por internet a más tardar el 2 de marzo: los que tienen 250 empleados o más, y los que tienen entre 20 y 249 empleados en las industrias que OSHA enumera. Los establecimientos con 100 empleados o más en ciertas industrias también envían datos del 300 y del 301. Consulte {filing}. Esta herramienta no envía nada a OSHA. ({rule41})"],
+  filingSource: ["Year-end electronic filing of OSHA forms","Envío electrónico de los formularios de OSHA al cierre del año"],
   logNotUpdated: ['The incident was saved. The yearly log was not updated. It may be open in another program. Close it and reopen the records folder to retry.', 'Se guardó el incidente. El registro anual no se actualizó. Puede estar abierto en otro programa. Ciérrelo y vuelva a abrir la carpeta de registros para reintentar.'],
   settingsDamaged: ['The settings file is damaged. Backup:', 'El archivo de configuración está dañado. Copia de seguridad:'],
   settingsNoBackup: ['A backup could not be made. The original settings will be kept.', 'No se pudo crear una copia de seguridad. Se conservará la configuración original.'],
@@ -355,8 +356,8 @@ const STEPS_EI = [
   { id: 'basics', t: ['The basics', 'Lo básico'], fields: [
     { id: 'dateReported', type: 'date', l: ['Date reported', 'Fecha del reporte'], req: 1, src: 'R|Auto filled to today' },
     { id: 'reporterName', type: 'text', l: ['Reported by (full name)', 'Reportado por (nombre completo)'], req: 1, src: 'O|Form 301, "Completed by"' },
-    { id: 'reporterTitle', type: 'text', l: ['Reporter\'s title', 'Cargo de quien reporta'], src: 'O|Form 301, "Title"' },
-    { id: 'reporterPhone', type: 'text', l: ['Reporter\'s phone', 'Teléfono de quien reporta'], src: 'O|Form 301, "Phone"' },
+    { id: 'reporterTitle', type: 'text', l: ['Reporter\'s title', 'Cargo de quien reporta'], src: 'P|' },
+    { id: 'reporterPhone', type: 'text', l: ['Reporter\'s phone', 'Teléfono de quien reporta'], src: 'P|' },
     { id: 'location', type: 'loc', l: ['Location', 'Ubicación'], req: 1, src: 'R|Free text, or a dropdown if locations are listed in setup' },
     { id: 'area', type: 'text', l: ['Where exactly did it happen?', '¿Dónde exactamente ocurrió?'], ph: ['Example: kitchen, by the back door', 'Ejemplo: cocina, junto a la puerta trasera'], req: 1, src: 'O|Form 300 column E' },
   ] },
@@ -462,38 +463,38 @@ const STEPS_VA = [
     { id: 'road', type: 'select', opts: ROAD, l: ['Road conditions', 'Condiciones del camino'], src: 'P|' },
     { id: 'light', type: 'select', opts: LIGHT, l: ['Light', 'Iluminación'], src: 'P|' },
     { id: 'direction', type: 'text', l: ['Our vehicle\'s direction of travel', 'Dirección en que viajaba nuestro vehículo'], ph: ['Example: north on Main Street', 'Ejemplo: hacia el norte por Main Street'], src: 'P|' },
-    { id: 'whatHappened', type: 'long', free: 1, l: ['What happened?', '¿Qué pasó?'], help: HV.facts, req: 1, src: 'R|Description of the incident' },
+    { id: 'whatHappened', type: 'long', free: 1, l: ['What happened?', '¿Qué pasó?'], help: HV.facts, req: 1, src: 'R|' },
   ] },
   { id: 'ours', t: ['Our driver and vehicle', 'Nuestro conductor y vehículo'], fields: [
-    { id: 'driverName', type: 'text', l: ['Driver\'s full name', 'Nombre completo del conductor'], req: 1, src: 'R|Drivers' },
+    { id: 'driverName', type: 'text', l: ['Driver\'s full name', 'Nombre completo del conductor'], req: 1, src: 'R|' },
     { id: 'driverIsEmployee', type: 'yn', l: ['Is the driver an employee?', '¿El conductor es empleado?'], req: 1, src: 'P|' },
-    { id: 'driverLicense', type: 'text', l: ['Driver\'s license number', 'Número de licencia de conducir'], src: 'R|Drivers' },
-    { id: 'driverLicenseState', type: 'text', l: ['License state', 'Estado de la licencia'], src: 'R|Drivers' },
+    { id: 'driverLicense', type: 'text', l: ['Driver\'s license number', 'Número de licencia de conducir'], src: 'R|' },
+    { id: 'driverLicenseState', type: 'text', l: ['License state', 'Estado de la licencia'], src: 'R|' },
     { id: 'onBusiness', type: 'ynu', l: ['On company business at the time?', '¿Estaba en actividades de la empresa en ese momento?'], help: HV.business, req: 1, src: 'P|' },
-    { id: 'vehOwner', type: 'select', opts: VOWNER, l: ['Whose vehicle?', '¿De quién es el vehículo?'], req: 1, src: 'R|Vehicles' },
-    { id: 'vehYear', type: 'text', l: ['Vehicle year', 'Año del vehículo'], src: 'R|Vehicles' },
-    { id: 'vehMake', type: 'text', l: ['Make', 'Marca'], src: 'R|Vehicles' },
-    { id: 'vehModel', type: 'text', l: ['Model', 'Modelo'], src: 'R|Vehicles' },
-    { id: 'vehPlate', type: 'text', l: ['License plate and state', 'Placa y estado'], src: 'R|Vehicles' },
-    { id: 'vehVin', type: 'text', l: ['VIN', 'VIN'], help: HV.vin, src: 'R|Vehicles' },
+    { id: 'vehOwner', type: 'select', opts: VOWNER, l: ['Whose vehicle?', '¿De quién es el vehículo?'], req: 1, src: 'R|' },
+    { id: 'vehYear', type: 'text', l: ['Vehicle year', 'Año del vehículo'], src: 'R|' },
+    { id: 'vehMake', type: 'text', l: ['Make', 'Marca'], src: 'R|' },
+    { id: 'vehModel', type: 'text', l: ['Model', 'Modelo'], src: 'R|' },
+    { id: 'vehPlate', type: 'text', l: ['License plate and state', 'Placa y estado'], src: 'R|' },
+    { id: 'vehVin', type: 'text', l: ['VIN', 'VIN'], help: HV.vin, src: 'R|' },
     { id: 'vehUnit', type: 'text', l: ['Unit or fleet number, if any', 'Número de unidad o flota, si tiene'], src: 'P|' },
-    { id: 'vehDamage', type: 'long', free: 1, l: ['Damage to our vehicle', 'Daños a nuestro vehículo'], src: 'R|Vehicles' },
+    { id: 'vehDamage', type: 'long', free: 1, l: ['Damage to our vehicle', 'Daños a nuestro vehículo'], src: 'R|' },
     { id: 'drivable', type: 'yn', l: ['Is our vehicle drivable?', '¿Nuestro vehículo se puede conducir?'], src: 'P|' },
     { id: 'towedTo', type: 'text', l: ['Towed to (shop or yard, and phone)', 'Remolcado a (taller o depósito, y teléfono)'], showIf: d => d.drivable === 'no', src: 'P|' },
     { id: 'passengers', type: 'long', l: ['Passengers in our vehicle (name and phone, one per line)', 'Pasajeros en nuestro vehículo (nombre y teléfono, uno por línea)'], src: 'P|' },
   ] },
   { id: 'others', t: ['Other people, vehicles, or property', 'Otras personas, vehículos o propiedad'], fields: [
-    { id: 'otherInvolved', type: 'yn', l: ['Was another vehicle, person, or someone else\'s property involved?', '¿Estuvo involucrado otro vehículo, persona o propiedad ajena?'], req: 1, full: 1, src: 'R|Other party' },
-    { id: 'otherParties', type: 'group', l: ['Other party', 'Otra parte'], addL: ['Add another party', 'Agregar otra parte'], help: HV.other, showIf: d => d.otherInvolved === 'yes', src: 'R|Other party, repeatable', sub: [
+    { id: 'otherInvolved', type: 'yn', l: ['Was another vehicle, person, or someone else\'s property involved?', '¿Estuvo involucrado otro vehículo, persona o propiedad ajena?'], req: 1, full: 1, src: 'R|' },
+    { id: 'otherParties', type: 'group', l: ['Other party', 'Otra parte'], addL: ['Add another party', 'Agregar otra parte'], help: HV.other, showIf: d => d.otherInvolved === 'yes', src: 'R|', sub: [
       { id: 'role', type: 'select', opts: PROLE, l: ['Who are they?', '¿Quién es?'], src: 'P|' },
-      { id: 'name', type: 'text', l: ['Full name', 'Nombre completo'], src: 'R|Other party' },
-      { id: 'phone', type: 'text', l: ['Phone', 'Teléfono'], src: 'R|Other party' },
+      { id: 'name', type: 'text', l: ['Full name', 'Nombre completo'], src: 'R|' },
+      { id: 'phone', type: 'text', l: ['Phone', 'Teléfono'], src: 'R|' },
       { id: 'address', type: 'text', l: ['Address', 'Dirección'], src: 'P|' },
       { id: 'license', type: 'text', l: ['Driver\'s license number and state', 'Número y estado de la licencia de conducir'], src: 'P|' },
-      { id: 'vehicle', type: 'text', l: ['Vehicle (year, make, model, color)', 'Vehículo (año, marca, modelo, color)'], src: 'R|Other party' },
-      { id: 'plate', type: 'text', l: ['License plate and state', 'Placa y estado'], src: 'R|Other party' },
-      { id: 'insurer', type: 'text', l: ['Insurance company', 'Compañía de seguros'], help: HV.ins, src: 'R|Other party insurance' },
-      { id: 'policy', type: 'text', l: ['Policy number', 'Número de póliza'], src: 'R|Other party insurance' },
+      { id: 'vehicle', type: 'text', l: ['Vehicle (year, make, model, color)', 'Vehículo (año, marca, modelo, color)'], src: 'R|' },
+      { id: 'plate', type: 'text', l: ['License plate and state', 'Placa y estado'], src: 'R|' },
+      { id: 'insurer', type: 'text', l: ['Insurance company', 'Compañía de seguros'], help: HV.ins, src: 'R|' },
+      { id: 'policy', type: 'text', l: ['Policy number', 'Número de póliza'], src: 'R|' },
       { id: 'damage', type: 'long', free: 1, l: ['Their damage or injury, as observed', 'Sus daños o lesiones, según lo observado'], src: 'P|' },
     ] },
   ] },
@@ -501,9 +502,9 @@ const STEPS_VA = [
     { id: 'anyoneInjured', type: 'ynu', l: ['Was anyone injured?', '¿Hubo algún lesionado?'], req: 1, src: 'P|' },
     { id: 'injuredWho', type: 'long', free: 1, l: ['Who was injured, how, and where were they taken?', '¿Quién se lesionó, cómo y a dónde lo llevaron?'], showIf: d => d.anyoneInjured === 'yes', src: 'P|' },
     { id: 'empInjured', type: 'yn', l: ['Was one of your employees injured?', '¿Se lesionó alguno de sus empleados?'], help: HV.empInj, showIf: d => d.anyoneInjured === 'yes', req: 1, src: 'P|Leads to a linked employee injury report' },
-    { id: 'policeCalled', type: 'yn', l: ['Were police called?', '¿Se llamó a la policía?'], req: 1, src: 'R|Police report' },
-    { id: 'policeAgency', type: 'text', l: ['Police agency', 'Agencia de policía'], showIf: d => d.policeCalled === 'yes', src: 'R|Police report' },
-    { id: 'policeReport', type: 'text', l: ['Police report number', 'Número de reporte policial'], help: HV.police, showIf: d => d.policeCalled === 'yes', src: 'R|Police report' },
+    { id: 'policeCalled', type: 'yn', l: ['Were police called?', '¿Se llamó a la policía?'], req: 1, src: 'R|' },
+    { id: 'policeAgency', type: 'text', l: ['Police agency', 'Agencia de policía'], showIf: d => d.policeCalled === 'yes', src: 'R|' },
+    { id: 'policeReport', type: 'text', l: ['Police report number', 'Número de reporte policial'], help: HV.police, showIf: d => d.policeCalled === 'yes', src: 'R|' },
     { id: 'officer', type: 'text', l: ['Officer name and badge number', 'Nombre y número de placa del oficial'], showIf: d => d.policeCalled === 'yes', src: 'P|' },
     { id: 'citations', type: 'ynu', l: ['Were any tickets issued?', '¿Se emitieron multas?'], showIf: d => d.policeCalled === 'yes', src: 'P|' },
     { id: 'citedWho', type: 'text', l: ['Ticket issued to whom, and for what?', '¿A quién se le emitió la multa y por qué?'], showIf: d => d.citations === 'yes', src: 'P|' },
@@ -555,7 +556,7 @@ const STEPS_PD = [
     { id: 'timeUnknown', type: 'check', l: ['Time cannot be determined', 'No se puede determinar la hora'], src: 'P|' },
     { id: 'cause', type: 'select', opts: PCAUSE, l: ['Cause', 'Causa'], req: 1, full: 1, src: 'P|' },
     { id: 'forcedEntry', type: 'ynu', l: ['Any sign of forced entry?', '¿Hay señales de entrada forzada?'], showIf: d => d.cause === 'theft' || d.cause === 'vandalism', src: 'P|' },
-    { id: 'whatHappened', type: 'long', free: 1, l: ['What happened?', '¿Qué pasó?'], help: HP.facts, req: 1, src: 'R|Description of the incident' },
+    { id: 'whatHappened', type: 'long', free: 1, l: ['What happened?', '¿Qué pasó?'], help: HP.facts, req: 1, src: 'R|' },
     { id: 'foundBy', type: 'text', l: ['Who found it?', '¿Quién lo encontró?'], src: 'P|' },
     { id: 'foundDate', type: 'date', l: ['Date found', 'Fecha en que se encontró'], src: 'P|' },
     { id: 'foundTime', type: 'time', l: ['Time found', 'Hora en que se encontró'], src: 'P|' },
@@ -632,7 +633,7 @@ const STEPS_TP = [
     { id: 'incidentTime', type: 'time', l: ['Time it happened', 'Hora en que ocurrió'], showIf: d => !d.timeUnknown, src: 'P|' },
     { id: 'timeUnknown', type: 'check', l: ['Time cannot be determined', 'No se puede determinar la hora'], src: 'P|' },
     { id: 'activity', type: 'long', free: 1, l: ['What was the person doing just before?', '¿Qué estaba haciendo la persona justo antes?'], src: 'P|' },
-    { id: 'whatHappened', type: 'long', free: 1, l: ['What happened?', '¿Qué pasó?'], help: HT.facts, req: 1, src: 'R|Description of the incident' },
+    { id: 'whatHappened', type: 'long', free: 1, l: ['What happened?', '¿Qué pasó?'], help: HT.facts, req: 1, src: 'R|' },
     { id: 'theirWords', type: 'long', free: 1, l: ['What the person said happened, in their own words', 'Lo que la persona dijo que pasó, en sus propias palabras'], help: HT.words, src: 'P|' },
   ] },
   { id: 'conditions', t: ['Conditions at the spot', 'Condiciones del lugar'], fields: [
@@ -721,8 +722,17 @@ const RULES = [
   ['The non-employee injury form sends you to the employee injury form for a temp or contract worker you supervise day to day, because those cases go on your own log.', '29 CFR 1904.31(a), (b)(2), (b)(3)', OSHA + '1904.31'],
   ['Form field names and numbering for the 300, 300A, and 301.', 'OSHA Forms for Recording Work-Related Injuries and Illnesses', 'https://www.osha.gov/sites/default/files/OSHA-RK-Forms-Package.pdf'],
 ];
-const SRC_KIND = { O: 'OSHA (public)', R: 'Requested by the author from general risk management knowledge', P: 'General industry practice, proposed during the AI assisted build' };
-const srcText = f => { const [k, c] = f.src.split('|'); return SRC_KIND[k] + (c ? '. ' + c : ''); };
+const SRC_KIND = { O: 'OSHA (public)', R: 'General industry practice, requested by the author', P: 'General industry practice, proposed during the AI assisted build' };
+const SRC_KIND_ES = { O: 'OSHA (fuente pública)', R: 'Práctica general de la industria, solicitada por el autor', P: 'Práctica general de la industria, propuesta durante el desarrollo con IA' };
+const srcText = (f, lang = LANG) => {
+  const [k, c] = f.src.split('|');
+  return (lang === 'es' ? SRC_KIND_ES : SRC_KIND)[k] + (c ? '. ' + c : '');
+};
+const GUIDANCE_SOURCES = [
+  ...['n1EI', 'n1', 'n2', 'n3', 'n4', 'n5', 'filesVA', 'filesPD', 'filesTP'].map(key => ({ key })),
+  { key: 'filingSource', rule: '29 CFR 1904.41', url: OSHA + '1904.41' },
+  ...['uAdmission', 'uAmputation', 'uEyeLoss'].map(key => ({ key, rule: '29 CFR 1904.39', url: OSHA + '1904.39' }))
+];
 
 /* =====================================================================
    5. Saving to the computer (File System Access API), plus a memory
@@ -1647,7 +1657,7 @@ const SCREENS = {
   /* ---------- about and sources ---------- */
   async about() {
     app().innerHTML = `<div class="card"><div class="row noprint"><button id="h">← ${esc(t('back'))}</button></div><h2 style="margin-top:12px">${esc(t('srcT'))}</h2><p>${esc(t('srcP'))}</p><p class="small mute">Incident Intake ${VERSION} · MIT License</p>
-      <h3>${esc(t('rule'))}</h3><table><tr><th>${esc(t('rule'))}</th><th>${esc(t('source'))}</th></tr>${RULES.map(r => `<tr><td>${esc(r[0])}</td><td><a href="${esc(r[2])}" target="_blank" rel="noopener">${esc(r[1])}</a></td></tr>`).join('')}</table>
+      <h3>${esc(t('rule'))}</h3><table><tr><th>${esc(t('rule'))}</th><th>${esc(t('source'))}</th></tr>${RULES.map(r => `<tr><td>${esc(r[0])}</td><td><a href="${esc(r[2])}" target="_blank" rel="noopener">${esc(r[1])}</a></td></tr>`).join('')}${GUIDANCE_SOURCES.map(s => `<tr><td>${esc(t(s.key))}</td><td>${s.url ? `<a href="${s.url}" target="_blank" rel="noopener">${esc(s.rule)}</a>` : esc(srcText({src:'P|'}))}</td></tr>`).join('')}</table>
       ${Object.values(TYPES).map(T => `<details class="src"><summary>${esc(L(T.t))}: ${T.steps.flatMap(srcFields).length} ${esc(t('showFields'))}</summary>` + T.steps.map(s => `<h3>${esc(L(s.t))}</h3><table><tr><th>${esc(t('field'))}</th><th>${esc(t('source'))}</th></tr>${srcFields(s).map(f => `<tr><td>${esc(L(f.l))}</td><td>${esc(srcText(f))}</td></tr>`).join('')}</table>`).join('') + '</details>').join('')}
       <h3>${esc(t('disclaimerT'))}</h3><div id="disc">${disclaimerHtml()}</div></div>`;
     $('#h').onclick = () => go(ROOT && SETTINGS ? 'home' : 'welcome');
@@ -1659,9 +1669,9 @@ function setBadge() { $('#modeBadge').innerHTML = MODE === 'demo' ? `<span class
 
 /* Markdown list of every field and rule with its source. Used to write docs/SOURCES.md. */
 function sourcesMarkdown() {
-  let m = '## Rules built into the tool\n\n| Rule | Source |\n|---|---|\n' + RULES.map(r => `| ${r[0]} | [${r[1]}](${r[2]}) |`).join('\n') + '\n\n## Fields\n';
+  let m = '## Rules built into the tool\n\n| Rule | Source |\n|---|---|\n' + RULES.map(r => `| ${r[0]} | [${r[1]}](${r[2]}) |`).join('\n') + '\n\n## Next steps, photo checklists and other guidance\n\n| Guidance | Source |\n|---|---|\n' + GUIDANCE_SOURCES.map(s => `| ${UI[s.key][0]} | ${s.url ? `[${s.rule}](${s.url})` : SRC_KIND.P} |`).join('\n') + '\n\n## Fields\n';
   for (const T of Object.values(TYPES)) { m += `\n### ${T.t[0]} form\n`; for (const s of T.steps) m += `\n#### ${s.t[0]}\n\n| Field | Source type | Citation or note |\n|---|---|---|\n` + srcFields(s).map(f => { const [k, c] = f.src.split('|'); return `| ${f.l[0]} | ${SRC_KIND[k]} | ${c || ''} |`; }).join('\n') + '\n'; }
-  m += '\n## Help notes\n\n| Form | Field | Help note | Based on |\n|---|---|---|---|\n' + Object.values(TYPES).flatMap(T => T.steps.flatMap(srcFields).filter(f => f.help).map(f => `| ${T.t[0]} | ${f.l[0]} | ${f.help[0].replace(/\n/g, '<br>')} | ${f.src.split('|')[1] || SRC_KIND[f.src[0]]} |`)).join('\n') + '\n';
+  m += '\n## Help notes\n\n| Form | Field | Help note | Based on |\n|---|---|---|---|\n' + Object.values(TYPES).flatMap(T => T.steps.flatMap(srcFields).filter(f => f.help).map(f => `| ${T.t[0]} | ${f.l[0]} | ${f.help[0].replaceAll('{rule5}', `[29 CFR 1904.5](${OSHA}1904.5)`).replaceAll('{osha}', `[osha.gov/recordkeeping](${OSHA_RK})`).replace(/\n/g, '<br>')} | ${f.src.startsWith('O|') ? f.src.slice(2) : srcText(f, 'en')} |`)).join('\n') + '\n';
   return m;
 }
 

@@ -177,7 +177,7 @@ Everything in this tool comes from public OSHA sources, general industry practic
 
 | File | What it shows |
 |---|---|
-| [docs/SOURCES.md](docs/SOURCES.md) | Every field, rule and help note, each with its source |
+| [docs/SOURCES.md](docs/SOURCES.md) | Every field, rule and help note. Fields that come from an OSHA form or rule cite it. The rest are marked general industry practice. |
 | [docs/BUILD-LOG.md](docs/BUILD-LOG.md) | A dated log of how the tool was built, including the AI assisted process |
 | [docs/FLOWCHARTS.md](docs/FLOWCHARTS.md) | The design, as diagrams |
 
