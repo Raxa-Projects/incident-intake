@@ -38,6 +38,30 @@ checks["2M9"] = async page => {
   }
 };
 
+async function language(page, lang) {
+  await page.click('[data-lang="' + lang + '"]');
+  await page.evaluate(() => RENDERING);
+}
+
+checks['2M10'] = async page => {
+  await demo(page); await page.click('#logs');
+  for (const lang of ['en','es']) {
+    await language(page, lang);
+    for (const [state, expected] of [['CA',true],['california',true],[' C.A. ',true],['Puerto Rico',true],['Calif',false],['TX',false]]) {
+      const banners = await page.evaluate(async state => {
+        SETTINGS.business.state = state; await render();
+        return [{ death:'yes' },{ amputation:'yes' },{ death:'yes', eyeLoss:'yes' }].map(d => {
+          const box = document.createElement('div'); box.innerHTML = bannersHtml(d);
+          return !!box.querySelector('[data-sev] > .statePlan:first-child strong a[href="https://www.osha.gov/stateplans"]');
+        });
+      },state);
+      assert.deepEqual(banners,[expected,expected,expected]);
+      assert.equal(await page.locator('.statePlan strong a[target="_blank"]').count(), Number(expected));
+      if (expected) assert.match(await page.innerText('.statePlan'), lang === 'en' ? /Your state runs its own OSHA plan/ : /Su estado administra su propio plan de OSHA/);
+    }
+  }
+};
+
 // Checks
 
 module.exports = async function batch6(browser, ok) {
