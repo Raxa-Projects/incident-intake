@@ -26,7 +26,7 @@ flowchart TD
 
 ## Incident types
 
-Version 0.4.4 builds all four branches.
+Version 0.4.5 builds all four branches.
 
 ```mermaid
 flowchart LR
@@ -102,7 +102,7 @@ flowchart TD
     A["Case update saved"] --> B{"Case off the OSHA log, and the update shows days away, restriction or transfer, or a death?"}
     B -- No --> C["Back to the incident"]
     B -- Yes --> D["Log check screen with the tool's suggestion"]
-    D -- "Yes, with name" --> E["Case goes on the 300. An amendment row records the change"]
+    D -- "Yes, with name" --> E["Case goes on the 300. A row in the change history records it"]
     D -- "No, with name and reason" --> F["Stays off the log. The decision is kept in the history"]
     D -- "Decide later" --> G["Warning on the incident, Check log flag on the home list"]
 ```
@@ -137,9 +137,28 @@ flowchart TD
     F -- Restore --> H["Back on the logs. Both steps stay in the void history"]
 ```
 
+## Do you need OSHA logs?
+
+Sources: 29 CFR 1904.1, 1904.2 and 1904.39. Setup asks for the headcount and the Logs screen shows the result.
+
+```mermaid
+flowchart TD
+    A["Most employees the whole company had at any one time last calendar year"] --> B{"More than 10?"}
+    B -- "No, 10 or fewer at all times" --> C["OSHA 300, 300A and 301 not required, unless OSHA or the Bureau of Labor Statistics asks in writing"]
+    B -- Yes --> D{"Establishment in a low hazard industry OSHA lists as partly exempt? The tool does not check this"}
+    D -- Yes --> C
+    D -- No --> E["Keep the 300, 300A and 301"]
+    C --> F["Every employer: report a death within 8 hours, and an in-patient hospitalization, amputation or loss of an eye within 24 hours"]
+    E --> F
+```
+
+State plans can be stricter. A business with more than one establishment keeps a log for each one that is expected to operate a year or longer (29 CFR 1904.30), which in this tool means one records folder for each.
+
 ## Work status and day counting
 
 Sources: 29 CFR 1904.7(b)(3) and (b)(4).
+
+No days are counted from the date of death on. Days that have not happened yet, such as a return date still ahead, are marked as an estimate. When an employee leaves because of the injury, the tool asks for an estimate of the remaining days.
 
 ```mermaid
 stateDiagram-v2

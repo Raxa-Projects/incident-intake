@@ -20,21 +20,29 @@ const DUMP = async () => { const out = {}; async function walk(dir, p) { for awa
   const disc = await page.innerText('#disc');
   ok(disc.includes('Not legal advice.') && disc.includes('federal OSHA') && disc.includes('some states have different or additional requirements') && disc.includes('not for sale') && disc.includes('you may run into bugs'), 'welcome screen shows the full disclaimer');
   ok(await page.locator('#disc a[href="https://www.osha.gov/recordkeeping"]').count() === 1 && await page.locator('#disc a[href="https://www.osha.gov/stateplans"]').count() === 1 && await page.locator('#disc b').count() === 2, 'disclaimer links to osha.gov and shows the state note in bold');
+  ok((await page.innerText('#privNote')).includes('OneDrive') && (await page.innerText('#privNote')).includes('sends nothing anywhere') && !(await page.innerText('#app')).includes('Nothing leaves your computer'), 'welcome screen says the tool sends nothing, and that a synced folder is copied to that service');
+  ok((await page.innerText('#foot')).includes('Not legal advice.'), 'every screen carries a one line not legal advice footer');
   await page.click('[data-lang="es"]'); await page.waitForFunction(() => document.querySelector('#disc').innerText.includes('No es asesoría legal.'));
   ok(!(await page.innerText('#disc')).includes('{') && (await page.innerText('#disc')).includes('algunos estados tienen requisitos diferentes'), 'disclaimer renders in Spanish');
   await page.click('[data-lang="en"]'); await page.waitForFunction(() => document.querySelector('#disc').innerText.includes('Not legal advice.'));
   await page.click('#demo'); await page.waitForSelector('[data-open]');
   ok(await page.locator('[data-open]').count() === 7, 'demo loads 7 sample incidents from file://');
   const rows = await page.$$eval('table tr', trs => trs.map(tr => [...tr.children].map(td => td.innerText.trim())));
-  ok(rows[1][5] === '7' && rows[1][6] === '14', `sample case 1 counts 7 days away, 14 restricted (got ${rows[1][5]}, ${rows[1][6]})`);
-  ok(rows[2][6] === '12', `open restricted case counts through today (got ${rows[2][6]})`);
+  const dayCells = await page.$$eval('table tr', trs => trs.map(tr => [tr.querySelector('[data-away]')?.innerText, tr.querySelector('[data-restr]')?.innerText]));
+  ok(dayCells[1][0] === '7' && dayCells[1][1] === '14', `sample case 1 counts 7 days away, 14 restricted (got ${dayCells[1][0]}, ${dayCells[1][1]})`);
+  ok(dayCells[2][1] === '12', `open restricted case counts through today (got ${dayCells[2][1]})`);
+  ok(rows[0].length === 7 && dayCells.slice(1).filter(c => c[0] !== undefined).length <= 3, 'home list has seven columns, and day counts show only on employee injury rows that have any');
   const rowOf = id => rows.find(r => r[0] && r[0].includes(id)) || [];
   ok((rowOf('-VA-001')[3] || '').includes('Tom Smith'), 'vehicle accident sample shows on the home list');
   ok((rowOf('-PD-001')[3] || '').includes('Inventory') && rowOf('-PD-001')[3].includes('Water'), 'property damage sample shows on the home list');
   ok((rowOf('-TP-001')[3] || '').includes('Jane Q. Public') && rowOf('-TP-001')[3].includes('Customer'), 'non-employee injury sample shows on the home list');
   await page.screenshot({ path: path.join(OUT, 'home.png'), fullPage: true });
   ok((await page.getAttribute('body', 'data-demo')).includes('SAMPLE'), 'demo pages carry a SAMPLE mark for printing');
+  ok(await page.$$eval('#yr option', o => o.length) === 6, 'the year list always offers this year and the five before it');
   await page.click('#logs');
+  ok((await page.getAttribute('#exNote', 'data-ex')) === 'big' && (await page.innerText('#exNote')).includes('12') && (await page.innerText('#exNote')).includes('Appendix A to Subpart B'), 'logs screen says what the headcount from setup means for OSHA logs');
+  ok(await page.locator('#multiLoc').count() === 1 && (await page.innerText('#multiLoc')).includes('1904.30'), 'more than one location brings up the one log per establishment note');
+  ok(await page.locator('[data-rb]').count() === 0 && await page.locator('#rbAll').count() === 1 && await page.locator('label[for="y_exec"] .help').count() === 1, 'one rebuild link replaces four buttons, and the certifying executive field has a help note');
   const [dl] = await Promise.all([page.waitForEvent('download'), page.click('[data-dl="EI"]')]);
   await dl.saveAs(path.join(OUT, 'demo-log.xlsx'));
   const demoLog = txt(fs.readFileSync(path.join(OUT, 'demo-log.xlsx')));
@@ -62,7 +70,13 @@ const DUMP = async () => { const out = {}; async function walk(dir, p) { for awa
   await page.screenshot({ path: path.join(OUT, 'form300.png'), fullPage: true });
   await page.click('#b'); await page.click('#f300a'); await page.waitForSelector('.formdoc');
   await page.screenshot({ path: path.join(OUT, 'form300a.png'), fullPage: true });
-  await page.click('#homeLink'); await page.click('#about'); await page.waitForSelector('table');
+  ok((await page.innerText('#openEst')).includes('-EI-002') && !(await page.innerText('#openEst')).includes('-EI-001'), '300A screen lists the open case that has no expected return date');
+  await page.click('#homeLink'); await page.waitForSelector('#yr'); await page.selectOption('#yr', String(new Date().getFullYear() - 3)); await page.waitForFunction(() => !document.querySelector('[data-open]'));
+  await page.click('#logs'); await page.click('#f300a'); await page.waitForSelector('.formdoc');
+  ok((await page.innerText('.formdoc')).includes(String(new Date().getFullYear() - 3)) && await page.locator('#openEst').count() === 0, 'a 300A can be opened for a past year with no incidents');
+  await page.click('#homeLink'); await page.waitForSelector('#yr'); await page.selectOption('#yr', String(new Date().getFullYear())); await page.waitForSelector('[data-open]');
+  await page.click('#about'); await page.waitForSelector('table');
+  ok(await page.locator('details.src').count() === 4 && await page.locator('details.src[open]').count() === 0 && (await page.innerText('details.src summary >> nth=0')).includes('68'), 'the About screen folds the field tables away, one block per incident type');
   fs.writeFileSync(path.join(OUT, 'sources.md'), await page.evaluate(() => sourcesMarkdown()));
   await page.close();
 
@@ -72,7 +86,14 @@ const DUMP = async () => { const out = {}; async function walk(dir, p) { for awa
   await page.waitForSelector('#b_name');
   await page.fill('#b_name', 'Acme Corporation (made up)'); await page.fill('#b_city', 'Anytown'); await page.fill('#b_state', 'XX');
   ok((await page.innerText('#disc')).includes('Not legal advice.'), 'setup screen shows the disclaimer above the accept box');
+  ok(await page.isHidden('#multiLoc'), 'no location note with no locations listed');
+  await page.fill('#locs', 'Main park\nWater park'); ok(await page.isVisible('#multiLoc'), 'two locations in setup bring up the one log per establishment note');
+  await page.fill('#locs', ''); ok(await page.isHidden('#multiLoc'), 'the note goes away again');
+  ok((await page.innerText('#exNote')).includes('10 or fewer') && (await page.innerText('#exNote')).includes('Bureau of Labor Statistics') && (await page.innerText('#privNote')).includes('driver'), 'setup carries the small employer rule and the privacy note');
+  await page.fill('#peak', '9');
   await page.check('#acc'); await page.click('#save'); await page.waitForSelector('#new');
+  const ex9 = await page.evaluate(() => ({ html: exemptHtml(YEAR), pk: SETTINGS.peakEmp[new Date().getFullYear() - 1], old: exemptHtml(YEAR - 2) }));
+  ok(ex9.pk === 9 && ex9.html.includes('data-ex="small"') && ex9.html.includes('1-800-321-OSHA') && ex9.old.includes('data-ex="ask"'), 'a peak headcount of 9 says OSHA logs are not required and what still must be reported; a year with no headcount gets the general rule');
   await page.click('[data-lang="es"]'); await page.waitForFunction(() => document.querySelector('#new') && document.querySelector('#new').innerText.includes('Nuevo'), null, { timeout: 3000 }).catch(() => {});
   ok((await page.innerText('#new')).includes('Nuevo incidente'), 'language switch shows Spanish');
   await page.click('#new'); await page.click('[data-type="EI"]');
@@ -107,10 +128,13 @@ const DUMP = async () => { const out = {}; async function walk(dir, p) { for awa
   await fill({ recordable: 'yes' });
   await page.screenshot({ path: path.join(OUT, 'outcome-es.png'), fullPage: true });
   await page.click('#nx');
-  await fill({ ppeRequired: 'no', rootCause: 'Escalón mojado.', corrective: 'Colocar cinta antideslizante.' }); await page.click('#nx');
+  ok(await page.locator('[data-f="carrierDate"]').count() === 0, 'carrier date and claim number stay hidden until the carrier question is Yes');
+  await fill({ ppeRequired: 'no', rootCause: 'Escalón mojado.', corrective: 'Colocar cinta antideslizante.', reportedCarrier: 'yes' }); await fill({ carrierDate: iso(0), claimNo: 'WC-000001' }); await page.click('#nx');
   await page.setInputFiles('#fi', { name: 'foto.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64') }); await page.click('#nx');
   ok((await page.innerText('#app')).includes('revise que cada dato esté correcto y completo') && (await page.locator('[data-sev]').count()) === 1, 'sign step repeats the banner and says to check the log entry, not that saving meets the 7 day rule');
+  ok((await page.innerText('#nx')).includes('Firmar y guardar'), 'Spanish button says sign and save, not sign and send');
   await page.check('#sCert'); await page.click('#nx'); await page.waitForSelector('#v');
+  ok(!(await page.innerText('#app')).includes('compensación de trabajadores'), 'done screen skips the carrier reminder when the report says it was already reported');
   const caseNo = `${inj.slice(0, 4)}-EI-001`;
   ok((await page.innerText('#app')).includes(caseNo), 'case number assigned: ' + caseNo);
   await page.click('#v'); await page.waitForSelector('#u');
@@ -135,6 +159,7 @@ const DUMP = async () => { const out = {}; async function walk(dir, p) { for awa
   const realLog = txt(dump[xl]), f301 = names.find(n => n.endsWith('OSHA 301 Data (confidential).xlsx'));
   ok(!!f301 && txt(dump[f301]).includes('John Doe') && !realLog.includes('(3) Date of birth') && !realLog.includes('123 Main Street') && !realLog.includes('SAMPLE'), '301 data is written to its own file in the folder, and a real log is not marked SAMPLE');
   ok(realLog.includes('Not legal advice.') && realLog.includes(`Day counts are through ${iso(0)}`), 'real log carries the footer line and the counted through date');
+  ok(realLog.includes('Date reported to carrier') && realLog.includes('Claim number') && realLog.includes('WC-000001') && inc.data.claimNo === 'WC-000001', 'employee injury log carries the workers\' comp carrier columns');
   ok(inc.data.deathDate === undefined && !txt(dump[f301]).includes(inj + '</t></is></c><c r="Y'), 'a date of death typed and then switched back to No is not saved');
   ok(/[+-]\d\d:\d\d$/.test(inc.signature.at) && inc.signature.at.slice(0, 10) === iso(0) && inc.createdAt.slice(0, 10) === iso(0), 'time stamps carry the local date and time zone: ' + inc.signature.at);
   const c = await page.evaluate(i => countDays(i), inc);
@@ -150,6 +175,11 @@ const DUMP = async () => { const out = {}; async function walk(dir, p) { for awa
     left: countDays(mk({ daysAway: 'yes', firstDayAway: '2026-03-11' }, [{ status: 'left_unrelated', effective: '2026-03-21' }]), '2026-06-01'),
     est: countDays(mk({ daysAway: 'yes', firstDayAway: '2026-03-11' }, [{ status: 'away', effective: '2026-03-11', expected: '2026-03-31' }]), '2026-03-15'),
     perm: countDays(mk({ restricted: 'yes', restrictStart: '2026-03-11' }, [{ status: 'permanent', effective: '2026-03-11' }]), '2026-06-01'),
+    dead: countDays(mk({ daysAway: 'yes', firstDayAway: '2026-03-11', death: 'yes', deathDate: '2026-03-21' }), '2026-06-01'),
+    future: countDays(mk({ daysAway: 'yes', firstDayAway: '2026-03-11' }, [{ status: 'full', effective: '2026-03-31' }]), '2026-03-15'),
+    past: countDays(mk({ daysAway: 'yes', firstDayAway: '2026-03-11' }, [{ status: 'full', effective: '2026-03-31' }]), '2026-06-01'),
+    noEst: (() => { const ago = n => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10), r = { injuryDate: ago(6), daysAway: 'yes', firstDayAway: ago(5) }; return [openNoEst(mk(r)), openNoEst(mk(r, [{ status: 'away', effective: ago(5), expected: ago(-20) }])), openNoEst(mk(r, [{ status: 'full', effective: ago(2) }])), openNoEst(mk({ daysAway: 'yes', firstDayAway: '2020-03-11', injuryDate: '2020-03-10' }))]; })(),
+    opt: ['nature', 'cause'].map(id => !!STEPS_EI.flatMap(x => x.fields).find(f => f.id === id).req).join(),
     cls: [classify(mk({ death: 'yes', daysAway: 'yes' })), classify(mk({ daysAway: 'yes' })), classify(mk({ restricted: 'yes' })), classify(mk({})), classify(mk({ recordable: 'no', daysAway: 'yes' }))],
     prune: Object.keys(pruneHidden('EI', { death: 'no', deathDate: '2026-01-01', treatment: 'none', physician: 'Dr. X', facility: 'Clinic', facStreet: '1 Main', daysAway: 'yes', firstDayAway: '2026-01-02' })).join(),
     sug: [suggestion({ workRelated: 'yes', treatment: 'firstaid' }), suggestion({ workRelated: 'yes', treatment: 'medical' }), suggestion({ workRelated: 'no', treatment: 'medical' }), suggestion({ workRelated: 'unsure' }), suggestion({ workRelated: 'yes', treatment: 'none', loc: 'yes' }), suggestion({ workRelated: 'yes', treatment: 'firstaid', sharps: 'yes' }), suggestion({ workRelated: 'yes', treatment: 'firstaid', amputation: 'yes' }), suggestion({ workRelated: 'yes', treatment: 'none' }, { updates: [{ status: 'away' }] }), suggestion({ workRelated: 'yes', treatment: 'none' }, { updates: [{ status: 'full' }] })],
@@ -165,6 +195,10 @@ const DUMP = async () => { const out = {}; async function walk(dir, p) { for awa
   ok(logic.left.away === 10, 'count stops when employee leaves for unrelated reasons');
   ok(logic.est.away === 20 && logic.est.est, 'open case uses the expected return date as an estimate');
   ok(logic.perm.restr === 1, 'permanent modification counts at least one restricted day');
+  ok(logic.dead.away === 10 && !logic.dead.est, `no days are counted from the date of death on (got ${logic.dead.away})`);
+  ok(logic.future.away === 20 && logic.future.est && logic.past.away === 20 && !logic.past.est, 'a return date that is still ahead is counted as an estimate, and stops being one once it has passed');
+  ok(logic.noEst.join() === 'true,false,false,false', 'open cases with no expected return date are picked out for the 300A; closed cases and cases at the 180 day cap are not');
+  ok(logic.opt === 'false,false', 'type of injury and cause are optional, since OSHA does not ask for them');
   ok(logic.cls.join() === 'G,H,I,J,', 'most serious outcome picked for columns G to J');
   ok(logic.sug.join() === 'no,yes,no,unsure,yes,yes,yes,yes,no', 'recordability suggestion, including contaminated sharps, amputation and case updates');
   ok(JSON.stringify(logic.sev) === '[["sev8"],[],["sev24"],["sev24"],["sev8"],["sev24"]]', 'severe event banner rules, whatever the work related answer');
@@ -175,6 +209,7 @@ const DUMP = async () => { const out = {}; async function walk(dir, p) { for awa
   // ---- Part 3: vehicle accident with two other parties and an injured employee, then a linked injury report ----
   await page.click('#h'); await page.waitForSelector('#new'); await page.click('[data-lang="en"]'); await page.waitForFunction(() => document.querySelector('#new') && document.querySelector('#new').innerText.includes('New incident'));
   await page.click('#new'); await page.click('[data-type="VA"]'); await page.waitForSelector('[data-f="location"]');
+  ok(await page.inputValue('[data-f="location"]') === 'Parque principal', 'the location typed on the last report is filled in on the next one');
   await fill({ location: 'Parking lot' }); await page.click('#nx');
   await fill({ incidentDate: inj, incidentTime: '15:20', accidentPlace: 'Main Street and 2nd Street, Anytown', weather: 'rain', road: 'wet', light: 'day', whatHappened: 'Our shuttle van was struck from behind while stopped at a light.' }); await page.click('#nx');
   await fill({ driverName: 'John Smith', driverIsEmployee: 'yes', onBusiness: 'yes', vehOwner: 'company', vehYear: '2020', vehMake: 'Example', vehModel: 'Shuttle Van', vehPlate: '0TST000 XX', vehUnit: '7', drivable: 'no' }); await fill({ towedTo: 'Example Tow, 555-0188' }); await page.click('#nx');
@@ -397,7 +432,10 @@ const DUMP = async () => { const out = {}; async function walk(dir, p) { for awa
   await page.click('#v'); await page.waitForSelector('#u'); await page.click('#u'); await page.waitForSelector('#us');
   await page.selectOption('#us', 'away'); await page.fill('#ue', '0026-01-05'); await page.fill('#ub', 'Jane Doe'); await page.click('#s'); await page.waitForTimeout(300);
   ok(await page.locator('#us').count() === 1 && (await page.innerText('#toast')).includes('four digits') && await page.evaluate(() => VIEW.dirty === true), 'a case update with a two digit year is refused, and typed work on the screen is flagged as unsaved');
-  await page.fill('#ue', eff); await page.click('#s'); await page.waitForSelector('#lrb'); await page.click('#c'); await page.waitForSelector('#lrNote');
+  await page.fill('#ue', eff); await page.selectOption('#us', 'left_related'); await page.waitForSelector('#un'); await page.click('#s'); await page.waitForTimeout(300);
+  ok(await page.locator('#us').count() === 1 && (await page.innerText('#toast')).includes('estimated remaining days'), 'leaving because of the injury cannot be saved without an estimate of the remaining days');
+  await page.selectOption('#us', 'away'); await page.waitForFunction(() => !document.querySelector('#un'));
+  await page.click('#s'); await page.waitForSelector('#lrb'); await page.click('#c'); await page.waitForSelector('#lrNote');
   await page.click('[data-voidu]'); await page.waitForSelector('#vb'); await page.fill('#vb', 'Jane Doe'); await page.fill('#vw', 'Entered on the wrong case.'); await page.click('#s'); await page.waitForSelector('[data-voided]');
   const v1 = await page.evaluate(async no => { const i = await findCase(no), c = countDays(i); return { away: c.away, cur: c.current, need: needsLogReview(i), by: i.updates[0].void.by }; }, b3);
   ok(v1.away === 0 && v1.cur === 'full' && !v1.need && v1.by === 'Jane Doe' && await page.locator('#lrNote').count() === 0 && (await page.innerText('[data-voided]')).includes('Entered on the wrong case.'), 'a voided case update stays in the history with a name and a reason, and stops counting');

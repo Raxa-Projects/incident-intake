@@ -1,6 +1,6 @@
 {
   "name": "incident-intake",
-  "version": "0.4.4",
+  "version": "0.4.5",
   "description": "Free, offline incident intake form for small businesses. One HTML file.",
   "license": "MIT",
   "private": true,

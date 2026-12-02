@@ -7,14 +7,27 @@
   <img alt="Works offline" src="https://img.shields.io/badge/works-offline-0f5e75">
   <img alt="No outside libraries" src="https://img.shields.io/badge/outside%20libraries-none-0f5e75">
   <img alt="English and Spanish" src="https://img.shields.io/badge/languages-English%20%7C%20Espa%C3%B1ol-0f5e75">
-  <img alt="Status: early draft" src="https://img.shields.io/badge/status-early%20draft%20v0.4.4-8a5a00">
+  <img alt="Status: early draft" src="https://img.shields.io/badge/status-early%20draft%20v0.4.5-8a5a00">
 </p>
 
 Something happens at work. Somebody gets hurt, a truck gets hit, or a customer slips at the front door. Six months later the insurance company asks what day it was, and nobody remembers.
 
 Incident Intake is for the business that has no form for that. You double click one file, answer guided questions, and it files the report in a folder on your own computer. It keeps a yearly Excel log up to date and prints equivalents of OSHA Forms 300, 300A and 301.
 
-Nothing leaves your computer. There is no server, no account and no subscription.
+The tool sends nothing anywhere. There is no server, no account and no subscription. Where your records folder lives is up to you: a folder inside OneDrive, iCloud, Dropbox or Google Drive is copied to that service.
+
+## Not yet checked
+
+This is an early draft. Before you trust it with real records, these are still open, and the build log tracks them:
+
+| Open item | Note |
+|---|---|
+| Saving into a folder picked by a person | Tested through the browser's private test folder so far |
+| Opening the logs in Microsoft Excel | Opened with two other spreadsheet readers so far |
+| On-device translation button | Optional, and untested |
+| Spanish wording | Needs a fluent reviewer |
+| Outside review | Its fixes are in. The review has not been run again on the result |
+| Legal review | Planned |
 
 <p align="center">
   <img src="assets/home.png" alt="The home screen with seven made up sample incidents, their work status, days away and days restricted" width="820">
@@ -83,6 +96,17 @@ flowchart LR
 
 More diagrams are in [docs/FLOWCHARTS.md](docs/FLOWCHARTS.md).
 
+## Do you need OSHA logs at all?
+
+Setup asks for the most employees your whole company had at any one time last calendar year. The Logs screen then says what that means for you.
+
+| Your company | OSHA Forms 300, 300A and 301 |
+|---|---|
+| 10 or fewer employees at all times last calendar year | Not required, unless OSHA or the Bureau of Labor Statistics tells you in writing to keep them (29 CFR 1904.1) |
+| More than 10 at any time | Required, unless your establishment is in a low hazard industry OSHA lists as partly exempt (29 CFR 1904.2, Appendix A to Subpart B). The tool does not check that list |
+
+Every employer, at any size, still has to report a work-related death to OSHA within 8 hours, and an in-patient hospitalization, an amputation or the loss of an eye within 24 hours (29 CFR 1904.39). State plans can be stricter. The tool keeps the incident record and the log either way.
+
 ## Incident types
 
 | Type | Status |
@@ -127,7 +151,7 @@ Incident Records/
         2026-TP-001 photo 01.jpg
 ```
 
-Reports are filed by the year the incident happened. The `data.json` files are the source of truth, and the Excel log is rebuilt from them every time something changes, so don't type in the log. Submitted reports lock. Changes go through **Amend**, which keeps a history of what changed, who changed it and why.
+Reports are filed by the year the incident happened. The `data.json` files are the source of truth, and the Excel log is rebuilt from them every time something changes, so don't type in the log. Submitted reports lock. Changes go through **Correct or change**, which keeps a history of what changed, who changed it and why.
 
 The yearly employee injury log holds no home addresses or birth dates. Those sit in the 301 data file, and names of privacy cases sit in the privacy case list. Both are marked confidential and saved as their own files, so the log can be handed over on its own. A privacy case's folder is named `Privacy Case` in place of the employee's name.
 
@@ -141,6 +165,8 @@ Sample files, built from the made up demo data and marked SAMPLE, are in [sample
 
 - It does not send anything anywhere.
 - It does not report to OSHA, your insurance carrier, or anyone else.
+- It does not file a workers' compensation claim. The employee injury form reminds you to report to your carrier and keeps the date and the claim number.
+- It does not split one records folder into a log per location. OSHA wants a separate 300 and 300A for each establishment expected to operate a year or longer (29 CFR 1904.30), so use one records folder for each.
 - It does not decide whether a case is OSHA recordable. It suggests, you decide.
 - It does not send reminders.
 - It does not replace a full risk management information system. If you have many locations or a dedicated claims person, you have outgrown this.
@@ -157,18 +183,6 @@ Everything in this tool comes from public OSHA sources, general industry practic
 
 The same source list is inside the tool under **About and sources**. All demo, sample and test data is made up.
 
-## Not yet checked
-
-This is an early draft. These are open, and the build log tracks them:
-
-| Open item | Note |
-|---|---|
-| Saving into a folder picked by a person | Tested through the browser's private test folder so far |
-| Opening the logs in Microsoft Excel | Opened with two other spreadsheet readers so far |
-| On-device translation button | Optional, and untested |
-| Spanish wording | Needs a fluent reviewer |
-| Legal review | Planned |
-
 ## Disclaimer
 
 **Not legal advice.** Incident Intake is a free tool for keeping your own incident records. It is not legal, safety, or insurance advice, and using it does not make your business compliant with OSHA or any other law.
@@ -183,7 +197,7 @@ It does not report anything to OSHA, your insurance carrier, or anyone else. You
 
 This tool is not for sale. If you would like help setting it up or tailoring it to your business, reach out at [info@raxarisk.com](mailto:info@raxarisk.com).
 
-Injury records contain personal and medical information. Keep the folder somewhere only the right people can open, and back it up.
+These records hold medical details, birth dates, home addresses and driver's license numbers. Keep the folder somewhere only the right people can open, and back it up. The tool sends nothing anywhere, but a records folder inside OneDrive, iCloud, Dropbox, Google Drive or a shared drive is copied to that service and to anyone who shares the folder.
 
 ## Change it
 
