@@ -205,6 +205,7 @@ const UI = {
   draftLegacy: ['This older draft has no original case to compare.', 'Este borrador anterior no tiene una copia original para comparar.'],
   draftEdits: ['Edits in the draft', 'Cambios en el borrador'],
   freshCorrection: ['Start a fresh correction', 'Iniciar una corrección nueva'],
+  unreadOne: ['case could not be read', 'caso no se pudo leer'], unreadMany: ['cases could not be read', 'casos no se pudieron leer'],
   draftP: ['Attached files and the drawn signature were not kept. Add them again before you submit.', 'Los archivos adjuntos y la firma dibujada no se conservaron. Agréguelos de nuevo antes de enviar.'],
   draftDropQ: ['Discard the unfinished report? This cannot be undone.', '¿Descartar el informe sin terminar? Esto no se puede deshacer.'],
   draftReplace: ['You have an unfinished report. Starting a new one discards it. Continue?', 'Tiene un informe sin terminar. Iniciar uno nuevo lo descarta. ¿Continuar?'],
@@ -729,11 +730,22 @@ async function leaveDraft() { const W = DRAFT; if (!W) return false; const kept 
 
 async function listYears() { const ys = new Set([new Date().getFullYear()]); for await (const [n, h] of ROOT.entries()) if (h.kind === 'directory' && /^\d{4}$/.test(n)) ys.add(+n); return [...ys].sort((a, b) => b - a); }
 async function typeDir(type, year, create) { const y = await ROOT.getDirectoryHandle(String(year), { create }); return y.getDirectoryHandle(TYPES[type].dir, { create }); }
-async function loadYear(year, type) {   // every type when no type is given
+async function loadYear(year, type, issues = {}) {   // every type when no type is given
   const out = [];
   for (const ty of type ? [type] : Object.keys(TYPES)) { let td; try { td = await typeDir(ty, year, false); } catch { continue; }
     for await (const [n, h] of td.entries()) { if (h.kind !== 'directory') continue;
-      try { for await (const [fn, fh] of h.entries()) if (fn.endsWith(' data.json')) { const inc = JSON.parse(await (await fh.getFile()).text()); inc.folder = n; inc.type = inc.type || ty; pruneHidden(inc.type, inc.data); out.push(inc); } } catch (e) { console.warn('Could not read', n, e); } } }
+      let readable = false;
+      try {
+        for await (const [fn, fh] of h.entries()) if (fh.kind === 'file' && fn.endsWith(' data.json')) {
+          const inc = JSON.parse(await (await fh.getFile()).text());
+          if (typeof inc.caseNo !== 'string' || !inc.data || typeof inc.data !== 'object') continue;
+          inc.folder = n; inc.type = inc.type || ty; pruneHidden(inc.type, inc.data);
+          out.push(inc); readable = true;
+        }
+      } catch (error) { console.warn('Could not read', n, error); }
+      if (!readable) (issues.unreadable ||= []).push(n);
+    }
+  }
   return out.sort((a, b) => a.caseNo.localeCompare(b.caseNo));
 }
 /* Answers to questions that are no longer on screen (for example a date of death after "Did the employee die?" went back to No) are dropped, so they can't print. */
@@ -759,7 +771,11 @@ const findCase = async caseNo => (await loadYear(+caseNo.slice(0, 4), typeOfCase
 async function saveIncident(inc, newFiles = [], quiet) {
   if (!(inc.year >= 1900 && inc.year <= 2100)) throw new Error('Year out of range: ' + inc.year);
   const T = TYPES[inc.type], td = await typeDir(inc.type, inc.year, true);
-  if (!inc.caseNo) { const all = await loadYear(inc.year, inc.type); const n = Math.max(0, ...all.map(i => +i.caseNo.split('-')[2])) + 1; inc.caseNo = `${inc.year}-${inc.type}-${String(n).padStart(3, '0')}`; }
+  if (!inc.caseNo) { const all = await loadYear(inc.year, inc.type); let highest = Math.max(0, ...all.map(i => Number(i.caseNo.split('-')[2]) || 0));
+    for await (const [name, handle] of td.entries()) if (handle.kind === 'directory' && name.startsWith(inc.year + '-' + inc.type + '-')) {
+      const suffix = name.split('-')[2].match(/^\d+/); if (suffix) highest = Math.max(highest, Number(suffix[0]));
+    }
+    const n = highest + 1; inc.caseNo = `${inc.year}-${inc.type}-${String(n).padStart(3, '0')}`; }
   const want = safeName(`${inc.caseNo} ${inc.data[T.dateField]} ${T.label(inc.data)}`);
   if (!inc.folder) inc.folder = want;
   else if (inc.type === 'EI' && inc.data.privacy === 'yes' && inc.folder !== want && !inc.folder.endsWith('Privacy Case')) { if (await moveFolder(td, inc.folder, want)) inc.folder = want; else toast(t('privFolder'), 14000); }
@@ -1237,9 +1253,9 @@ const SCREENS = {
   /* ---------- home ---------- */
   async home() {
     const years = await listYears(), cy = new Date().getFullYear(); for (const y of [YEAR, cy - 1, cy - 2, cy - 3, cy - 4, cy - 5]) if (!years.includes(y)) years.push(y);
-    const list = await loadYear(YEAR), td = today(), dr = await readDraft();
+    const issues = {}, list = await loadYear(YEAR, undefined, issues), td = today(), dr = await readDraft();
     app().innerHTML = `<div class="card"><div class="row"><h2 style="margin:0">${esc(SETTINGS.business.name)}</h2><span class="sp" style="flex:1"></span><label>${esc(t('year'))} <select id="yr" style="width:auto">${years.sort((a, b) => b - a).map(y => `<option${y === YEAR ? ' selected' : ''}>${y}</option>`).join('')}</select></label></div>
-      <div class="row" style="margin-top:14px"><button class="primary" id="new">＋ ${esc(t('newInc'))}</button><button id="logs">${esc(t('logs'))}</button><button id="set">${esc(t('settings'))}</button><button id="about">${esc(t('about'))}</button></div>${MODE === 'demo' ? `<div class="note warn" id="demoNote">${esc(t('demoHome'))}<div style="margin-top:8px"><button id="leaveDemo">${esc(t('leaveDemo'))}</button></div></div>` : ''}${dr ? draftNoteHtml(dr) : ''}</div>
+      <div class="row" style="margin-top:14px"><button class="primary" id="new">＋ ${esc(t('newInc'))}</button><button id="logs">${esc(t('logs'))}</button><button id="set">${esc(t('settings'))}</button><button id="about">${esc(t('about'))}</button></div>${MODE === 'demo' ? `<div class="note warn" id="demoNote">${esc(t('demoHome'))}<div style="margin-top:8px"><button id="leaveDemo">${esc(t('leaveDemo'))}</button></div></div>` : ''}${dr ? draftNoteHtml(dr) : ''}${issues.unreadable ? `<div id="unreadable" class="note bad" role="alert">${issues.unreadable.length} ${esc(t(issues.unreadable.length === 1 ? 'unreadOne' : 'unreadMany'))}<ul>${issues.unreadable.map(n => '<li>' + esc(n) + '</li>').join('')}</ul></div>` : ''}</div>
       <div class="card"><h3 style="margin-top:0">${esc(t('incidents'))} ${YEAR}</h3>${list.length ? `<div style="overflow:auto"><table><tr><th>${esc(t('caseNo'))}</th><th>${esc(t('type'))}</th><th>${esc(t('date'))}</th><th>${esc(t('who'))}</th><th>${esc(t('status'))}</th><th>${esc(t('lastUpd'))}</th><th>${esc(t('osha'))}</th></tr>
       ${list.map(i => { const T = TYPES[i.type];
         if (isVoid(i)) { const v = i.voids[i.voids.length - 1]; return `<tr class="mute"><td><button class="link" data-open="${esc(i.caseNo)}">${esc(i.caseNo)}</button></td><td>${esc(L(T.t))}</td><td>${esc(i.data[T.dateField])}</td><td>${esc(T.who(i.data))}</td><td colspan="3"><span class="badge bad" data-voidrow="${esc(i.caseNo)}">${esc(t('voided'))}</span> ${esc(v.at.slice(0, 10))} · ${esc(v.by)}</td></tr>`; }

@@ -114,6 +114,22 @@ checks["2B7"] = async page => {
   require('assert').ok(results.every(Boolean), JSON.stringify(results));
 };
 
+checks["2M1"] = async page => {
+  await page.click('#demo'); await page.waitForSelector('#new');
+  const result = await page.evaluate(async () => {
+    const td = await typeDir('EI', YEAR, false), folder = YEAR + '-EI-077 Sample';
+    const bad = await td.getDirectoryHandle(folder, { create: true });
+    await writeFile(bad, YEAR + '-EI-077 data.json', '{');
+    await SCREENS.home();
+    const warning = document.querySelector('#unreadable')?.textContent;
+    const next = structuredClone((await loadYear(YEAR, 'EI'))[0]);
+    delete next.caseNo; delete next.folder; await saveIncident(next);
+    return [warning || '', folder, next.caseNo];
+  });
+  require('assert').ok(result[0].includes('1 case could not be read') && result[0].includes(result[1]));
+  require('assert').match(result[2], /-078$/);
+};
+
 // Next regression
 
 async function runChecks(browser, ok, only) {
