@@ -91,6 +91,29 @@ checks["2B6"] = async page => {
   require('assert').notStrictEqual(data.area, 'Sample loading bay');
 };
 
+checks["2B7"] = async page => {
+  await page.click('#demo'); await page.waitForSelector('#new');
+  const results = await page.evaluate(async () => {
+    const inc = (await loadYear(YEAR, 'EI'))[0], rows = [];
+    delete inc.data.dob; await saveIncident(inc);
+    for (const lang of ['en', 'es']) for (const size of [10, 11]) {
+      LANG = lang; SETTINGS.peakEmp[YEAR - 1] = size;
+      const prefix = lang === 'es' ? 'Solo si lleva registros de OSHA:' : 'Only if you keep OSHA logs:';
+      DRAFT = { mode: 'new', type: 'EI', data: { ...inc.data, recordable: 'yes' }, files: [], sign: {} };
+      for (const step of ['outcome', 'sign']) {
+        DRAFT.step = wizOf('EI').indexOf(step); await SCREENS.wizard();
+        rows.push(!!document.querySelector('#smallEmployer') === (size === 10));
+        if (step === 'sign') rows.push(app().textContent.includes(prefix) === (size === 10));
+      }
+      VIEW = { name: 'form', arg: { kind: '301', caseNo: inc.caseNo } }; await SCREENS.form();
+      const warning = document.querySelector('#miss301');
+      rows.push(!!warning && warning.textContent.startsWith(prefix) === (size === 10));
+    }
+    return rows;
+  });
+  require('assert').ok(results.every(Boolean), JSON.stringify(results));
+};
+
 // Next regression
 
 async function runChecks(browser, ok, only) {
