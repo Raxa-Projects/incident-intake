@@ -8,7 +8,9 @@ const OUT = path.resolve(__dirname, '..', 'assets'); fs.mkdirSync(OUT, { recursi
 (async () => {
   const browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: 1120, height: 760 }, deviceScaleFactor: 2 });
-  const shot = (name, fullPage) => page.screenshot({ path: path.join(OUT, name + '.png'), fullPage: !!fullPage });
+  page.on('dialog', d => d.accept());   // leaving a half filled form asks first; the answers here are throwaway
+  const shot = async (name, fullPage) => { await page.evaluate(() => { const t = document.querySelector('#toast'); if (t) t.style.display = 'none'; });   // no passing message in the pictures
+    return page.screenshot({ path: path.join(OUT, name + '.png'), fullPage: !!fullPage }); };
   const fill = async o => { for (const [k, v] of Object.entries(o)) { const el = page.locator(`[data-f="${k}"]`).first(); const tag = await el.evaluate(e => e.tagName + ':' + (e.type || ''));
     if (tag.startsWith('SELECT')) await el.selectOption(v); else if (tag.endsWith(':radio')) await page.check(`[data-f="${k}"][value="${v}"]`); else if (tag.endsWith(':checkbox')) await el.check(); else await el.fill(v); } };
   const top = () => page.evaluate(() => window.scrollTo(0, 0));
@@ -23,7 +25,7 @@ const OUT = path.resolve(__dirname, '..', 'assets'); fs.mkdirSync(OUT, { recursi
   await page.click('#b'); await page.click('#homeLink'); await page.waitForSelector('#new');
 
   // Employee injury: stop on the outcome step, where the tool suggests and the owner decides
-  await page.click('#new'); await page.click('[data-type="EI"]'); await page.waitForSelector('[data-f="reporterName"]');
+  await page.click('#new'); await page.waitForSelector('[data-type]'); await page.click('[data-type="EI"]'); await page.waitForSelector('[data-f="reporterName"]');
   await fill({ reporterName: 'Jane Doe', reporterTitle: 'Park supervisor', reporterPhone: '555-0101', location: 'Main park', area: 'Carousel platform' }); await page.click('#nx');
   await fill({ empName: 'John Doe', jobTitle: 'Ride operator', empStreet: '123 Main Street', empCity: 'Anytown', empState: 'XX', empZip: '00000', dob: '1988-01-01', hireDate: '2020-01-06', sex: 'male' }); await page.click('#nx');
   await fill({ injuryDate: '2026-11-18', timeBegan: '07:00', timeEvent: '09:30', activityBefore: 'Helping guests step off the carousel.', whatHappened: 'Slipped stepping down from the carousel platform and landed on the right wrist.', injuryDesc: 'Fracture', bodyPart: 'wrist', side: 'right', object: 'platform floor', nature: 'fracture', cause: 'slip' });
@@ -40,7 +42,7 @@ const OUT = path.resolve(__dirname, '..', 'assets'); fs.mkdirSync(OUT, { recursi
 
   // Vehicle accident: other parties step
   await page.click('#homeLink'); await page.waitForSelector('#new');
-  await page.click('#new'); await page.click('[data-type="VA"]'); await page.waitForSelector('[data-f="location"]');
+  await page.click('#new'); await page.waitForSelector('[data-type]'); await page.click('[data-type="VA"]'); await page.waitForSelector('[data-f="location"]');
   await fill({ reporterName: 'Jane Doe', reporterTitle: 'Park supervisor', reporterPhone: '555-0101', location: 'Parking lot' }); await page.click('#nx');
   await fill({ incidentDate: '2026-11-20', incidentTime: '15:20', accidentPlace: 'Main Street and 2nd Street, Anytown', weather: 'rain', road: 'wet', light: 'day', whatHappened: 'Our shuttle van was struck from behind while stopped at a light.' }); await page.click('#nx');
   await fill({ driverName: 'John Smith', driverIsEmployee: 'yes', onBusiness: 'yes', vehOwner: 'company', vehYear: '2020', vehMake: 'Example', vehModel: 'Shuttle Van', vehPlate: '0TST000 XX', vehUnit: '7', drivable: 'no' }); await fill({ towedTo: 'Example Tow, 555-0188' }); await page.click('#nx');
@@ -50,7 +52,7 @@ const OUT = path.resolve(__dirname, '..', 'assets'); fs.mkdirSync(OUT, { recursi
 
   // Property damage or loss: the what happened step, with a theft
   await page.click('#homeLink'); await page.waitForSelector('#new');
-  await page.click('#new'); await page.click('[data-type="PD"]'); await page.waitForSelector('[data-f="location"]');
+  await page.click('#new'); await page.waitForSelector('[data-type]'); await page.click('[data-type="PD"]'); await page.waitForSelector('[data-f="location"]');
   await fill({ reporterName: 'Jane Doe', reporterTitle: 'Park supervisor', reporterPhone: '555-0101', location: 'Main park', area: 'Maintenance shed' }); await page.click('#nx');
   await fill({ propType: 'equipment', ownership: 'leased' }); await fill({ ownerInfo: 'Example Rentals (made up), 555-0177', propDesc: 'One portable generator, serial EX-0001.' }); await page.click('#nx');
   await fill({ incidentDate: '2026-11-23', dateEstimated: 1, timeUnknown: 1, cause: 'theft' });
@@ -60,7 +62,7 @@ const OUT = path.resolve(__dirname, '..', 'assets'); fs.mkdirSync(OUT, { recursi
 
   // Non-employee injury: the conditions step, with a guest who slipped at a ride exit
   await page.click('#homeLink'); await page.waitForSelector('#new');
-  await page.click('#new'); await page.click('[data-type="TP"]'); await page.waitForSelector('[data-f="location"]');
+  await page.click('#new'); await page.waitForSelector('[data-type]'); await page.click('[data-type="TP"]'); await page.waitForSelector('[data-f="location"]');
   await fill({ reporterName: 'Jane Doe', reporterTitle: 'Park supervisor', reporterPhone: '555-0101', location: 'Main park', area: 'Water ride exit walkway' }); await page.click('#nx');
   await fill({ personName: 'Jane Q. Public', personType: 'customer', personPhone: '555-0122' }); await page.click('#nx');
   await fill({ incidentDate: '2026-11-24', incidentTime: '10:40', activity: 'Walking off the water ride toward the exit.', whatHappened: 'The guest slipped on the wet walkway at the ride exit and landed on the right knee.' }); await page.click('#nx');

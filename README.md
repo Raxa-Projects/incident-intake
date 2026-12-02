@@ -7,7 +7,7 @@
   <img alt="Works offline" src="https://img.shields.io/badge/works-offline-0f5e75">
   <img alt="No outside libraries" src="https://img.shields.io/badge/outside%20libraries-none-0f5e75">
   <img alt="English and Spanish" src="https://img.shields.io/badge/languages-English%20%7C%20Espa%C3%B1ol-0f5e75">
-  <img alt="Status: early draft" src="https://img.shields.io/badge/status-early%20draft%20v0.4.3-8a5a00">
+  <img alt="Status: early draft" src="https://img.shields.io/badge/status-early%20draft%20v0.4.4-8a5a00">
 </p>
 
 Something happens at work. Somebody gets hurt, a truck gets hit, or a customer slips at the front door. Six months later the insurance company asks what day it was, and nobody remembers.
@@ -97,6 +97,7 @@ More diagrams are in [docs/FLOWCHARTS.md](docs/FLOWCHARTS.md).
 ```
 Incident Records/
   settings.json
+  draft.json                 (only while a report is unfinished)
   2026/
     Employee Injury/
       2026 Employee Injury Log.xlsx
@@ -129,6 +130,10 @@ Incident Records/
 Reports are filed by the year the incident happened. The `data.json` files are the source of truth, and the Excel log is rebuilt from them every time something changes, so don't type in the log. Submitted reports lock. Changes go through **Amend**, which keeps a history of what changed, who changed it and why.
 
 The yearly employee injury log holds no home addresses or birth dates. Those sit in the 301 data file, and names of privacy cases sit in the privacy case list. Both are marked confidential and saved as their own files, so the log can be handed over on its own. A privacy case's folder is named `Privacy Case` in place of the employee's name.
+
+A report in progress is kept in the records folder as `draft.json`, so a closed tab or a reload does not lose it. The home screen offers to continue or discard it. Attached files and the drawn signature are added again before submitting.
+
+Nothing is ever deleted by the tool. A case update or a whole report entered by mistake is voided with a name and a reason. A voided update stays in the history, lined out. A voided report leaves the logs and OSHA forms, moves to a Voided sheet in the yearly log, keeps its folder, and can be restored. A report filed under the wrong year is voided and a corrected copy started from the same answers.
 
 Sample files, built from the made up demo data and marked SAMPLE, are in [samples/](samples/).
 

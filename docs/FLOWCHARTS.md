@@ -26,7 +26,7 @@ flowchart TD
 
 ## Incident types
 
-Version 0.4.3 builds all four branches.
+Version 0.4.4 builds all four branches.
 
 ```mermaid
 flowchart LR
@@ -107,6 +107,36 @@ flowchart TD
     D -- "Decide later" --> G["Warning on the incident, Check log flag on the home list"]
 ```
 
+## Unfinished reports
+
+```mermaid
+flowchart TD
+    A["Typing in a report"] --> B["Kept in the records folder as draft.json, a moment after each change"]
+    B --> C{"What happens next?"}
+    C -- "Submitted" --> D["Report saved, draft.json removed"]
+    C -- "Tab closed, reload, or back to home" --> E["Home screen offers: Continue or Discard"]
+    C -- "Save fails" --> F["Plain message, answers stay on screen, same case number on the next try"]
+    E -- Continue --> A
+    E -- Discard --> G["draft.json removed"]
+```
+
+Attached files and the drawn signature are not kept in an unfinished report. In the demo it lasts only until the tab is closed or reloaded, and the home screen says so.
+
+## Voiding a mistake
+
+Source: 29 CFR 1904.33(b)(1). Nothing is deleted.
+
+```mermaid
+flowchart TD
+    A["Mistake found"] --> B{"What is wrong?"}
+    B -- "One case update" --> C["Void the update, with a name and a reason"]
+    C --> D["Lined out in the history. Day counts and the outcome are worked out without it"]
+    B -- "The whole report, or its year" --> E["Void the report, with a name and a reason"]
+    E --> F["Left out of the logs and OSHA forms. Listed on the Voided sheet. Folder and files stay"]
+    E -- "Start a corrected copy" --> G["New report with the same answers, linked to the voided one"]
+    F -- Restore --> H["Back on the logs. Both steps stay in the void history"]
+```
+
 ## Work status and day counting
 
 Sources: 29 CFR 1904.7(b)(3) and (b)(4).
@@ -135,6 +165,7 @@ flowchart LR
     D --> X["Yearly Excel log, rebuilt from the data files"]
     D --> C["Confidential files, employee injuries only: 301 data and privacy case list"]
     D --> R["Printable incident report"]
+    W["Report in progress"] --> J["draft.json in the records folder, removed on submit"]
     O["Records folder opened"] --> T["Day counts on open cases brought up to today"]
     T --> X
     X --> P["OSHA 300 and 300A equivalents"]

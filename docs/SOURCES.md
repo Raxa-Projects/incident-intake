@@ -16,7 +16,7 @@ No employer or client data, forms, screenshots, field lists, procedures, or prop
 
 ## Public sources consulted
 
-Each page below was fetched from osha.gov on 2026-11-30 and the rules in the tool were checked against it. 29 CFR 1904.39 was fetched again on 2026-12-01 for paragraph (b)(3). 29 CFR 1904.31 was fetched on 2026-12-01. 29 CFR 1904.4, 1904.5, 1904.7, 1904.8, 1904.29, 1904.33 and 1904.39 were read again on 2026-12-01 for the changes in v0.4.2. 29 CFR 1904.35 was fetched on 2026-12-01 for the changes in v0.4.3.
+Each page below was fetched from osha.gov on 2026-11-30 and the rules in the tool were checked against it. 29 CFR 1904.39 was fetched again on 2026-12-01 for paragraph (b)(3). 29 CFR 1904.31 was fetched on 2026-12-01. 29 CFR 1904.4, 1904.5, 1904.7, 1904.8, 1904.29, 1904.33 and 1904.39 were read again on 2026-12-01 for the changes in v0.4.2. 29 CFR 1904.35 was fetched on 2026-12-01 for the changes in v0.4.3. 29 CFR 1904.33 was read again on 2026-12-01 for the changes in v0.4.4.
 
 | Source | Link | Used for |
 |---|---|---|
@@ -32,7 +32,7 @@ Each page below was fetched from osha.gov on 2026-11-30 and the rules in the too
 | 29 CFR 1904.29 | https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.29 | Equivalent forms, 7 day rule, privacy cases |
 | 29 CFR 1904.31 | https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.31 | Covered employees: who goes on your own log |
 | 29 CFR 1904.32 | https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.32 | Annual summary |
-| 29 CFR 1904.33 | https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.33 | Retention, and updating the log when a case changes |
+| 29 CFR 1904.33 | https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.33 | Retention, and updating the log when a case changes. Why a voided entry is lined out and kept, not erased |
 | 29 CFR 1904.35 | https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.35 | Who may see the 300 log and a 301, and what is removed first. Why the 301 data is kept in its own file |
 | 29 CFR 1904.39 | https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.39 | Severe event reporting: deadlines, how to report, when the clock starts, heart attacks, road and public transportation exceptions, definitions |
 | Chrome Translator API docs | https://developer.chrome.com/docs/ai/translator-api | Optional on-device translation |
@@ -74,6 +74,7 @@ The tables below are generated from the tool's own code, so they can't drift fro
 | The severe event banner stays up when the answer to work related is No or Not sure, with a note that work relatedness is presumed for events in the work environment and that a heart attack at work is still reported. | [29 CFR 1904.5(a); 1904.39(b)(5)](https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.39) |
 | Year end summary: totals of the 300, establishment and employment information, executive certification, posting February 1 to April 30. An equivalent summary carries the employee access and penalty statements. | [29 CFR 1904.32](https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.32) |
 | Records are kept 5 years after the year they cover and updated when a case changes. Amendments keep a history. | [29 CFR 1904.33](https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.33) |
+| A case update or a whole report entered by mistake can be voided with a name and a reason. The original entry stays in the history, lined out. A voided report is left out of the logs and OSHA forms, and can be restored. | [29 CFR 1904.33(b)(1)](https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.33) |
 | Partial exemption note for employers with 10 or fewer employees. | [29 CFR 1904.1(a)(1)](https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.1) |
 | The non-employee injury form sends you to the employee injury form for a temp or contract worker you supervise day to day, because those cases go on your own log. | [29 CFR 1904.31(a), (b)(2), (b)(3)](https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.31) |
 | Form field names and numbering for the 300, 300A, and 301. | [OSHA Forms for Recording Work-Related Injuries and Illnesses](https://www.osha.gov/sites/default/files/OSHA-RK-Forms-Package.pdf) |

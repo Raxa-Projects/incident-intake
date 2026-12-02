@@ -15,7 +15,7 @@ const DUMP = async () => { const out = {}; async function walk(dir, p) { for awa
   const errors = [];
 
   // ---- Part 1: demo, opened as a local file ----
-  let page = await browser.newPage({ acceptDownloads: true }); page.on('pageerror', e => errors.push(String(e))); page.on('console', m => m.type() === 'error' && errors.push(m.text()));
+  let page = await browser.newPage({ acceptDownloads: true }); page.on('pageerror', e => errors.push(String(e))); page.on('console', m => m.type() === 'error' && errors.push(m.text())); page.on('dialog', d => d.accept());
   await page.goto('file://' + FILE);
   const disc = await page.innerText('#disc');
   ok(disc.includes('Not legal advice.') && disc.includes('federal OSHA') && disc.includes('some states have different or additional requirements') && disc.includes('not for sale') && disc.includes('you may run into bugs'), 'welcome screen shows the full disclaimer');
@@ -67,7 +67,7 @@ const DUMP = async () => { const out = {}; async function walk(dir, p) { for awa
   await page.close();
 
   // ---- Part 2: full Spanish report saved to a real folder handle ----
-  page = await browser.newPage({ viewport: { width: 1100, height: 900 } }); page.on('pageerror', e => errors.push(String(e))); page.on('console', m => m.type() === 'error' && errors.push(m.text()));
+  page = await browser.newPage({ viewport: { width: 1100, height: 900 } }); page.on('pageerror', e => errors.push(String(e))); page.on('console', m => m.type() === 'error' && errors.push(m.text())); page.on('dialog', d => d.accept());
   await page.goto(`http://localhost:${port}/#test-opfs`);
   await page.waitForSelector('#b_name');
   await page.fill('#b_name', 'Acme Corporation (made up)'); await page.fill('#b_city', 'Anytown'); await page.fill('#b_state', 'XX');
@@ -129,7 +129,7 @@ const DUMP = async () => { const out = {}; async function walk(dir, p) { for awa
   ok(names.includes(folder + `${caseNo} data.json`), 'data file written in the incident folder');
   ok(names.includes(folder + `${caseNo} Incident Report.html`) && names.includes(folder + `${caseNo} Informe de incidente.html`), 'English and Spanish reports written');
   ok(names.includes(folder + `${caseNo} photo 01.png`), 'photo copied and renamed');
-  const xl = names.find(n => n.endsWith('Employee Injury Log.xlsx')); ok(!!xl, 'yearly Excel log written');
+  const xl = names.find(n => /\/\d{4} Employee Injury Log\.xlsx$/.test(n)); ok(!!xl, 'yearly Excel log written');
   fs.writeFileSync(path.join(OUT, 'real-log.xlsx'), Buffer.from(dump[xl]));
   const inc = JSON.parse(dump[folder + `${caseNo} data.json`]);
   const realLog = txt(dump[xl]), f301 = names.find(n => n.endsWith('OSHA 301 Data (confidential).xlsx'));
@@ -269,7 +269,7 @@ const DUMP = async () => { const out = {}; async function walk(dir, p) { for awa
   await page.click('#homeLink'); await page.waitForSelector('#new');
 
   // ---- Part 5: non-employee injury (customer, visitor, vendor), saved to the same folder ----
-  await page.click('#new'); ok(await page.locator('[data-type]:not([disabled])').count() === 4 && await page.locator('button[disabled]').count() === 0, 'all four incident types can be started');
+  await page.click('#new'); await page.waitForSelector('[data-type]'); ok(await page.locator('[data-type]:not([disabled])').count() === 4 && await page.locator('button[disabled]').count() === 0, 'all four incident types can be started');
   await page.click('[data-type="TP"]'); await page.waitForSelector('[data-f="location"]');
   await fill({ location: 'Front gate' }); await page.click('#nx'); ok(await page.locator('.err').count() > 0, 'non-employee form requires the exact spot');
   await fill({ area: 'By the ticket booth' }); await page.click('#nx');
@@ -356,18 +356,105 @@ const DUMP = async () => { const out = {}; async function walk(dir, p) { for awa
   const dump6 = await page.evaluate(DUMP), n6 = Object.keys(dump6).sort();
   const privDir = `${inj.slice(0, 4)}/Employee Injury/${ei3} ${inj} Privacy Case/`;
   ok(n6.includes(privDir + `${ei3} data.json`) && n6.includes(privDir + `${ei3} Incident Report.html`) && !n6.some(n => n.includes(`${ei3} ${inj} Roe J/`)), 'a case that becomes a privacy case gets its folder renamed, with every file moved');
-  const log6 = txt(dump6[n6.find(n => n.endsWith('Employee Injury Log.xlsx'))]);
+  const log6 = txt(dump6[n6.find(n => /\/\d{4} Employee Injury Log\.xlsx$/.test(n))]);
   const ctx6 = ['Jane Roe', 'Roe J'].map(w => { const i = log6.indexOf(w); return i < 0 ? '' : log6.slice(Math.max(0, i - 160), i + 60).replace(/[^\x20-\x7e]/g, ''); }).filter(Boolean).join(' || ');
   ok(!log6.includes('Jane Roe') && !log6.includes('Roe J') && log6.includes('Privacy case'), 'the yearly log no longer shows the name anywhere, including the folder column' + (ctx6 ? ' :: ' + ctx6 : ''));
   ok(txt(dump6[n6.find(n => n.endsWith('OSHA 301 Data (confidential).xlsx'))]).includes('Jane Roe') && txt(dump6[n6.find(n => n.endsWith('Privacy Case List (confidential).xlsx'))]).includes('Jane Roe'), 'the name stays in the two confidential files');
+  await page.click('#h'); await page.waitForSelector('#new');
+
+  // ---- Part 6b: not losing work. Dates, unfinished reports, failed saves, voiding ----
+  await page.click('[data-lang="en"]'); await page.waitForFunction(() => document.querySelector('#new') && document.querySelector('#new').innerText.includes('New'));
+  await page.click('#new'); await page.waitForSelector('[data-type]'); await page.click('[data-type="EI"]'); await page.waitForSelector('[data-f="reporterName"]');
+  await fill({ reporterName: 'Jane Doe', location: 'Front gate', area: 'Turnstile 1' }); await page.click('#nx');
+  await fill({ empName: 'John Roe', jobTitle: 'Greeter' }); await page.click('#nx');
+  await fill({ injuryDate: '0026-11-10', activityBefore: 'Handing out park maps.', whatHappened: 'Rolled the right ankle on the curb.', injuryDesc: 'Sprain', bodyPart: 'ankle', nature: 'sprain', cause: 'slip' }); await page.click('#nx');
+  ok((await page.innerText('#app')).includes('four digits') && await page.locator('[data-f="injuryDate"]').count() === 1, 'a date typed with a two digit year is refused on the step');
+  await page.waitForTimeout(1100);
+  const dr1 = await page.evaluate(() => readDraft());
+  ok(dr1 && dr1.data.empName === 'John Roe' && dr1.step === 2, 'the unfinished report is kept in the records folder while you type');
+  await page.click('#homeLink'); await page.waitForSelector('#draftNote');
+  ok(await page.evaluate(() => DRAFT === null) && (await page.innerText('#draftNote')).includes('Unfinished report'), 'leaving the form keeps the report, and the home screen offers to continue it');
+  await page.click('#new'); await page.waitForSelector('#draftWarn'); await page.click('#dCont2'); await page.waitForSelector('[data-f="injuryDate"]');
+  ok(await page.inputValue('[data-f="whatHappened"]') === 'Rolled the right ankle on the curb.', 'Continue opens the form on the same step with the answers in place');
+  await fill({ injuryDate: inj }); await page.click('#nx');
+  await fill({ treatment: 'firstaid', er: 'no', inpatient: 'no', inpatientCare: 'no' }); await page.click('#nx');
+  await fill({ workRelated: 'yes', death: 'no', daysAway: 'no', restricted: 'no', loc: 'no', significant: 'no', amputation: 'no', eyeLoss: 'no', sharps: 'no', category: 'injury', privacy: 'no' });
+  await fill({ recordable: 'no' }); await page.click('#nx'); await page.click('#nx'); await page.click('#nx'); await page.waitForSelector('#sName');
+  await page.fill('#sName', 'Jane Doe Typed'); await page.check('#sCert');
+  await page.click('[data-lang="es"]'); await page.waitForTimeout(400);
+  ok(await page.inputValue('#sName') === 'Jane Doe Typed' && await page.isChecked('#sCert'), 'a language switch on the sign screen keeps what was typed');
+  await page.click('[data-lang="en"]'); await page.waitForTimeout(400);
+  await page.evaluate(() => { window.__wf = window.writeFile; window.writeFile = async () => { throw new Error('test: the folder is gone'); }; });
+  await page.click('#nx'); await page.waitForSelector('#saveErr');
+  ok((await page.innerText('#saveErr')).includes('This was not saved') && await page.inputValue('#sName') === 'Jane Doe Typed', 'a failed save says so in plain words and keeps the answers on screen');
+  await page.evaluate(() => { window.writeFile = window.__wf; });
+  await page.click('#nx'); await page.waitForSelector('#v');
+  const b3 = (await page.innerText('#app h2')).match(/\d{4}-EI-\d{3}/)[0];
+  const dA = await page.evaluate(DUMP), nA = Object.keys(dA);
+  ok(new Set(nA.filter(n => n.includes(b3 + ' ')).map(n => n.split('/')[2])).size === 1 && nA.some(n => n.endsWith(b3 + ' data.json')) && !nA.includes('draft.json'), 'the second try keeps one case number and one folder, and the unfinished copy is cleared');
+  // case updates: a two digit year, then a void
+  const eff = iso(-2) < inj ? inj : iso(-2);
+  await page.click('#v'); await page.waitForSelector('#u'); await page.click('#u'); await page.waitForSelector('#us');
+  await page.selectOption('#us', 'away'); await page.fill('#ue', '0026-01-05'); await page.fill('#ub', 'Jane Doe'); await page.click('#s'); await page.waitForTimeout(300);
+  ok(await page.locator('#us').count() === 1 && (await page.innerText('#toast')).includes('four digits') && await page.evaluate(() => VIEW.dirty === true), 'a case update with a two digit year is refused, and typed work on the screen is flagged as unsaved');
+  await page.fill('#ue', eff); await page.click('#s'); await page.waitForSelector('#lrb'); await page.click('#c'); await page.waitForSelector('#lrNote');
+  await page.click('[data-voidu]'); await page.waitForSelector('#vb'); await page.fill('#vb', 'Jane Doe'); await page.fill('#vw', 'Entered on the wrong case.'); await page.click('#s'); await page.waitForSelector('[data-voided]');
+  const v1 = await page.evaluate(async no => { const i = await findCase(no), c = countDays(i); return { away: c.away, cur: c.current, need: needsLogReview(i), by: i.updates[0].void.by }; }, b3);
+  ok(v1.away === 0 && v1.cur === 'full' && !v1.need && v1.by === 'Jane Doe' && await page.locator('#lrNote').count() === 0 && (await page.innerText('[data-voided]')).includes('Entered on the wrong case.'), 'a voided case update stays in the history with a name and a reason, and stops counting');
+  await page.click('#u'); await page.waitForSelector('#us'); await page.selectOption('#us', 'deceased'); await page.fill('#ue', eff); await page.fill('#ub', 'Jane Doe'); await page.click('#s'); await page.waitForSelector('#lrb'); await page.click('#c'); await page.waitForSelector('#lrNote');
+  const dth = await page.evaluate(async no => (await findCase(no)).data.death, b3);
+  await page.click('[data-voidu]'); await page.waitForSelector('#vb'); await page.fill('#vb', 'Jane Doe'); await page.fill('#vw', 'Wrong status picked.'); await page.click('#s'); await page.waitForFunction(() => document.querySelectorAll('[data-voided]').length === 2);
+  const v2 = await page.evaluate(async no => { const i = await findCase(no); return { death: i.data.death, dd: i.data.deathDate, am: (i.amendments || []).some(a => a.changes.some(c => c.field === 'death' && c.to === 'No')) }; }, b3);
+  ok(dth === 'yes' && v2.death === 'no' && v2.dd === undefined && v2.am, 'voiding a mistaken "Deceased" update takes the death back off the case, with a record of the change');
+  // an amendment can't move a report to another year, and an unfinished amendment can be discarded
+  await page.click('#a'); await page.waitForSelector('[data-f="reporterName"]'); await page.click('#nx'); await page.click('#nx'); await page.waitForSelector('[data-f="injuryDate"]');
+  await fill({ injuryDate: `${+inj.slice(0, 4) - 1}-12-30` }); await page.click('#nx');
+  ok((await page.innerText('#app')).includes('void this report and start a corrected copy'), 'changing the year on an amendment explains how to move a report to another year');
+  await page.click('#homeLink'); await page.waitForSelector('#draftNote'); const dn = await page.innerText('#draftNote');
+  await page.click('#dDrop'); await page.waitForFunction(() => !document.querySelector('#draftNote') && document.querySelector('#new'));
+  ok(dn.includes(b3) && await page.evaluate(() => readDraft()) === null, 'an unfinished amendment is offered on the home screen and can be discarded');
+  // void a whole report and start a corrected copy
+  await page.click(`[data-open="${b3}"]`); await page.waitForSelector('#vr'); await page.click('#vr'); await page.waitForSelector('#vb');
+  await page.fill('#vb', 'Jane Doe'); await page.fill('#vw', 'Filed under the wrong date.'); await page.click('#s2'); await page.waitForSelector('[data-f="reporterName"]');
+  for (let i = 0; i < 9 && !(await page.locator('#sName').count()); i++) { await page.click('#nx'); await page.waitForTimeout(150); }
+  await page.check('#sCert'); await page.click('#nx'); await page.waitForSelector('#v');
+  const b4 = (await page.innerText('#app h2')).match(/\d{4}-EI-\d{3}/)[0];
+  const dB = await page.evaluate(DUMP), nB = Object.keys(dB), logB = txt(dB[nB.find(n => /\/\d{4} Employee Injury Log\.xlsx$/.test(n))]), sheet1 = logB.split('xl/worksheets/sheet1.xml<?xml')[1].split('xl/worksheets/sheet2.xml<?xml')[0];   // the Incident Log sheet only
+  const vB = await page.evaluate(async ([a, b]) => { const o = await findCase(a), n = await findCase(b); return { void: isVoid(o), linked: (n.linked || []).includes(a) && (o.linked || []).includes(b) }; }, [b3, b4]);
+  const cB = { copy: b4 !== b3, voided: vB.void, linked: vB.linked, offLog: !sheet1.includes(b3), copyOnLog: sheet1.includes(b4), sheet: logB.includes('Voided reports.'), reason: logB.includes('Filed under the wrong date.'), kept: nB.some(n => n.endsWith(b3 + ' data.json')) };
+  ok(Object.values(cB).every(Boolean), 'a voided report keeps its files, moves to a Voided sheet in the log, and links to its corrected copy' + (Object.values(cB).every(Boolean) ? '' : ' ' + JSON.stringify(cB)));
+  await page.click('#h'); await page.waitForSelector('#new');
+  ok(await page.locator(`[data-voidrow="${b3}"]`).count() === 1, 'the home list marks the voided report');
+  await page.click(`[data-open="${b3}"]`); await page.waitForSelector('#rs');
+  ok(await page.locator('#voidBanner').count() === 1 && await page.locator('#a').count() === 0 && await page.locator('#u').count() === 0, 'a voided report shows a banner and can no longer be changed');
+  await page.click('#rs'); await page.waitForSelector('#vb'); await page.fill('#vb', 'Jane Doe'); await page.fill('#vw', 'Voided by mistake.'); await page.click('#s'); await page.waitForSelector('#a');
+  ok(await page.evaluate(async no => { const i = await findCase(no); return !isVoid(i) && i.voids.length === 2; }, b3), 'a voided report can be restored, and both steps stay in its history');
   await page.click('#h'); await page.waitForSelector('#new');
 
   // ---- Part 7: the clock moves forward five days; opening the folder brings open cases up to date ----
   await page.clock.setFixedTime(new Date(Date.now() + 5 * 864e5));
   const fut = await page.evaluate(() => today()), nOpen = await page.evaluate(() => refreshOpenLogs());
   const dump7 = await page.evaluate(DUMP), n7 = Object.keys(dump7).sort(), y7 = inj.slice(0, 4);
-  const log7 = txt(dump7[n7.find(n => n.startsWith(y7) && n.endsWith('Employee Injury Log.xlsx'))]), rep7 = dump7[n7.find(n => n.includes(`${y7}-EI-001`) && n.endsWith('Incident Report.html'))];
+  const log7 = txt(dump7[n7.find(n => n.startsWith(y7) && /\/\d{4} Employee Injury Log\.xlsx$/.test(n))]), rep7 = dump7[n7.find(n => n.includes(`${y7}-EI-001`) && n.endsWith('Incident Report.html'))];
   ok(nOpen >= 1 && fut !== iso(0) && log7.includes(`Day counts are through ${fut}`) && rep7.includes(`data-through>${fut}<`), `open cases are recounted when the folder is opened: log and saved report now run through ${fut}`);
+
+  // ---- Part 9: the demo says plainly that nothing is saved, and has a way out ----
+  page = await browser.newPage({ viewport: { width: 1100, height: 900 } }); page.on('pageerror', e => errors.push(String(e))); page.on('console', m => m.type() === 'error' && errors.push(m.text())); page.on('dialog', d => d.accept());
+  await page.goto(`http://localhost:${port}/`); await page.waitForSelector('#demo'); await page.click('[data-lang="en"]'); await page.click('#demo'); await page.waitForSelector('#demoNote');
+  ok((await page.innerText('#demoNote')).includes('Nothing here is saved') && await page.locator('#leaveDemo').count() === 1, 'the demo home screen says nothing is saved and offers a way out');
+  await page.click('#new'); await page.waitForSelector('[data-type]'); await page.click('[data-type="EI"]'); await page.waitForSelector('[data-f="reporterName"]');
+  await fill({ reporterName: 'Jane Doe', location: 'Front gate', area: 'Turnstile 1' }); await page.click('#nx');
+  await fill({ empName: 'John Doe', jobTitle: 'Greeter' }); await page.click('#nx');
+  await fill({ injuryDate: iso(0), activityBefore: 'Handing out park maps.', whatHappened: 'Rolled the right ankle on the curb.', injuryDesc: 'Sprain', bodyPart: 'ankle', nature: 'sprain', cause: 'slip' }); await page.click('#nx');
+  await fill({ treatment: 'firstaid', er: 'no', inpatient: 'no', inpatientCare: 'no' }); await page.click('#nx');
+  await fill({ workRelated: 'yes', death: 'no', daysAway: 'no', restricted: 'no', loc: 'no', significant: 'no', amputation: 'no', eyeLoss: 'no', sharps: 'no', category: 'injury', privacy: 'no' });
+  await fill({ recordable: 'no' }); await page.click('#nx'); await page.click('#nx'); await page.click('#nx'); await page.waitForSelector('#sName');
+  await page.check('#sCert'); await page.click('#nx'); await page.waitForSelector('#doneDemo');
+  const doneTxt = await page.innerText('#app');
+  ok(doneTxt.includes('nothing was saved') && doneTxt.includes('disappears') && !doneTxt.includes('The incident folder was created'), 'after a report in the demo, the screen no longer says it was saved');
+  await page.evaluate(() => { window.showDirectoryPicker = async () => (await navigator.storage.getDirectory()).getDirectoryHandle('leave-demo-' + Date.now(), { create: true }); });
+  await page.click('#leaveDemo'); await page.waitForSelector('#b_name');
+  ok(await page.evaluate(() => MODE === 'folder' && !(ROOT instanceof MemDir)) && await page.locator('#modeBadge .badge.warn').count() === 0, '"Leave the demo and pick my records folder" switches to a real folder');
 
   ok(errors.length === 0, 'no browser errors' + (errors.length ? ': ' + errors.join(' | ') : ''));
   // ---- Part 8: a time zone where the local date is not the UTC date ----

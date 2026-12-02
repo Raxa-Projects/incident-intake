@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Incident Intake</title>
 <!--
-  Incident Intake v0.4.3
+  Incident Intake v0.4.4
   A free, offline incident intake tool for small businesses. MIT License.
   One file. No install, no server, no cloud. Records are saved to a folder
   the business picks on its own computer.
@@ -83,7 +83,7 @@ fieldset.grp{border:1px solid var(--line);border-radius:8px;margin:0 0 12px;padd
 /* =====================================================================
    1. Small helpers
    ===================================================================== */
-const VERSION = '0.4.3';
+const VERSION = '0.4.4';
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const pad = n => String(n).padStart(2, '0');
@@ -95,6 +95,8 @@ const today = () => { const t = new Date(); return `${t.getFullYear()}-${pad(t.g
 const nowStamp = () => { const t = new Date(), o = -t.getTimezoneOffset(), a = Math.abs(o); return `${t.getFullYear()}-${pad(t.getMonth() + 1)}-${pad(t.getDate())}T${pad(t.getHours())}:${pad(t.getMinutes())}:${pad(t.getSeconds())}.${String(t.getMilliseconds()).padStart(3, '0')}${o < 0 ? '-' : '+'}${pad(Math.floor(a / 60))}:${pad(a % 60)}`; };
 const stampText = at => String(at || '').slice(0, 16).replace('T', ' ') + (String(at || '').endsWith('Z') ? ' UTC' : '');
 const stampMs = at => at ? new Date(at).getTime() : 0;
+const DATE_MIN = '1900-01-01', DATE_MAX = '2100-12-31';
+const badDate = v => !!v && !(/^\d{4}-\d{2}-\d{2}$/.test(v) && v >= DATE_MIN && v <= DATE_MAX);   // a year typed with two digits arrives from the date box as year 0026
 const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch { } } };
 function toast(msg, ms = 4200) { const t = $('#toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(toast._t); toast._t = setTimeout(() => t.style.display = 'none', ms); }
 
@@ -184,6 +186,32 @@ const UI = {
   dl301: ['Download the 301 data file (confidential)', 'Descargar el archivo de datos del 301 (confidencial)'],
   filesNote: ['The 301 data and the privacy case list are saved as their own files next to the log. They hold names, home addresses, and birth dates. Keep them out of anything you hand over, and check 29 CFR 1904.35 for who may see what.', 'Los datos del 301 y la lista de casos de privacidad se guardan como archivos propios junto al registro. Contienen nombres, direcciones y fechas de nacimiento. No los incluya en lo que entregue, y revise 29 CFR 1904.35 para saber quién puede ver qué.'],
   privFolder: ['This is now a privacy case, but its folder could not be renamed, so the folder name still shows the employee. Close any open files from that folder and save again, or rename the folder by hand.', 'Este es ahora un caso de privacidad, pero no se pudo cambiar el nombre de su carpeta, así que la carpeta aún muestra al empleado. Cierre los archivos abiertos de esa carpeta y guarde de nuevo, o cambie el nombre de la carpeta a mano.'],
+  badDate: ['Check this date. The year needs all four digits.', 'Revise esta fecha. El año necesita los cuatro dígitos.'],
+  uBefore: ['The effective date can\'t be before the date of injury.', 'La fecha efectiva no puede ser anterior a la fecha de la lesión.'],
+  yearLocked: ['A report stays in the year it was filed under. To move it to another year, void this report and start a corrected copy.', 'Un informe permanece en el año en que se registró. Para moverlo a otro año, anule este informe e inicie una copia corregida.'],
+  fileYear: ['This report will be filed under the year', 'Este informe se archivará en el año'], checkYear: ['Go back and check the date if that is not right.', 'Regrese y revise la fecha si no es correcto.'],
+  saveErrT: ['This was not saved.', 'Esto no se guardó.'],
+  saveErrP: ['Your answers are still on the screen. Check that the records folder still exists and that none of its files are open in another program, then try again.', 'Sus respuestas siguen en la pantalla. Verifique que la carpeta de registros aún exista y que ninguno de sus archivos esté abierto en otro programa, e intente de nuevo.'],
+  draftT: ['Unfinished report', 'Informe sin terminar'], draftSaved: ['last saved', 'guardado por última vez'], draftCont: ['Continue', 'Continuar'], draftDrop: ['Discard it', 'Descartarlo'],
+  draftP: ['Attached files and the drawn signature were not kept. Add them again before you submit.', 'Los archivos adjuntos y la firma dibujada no se conservaron. Agréguelos de nuevo antes de enviar.'],
+  draftDropQ: ['Discard the unfinished report? This cannot be undone.', '¿Descartar el informe sin terminar? Esto no se puede deshacer.'],
+  draftReplace: ['You have an unfinished report. Starting a new one discards it. Continue?', 'Tiene un informe sin terminar. Iniciar uno nuevo lo descarta. ¿Continuar?'],
+  draftKept: ['Your unfinished report is kept. You can continue it from the home screen.', 'Su informe sin terminar se conserva. Puede continuarlo desde la pantalla de inicio.'],
+  draftWarn: ['You have an unfinished report. Picking a type here starts a new one and discards it.', 'Tiene un informe sin terminar. Elegir un tipo aquí inicia uno nuevo y lo descarta.'],
+  leaveQ: ['Leave this screen? What you typed here has not been saved.', '¿Salir de esta pantalla? Lo que escribió aquí no se ha guardado.'],
+  doneTDemo: ['Demo only, nothing was saved', 'Solo demostración, no se guardó nada'],
+  doneDemo: ['This is the demo. The report lives only in this browser tab and disappears when you close or reload it. To keep real records, pick a records folder.', 'Esta es la demostración. El informe existe solo en esta pestaña del navegador y desaparece al cerrarla o recargarla. Para guardar registros reales, elija una carpeta de registros.'],
+  demoHome: ['You are in the demo. Nothing here is saved, and anything you enter disappears when you close or reload this tab.', 'Está en la demostración. Nada de esto se guarda, y lo que ingrese desaparece al cerrar o recargar esta pestaña.'],
+  leaveDemo: ['Leave the demo and pick my records folder', 'Salir de la demostración y elegir mi carpeta de registros'],
+  voided: ['Voided', 'Anulado'], restored: ['Restored', 'Restaurado'], voidBy: ['Your name', 'Su nombre'], voidWhy: ['Reason', 'Motivo'], voidAct: ['Action', 'Acción'], voidHist: ['Void history', 'Historial de anulación'],
+  voidU: ['Void', 'Anular'], voidUT: ['Void a case update', 'Anular una actualización del caso'], voidUDo: ['Void this update', 'Anular esta actualización'],
+  voidUP: ['Use this when an update was entered by mistake. A voided update stays in the history with your name and reason, but it no longer counts toward the days or the work status. To correct an update, void it and add a new one.', 'Use esto cuando una actualización se ingresó por error. Una actualización anulada permanece en el historial con su nombre y motivo, pero ya no cuenta para los días ni para el estado laboral. Para corregir una actualización, anúlela y agregue una nueva.'],
+  voidLogNote: ['The update is voided. This case is still on the OSHA log. If the voided update was the only reason it was there, use Amend to change the answer and say why.', 'La actualización fue anulada. Este caso sigue en el registro de OSHA. Si la actualización anulada era la única razón para estar allí, use Enmendar para cambiar la respuesta y explique por qué.'],
+  voidR: ['Void report', 'Anular informe'], voidRT: ['Void this report', 'Anular este informe'], voidRDo: ['Void this report', 'Anular este informe'], voidRCopy: ['Void it and start a corrected copy', 'Anularlo e iniciar una copia corregida'],
+  voidRP: ['Use this for a test report, a duplicate, or a report filed under the wrong year. A voided report is left out of every log and OSHA form, and its case number is not used again. Nothing is deleted: the report, its files, and this decision stay in the folder. You can restore it later.', 'Use esto para un informe de prueba, un duplicado o un informe registrado en el año equivocado. Un informe anulado no se incluye en ningún registro ni formulario de OSHA, y su número de caso no se vuelve a usar. No se borra nada: el informe, sus archivos y esta decisión permanecen en la carpeta. Puede restaurarlo después.'],
+  voidRCopyP: ['A corrected copy starts with the same answers. Fix what was wrong, such as the date, and submit it. The two reports are linked. Case updates are not copied, so add them again on the new report.', 'Una copia corregida empieza con las mismas respuestas. Corrija lo que estaba mal, como la fecha, y envíela. Los dos informes quedan vinculados. Las actualizaciones del caso no se copian; agréguelas de nuevo en el informe nuevo.'],
+  voidBanner: ['This report was voided', 'Este informe fue anulado'], voidOut: ['It is left out of the logs and OSHA forms. Nothing was deleted.', 'No se incluye en los registros ni en los formularios de OSHA. No se borró nada.'],
+  restore: ['Restore report', 'Restaurar informe'], restoreT: ['Restore this report', 'Restaurar este informe'], restoreP: ['A restored report goes back into the logs and OSHA forms.', 'Un informe restaurado vuelve a los registros y a los formularios de OSHA.'],
   exempt: ['Do I even need OSHA logs? Employers with 10 or fewer employees all of last year, and some low hazard industries, are partly exempt from keeping them. Everyone still has to report deaths and severe injuries. State rules can be stricter.', '¿Necesito los registros de OSHA? Los empleadores con 10 empleados o menos durante todo el año pasado, y algunas industrias de bajo riesgo, están parcialmente exentos de llevarlos. Todos deben reportar muertes y lesiones graves. Las reglas estatales pueden ser más estrictas.'],
   srcT: ['Where every field and rule comes from', 'De dónde viene cada campo y regla'],
   srcP: ['This tool was built from public OSHA sources, general industry practice, and the author\'s general risk management knowledge. No employer or client data, forms, or proprietary material was used.', 'Esta herramienta se creó con fuentes públicas de OSHA, prácticas generales de la industria y el conocimiento general de gestión de riesgos del autor. No se usaron datos, formularios ni material propietario de ningún empleador o cliente.'],
@@ -625,6 +653,7 @@ const RULES = [
   ['The severe event banner stays up when the answer to work related is No or Not sure, with a note that work relatedness is presumed for events in the work environment and that a heart attack at work is still reported.', '29 CFR 1904.5(a); 1904.39(b)(5)', OSHA + '1904.39'],
   ['Year end summary: totals of the 300, establishment and employment information, executive certification, posting February 1 to April 30. An equivalent summary carries the employee access and penalty statements.', '29 CFR 1904.32', OSHA + '1904.32'],
   ['Records are kept 5 years after the year they cover and updated when a case changes. Amendments keep a history.', '29 CFR 1904.33', OSHA + '1904.33'],
+  ['A case update or a whole report entered by mistake can be voided with a name and a reason. The original entry stays in the history, lined out. A voided report is left out of the logs and OSHA forms, and can be restored.', '29 CFR 1904.33(b)(1)', OSHA + '1904.33'],
   ['Partial exemption note for employers with 10 or fewer employees.', '29 CFR 1904.1(a)(1)', OSHA + '1904.1'],
   ['The non-employee injury form sends you to the employee injury form for a temp or contract worker you supervise day to day, because those cases go on your own log.', '29 CFR 1904.31(a), (b)(2), (b)(3)', OSHA + '1904.31'],
   ['Form field names and numbering for the 300, 300A, and 301.', 'OSHA Forms for Recording Work-Related Injuries and Illnesses', 'https://www.osha.gov/sites/default/files/OSHA-RK-Forms-Package.pdf'],
@@ -656,6 +685,15 @@ async function kvSet(k, v) { try { const db = await idb(); await new Promise((re
 
 async function loadSettings() { try { SETTINGS = JSON.parse(await readText(ROOT, 'settings.json')); } catch { SETTINGS = null; } }
 async function saveSettings() { await writeFile(ROOT, 'settings.json', JSON.stringify(SETTINGS, null, 2)); }
+/* An unfinished report is kept as draft.json in the records folder, so a reload or a closed tab does not lose it. Attached files and the drawn signature are not kept. */
+let DRAFT_T = 0, DRAFT_W = Promise.resolve();
+function writeDraft() { const W = DRAFT; clearTimeout(DRAFT_T); if (!W || !ROOT || !W.dirty) return DRAFT_W;
+  const body = { savedAt: nowStamp(), mode: W.mode, type: W.type, step: W.step, linkTo: W.linkTo || '', caseNo: W.inc ? W.inc.caseNo : '', data: W.data, sign: { name: W.sign.name, title: W.sign.title, phone: W.sign.phone, by: W.sign.by, why: W.sign.why } };
+  return DRAFT_W = DRAFT_W.then(() => writeFile(ROOT, 'draft.json', JSON.stringify(body, null, 2))).catch(e => console.warn(e)); }
+function queueDraft() { clearTimeout(DRAFT_T); DRAFT_T = setTimeout(writeDraft, 700); }
+async function readDraft() { try { const o = JSON.parse(await readText(ROOT, 'draft.json')); return o && TYPES[o.type] && o.data ? o : null; } catch { return null; } }
+async function dropDraft() { clearTimeout(DRAFT_T); await DRAFT_W; try { await ROOT.removeEntry('draft.json'); } catch { } }
+async function leaveDraft() { const W = DRAFT; if (!W) return false; const kept = !!W.dirty; if (kept) await writeDraft(); DRAFT = null; return kept; }   // leaving the form without submitting
 
 async function listYears() { const ys = new Set([new Date().getFullYear()]); for await (const [n, h] of ROOT.entries()) if (h.kind === 'directory' && /^\d{4}$/.test(n)) ys.add(+n); return [...ys].sort((a, b) => b - a); }
 async function typeDir(type, year, create) { const y = await ROOT.getDirectoryHandle(String(year), { create }); return y.getDirectoryHandle(TYPES[type].dir, { create }); }
@@ -687,6 +725,7 @@ async function moveFolder(td, from, to) {
 }
 const findCase = async caseNo => (await loadYear(+caseNo.slice(0, 4), typeOfCase(caseNo))).find(i => i.caseNo === caseNo);
 async function saveIncident(inc, newFiles = [], quiet) {
+  if (!(inc.year >= 1900 && inc.year <= 2100)) throw new Error('Year out of range: ' + inc.year);
   const T = TYPES[inc.type], td = await typeDir(inc.type, inc.year, true);
   if (!inc.caseNo) { const all = await loadYear(inc.year, inc.type); const n = Math.max(0, ...all.map(i => +i.caseNo.split('-')[2])) + 1; inc.caseNo = `${inc.year}-${inc.type}-${String(n).padStart(3, '0')}`; }
   const want = safeName(`${inc.caseNo} ${inc.data[T.dateField]} ${T.label(inc.data)}`);
@@ -704,10 +743,21 @@ async function saveIncident(inc, newFiles = [], quiet) {
 const logName = (y, type = 'EI') => `${y} ${TYPES[type].dir} Log.xlsx`;
 const name301 = y => `${y} OSHA 301 Data (confidential).xlsx`, namePriv = y => `${y} Privacy Case List (confidential).xlsx`;
 const dlName = n => (MODE === 'demo' ? 'SAMPLE ' : '') + n;
-const buildLog = (year, type, list) => ({ EI: buildWorkbook, VA: buildWorkbookVA, PD: buildWorkbookPD, TP: buildWorkbookTP })[type](year, list);
+/* A voided report stays in its folder but is left out of the logs and forms. A voided case update stays in the history but no longer counts. */
+const isVoid = inc => { const v = inc.voids || []; return !!v.length && v[v.length - 1].action === 'void'; };
+const liveUps = inc => (inc.updates || []).filter(u => !u.void);
+let XTRA = [];   // extra sheets for the workbook being built: the voided reports
+function voidSheet(list) {
+  if (!list.length) return [];
+  const rows = [['Voided reports. These are left out of the other sheets and of the OSHA forms. Nothing was deleted: each report and its files are still in its folder.'], ['Case no.', 'Date of incident', 'Person, vehicle, or property', 'Voided on', 'Voided by', 'Reason', 'Folder']];
+  for (const inc of list) { const T = TYPES[inc.type], v = inc.voids[inc.voids.length - 1], priv = inc.type === 'EI' && inc.data.privacy === 'yes';
+    rows.push([inc.caseNo, inc.data[T.dateField], priv ? 'Privacy case' : T.who(inc.data), v.at.slice(0, 10), v.by, v.why, priv && !inc.folder.endsWith('Privacy Case') ? 'Privacy case' : inc.folder]); }
+  return [{ name: 'Voided', rows, head: [1], bold: [0], widths: [14, 14, 26, 12, 20, 44, 34] }];
+}
+const buildLog = (year, type, list) => { XTRA = voidSheet(list.filter(isVoid)); try { return ({ EI: buildWorkbook, VA: buildWorkbookVA, PD: buildWorkbookPD, TP: buildWorkbookTP })[type](year, list.filter(i => !isVoid(i))); } finally { XTRA = []; } };
 async function rebuildLog(year, type, quiet) {
-  const list = await loadYear(year, type);
-  try { const td = await typeDir(type, year, true); await writeFile(td, logName(year, type), buildLog(year, type, list));
+  const all = await loadYear(year, type), list = all.filter(i => !isVoid(i));
+  try { const td = await typeDir(type, year, true); await writeFile(td, logName(year, type), buildLog(year, type, all));
     if (type === 'EI') {   // the two confidential files are also rewritten when they exist already, so they never hold old data
       if (list.some(i => i.data.privacy === 'yes') || await fileExists(td, namePriv(year))) await writeFile(td, namePriv(year), buildPrivacyList(year, list));
       if (list.some(i => i.data.recordable === 'yes') || await fileExists(td, name301(year))) await writeFile(td, name301(year), build301Data(year, list)); }
@@ -718,7 +768,7 @@ async function rebuildLog(year, type, quiet) {
 /* Day counts on open cases grow every day. When the folder is opened, the logs and saved reports of open cases are brought up to today. */
 async function refreshOpenLogs() {
   if (!ROOT || !SETTINGS) return 0; let n = 0;
-  for (const y of await listYears()) { const list = await loadYear(y, 'EI'), open = list.filter(i => countDays(i).open); if (!open.length) continue;
+  for (const y of await listYears()) { const list = await loadYear(y, 'EI'), open = list.filter(i => !isVoid(i) && countDays(i).open); if (!open.length) continue;
     try { const td = await typeDir('EI', y, false);
       for (const inc of open) { const dir = await td.getDirectoryHandle(inc.folder); await writeFile(dir, `${inc.caseNo} Incident Report.html`, reportDoc(inc, 'en')); if (inc.lang === 'es') await writeFile(dir, `${inc.caseNo} Informe de incidente.html`, reportDoc(inc, 'es')); n++; }
     } catch (e) { console.warn(e); }
@@ -729,11 +779,11 @@ async function refreshOpenLogs() {
 /* =====================================================================
    6. OSHA logic: day counting, classification, suggestions
    ===================================================================== */
-function timeline(inc) {
+function timeline(inc, all) {   // all: voided case updates too, for the history
   const d = inc.data, ev = [];
   if (d.daysAway === 'yes' && d.firstDayAway) ev.push({ status: 'away', effective: d.firstDayAway, from: 'intake' });
   if (d.restricted === 'yes' && d.restrictStart) ev.push({ status: 'restricted', effective: d.restrictStart, from: 'intake' });
-  for (const u of inc.updates || []) ev.push(u);
+  for (const u of all ? inc.updates || [] : liveUps(inc)) ev.push(u);
   return ev.filter(e => e.effective).map((e, i) => ({ e, i })).sort((a, b) => dayNum(a.e.effective) - dayNum(b.e.effective) || a.i - b.i).map(x => x.e);
 }
 function countDays(inc, asOf = today()) {
@@ -754,12 +804,12 @@ function countDays(inc, asOf = today()) {
   if (away + restr > 180) { capped = true; away = Math.min(away, 180); restr = Math.min(restr, 180 - away); }
   const last = ev[ev.length - 1];
   const current = inc.data.death === 'yes' ? 'deceased' : (last ? last.status : 'full');
-  const lastUpdate = (inc.updates || []).reduce((m, u) => u.date > m ? u.date : m, (inc.createdAt || '').slice(0, 10));
+  const lastUpdate = liveUps(inc).reduce((m, u) => u.date > m ? u.date : m, (inc.createdAt || '').slice(0, 10));
   return { away, restr, est, capped, current, lastUpdate, open: (current === 'away' || current === 'restricted') && !capped };
 }
 /* Work statuses on a case update that are a recordable outcome by themselves, 29 CFR 1904.7(b)(1). */
 const LOGSTAT = ['away', 'restricted', 'permanent', 'left_related', 'deceased'];
-const tlOutcome = inc => (inc.updates || []).some(u => LOGSTAT.includes(u.status));
+const tlOutcome = inc => liveUps(inc).some(u => LOGSTAT.includes(u.status));
 function suggestion(d, inc) {   // inc is passed when the case already has case updates
   if (d.workRelated === 'unsure') return 'unsure';
   const crit = d.death === 'yes' || d.daysAway === 'yes' || d.restricted === 'yes' || d.treatment === 'medical' || d.loc === 'yes' || d.significant === 'yes'
@@ -775,9 +825,9 @@ function severe(d) {
 /* True when a case that is off the OSHA log has a case update with a recordable outcome that nobody has reviewed yet, 29 CFR 1904.33(b)(1). */
 function lastLogReview(inc) { const r = inc.logReviews || []; return r[r.length - 1]; }
 function needsLogReview(inc) {
-  if (inc.type !== 'EI' || inc.data.recordable === 'yes') return false;
+  if (inc.type !== 'EI' || inc.data.recordable === 'yes' || isVoid(inc)) return false;
   const r = lastLogReview(inc);
-  return (inc.updates || []).some(u => LOGSTAT.includes(u.status) && (!r || stampMs(u.at) > stampMs(r.at)));
+  return liveUps(inc).some(u => LOGSTAT.includes(u.status) && (!r || stampMs(u.at) > stampMs(r.at)));
 }
 function missing301(inc) {   // Form 301 items left blank
   const d = inc.data, s = inc.signature || {}, m = [];
@@ -801,6 +851,8 @@ const CLASS_LABEL = { G: 'Death', H: 'Days away from work', I: 'Job transfer or 
 const en = (inc, id) => (inc.translations && inc.translations[id]) || inc.data[id] || '';   // English if a translation exists
 function colF(inc) { const d = inc.data; const side = d.side && d.side !== 'na' ? optLabel(SIDE, d.side, 'en').toLowerCase() + ' ' : ''; const obj = en(inc, 'object');
   return `${en(inc, 'injuryDesc')}; ${side}${optLabel(BODY, d.bodyPart, 'en').toLowerCase()}${obj ? '; ' + obj : ''}`; }
+function voidBannerHtml(inc, lang = LANG) { if (!isVoid(inc)) return ''; const v = inc.voids[inc.voids.length - 1];
+  return `<div class="note bad" id="voidBanner" style="background:#fbe9ea;border:1px solid #e6a5a9;border-radius:8px;padding:10px 12px;margin:10px 0"><b>${esc(L(UI.voidBanner, lang))}</b> ${esc(v.at.slice(0, 10))} · ${esc(v.by)}: ${esc(v.why)}<div class="small">${esc(L(UI.voidOut, lang))}</div></div>`; }
 const logNameOf = inc => inc.data.privacy === 'yes' ? 'Privacy case' : inc.data.empName;
 
 /* =====================================================================
@@ -829,7 +881,7 @@ const colLetter = i => { let s = ''; i++; while (i) { s = String.fromCharCode(65
 const XFOOT = 'Not legal advice. Made with Incident Intake, a free, open source tool based on federal OSHA rules. Some states have different or additional requirements. Check every entry before you rely on this file or hand it over.';
 const XSAMPLE = 'SAMPLE. Made up data, not a real record.';
 function xlsx(sheets) {
-  sheets = sheets.map(s => { const demo = MODE === 'demo', up = demo ? 1 : 0;   // every sheet ends with the footer line; demo sheets also start with SAMPLE
+  sheets = [...sheets, ...XTRA].map(s => { const demo = MODE === 'demo', up = demo ? 1 : 0;   // every sheet ends with the footer line; demo sheets also start with SAMPLE
     return { ...s, rows: [...(demo ? [[XSAMPLE]] : []), ...s.rows, [], [(demo ? XSAMPLE + ' ' : '') + XFOOT]], head: (s.head || []).map(i => i + up), bold: [...(demo ? [0] : []), ...(s.bold || []).map(i => i + up), s.rows.length + up + 1] }; });
   const X = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
   const files = [
@@ -882,13 +934,13 @@ function buildWorkbook(year, list) {
     ['Company executive', ye.exec || ''], ['Title', ye.execTitle || ''], ['Phone', ye.execPhone || ''],
     ['Post this Summary page from February 1 to April 30 of the year following the year covered by the form.'], ['Knowingly falsifying this document may result in a fine.'], [THROUGH]];
   // Sheet 4: case updates
-  const s5 = [['Case no.', 'Employee', 'Update date', 'Work status', 'Effective date', 'Expected return or change (estimate)', 'Restriction details', 'Estimated remaining days', 'Notes', 'Updated by']];
-  for (const inc of list) for (const e of timeline(inc)) s5.push([inc.caseNo, logNameOf(inc), e.date || (inc.createdAt || '').slice(0, 10), optLabel(WSTATUS, e.status, 'en'), e.effective, e.expected, e.restriction || (e.from === 'intake' && e.status === 'restricted' ? inc.data.restrictDetail : ''), e.estDays ? +e.estDays : '', e.from === 'intake' ? 'From the intake report' : e.notes, e.by || inc.data.reporterName]);
+  const s5 = [['Case no.', 'Employee', 'Update date', 'Work status', 'Effective date', 'Expected return or change (estimate)', 'Restriction details', 'Estimated remaining days', 'Notes', 'Updated by', 'Voided']];
+  for (const inc of list) for (const e of timeline(inc, true)) s5.push([inc.caseNo, logNameOf(inc), e.date || (inc.createdAt || '').slice(0, 10), optLabel(WSTATUS, e.status, 'en'), e.effective, e.expected, e.restriction || (e.from === 'intake' && e.status === 'restricted' ? inc.data.restrictDetail : ''), e.estDays ? +e.estDays : '', e.from === 'intake' ? 'From the intake report' : e.notes, e.by || inc.data.reporterName, e.void ? `Voided ${e.void.at.slice(0, 10)} by ${e.void.by}: ${e.void.why}` : '']);
   return xlsx([
     { name: 'Incident Log', rows: s1, head: [1], bold: [0], widths: [14, 11, 12, 12, 20, 18, 16, 22, 28, 14, 10, 20, 26, 20, 22, 10, 10, 10, 22, 10, 12, 10, 24, 12, 30, 12, 12, 18, 10, 10, 10, 34] },
     { name: 'OSHA 300', rows: s2, head: [3], bold: [0, 2, s2bold], widths: [14, 20, 18, 14, 24, 46, 8, 9, 10, 10, 9, 10, 8, 8, 10, 9, 8, 9] },
     { name: 'OSHA 300A', rows: s3, head: [2], bold: [0, 1], widths: [58, 34] },
-    { name: 'Case Updates', rows: s5, head: [0], widths: [14, 20, 12, 30, 12, 14, 28, 10, 34, 18] },
+    { name: 'Case Updates', rows: s5, head: [0], widths: [14, 20, 12, 30, 12, 14, 28, 10, 34, 18, 40] },
   ]);
 }
 /* The 301 data sits in its own file, apart from the yearly log, because it holds names, home addresses and birth dates. */
@@ -951,19 +1003,20 @@ function summaryHtml(inc, lang = LANG) {
 }
 function countsHtml(inc, lang = LANG) { const c = countDays(inc);
   return `<dl class="kv"><dt>${esc(L(UI.status, lang))}</dt><dd>${esc(optLabel(WSTATUS, c.current, lang))}</dd><dt>${esc(L(WSTATUS[0].slice(1), lang))}</dt><dd>${c.away}</dd><dt>${esc(L(WSTATUS[1].slice(1), lang))}</dt><dd>${c.restr}${c.capped ? ' · ' + esc(L(UI.capped, lang)) : ''}${c.est ? ' · ' + esc(L(UI.incEst, lang)) : ''}</dd><dt>${esc(L(UI.osha, lang))}</dt><dd>${esc(lang === 'es' && inc.data.recordable !== 'yes' ? L(UI.notOnLog, lang) : CLASS_LABEL[classify(inc, c)])}</dd>${c.open ? `<dt>${esc(L(UI.through, lang))}</dt><dd data-through>${esc(today())}</dd>` : ''}</dl>`; }
-function historyHtml(inc, lang = LANG) {
-  const ups = inc.type === 'EI' ? timeline(inc) : []; let h = inc.type === 'EI' ? `<h3>${esc(L(UI.updates, lang))}</h3>` : '';
+function historyHtml(inc, lang = LANG, live) {   // live: the incident screen, where an update can be voided
+  const ups = inc.type === 'EI' ? timeline(inc, true) : [], canVoid = live && !isVoid(inc), vd = e => e.void ? ' style="text-decoration:line-through;color:#5b6875"' : ''; let h = inc.type === 'EI' ? `<h3>${esc(L(UI.updates, lang))}</h3>` : '';
   if ((inc.linked || []).length) h += `<p><b>${esc(L(UI.linked, lang))}:</b> ${inc.linked.map(c => `<span data-link="${esc(c)}">${esc(c)}</span>`).join(', ')}</p>`;
-  if (inc.type === 'EI') h += ups.length ? `<table><tr><th>${esc(L(UI.uEff, lang))}</th><th>${esc(L(UI.status, lang))}</th><th>${esc(L(UI.uNotes, lang))}</th><th>${esc(L(UI.uBy, lang))}</th></tr>${ups.map(e => `<tr><td>${esc(e.effective)}</td><td>${esc(optLabel(WSTATUS, e.status, lang))}${e.expected ? `<div class="small mute">${esc(L(UI.uExp, lang))}: ${esc(e.expected)}</div>` : ''}</td><td>${esc([e.restriction, e.notes].filter(Boolean).join(' · '))}</td><td>${esc(e.by || inc.data.reporterName)}</td></tr>`).join('')}</table>` : `<p class="mute">${esc(L(UI.noUpd, lang))}</p>`;
+  if (inc.type === 'EI') h += ups.length ? `<table><tr><th>${esc(L(UI.uEff, lang))}</th><th>${esc(L(UI.status, lang))}</th><th>${esc(L(UI.uNotes, lang))}</th><th>${esc(L(UI.uBy, lang))}</th></tr>${ups.map(e => `<tr><td${vd(e)}>${esc(e.effective)}</td><td><span${vd(e)}>${esc(optLabel(WSTATUS, e.status, lang))}</span>${e.expected ? `<div class="small mute">${esc(L(UI.uExp, lang))}: ${esc(e.expected)}</div>` : ''}${e.void ? `<div class="small" data-voided><b>${esc(L(UI.voided, lang))}</b> ${esc(e.void.at.slice(0, 10))} · ${esc(e.void.by)}: ${esc(e.void.why)}</div>` : ''}</td><td${vd(e)}>${esc([e.restriction, e.notes].filter(Boolean).join(' · '))}</td><td>${esc(e.by || inc.data.reporterName)}${canVoid && !e.void && e.from !== 'intake' ? ` <button type="button" class="link noprint" data-voidu="${inc.updates.indexOf(e)}">${esc(L(UI.voidU, lang))}</button>` : ''}</td></tr>`).join('')}</table>` : `<p class="mute">${esc(L(UI.noUpd, lang))}</p>`;
   if ((inc.amendments || []).length) h += `<h3>${esc(L(UI.amends, lang))}</h3><table><tr><th>${esc(L(UI.date, lang))}</th><th>${esc(L(UI.amendBy, lang))}</th><th>${esc(L(UI.amendWhy, lang))}</th><th>${esc(L(UI.field, lang))}</th></tr>${inc.amendments.map(a => `<tr><td>${esc(a.at.slice(0, 10))}</td><td>${esc(a.by)}</td><td>${esc(a.reason)}</td><td>${a.changes.map(c => `${esc(L((fieldsOf(inc.type).find(f => f.id === c.field) || {}).l || c.field, lang))}: <s>${esc(c.from)}</s> → ${esc(c.to)}`).join('<br>')}</td></tr>`).join('')}</table>`;
   if ((inc.logReviews || []).length) h += `<h3>${esc(L(UI.lrHist, lang))}</h3><table><tr><th>${esc(L(UI.date, lang))}</th><th>${esc(L(UI.lrBy, lang))}</th><th>${esc(L(UI.osha, lang))}</th><th>${esc(L(UI.lrWhy, lang))}</th></tr>${inc.logReviews.map(r => `<tr><td>${esc(r.at.slice(0, 10))}</td><td>${esc(r.by)}</td><td>${esc(L(r.decision === 'yes' ? UI.lrAdded : UI.lrKept, lang))}</td><td>${esc(r.why)}</td></tr>`).join('')}</table>`;
+  if ((inc.voids || []).length) h += `<h3>${esc(L(UI.voidHist, lang))}</h3><table><tr><th>${esc(L(UI.date, lang))}</th><th>${esc(L(UI.voidAct, lang))}</th><th>${esc(L(UI.uBy, lang))}</th><th>${esc(L(UI.voidWhy, lang))}</th></tr>${inc.voids.map(v => `<tr><td>${esc(v.at.slice(0, 10))}</td><td>${esc(L(v.action === 'void' ? UI.voided : UI.restored, lang))}</td><td>${esc(v.by)}</td><td>${esc(v.why)}</td></tr>`).join('')}</table>`;
   if ((inc.files || []).length) h += `<h3>${esc(L(UI.files, lang))}</h3><ul>${inc.files.map(f => `<li>${esc(f.name)}</li>`).join('')}</ul>`;
   const s = inc.signature; if (s) h += `<h3>${esc(L(UI.reviewT, lang))}</h3><p>${esc(L(UI.certify, lang))}<br><b>${esc(s.name)}</b>${s.title ? ', ' + esc(s.title) : ''}${s.phone ? ' · ' + esc(s.phone) : ''} · ${esc(stampText(s.at))}</p>${s.drawn ? `<img alt="signature" src="${s.drawn}" style="max-width:320px;border-bottom:1px solid #999">` : ''}`;
   return h;
 }
 function reportDoc(inc, lang) {
   const biz = (SETTINGS && SETTINGS.business) || {};
-  return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><title>${esc(inc.caseNo)}</title><style>body{font:14px/1.45 system-ui,Segoe UI,Arial,sans-serif;max-width:800px;margin:24px auto;padding:0 16px;color:#1c2733}h1{font-size:20px}h3{font-size:15px;margin:18px 0 6px;border-bottom:1px solid #d5dbe1;padding-bottom:3px}.kv{display:grid;grid-template-columns:34% 1fr;gap:4px 12px}.kv dt{color:#5b6875}.kv dd{margin:0;white-space:pre-wrap}table{border-collapse:collapse;width:100%}th,td{border:1px solid #d5dbe1;padding:5px 7px;text-align:left;vertical-align:top}.mute{color:#5b6875}.small{font-size:12.5px}</style></head><body><h1>${esc(L(TYPES[inc.type].t, lang))} · ${esc(inc.caseNo)}</h1><p class="mute">${esc(biz.name || '')}${inc.lang === 'es' ? ' · ' + esc(L(UI.enteredEs, lang)) : ''}</p>${inc.type === 'EI' ? countsHtml(inc, lang) : ''}${summaryHtml(inc, lang)}${historyHtml(inc, lang)}<p class="mute small">Incident Intake ${VERSION}. ${esc(L(UI.repFoot, lang))}</p></body></html>`;
+  return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><title>${esc(inc.caseNo)}</title><style>body{font:14px/1.45 system-ui,Segoe UI,Arial,sans-serif;max-width:800px;margin:24px auto;padding:0 16px;color:#1c2733}h1{font-size:20px}h3{font-size:15px;margin:18px 0 6px;border-bottom:1px solid #d5dbe1;padding-bottom:3px}.kv{display:grid;grid-template-columns:34% 1fr;gap:4px 12px}.kv dt{color:#5b6875}.kv dd{margin:0;white-space:pre-wrap}table{border-collapse:collapse;width:100%}th,td{border:1px solid #d5dbe1;padding:5px 7px;text-align:left;vertical-align:top}.mute{color:#5b6875}.small{font-size:12.5px}</style></head><body><h1>${esc(L(TYPES[inc.type].t, lang))} · ${esc(inc.caseNo)}</h1><p class="mute">${esc(biz.name || '')}${inc.lang === 'es' ? ' · ' + esc(L(UI.enteredEs, lang)) : ''}</p>${voidBannerHtml(inc, lang)}${inc.type === 'EI' ? countsHtml(inc, lang) : ''}${summaryHtml(inc, lang)}${historyHtml(inc, lang)}<p class="mute small">Incident Intake ${VERSION}. ${esc(L(UI.repFoot, lang))}</p></body></html>`;
 }
 
 /* =====================================================================
@@ -1007,7 +1060,16 @@ function form301(inc) {
    ===================================================================== */
 let VIEW = { name: 'welcome' }, YEAR = new Date().getFullYear(), DRAFT = null, PENDING = null;
 const app = () => $('#app');
-function go(name, arg) { VIEW = { name, arg }; render(); window.scrollTo(0, 0); }
+function go(name, arg, extra) { VIEW = { name, arg, ...extra }; render(); window.scrollTo(0, 0); }
+/* Wraps a save button: a failed save says so in plain words and leaves the screen as it is. */
+const guarded = fn => async (...a) => { try { return await fn(...a); } catch (e) { console.warn(e); toast(t('saveErrT') + ' ' + t('saveErrP'), 15000); } };
+async function enterRoot(h, mode) { ROOT = h; MODE = mode; DRAFT = null; YEAR = new Date().getFullYear(); await loadSettings(); setBadge(); await refreshOpenLogs(); go(SETTINGS ? 'home' : 'setup'); }
+async function pickFolder() { try { const h = await window.showDirectoryPicker({ mode: 'readwrite' }); await kvSet('root', h); await enterRoot(h, 'folder'); } catch (e) { if (e.name !== 'AbortError') toast(e.message); } }
+function leaveDemo() { if ('showDirectoryPicker' in window) return pickFolder(); ROOT = null; MODE = ''; SETTINGS = null; DRAFT = null; setBadge(); go('welcome'); }
+async function resumeDraft(o) { let inc = null; if (o.mode === 'amend') { inc = await findCase(o.caseNo); if (!inc || isVoid(inc)) { await dropDraft(); return render(); } }
+  DRAFT = { mode: inc ? 'amend' : 'new', type: o.type, step: Math.max(0, Math.min(+o.step || 0, wizOf(o.type).length - 1)), linkTo: o.linkTo || undefined, inc, data: o.data, files: [], sign: o.sign || {}, dirty: true }; go('wizard'); }
+function draftNoteHtml(o) { return `<div class="note warn" id="draftNote"><b>${esc(t('draftT'))}:</b> ${esc(L(TYPES[o.type].t))}${o.caseNo ? ' · ' + esc(o.caseNo) + ' · ' + esc(t('amend')) : ''} · ${esc(t('draftSaved'))} ${esc(stampText(o.savedAt))}<div class="small">${esc(t('draftP'))}</div><div class="row" style="margin-top:8px"><button class="primary" id="dCont">${esc(t('draftCont'))}</button><button id="dDrop">${esc(t('draftDrop'))}</button></div></div>`; }
+function bindDraftNote(o) { if (!$('#dCont')) return; $('#dCont').onclick = () => resumeDraft(o); $('#dDrop').onclick = async () => { if (confirm(t('draftDropQ'))) { await dropDraft(); render(); } }; }
 function helpHtml(h) { return h ? `<span class="help"><button type="button" aria-label="Help">?</button><span role="note">${esc(L(h))}</span></span>` : ''; }
 function inputHtml(f, d, errs = {}, g) {
   if (f.type === 'group') { const arr = d[f.id] && d[f.id].length ? d[f.id] : (d[f.id] = [{}]);
@@ -1018,7 +1080,7 @@ function inputHtml(f, d, errs = {}, g) {
   else if (f.type === 'select' || (f.type === 'loc' && SETTINGS && SETTINGS.locations && SETTINGS.locations.length)) { const opts = f.type === 'loc' ? SETTINGS.locations.map(x => [x, x, x]) : f.opts; c = `<select id="${id}" ${da} data-re="1"><option value="">${esc(t('choose'))}</option>${opts.map(o => `<option value="${esc(o[0])}"${o[0] === v ? ' selected' : ''}>${esc(o[LANG === 'es' ? 2 : 1])}</option>`).join('')}</select>`; }
   else if (f.type === 'yn' || f.type === 'ynu') c = `<div class="opts" id="${id}" role="radiogroup">${(f.type === 'yn' ? YN : YNU).map(o => `<label><input type="radio" name="${id}" ${da} data-re="1" value="${o[0]}"${o[0] === v ? ' checked' : ''}> ${esc(o[LANG === 'es' ? 2 : 1])}</label>`).join('')}</div>`;
   else if (f.type === 'check') return `<div><label class="f" style="font-weight:400"><input type="checkbox" id="${id}" ${da} data-re="1"${v ? ' checked' : ''}> ${esc(L(f.l))}</label></div>`;
-  else c = `<input type="${f.type === 'loc' ? 'text' : f.type}" id="${id}" ${da} value="${esc(v)}" placeholder="${esc(L(f.ph))}"${f.type === 'date' ? ' max="2100-12-31"' : ''}>`;
+  else c = `<input type="${f.type === 'loc' ? 'text' : f.type}" id="${id}" ${da} value="${esc(v)}" placeholder="${esc(L(f.ph))}"${f.type === 'date' ? ' min="1900-01-01" max="2100-12-31"' : ''}>`;
   return `<div class="${f.type === 'long' || f.suggest || f.full ? 'full' : ''}">${lab}${c}${errs[f.id] ? `<div class="err">${esc(errs[f.id])}</div>` : ''}</div>`;
 }
 function bindInputs(root, d, rerender) {
@@ -1031,7 +1093,7 @@ function bannersHtml(d) { const sv = severe(d), line = k => `<div class="small" 
 function logReviewHtml(inc) { return needsLogReview(inc) ? `<div class="note bad noprint" id="lrNote" role="alert"><p style="margin-top:0"><b>${esc(t('lrT'))}.</b> ${esc(t('lrP'))}</p><button class="primary" id="lr">${esc(t('lrNow'))}</button></div>` : ''; }
 
 function startLinkedEI(src) { const d = src.data; startDraft('EI', { location: d.location, area: d.accidentPlace || d.area, injuryDate: d.incidentDate, timeEvent: d.incidentTime, timeUnknown: d.timeUnknown, empName: d.driverIsEmployee === 'yes' ? d.driverName : '', whatHappened: d.whatHappened, ...(src.type === 'VA' ? { cause: 'vehicle' } : {}) }, src.caseNo); }
-function startDraft(type, extra = {}, linkTo) { DRAFT = { mode: 'new', type, step: 0, linkTo, data: { dateReported: today(), reporterName: store.get('ii_reporter') || '', reporterTitle: store.get('ii_reporterTitle') || '', reporterPhone: store.get('ii_reporterPhone') || '', ...TYPES[type].defaults, ...extra }, files: [], sign: {} }; go('wizard'); }
+async function startDraft(type, extra = {}, linkTo) { if (await readDraft() && !confirm(t('draftReplace'))) return; await dropDraft(); DRAFT = { mode: 'new', type, step: 0, linkTo, data: { dateReported: today(), reporterName: store.get('ii_reporter') || '', reporterTitle: store.get('ii_reporterTitle') || '', reporterPhone: store.get('ii_reporterPhone') || '', ...TYPES[type].defaults, ...extra }, files: [], sign: {} }; go('wizard'); }
 const SCREENS = {
   /* ---------- welcome ---------- */
   async welcome() {
@@ -1040,43 +1102,50 @@ const SCREENS = {
       <div class="row" style="margin-top:14px">${PENDING ? `<button class="primary" id="re">${esc(t('reconnect'))}: ${esc(PENDING.name)}</button>` : ''}${ok ? `<button class="${PENDING ? '' : 'primary'}" id="pick">${esc(t('pick'))}</button>` : ''}<button id="demo">${esc(t('tryDemo'))}</button></div>
       <p class="mute small" style="margin-top:10px">${esc(t('pickP'))}</p></div>
       <div class="card"><h3 style="margin-top:0">${esc(t('disclaimerT'))}</h3><div id="disc">${disclaimerHtml()}</div><p class="small"><button class="link" id="about">${esc(t('about'))}</button></p></div>`;
-    const enter = async (h, mode) => { ROOT = h; MODE = mode; await loadSettings(); setBadge(); await refreshOpenLogs(); go(SETTINGS ? 'home' : 'setup'); };
-    if ($('#pick')) $('#pick').onclick = async () => { try { const h = await window.showDirectoryPicker({ mode: 'readwrite' }); await kvSet('root', h); enter(h, 'folder'); } catch (e) { if (e.name !== 'AbortError') toast(e.message); } };
-    if ($('#re')) $('#re').onclick = async () => { try { if (await PENDING.requestPermission({ mode: 'readwrite' }) === 'granted') enter(PENDING, 'folder'); } catch (e) { toast(e.message); } };
+    if ($('#pick')) $('#pick').onclick = pickFolder;
+    if ($('#re')) $('#re').onclick = async () => { try { if (await PENDING.requestPermission({ mode: 'readwrite' }) === 'granted') enterRoot(PENDING, 'folder'); } catch (e) { toast(e.message); } };
     $('#demo').onclick = async () => { const m = new MemDir('Demo'); ROOT = m; MODE = 'demo'; SETTINGS = { business: { name: 'Acme Corporation (made up)', street: '123 Main Street', city: 'Anytown', state: 'XX', zip: '00000', industry: 'Amusement park (made up)', naics: '' }, locations: ['Main park', 'Front gate', 'Food court', 'Parking lot'], acceptedAt: nowStamp(), yearEnd: {} }; await saveSettings(); await loadDemo(); setBadge(); go('home'); };
     $('#about').onclick = () => go('about');
   },
   /* ---------- setup / settings ---------- */
   async setup() {
-    const s = SETTINGS || { business: {}, locations: [], yearEnd: {} }, b = s.business, first = !SETTINGS;
-    const inp = (k, lab, cls = '') => `<div class="${cls}"><label class="f" for="b_${k}">${esc(lab)}</label><input type="text" id="b_${k}" value="${esc(b[k] || '')}"></div>`;
+    const s = SETTINGS || { business: {}, locations: [], yearEnd: {} }, b = s.business, first = !SETTINGS, KEYS = ['name', 'street', 'city', 'state', 'zip', 'industry', 'naics'];
+    const F = VIEW.f || (VIEW.f = { ...b, locs: (s.locations || []).join('\n'), acc: !!s.acceptedAt });   // what is typed survives a language switch
+    const inp = (k, lab, cls = '') => `<div class="${cls}"><label class="f" for="b_${k}">${esc(lab)}</label><input type="text" id="b_${k}" value="${esc(F[k] || '')}"></div>`;
     app().innerHTML = `<div class="card"><h2>${esc(first ? t('setup') : t('settings'))}</h2><div class="grid">${inp('name', t('bizName') + ' *', 'full')}${inp('street', t('street'))}${inp('city', t('city'))}${inp('state', t('state'))}${inp('zip', t('zip'))}${inp('industry', t('industry'))}${inp('naics', t('naics'))}
-      <div class="full"><label class="f" for="locs">${esc(t('locations'))}</label><textarea id="locs">${esc((s.locations || []).join('\n'))}</textarea><div class="mute small">${esc(t('locationsH'))}</div></div></div>
-      <div class="note"><b>${esc(t('disclaimerT'))}</b><div id="disc">${disclaimerHtml()}</div><label style="margin-top:8px;display:block"><input type="checkbox" id="acc"${s.acceptedAt ? ' checked' : ''}> ${esc(t('accept'))}</label></div>
+      <div class="full"><label class="f" for="locs">${esc(t('locations'))}</label><textarea id="locs">${esc(F.locs)}</textarea><div class="mute small">${esc(t('locationsH'))}</div></div></div>
+      <div class="note"><b>${esc(t('disclaimerT'))}</b><div id="disc">${disclaimerHtml()}</div><label style="margin-top:8px;display:block"><input type="checkbox" id="acc"${F.acc ? ' checked' : ''}> ${esc(t('accept'))}</label></div>
       <div class="note warn small">${esc(t('exempt'))}</div>
       <div class="row"><button class="primary" id="save">${esc(t('save'))}</button>${first ? '' : `<button id="cancel">${esc(t('cancel'))}</button>`}</div></div>`;
-    $('#save').onclick = async () => { const nb = {}; for (const k of ['name', 'street', 'city', 'state', 'zip', 'industry', 'naics']) nb[k] = $('#b_' + k).value.trim();
+    for (const k of KEYS) $('#b_' + k).oninput = e => { F[k] = e.target.value; }; $('#locs').oninput = e => { F.locs = e.target.value; }; $('#acc').onchange = e => { F.acc = e.target.checked; };
+    $('#save').onclick = guarded(async () => { const nb = {}; for (const k of KEYS) nb[k] = $('#b_' + k).value.trim();
       if (!nb.name || !$('#acc').checked) return toast(t('fixErrs'));
-      SETTINGS = { ...s, business: nb, locations: $('#locs').value.split('\n').map(x => x.trim()).filter(Boolean), acceptedAt: s.acceptedAt || nowStamp() }; await saveSettings(); go('home'); };
+      const next = { ...s, business: nb, locations: $('#locs').value.split('\n').map(x => x.trim()).filter(Boolean), acceptedAt: s.acceptedAt || nowStamp() }, old = SETTINGS;
+      SETTINGS = next; try { await saveSettings(); } catch (e) { SETTINGS = old; throw e; } go('home'); });
     if ($('#cancel')) $('#cancel').onclick = () => go('home');
   },
   /* ---------- home ---------- */
   async home() {
     const years = await listYears(); if (!years.includes(YEAR)) years.push(YEAR);
-    const list = await loadYear(YEAR), td = today();
+    const list = await loadYear(YEAR), td = today(), dr = await readDraft();
     app().innerHTML = `<div class="card"><div class="row"><h2 style="margin:0">${esc(SETTINGS.business.name)}</h2><span class="sp" style="flex:1"></span><label>${esc(t('year'))} <select id="yr" style="width:auto">${years.sort((a, b) => b - a).map(y => `<option${y === YEAR ? ' selected' : ''}>${y}</option>`).join('')}</select></label></div>
-      <div class="row" style="margin-top:14px"><button class="primary" id="new">＋ ${esc(t('newInc'))}</button><button id="logs">${esc(t('logs'))}</button><button id="set">${esc(t('settings'))}</button><button id="about">${esc(t('about'))}</button></div></div>
+      <div class="row" style="margin-top:14px"><button class="primary" id="new">＋ ${esc(t('newInc'))}</button><button id="logs">${esc(t('logs'))}</button><button id="set">${esc(t('settings'))}</button><button id="about">${esc(t('about'))}</button></div>${MODE === 'demo' ? `<div class="note warn" id="demoNote">${esc(t('demoHome'))}<div style="margin-top:8px"><button id="leaveDemo">${esc(t('leaveDemo'))}</button></div></div>` : ''}${dr ? draftNoteHtml(dr) : ''}</div>
       <div class="card"><h3 style="margin-top:0">${esc(t('incidents'))} ${YEAR}</h3>${list.length ? `<div style="overflow:auto"><table><tr><th>${esc(t('caseNo'))}</th><th>${esc(t('type'))}</th><th>${esc(t('date'))}</th><th>${esc(t('who'))}</th><th>${esc(t('status'))}</th><th>${esc(t('daysA'))}</th><th>${esc(t('daysR'))}</th><th>${esc(t('lastUpd'))}</th><th>${esc(t('osha'))}</th></tr>
-      ${list.map(i => { const T = TYPES[i.type]; if (i.type !== 'EI') return `<tr><td><button class="link" data-open="${esc(i.caseNo)}">${esc(i.caseNo)}</button></td><td>${esc(L(T.t))}</td><td>${esc(i.data[T.dateField])}</td><td>${esc(T.who(i.data))}</td><td class="mute">–</td><td class="mute">–</td><td class="mute">–</td><td>${esc((i.amendments || []).reduce((m, a) => a.at.slice(0, 10) > m ? a.at.slice(0, 10) : m, (i.createdAt || '').slice(0, 10)))}</td><td class="mute">–</td></tr>`;
+      ${list.map(i => { const T = TYPES[i.type];
+        if (isVoid(i)) { const v = i.voids[i.voids.length - 1]; return `<tr class="mute"><td><button class="link" data-open="${esc(i.caseNo)}">${esc(i.caseNo)}</button></td><td>${esc(L(T.t))}</td><td>${esc(i.data[T.dateField])}</td><td>${esc(T.who(i.data))}</td><td colspan="5"><span class="badge bad" data-voidrow="${esc(i.caseNo)}">${esc(t('voided'))}</span> ${esc(v.at.slice(0, 10))} · ${esc(v.by)}</td></tr>`; }
+        if (i.type !== 'EI') return `<tr><td><button class="link" data-open="${esc(i.caseNo)}">${esc(i.caseNo)}</button></td><td>${esc(L(T.t))}</td><td>${esc(i.data[T.dateField])}</td><td>${esc(T.who(i.data))}</td><td class="mute">–</td><td class="mute">–</td><td class="mute">–</td><td>${esc((i.amendments || []).reduce((m, a) => a.at.slice(0, 10) > m ? a.at.slice(0, 10) : m, (i.createdAt || '').slice(0, 10)))}</td><td class="mute">–</td></tr>`;
         const c = countDays(i), ago = dayNum(td) - dayNum(c.lastUpdate || td); return `<tr><td><button class="link" data-open="${esc(i.caseNo)}">${esc(i.caseNo)}</button></td><td>${esc(L(T.t))}</td><td>${esc(i.data.injuryDate)}</td><td>${esc(i.data.empName)}${i.data.privacy === 'yes' ? ` <span class="badge">${esc(t('privacyCase'))}</span>` : ''}</td><td>${c.open ? `<span class="badge warn">${esc(optLabel(WSTATUS, c.current))}</span>` : esc(optLabel(WSTATUS, c.current))}</td><td>${c.away}</td><td>${c.restr}</td><td>${c.open ? `${ago} ${esc(t('daysAgo'))}` : esc(c.lastUpdate)}</td><td>${i.data.recordable === 'yes' ? `<span class="badge ok">${esc(t('onLog'))}</span>` : needsLogReview(i) ? `<span class="badge bad" data-check="${esc(i.caseNo)}">${esc(t('checkLog'))}</span>` : `<span class="mute">${esc(t('notOnLog'))}</span>`}</td></tr>`; }).join('')}</table></div>` : `<p class="mute">${esc(t('none'))}</p>`}</div>`;
     $('#yr').onchange = e => { YEAR = +e.target.value; render(); };
     $('#new').onclick = () => go('type'); $('#logs').onclick = () => go('logs'); $('#set').onclick = () => go('setup'); $('#about').onclick = () => go('about');
     app().querySelectorAll('[data-open]').forEach(b => b.onclick = () => go('incident', b.dataset.open));
+    bindDraftNote(dr); if ($('#leaveDemo')) $('#leaveDemo').onclick = leaveDemo;
   },
   /* ---------- pick a type ---------- */
   async type() {
-    app().innerHTML = `<div class="card"><h2>${esc(t('typeT'))}</h2><div class="grid"><button class="primary" data-type="EI" style="padding:18px">${esc(t('tEI'))}</button><button class="primary" data-type="VA" style="padding:18px">${esc(t('tVA'))}</button><button class="primary" data-type="PD" style="padding:18px">${esc(t('tPD'))}</button><button class="primary" data-type="TP" style="padding:18px">${esc(t('tTP'))}</button></div><p style="margin-top:14px"><button id="back">${esc(t('back'))}</button></p></div>`;
+    const dr = await readDraft();
+    app().innerHTML = `<div class="card"><h2>${esc(t('typeT'))}</h2>${dr ? `<div class="note warn" id="draftWarn">${esc(t('draftWarn'))} <button class="link" id="dCont2">${esc(t('draftCont'))}</button></div>` : ''}<div class="grid"><button class="primary" data-type="EI" style="padding:18px">${esc(t('tEI'))}</button><button class="primary" data-type="VA" style="padding:18px">${esc(t('tVA'))}</button><button class="primary" data-type="PD" style="padding:18px">${esc(t('tPD'))}</button><button class="primary" data-type="TP" style="padding:18px">${esc(t('tTP'))}</button></div><p style="margin-top:14px"><button id="back">${esc(t('back'))}</button></p></div>`;
     app().querySelectorAll('[data-type]').forEach(b => b.onclick = () => startDraft(b.dataset.type));
+    if ($('#dCont2')) $('#dCont2').onclick = () => resumeDraft(dr);
     $('#back').onclick = () => go('home');
   },
   /* ---------- the form ---------- */
@@ -1086,10 +1155,11 @@ const SCREENS = {
     if (sid === 'files') body = `<h2>${esc(t('filesT'))}</h2><p>${esc(t('filesP'))}</p>${TYPES[W.type].filesHint ? `<div class="note">${esc(L(TYPES[W.type].filesHint))}</div>` : ''}<input type="file" id="fi" multiple><ul id="fl">${W.files.map(f => `<li>${esc(f.file.name)}</li>`).join('')}</ul>`;
     else if (sid === 'sign') {
       const fake = { type: W.type, data: d, updates: W.inc ? W.inc.updates : [], createdAt: nowStamp() };
-      body = `<h2>${esc(amend ? t('amend') : t('reviewT'))}</h2>${bannersHtml(d)}${d.recordable === 'yes' ? `<div class="note">${esc(t('seven'))}</div>` : ''}<div class="card" style="background:#fafbfc">${summaryHtml(fake)}</div>` +
+      const fy = !amend && d[DF] && !badDate(d[DF]) ? +d[DF].slice(0, 4) : 0;
+      body = `<h2>${esc(amend ? t('amend') : t('reviewT'))}</h2>${bannersHtml(d)}${d.recordable === 'yes' ? `<div class="note">${esc(t('seven'))}</div>` : ''}${fy && fy !== new Date().getFullYear() ? `<div class="note warn" id="fileYear">${esc(t('fileYear'))} <b>${fy}</b>. ${esc(t('checkYear'))}</div>` : ''}<div class="card" style="background:#fafbfc">${summaryHtml(fake)}</div>` +
         (amend ? `<div class="grid"><div><label class="f" for="aBy">${esc(t('amendBy'))} *</label><input type="text" id="aBy" value="${esc(W.sign.by || '')}"></div><div class="full"><label class="f" for="aWhy">${esc(t('amendWhy'))} *</label><textarea id="aWhy">${esc(W.sign.why || '')}</textarea></div></div>`
           : `<div class="grid"><div class="full"><label class="f" for="sName">${esc(t('signName'))} *</label><input type="text" id="sName" value="${esc(W.sign.name ?? d.reporterName ?? '')}"></div><div><label class="f" for="sTitle">${esc(t('signTitle'))}</label><input type="text" id="sTitle" value="${esc(W.sign.title ?? d.reporterTitle ?? '')}"></div><div><label class="f" for="sPhone">${esc(t('signPhone'))}</label><input type="text" id="sPhone" value="${esc(W.sign.phone ?? d.reporterPhone ?? '')}"></div>
-          <div class="full"><label><input type="checkbox" id="sCert"> ${esc(t('certify'))} *</label></div><div class="full"><label class="f">${esc(t('drawn'))}</label><canvas class="sig" id="sig" width="420" height="120"></canvas><div><button type="button" class="link" id="sigClr">${esc(t('clear'))}</button></div></div></div>`);
+          <div class="full"><label><input type="checkbox" id="sCert"${W.sign.cert ? ' checked' : ''}> ${esc(t('certify'))} *</label></div><div class="full"><label class="f">${esc(t('drawn'))}</label><canvas class="sig" id="sig" width="420" height="120"></canvas><div><button type="button" class="link" id="sigClr">${esc(t('clear'))}</button></div></div></div>`);
     } else {
       const s = STEPS[W.step], ei = W.type === 'EI', inStep = sid === 'treatment' || sid === 'outcome'; body = `<h2>${esc(L(s.t))}</h2>`;
       if (ei && W.step === 0 && !amend) body += `<div class="note warn" id="sevFirst">${esc(t('sevFirst'))}</div>`;
@@ -1101,64 +1171,74 @@ const SCREENS = {
       if (sid === 'treatment') body += bannersHtml(d);
     }
     app().innerHTML = `<div class="card"><div class="row small mute" style="margin-bottom:6px"><span>${esc(L(TYPES[W.type].t))}${amend ? ' · ' + esc(W.inc.caseNo) + ' · ' + esc(t('amend')) : ''}</span><span style="flex:1"></span><span>${esc(t('stepOf'))} ${W.step + 1} ${esc(t('of'))} ${WIZ.length}</span></div><div class="steps">${WIZ.map((_, i) => `<i class="${i <= W.step ? 'on' : ''}"></i>`).join('')}</div>${body}
-      ${Object.keys(errs).length ? `<div class="err" role="alert">${esc(t('fixErrs'))}</div>` : ''}<div class="row" style="margin-top:16px"><button id="bk">${esc(W.step ? t('back') : t('cancel'))}</button><span style="flex:1"></span><button class="primary" id="nx">${esc(sid === 'sign' ? (amend ? t('saveAmend') : t('submit')) : t('next'))}</button></div></div>`;
-    bindInputs(app(), d, () => { W.errs = null; const a = document.activeElement && document.activeElement.id; render(); if (a && document.getElementById(a)) document.getElementById(a).focus(); });
-    app().querySelectorAll('[data-add]').forEach(b => b.onclick = () => { (d[b.dataset.add] = d[b.dataset.add] || []).push({}); render(); });
-    app().querySelectorAll('[data-del]').forEach(b => b.onclick = () => { d[b.dataset.del].splice(+b.dataset.i, 1); render(); });
+      ${Object.keys(errs).length ? `<div class="err" role="alert">${esc(t('fixErrs'))}</div>` : ''}${W.saveErr ? `<div class="note bad" id="saveErr" role="alert"><b>${esc(t('saveErrT'))}</b> ${esc(t('saveErrP'))}<div class="small mute">${esc(W.saveErr)}</div></div>` : ''}<div class="row" style="margin-top:16px"><button id="bk">${esc(W.step ? t('back') : t('cancel'))}</button><span style="flex:1"></span><button class="primary" id="nx">${esc(sid === 'sign' ? (amend ? t('saveAmend') : t('submit')) : t('next'))}</button></div></div>`;
+    bindInputs(app(), d, () => { W.errs = null; const a = document.activeElement && document.activeElement.id; render().then(() => { if (a && document.getElementById(a)) document.getElementById(a).focus(); }); });
+    app().querySelectorAll('[data-add]').forEach(b => b.onclick = () => { (d[b.dataset.add] = d[b.dataset.add] || []).push({}); W.dirty = true; queueDraft(); render(); });
+    app().querySelectorAll('[data-del]').forEach(b => b.onclick = () => { d[b.dataset.del].splice(+b.dataset.i, 1); W.dirty = true; queueDraft(); render(); });
+    for (const [id, k] of [['sName', 'name'], ['sTitle', 'title'], ['sPhone', 'phone'], ['aBy', 'by'], ['aWhy', 'why']]) { const el = $('#' + id); if (el) el.oninput = () => { W.sign[k] = el.value; }; }   // typed values survive a language switch
+    if ($('#sCert')) $('#sCert').onchange = e => { W.sign.cert = e.target.checked; };
     if (sid === 'files') $('#fi').onchange = e => { for (const f of e.target.files) W.files.push({ file: f }); render(); };
-    let sigDirty = false;
     if ($('#sig')) { const cv = $('#sig'), cx = cv.getContext('2d'); let on = false; cx.lineWidth = 2; cx.lineCap = 'round';
+      if (W.sign.drawn) { const im = new Image(); im.onload = () => cx.drawImage(im, 0, 0); im.src = W.sign.drawn; }
       const pos = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * cv.width / r.width, (e.clientY - r.top) * cv.height / r.height]; };
-      cv.onpointerdown = e => { on = true; sigDirty = true; cx.beginPath(); cx.moveTo(...pos(e)); cv.setPointerCapture(e.pointerId); };
-      cv.onpointermove = e => { if (on) { cx.lineTo(...pos(e)); cx.stroke(); } }; cv.onpointerup = () => on = false;
-      $('#sigClr').onclick = () => { cx.clearRect(0, 0, cv.width, cv.height); sigDirty = false; }; }
-    $('#bk').onclick = () => { W.errs = null; if (W.step) { W.step--; render(); window.scrollTo(0, 0); } else go(amend ? 'incident' : 'home', amend ? W.inc.caseNo : undefined); };
+      cv.onpointerdown = e => { on = true; cx.beginPath(); cx.moveTo(...pos(e)); cv.setPointerCapture(e.pointerId); };
+      cv.onpointermove = e => { if (on) { cx.lineTo(...pos(e)); cx.stroke(); } }; cv.onpointerup = () => { if (on) W.sign.drawn = cv.toDataURL('image/png'); on = false; };
+      $('#sigClr').onclick = () => { cx.clearRect(0, 0, cv.width, cv.height); W.sign.drawn = ''; }; }
+    $('#bk').onclick = async () => { W.errs = null; W.saveErr = ''; if (W.step) { W.step--; queueDraft(); render(); window.scrollTo(0, 0); return; }
+      const kept = await leaveDraft(); go(amend ? 'incident' : 'home', amend ? W.inc.caseNo : undefined); if (kept) toast(t('draftKept'), 7000); };
     $('#nx').onclick = async () => {
-      const e = {};
-      if (STEPS[W.step]) { for (const f of STEPS[W.step].fields) if (f.req && (!f.showIf || f.showIf(d)) && !d[f.id]) e[f.id] = t('required');
-        const td = today(), hasDF = STEPS[W.step].fields.some(f => f.id === DF); if (hasDF && d[DF] && d[DF] > td) e[DF] = '≤ ' + td;
+      const e = {}; W.saveErr = '';
+      if (STEPS[W.step]) { for (const f of STEPS[W.step].fields) { if (f.showIf && !f.showIf(d)) continue; if (f.req && !d[f.id]) e[f.id] = t('required'); else if (f.type === 'date' && badDate(d[f.id])) e[f.id] = t('badDate'); }
+        const td = today(), hasDF = STEPS[W.step].fields.some(f => f.id === DF); if (hasDF && d[DF] && !e[DF] && d[DF] > td) e[DF] = '≤ ' + td;
         if (sid === 'outcome') { if (d.firstDayAway && d.daysAway === 'yes' && d.firstDayAway < d.injuryDate) e.firstDayAway = '≥ ' + d.injuryDate; if (d.restrictStart && d.restricted === 'yes' && d.restrictStart < d.injuryDate) e.restrictStart = '≥ ' + d.injuryDate; }
-        if (amend && hasDF && d[DF] && +d[DF].slice(0, 4) !== W.inc.year) e[DF] = String(W.inc.year); }
+        if (amend && hasDF && d[DF] && !e[DF] && +d[DF].slice(0, 4) !== W.inc.year) e[DF] = t('yearLocked'); }
       if (Object.keys(e).length) { W.errs = e; render(); return; }
       W.errs = null;
-      if (sid !== 'sign') { W.step++; render(); window.scrollTo(0, 0); return; }
+      if (sid !== 'sign') { W.step++; queueDraft(); render(); window.scrollTo(0, 0); return; }
       $('#nx').disabled = true; pruneHidden(W.type, d);
+      try {
       if (amend) { const by = $('#aBy').value.trim(), why = $('#aWhy').value.trim(); W.sign = { by, why }; if (!by || !why) { $('#nx').disabled = false; return toast(t('fixErrs')); }
         const inc = W.inc, changes = []; for (const f of fieldsOf(W.type)) { const a = valueText(f, inc, 'en'), b = valueText(f, { data: d }, 'en'); if (a !== b) changes.push({ field: f.id, from: a, to: b }); }
-        inc.data = d; if (changes.length || W.files.length) { inc.amendments = inc.amendments || []; inc.amendments.push({ at: nowStamp(), by, reason: why, changes }); if (changes.some(c => freeOf(W.type).includes(c.field))) delete inc.translations; }
-        await saveIncident(inc, W.files); DRAFT = null; return go('incident', inc.caseNo); }
-      const name = $('#sName').value.trim(); W.sign = { name, title: $('#sTitle').value.trim(), phone: $('#sPhone').value.trim() };
+        const was = JSON.stringify(inc); inc.data = d; if (changes.length || W.files.length) { inc.amendments = inc.amendments || []; inc.amendments.push({ at: nowStamp(), by, reason: why, changes }); if (changes.some(c => freeOf(W.type).includes(c.field))) delete inc.translations; }
+        try { await saveIncident(inc, W.files); } catch (e2) { const folder = inc.folder; Object.assign(inc, JSON.parse(was)); inc.folder = folder; throw e2; }
+        DRAFT = null; await dropDraft(); return go('incident', inc.caseNo); }
+      const name = $('#sName').value.trim(), title = $('#sTitle').value.trim(), phone = $('#sPhone').value.trim(); Object.assign(W.sign, { name, title, phone });
       if (!name || !$('#sCert').checked) { $('#nx').disabled = false; return toast(t('fixErrs')); }
       store.set('ii_reporter', d.reporterName); store.set('ii_reporterTitle', d.reporterTitle || ''); store.set('ii_reporterPhone', d.reporterPhone || '');
-      const inc = { schema: 1, tool: 'Incident Intake ' + VERSION, type: W.type, year: +d[DF].slice(0, 4), lang: LANG, createdAt: nowStamp(), data: d, linked: W.linkTo ? [W.linkTo] : [], updates: [], amendments: [], files: [], signature: { ...W.sign, at: nowStamp(), drawn: sigDirty ? $('#sig').toDataURL('image/png') : '' } };
-      await saveIncident(inc, W.files);
+      const inc = { schema: 1, tool: 'Incident Intake ' + VERSION, type: W.type, year: +d[DF].slice(0, 4), lang: LANG, createdAt: nowStamp(), data: d, linked: W.linkTo ? [W.linkTo] : [], updates: [], amendments: [], files: [], signature: { name, title, phone, at: nowStamp(), drawn: W.sign.drawn || '' } };
+      const prev = W.saved; if (prev && prev.year === inc.year) { inc.caseNo = prev.caseNo; inc.folder = prev.folder; inc.files = prev.files; }   // a second try after a failed save keeps the same case number
+      W.saved = inc; await saveIncident(inc, prev && prev.files.length ? [] : W.files);
       if (W.linkTo) { const o = await findCase(W.linkTo); if (o) { o.linked = [...new Set([...(o.linked || []), inc.caseNo])]; await saveIncident(o, [], true); } }
-      YEAR = inc.year; DRAFT = null; go('done', inc.caseNo);
+      YEAR = inc.year; DRAFT = null; await dropDraft(); go('done', inc.caseNo);
+      } catch (err) { console.warn(err); if (DRAFT !== W) return; W.saveErr = String((err && err.message) || err); render(); }
     };
   },
   /* ---------- after submit ---------- */
   async done() {
     const inc = await findCase(VIEW.arg), d = inc.data, needEI = inc.type !== 'EI' && d.empInjured === 'yes' && !(inc.linked || []).length;
-    app().innerHTML = `<div class="card"><h2>✓ ${esc(t('doneT'))} · ${esc(inc.caseNo)}</h2><p>${esc(t('doneP'))}</p><p class="mute small">${esc(inc.year + ' / ' + TYPES[inc.type].dir + ' / ' + inc.folder)}</p>${bannersHtml(d)}${needEI ? `<div class="note warn"><p>${esc(t('linkedP'))}</p><button class="primary" id="lk">${esc(t('startLinked'))}</button></div>` : ''}<h3>${esc(t('nextT'))}</h3><ul>${(inc.type === 'EI' ? ['n1', 'n2', 'n3', 'n4'] : inc.type === 'TP' ? ['n1', 'n5', 'n3'] : ['n1', 'n3']).map(k => `<li>${esc(t(k))}</li>`).join('')}</ul><div class="row"><button class="primary" id="v">${esc(t('viewInc'))}</button><button id="h">${esc(t('home'))}</button></div></div>`;
+    app().innerHTML = `<div class="card">${MODE === 'demo' ? `<h2 id="doneDemoT">${esc(t('doneTDemo'))} · ${esc(inc.caseNo)}</h2><div class="note warn" id="doneDemo">${esc(t('doneDemo'))}<div style="margin-top:8px"><button id="leaveDemo">${esc(t('leaveDemo'))}</button></div></div>` : `<h2>✓ ${esc(t('doneT'))} · ${esc(inc.caseNo)}</h2><p>${esc(t('doneP'))}</p><p class="mute small">${esc(inc.year + ' / ' + TYPES[inc.type].dir + ' / ' + inc.folder)}</p>`}${bannersHtml(d)}${needEI ? `<div class="note warn"><p>${esc(t('linkedP'))}</p><button class="primary" id="lk">${esc(t('startLinked'))}</button></div>` : ''}<h3>${esc(t('nextT'))}</h3><ul>${(inc.type === 'EI' ? ['n1', 'n2', 'n3', 'n4'] : inc.type === 'TP' ? ['n1', 'n5', 'n3'] : ['n1', 'n3']).map(k => `<li>${esc(t(k))}</li>`).join('')}</ul><div class="row"><button class="primary" id="v">${esc(t('viewInc'))}</button><button id="h">${esc(t('home'))}</button></div></div>`;
     $('#v').onclick = () => go('incident', inc.caseNo); $('#h').onclick = () => go('home');
-    if ($('#lk')) $('#lk').onclick = () => startLinkedEI(inc);
+    if ($('#lk')) $('#lk').onclick = () => startLinkedEI(inc); if ($('#leaveDemo')) $('#leaveDemo').onclick = leaveDemo;
   },
   /* ---------- one incident ---------- */
   async incident() {
     const inc = await findCase(VIEW.arg); if (!inc) return go('home');
-    const hasTr = 'Translator' in self, ei = inc.type === 'EI', needEI = inc.type !== 'EI' && inc.data.empInjured === 'yes' && !(inc.linked || []).length;
-    app().innerHTML = `<div class="card"><div class="row noprint"><button id="h">← ${esc(t('home'))}</button><span style="flex:1"></span>${ei ? `<button class="primary" id="u">${esc(t('addUpd'))}</button>` : ''}<button id="a">${esc(t('amend'))}</button><label class="btn">${esc(t('addFiles'))}<input type="file" id="af" multiple hidden></label><button id="p">${esc(t('printRep'))}</button>${ei ? `<button id="p301">${esc(t('p301'))}</button>` : ''}</div>
+    const vd = isVoid(inc), hasTr = 'Translator' in self, ei = inc.type === 'EI', needEI = !vd && inc.type !== 'EI' && inc.data.empInjured === 'yes' && !(inc.linked || []).length;
+    app().innerHTML = `<div class="card"><div class="row noprint"><button id="h">← ${esc(t('home'))}</button><span style="flex:1"></span>${vd ? `<button id="p">${esc(t('printRep'))}</button><button id="rs">${esc(t('restore'))}</button>` : `${ei ? `<button class="primary" id="u">${esc(t('addUpd'))}</button>` : ''}<button id="a">${esc(t('amend'))}</button><label class="btn">${esc(t('addFiles'))}<input type="file" id="af" multiple hidden></label><button id="p">${esc(t('printRep'))}</button>${ei ? `<button id="p301">${esc(t('p301'))}</button>` : ''}<button id="vr">${esc(t('voidR'))}</button>`}</div>
       <p class="mute small" style="margin:14px 0 0">${esc(L(TYPES[inc.type].t))}</p><h2>${esc(inc.caseNo)} · ${esc(TYPES[inc.type].who(inc.data))} ${inc.data.privacy === 'yes' ? `<span class="badge">${esc(t('privacyCase'))}</span>` : ''} ${inc.lang === 'es' ? `<span class="badge warn">${esc(t('enteredEs'))}</span>` : ''}</h2>
-      ${bannersHtml(inc.data)}${logReviewHtml(inc)}${ei ? countsHtml(inc) : ''}${needEI ? `<div class="note warn noprint"><p>${esc(t('linkedP'))}</p><button class="primary" id="lk">${esc(t('startLinked'))}</button></div>` : ''}
-      ${inc.lang === 'es' && !inc.translations ? `<div class="note noprint">${hasTr ? `<button id="tr">${esc(t('translate'))}</button>` : esc(t('noTr'))}</div>` : ''}
-      ${summaryHtml(inc)}${historyHtml(inc)}<p class="mute small printonly" id="printFoot">Incident Intake ${VERSION}. ${esc(t('repFoot'))}</p></div>`;
+      ${voidBannerHtml(inc)}${VIEW.note ? `<div class="note warn noprint" id="vNote">${esc(VIEW.note)}</div>` : ''}${vd ? '' : bannersHtml(inc.data)}${logReviewHtml(inc)}${ei && !vd ? countsHtml(inc) : ''}${needEI ? `<div class="note warn noprint"><p>${esc(t('linkedP'))}</p><button class="primary" id="lk">${esc(t('startLinked'))}</button></div>` : ''}
+      ${inc.lang === 'es' && !inc.translations && !vd ? `<div class="note noprint">${hasTr ? `<button id="tr">${esc(t('translate'))}</button>` : esc(t('noTr'))}</div>` : ''}
+      ${summaryHtml(inc)}${historyHtml(inc, LANG, true)}<p class="mute small printonly" id="printFoot">Incident Intake ${VERSION}. ${esc(t('repFoot'))}</p></div>`;
     $('#h').onclick = () => go('home'); $('#p').onclick = () => window.print();
+    app().querySelectorAll('[data-link]').forEach(el => { el.style.cssText = 'color:var(--brand);text-decoration:underline;cursor:pointer'; el.onclick = () => go('incident', el.dataset.link); });
+    if (vd) { $('#rs').onclick = () => go('voidReport', inc.caseNo); return; }
+    $('#vr').onclick = () => go('voidReport', inc.caseNo);
+    app().querySelectorAll('[data-voidu]').forEach(b => b.onclick = () => go('voidUpdate', { caseNo: inc.caseNo, i: +b.dataset.voidu }));
     if (ei) { $('#u').onclick = () => go('update', inc.caseNo); $('#p301').onclick = () => go('form', { kind: '301', caseNo: inc.caseNo }); }
     if ($('#lk')) $('#lk').onclick = () => startLinkedEI(inc);
     if ($('#lr')) $('#lr').onclick = () => go('logReview', inc.caseNo);
-    app().querySelectorAll('[data-link]').forEach(el => { el.style.cssText = 'color:var(--brand);text-decoration:underline;cursor:pointer'; el.onclick = () => go('incident', el.dataset.link); });
-    $('#a').onclick = () => { DRAFT = { mode: 'amend', type: inc.type, step: 0, inc, data: JSON.parse(JSON.stringify(inc.data)), files: [], sign: {} }; go('wizard'); };
-    $('#af').onchange = async e => { await saveIncident(inc, [...e.target.files].map(file => ({ file }))); render(); };
+    $('#a').onclick = async () => { if (await readDraft() && !confirm(t('draftReplace'))) return; await dropDraft(); DRAFT = { mode: 'amend', type: inc.type, step: 0, inc, data: JSON.parse(JSON.stringify(inc.data)), files: [], sign: {} }; go('wizard'); };
+    $('#af').onchange = guarded(async e => { await saveIncident(inc, [...e.target.files].map(file => ({ file }))); render(); });
     if ($('#tr')) $('#tr').onclick = async () => { try { $('#tr').disabled = true; const tr = await self.Translator.create({ sourceLanguage: 'es', targetLanguage: 'en' }); const out = {}; for (const k of freeOf(inc.type)) if (inc.data[k]) out[k] = await tr.translate(inc.data[k]); inc.translations = out; inc.translatedAt = nowStamp(); await saveIncident(inc); toast(t('trDone')); render(); } catch (err) { console.warn(err); toast(t('noTr'), 8000); } };
   },
   /* ---------- case update ---------- */
@@ -1173,15 +1253,20 @@ const SCREENS = {
       ${openSt ? `<div><label class="f" for="ux">${esc(t('uExp'))}</label><input type="date" id="ux" data-f="expected" value="${esc(U.expected || '')}"></div>` : ''}
       ${U.status === 'restricted' ? `<div class="full"><label class="f" for="ur">${esc(t('uRestr'))}</label><input type="text" id="ur" data-f="restriction" value="${esc(U.restriction || '')}"></div>` : ''}
       ${U.status === 'left_related' ? `<div><label class="f" for="un">${esc(t('uEst'))}</label><input type="number" min="0" id="un" data-f="estDays" value="${esc(U.estDays || '')}"></div>` : ''}
-      <div class="full"><label class="f" for="uf">${esc(t('uFile'))}</label><input type="file" id="uf"></div>
+      <div class="full"><label class="f" for="uf">${esc(t('uFile'))}</label><input type="file" id="uf">${VIEW.file ? `<div class="small mute" id="ufName">${esc(VIEW.file.name)}</div>` : ''}</div>
       <div class="full"><label class="f" for="uno">${esc(t('uNotes'))}</label><textarea id="uno" data-f="notes">${esc(U.notes || '')}</textarea></div>
       <div><label class="f" for="ub">${esc(t('uBy'))} *</label><input type="text" id="ub" data-f="by" value="${esc(U.by || '')}"></div></div>
       <div class="row" style="margin-top:16px"><button id="c">${esc(t('cancel'))}</button><span style="flex:1"></span><button class="primary" id="s">${esc(t('save'))}</button></div></div>`;
     bindInputs(app(), U, render);
+    $('#uf').onchange = e => { VIEW.file = e.target.files[0] || VIEW.file; };   // the picked file survives a redraw
     $('#c').onclick = () => go('incident', inc.caseNo);
-    $('#s').onclick = async () => { if (!U.status || !U.effective || !U.by || U.effective < inc.data.injuryDate) return toast(t('fixErrs'));
-      const f = $('#uf').files[0]; inc.updates = inc.updates || []; inc.updates.push({ ...U, at: nowStamp() }); if (U.status === 'deceased') { inc.data.death = 'yes'; inc.data.deathDate = inc.data.deathDate || U.effective; }
-      await saveIncident(inc, f ? [{ file: f, kind: 'update', tag: U.effective }] : []); go(needsLogReview(inc) ? 'logReview' : 'incident', inc.caseNo); };
+    $('#s').onclick = guarded(async () => { if (!U.status || !U.effective || !U.by) return toast(t('fixErrs'));
+      if (badDate(U.effective) || badDate(U.date) || badDate(U.expected)) return toast(t('badDate'), 7000);
+      if (U.effective < inc.data.injuryDate) return toast(t('uBefore') + ' (' + inc.data.injuryDate + ')', 7000);
+      const f = $('#uf').files[0] || VIEW.file, was = JSON.stringify(inc);
+      try { inc.updates = inc.updates || []; inc.updates.push({ ...U, at: nowStamp(), ...(U.status === 'deceased' ? { setDeath: inc.data.death !== 'yes' } : {}) }); if (U.status === 'deceased') { inc.data.death = 'yes'; inc.data.deathDate = inc.data.deathDate || U.effective; }
+        await saveIncident(inc, f ? [{ file: f, kind: 'update', tag: U.effective }] : []); } catch (e) { const folder = inc.folder; Object.assign(inc, JSON.parse(was)); inc.folder = folder; throw e; }
+      go(needsLogReview(inc) ? 'logReview' : 'incident', inc.caseNo); });
   },
   /* ---------- OSHA log check after a case update, 29 CFR 1904.33(b)(1) ---------- */
   async logReview() {
@@ -1197,15 +1282,50 @@ const SCREENS = {
       <div class="row" style="margin-top:16px"><button id="c">${esc(t('lrLater'))}</button><span style="flex:1"></span><button class="primary" id="s">${esc(t('save'))}</button></div></div>`;
     bindInputs(app(), R, render);
     $('#c').onclick = () => go('incident', inc.caseNo);
-    $('#s').onclick = async () => { const by = (R.by || '').trim(), why = (R.why || '').trim(); if (!R.decision || !by || (R.decision === 'no' && !why)) return toast(t('fixErrs'));
+    $('#s').onclick = guarded(async () => { const by = (R.by || '').trim(), why = (R.why || '').trim(); if (!R.decision || !by || (R.decision === 'no' && !why)) return toast(t('fixErrs'));
       const at = nowStamp(), from = valueText(f, inc, 'en');
       inc.logReviews = [...(inc.logReviews || []), { at, by, decision: R.decision, why }];
       if (R.decision === 'yes') { inc.data.recordable = 'yes'; inc.amendments = inc.amendments || []; inc.amendments.push({ at, by, reason: why || L(UI.lrAuto, 'en'), changes: [{ field: 'recordable', from, to: valueText(f, inc, 'en') }] }); }
-      await saveIncident(inc); go('incident', inc.caseNo); };
+      await saveIncident(inc); go('incident', inc.caseNo); });
+  },
+  /* ---------- void a case update: it stays in the history, lined out, and stops counting. 29 CFR 1904.33(b)(1) ---------- */
+  async voidUpdate() {
+    const a = VIEW.arg, inc = await findCase(a.caseNo), u = inc && (inc.updates || [])[a.i]; if (!u || u.void || isVoid(inc)) return go(inc ? 'incident' : 'home', inc && inc.caseNo);
+    const R = VIEW.r || (VIEW.r = { by: store.get('ii_reporter') || '', why: '' });
+    app().innerHTML = `<div class="card"><h2>${esc(t('voidUT'))} · ${esc(inc.caseNo)}</h2><p>${esc(t('voidUP'))}</p>
+      <dl class="kv"><dt>${esc(t('uEff'))}</dt><dd>${esc(u.effective)}</dd><dt>${esc(t('status'))}</dt><dd>${esc(optLabel(WSTATUS, u.status))}</dd><dt>${esc(t('uNotes'))}</dt><dd>${esc([u.restriction, u.notes].filter(Boolean).join(' · '))}</dd><dt>${esc(t('uBy'))}</dt><dd>${esc(u.by)}</dd></dl>
+      <div class="grid" style="margin-top:14px"><div><label class="f" for="vb">${esc(t('voidBy'))} *</label><input type="text" id="vb" data-f="by" value="${esc(R.by || '')}"></div><div class="full"><label class="f" for="vw">${esc(t('voidWhy'))} *</label><textarea id="vw" data-f="why">${esc(R.why || '')}</textarea></div></div>
+      <div class="row" style="margin-top:16px"><button id="c">${esc(t('cancel'))}</button><span style="flex:1"></span><button class="primary" id="s">${esc(t('voidUDo'))}</button></div></div>`;
+    bindInputs(app(), R, render);
+    $('#c').onclick = () => go('incident', inc.caseNo);
+    $('#s').onclick = guarded(async () => { const by = (R.by || '').trim(), why = (R.why || '').trim(); if (!by || !why) return toast(t('fixErrs'));
+      const at = nowStamp(); u.void = { at, by, why };
+      if (u.status === 'deceased' && u.setDeath !== false && inc.data.death === 'yes' && !liveUps(inc).some(x => x.status === 'deceased')) {   // the death answer came from this update, so it goes back
+        const f = fieldsOf('EI').find(x => x.id === 'death'), from = valueText(f, inc, 'en'); inc.data.death = 'no'; delete inc.data.deathDate;
+        inc.amendments = inc.amendments || []; inc.amendments.push({ at, by, reason: why, changes: [{ field: 'death', from, to: valueText(f, inc, 'en') }] }); }
+      await saveIncident(inc);
+      go('incident', inc.caseNo, inc.data.recordable === 'yes' && suggestion(inc.data, inc) !== 'yes' ? { note: t('voidLogNote') } : {}); });
+  },
+  /* ---------- void or restore a whole report: nothing is deleted ---------- */
+  async voidReport() {
+    const inc = await findCase(VIEW.arg); if (!inc) return go('home');
+    const vd = isVoid(inc), R = VIEW.r || (VIEW.r = { by: store.get('ii_reporter') || '', why: '' });
+    app().innerHTML = `<div class="card"><h2>${esc(t(vd ? 'restoreT' : 'voidRT'))} · ${esc(inc.caseNo)}</h2><p>${esc(t(vd ? 'restoreP' : 'voidRP'))}</p>${vd ? voidBannerHtml(inc) : `<p class="mute small">${esc(t('voidRCopyP'))}</p>`}
+      <div class="grid" style="margin-top:14px"><div><label class="f" for="vb">${esc(t('voidBy'))} *</label><input type="text" id="vb" data-f="by" value="${esc(R.by || '')}"></div><div class="full"><label class="f" for="vw">${esc(t('voidWhy'))} *</label><textarea id="vw" data-f="why">${esc(R.why || '')}</textarea></div></div>
+      <div class="row" style="margin-top:16px"><button id="c">${esc(t('cancel'))}</button><span style="flex:1"></span>${vd ? '' : `<button id="s2">${esc(t('voidRCopy'))}</button>`}<button class="primary" id="s">${esc(t(vd ? 'restoreT' : 'voidRDo'))}</button></div></div>`;
+    bindInputs(app(), R, render);
+    $('#c').onclick = () => go('incident', inc.caseNo);
+    const save = copy => guarded(async () => { const by = (R.by || '').trim(), why = (R.why || '').trim(); if (!by || !why) return toast(t('fixErrs'));
+      if (copy && await readDraft() && !confirm(t('draftReplace'))) return;
+      inc.voids = [...(inc.voids || []), { action: vd ? 'restore' : 'void', at: nowStamp(), by, why }]; await saveIncident(inc);
+      if (!copy) return go('incident', inc.caseNo);
+      await dropDraft(); DRAFT = { mode: 'new', type: inc.type, step: 0, linkTo: inc.caseNo, data: JSON.parse(JSON.stringify(inc.data)), files: [], sign: {}, dirty: true }; queueDraft(); go('wizard'); });
+    $('#s').onclick = save(false); if ($('#s2')) $('#s2').onclick = save(true);
   },
   /* ---------- logs ---------- */
   async logs() {
-    const list = await loadYear(YEAR, 'EI'), ye = (SETTINGS.yearEnd && SETTINGS.yearEnd[YEAR]) || {}, recs = list.filter(i => i.data.recordable === 'yes');
+    const list = (await loadYear(YEAR, 'EI')).filter(i => !isVoid(i)), YK = ['avgEmp', 'hours', 'exec', 'execTitle', 'execPhone'], recs = list.filter(i => i.data.recordable === 'yes');
+    if (!VIEW.f || VIEW.fy !== YEAR) { VIEW.f = { ...((SETTINGS.yearEnd && SETTINGS.yearEnd[YEAR]) || {}) }; VIEW.fy = YEAR; } const ye = VIEW.f;   // what is typed survives a language switch
     const inp = (k, lab, type = 'text') => `<div><label class="f" for="y_${k}">${esc(lab)}</label><input type="${type}" id="y_${k}" value="${esc(ye[k] ?? '')}"></div>`;
     app().innerHTML = `<div class="card"><div class="row"><button id="h">← ${esc(t('home'))}</button><h2 style="margin:0">${esc(t('logs'))} · ${YEAR}</h2></div>
       <table style="margin-top:14px"><tr><th>${esc(t('log'))}</th><th></th></tr>${Object.keys(TYPES).map(ty => `<tr><td>${esc(L(TYPES[ty].t))}<div class="mute small">${esc(YEAR + ' / ' + TYPES[ty].dir + ' / ' + logName(YEAR, ty))}</div></td><td><div class="row"><button data-rb="${ty}">${esc(t('rebuild'))}</button><button data-dl="${ty}">${esc(t('download'))}</button></div></td></tr>`).join('')}</table>
@@ -1217,11 +1337,12 @@ const SCREENS = {
     if ($('#dl301')) $('#dl301').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(build301Data(YEAR, list)); a.download = dlName(name301(YEAR)); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); };
     $('#f300').onclick = () => go('form', { kind: '300' }); $('#f300a').onclick = () => go('form', { kind: '300A' });
     app().querySelectorAll('[data-301]').forEach(b => b.onclick = () => go('form', { kind: '301', caseNo: b.dataset['301'] }));
-    $('#ys').onclick = async () => { SETTINGS.yearEnd = SETTINGS.yearEnd || {}; const o = {}; for (const k of ['avgEmp', 'hours', 'exec', 'execTitle', 'execPhone']) o[k] = $('#y_' + k).value.trim(); SETTINGS.yearEnd[YEAR] = o; await saveSettings(); await rebuildLog(YEAR, 'EI'); };
+    for (const k of YK) $('#y_' + k).oninput = e => { ye[k] = e.target.value; };
+    $('#ys').onclick = guarded(async () => { SETTINGS.yearEnd = SETTINGS.yearEnd || {}; const o = {}; for (const k of YK) o[k] = $('#y_' + k).value.trim(); SETTINGS.yearEnd[YEAR] = o; await saveSettings(); VIEW.dirty = false; await rebuildLog(YEAR, 'EI'); });
   },
   /* ---------- OSHA equivalent form view ---------- */
   async form() {
-    const a = VIEW.arg, year = a.caseNo ? +a.caseNo.slice(0, 4) : YEAR, list = await loadYear(year, 'EI');
+    const a = VIEW.arg, year = a.caseNo ? +a.caseNo.slice(0, 4) : YEAR, list = (await loadYear(year, 'EI')).filter(i => !isVoid(i));
     const one = a.kind === '301' ? list.find(i => i.caseNo === a.caseNo) : null, miss = one ? missing301(one) : [];
     const doc = a.kind === '300' ? form300(year, list) : a.kind === '300A' ? form300A(year, list) : form301(one);
     app().innerHTML = `<div class="row noprint" style="margin-bottom:12px"><button id="b">← ${esc(t('back'))}</button><button class="primary" id="p">${esc(t('print'))}</button></div><div class="note warn small noprint" id="formNote">${rich(UI.formNote)}</div>${miss.length ? `<div class="note bad small noprint" id="miss301"><b>${esc(t('miss301'))}</b> ${esc(miss.join('; '))}</div>` : ''}${doc}`;
@@ -1236,7 +1357,8 @@ const SCREENS = {
     $('#h').onclick = () => go(ROOT && SETTINGS ? 'home' : 'welcome');
   },
 };
-async function render() { document.documentElement.lang = LANG; document.body.dataset.demo = MODE === 'demo' ? t('sampleMark') : ''; document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === LANG)); try { await SCREENS[VIEW.name](); } catch (e) { console.error(e); toast(e.message || String(e), 9000); } }
+let RENDERING = Promise.resolve();   // one screen is drawn at a time, so a slow redraw can't land on top of a newer screen
+function render() { return RENDERING = RENDERING.then(async () => { document.documentElement.lang = LANG; document.body.dataset.demo = MODE === 'demo' ? t('sampleMark') : ''; document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === LANG)); try { await SCREENS[VIEW.name](); } catch (e) { console.error(e); toast(e.message || String(e), 9000); } }); }
 function setBadge() { $('#modeBadge').innerHTML = MODE === 'demo' ? `<span class="badge warn">${esc(t('demo'))}</span>` : ROOT ? `<span class="badge">📁 ${esc(ROOT.name)}</span>` : ''; }
 
 /* Markdown list of every field and rule with its source. Used to write docs/SOURCES.md. */
@@ -1277,7 +1399,11 @@ async function loadDemo() {
    12. Start
    ===================================================================== */
 document.querySelectorAll('.lang button').forEach(b => b.onclick = () => { LANG = b.dataset.lang; store.set('ii_lang', LANG); setBadge(); render(); });
-$('#homeLink').onclick = () => go(ROOT && SETTINGS ? 'home' : 'welcome');
+/* Typed work: the form keeps an unfinished report in the folder; the short screens ask before you leave. */
+const DIRTY_SCREENS = ['update', 'logReview', 'voidUpdate', 'voidReport', 'setup', 'logs'];
+for (const ev of ['input', 'change']) $('#app').addEventListener(ev, () => { if (VIEW.name === 'wizard') { if (DRAFT) { DRAFT.dirty = true; queueDraft(); } } else if (DIRTY_SCREENS.includes(VIEW.name)) VIEW.dirty = true; }, true);
+window.addEventListener('beforeunload', e => { if ((VIEW.name === 'wizard' && DRAFT && DRAFT.dirty) || VIEW.dirty) { writeDraft(); e.preventDefault(); e.returnValue = ''; } });
+$('#homeLink').onclick = async () => { if (VIEW.dirty && !confirm(t('leaveQ'))) return; const kept = VIEW.name === 'wizard' && await leaveDraft(); go(ROOT && SETTINGS ? 'home' : 'welcome'); if (kept) toast(t('draftKept'), 7000); };
 (async function start() {
   LANG = store.get('ii_lang') === 'es' ? 'es' : 'en';
   if (location.hash === '#test-opfs') { ROOT = await (await navigator.storage.getDirectory()).getDirectoryHandle('test-' + Date.now(), { create: true }); MODE = 'folder'; await loadSettings(); setBadge(); return go('setup'); }   // automated test hook
