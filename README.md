@@ -7,7 +7,7 @@
   <img alt="Works offline" src="https://img.shields.io/badge/works-offline-0f5e75">
   <img alt="No outside libraries" src="https://img.shields.io/badge/outside%20libraries-none-0f5e75">
   <img alt="English and Spanish" src="https://img.shields.io/badge/languages-English%20%7C%20Espa%C3%B1ol-0f5e75">
-  <img alt="Status: early draft" src="https://img.shields.io/badge/status-early%20draft%20v0.4.2-8a5a00">
+  <img alt="Status: early draft" src="https://img.shields.io/badge/status-early%20draft%20v0.4.3-8a5a00">
 </p>
 
 Something happens at work. Somebody gets hurt, a truck gets hit, or a customer slips at the front door. Six months later the insurance company asks what day it was, and nobody remembers.
@@ -100,6 +100,8 @@ Incident Records/
   2026/
     Employee Injury/
       2026 Employee Injury Log.xlsx
+      2026 OSHA 301 Data (confidential).xlsx
+      2026 Privacy Case List (confidential).xlsx
       2026-EI-001 2026-03-10 Smith J/
         2026-EI-001 Incident Report.html
         2026-EI-001 data.json
@@ -126,7 +128,9 @@ Incident Records/
 
 Reports are filed by the year the incident happened. The `data.json` files are the source of truth, and the Excel log is rebuilt from them every time something changes, so don't type in the log. Submitted reports lock. Changes go through **Amend**, which keeps a history of what changed, who changed it and why.
 
-Four sample logs, built from the made up demo data, are in [samples/](samples/).
+The yearly employee injury log holds no home addresses or birth dates. Those sit in the 301 data file, and names of privacy cases sit in the privacy case list. Both are marked confidential and saved as their own files, so the log can be handed over on its own. A privacy case's folder is named `Privacy Case` in place of the employee's name.
+
+Sample files, built from the made up demo data and marked SAMPLE, are in [samples/](samples/).
 
 ## What it does not do
 

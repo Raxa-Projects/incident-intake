@@ -26,7 +26,7 @@ flowchart TD
 
 ## Incident types
 
-Version 0.4.2 builds all four branches.
+Version 0.4.3 builds all four branches.
 
 ```mermaid
 flowchart LR
@@ -133,7 +133,10 @@ flowchart LR
     F["Intake form"] --> D["Incident data file in its folder"]
     U["Case updates"] --> D
     D --> X["Yearly Excel log, rebuilt from the data files"]
+    D --> C["Confidential files, employee injuries only: 301 data and privacy case list"]
     D --> R["Printable incident report"]
+    O["Records folder opened"] --> T["Day counts on open cases brought up to today"]
+    T --> X
     X --> P["OSHA 300 and 300A equivalents"]
     Y["Year end: average employees, total hours"] --> P
 ```

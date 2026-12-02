@@ -16,7 +16,7 @@ No employer or client data, forms, screenshots, field lists, procedures, or prop
 
 ## Public sources consulted
 
-Each page below was fetched from osha.gov on 2026-11-30 and the rules in the tool were checked against it. 29 CFR 1904.39 was fetched again on 2026-12-01 for paragraph (b)(3). 29 CFR 1904.31 was fetched on 2026-12-01. 29 CFR 1904.4, 1904.5, 1904.7, 1904.8, 1904.29, 1904.33 and 1904.39 were read again on 2026-12-01 for the changes in v0.4.2.
+Each page below was fetched from osha.gov on 2026-11-30 and the rules in the tool were checked against it. 29 CFR 1904.39 was fetched again on 2026-12-01 for paragraph (b)(3). 29 CFR 1904.31 was fetched on 2026-12-01. 29 CFR 1904.4, 1904.5, 1904.7, 1904.8, 1904.29, 1904.33 and 1904.39 were read again on 2026-12-01 for the changes in v0.4.2. 29 CFR 1904.35 was fetched on 2026-12-01 for the changes in v0.4.3.
 
 | Source | Link | Used for |
 |---|---|---|
@@ -33,6 +33,7 @@ Each page below was fetched from osha.gov on 2026-11-30 and the rules in the too
 | 29 CFR 1904.31 | https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.31 | Covered employees: who goes on your own log |
 | 29 CFR 1904.32 | https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.32 | Annual summary |
 | 29 CFR 1904.33 | https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.33 | Retention, and updating the log when a case changes |
+| 29 CFR 1904.35 | https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.35 | Who may see the 300 log and a 301, and what is removed first. Why the 301 data is kept in its own file |
 | 29 CFR 1904.39 | https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.39 | Severe event reporting: deadlines, how to report, when the clock starts, heart attacks, road and public transportation exceptions, definitions |
 | Chrome Translator API docs | https://developer.chrome.com/docs/ai/translator-api | Optional on-device translation |
 | Edge Translator API docs | https://learn.microsoft.com/en-us/microsoft-edge/web-ai/translator-api | Optional on-device translation |
@@ -65,7 +66,9 @@ The tables below are generated from the tool's own code, so they can't drift fro
 | One box is marked per case in columns G to J, for the most serious outcome. | [OSHA Form 300 instructions](https://www.osha.gov/recordkeeping/forms) |
 | Equivalent forms are allowed if they have the same information, are as readable, and use the same instructions. Records may be kept on a computer. | [29 CFR 1904.29(a), (b)(4), (b)(5)](https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.29) |
 | Recordable cases are entered on the 300 and the 301 within 7 calendar days of learning that a recordable case occurred. The tool states the deadline. It does not track it. | [29 CFR 1904.29(b)(3)](https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.29) |
-| Privacy concern cases show "Privacy case" instead of the name on the 300, and a separate confidential list is kept. | [29 CFR 1904.29(b)(6) to (b)(9)](https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.29) |
+| Privacy concern cases show "Privacy case" instead of the name on the 300, and a separate confidential list is kept. When a case becomes a privacy case, its folder is renamed so the folder name no longer shows the employee. | [29 CFR 1904.29(b)(6) to (b)(9)](https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.29) |
+| The 301 data is saved as its own file, apart from the yearly log, because it holds names, home addresses, and birth dates. The file notes that an authorized employee representative gets only the part of a 301 about the case. | [29 CFR 1904.35(b)(2)(v)](https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.35) |
+| Day counts on open cases are refreshed when the records folder is opened. Each log and form says the date its counts run through. | [29 CFR 1904.7(b)(3); 1904.33(b)(1)](https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.7) |
 | On cases with a vehicle cause, the banner notes that a motor vehicle accident on a public street or highway outside a construction work zone, or an event on a commercial or public transportation system, does not have to be reported but is still recorded. | [29 CFR 1904.39(b)(3) and (b)(4)](https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.39) |
 | Severe event banner: a death within 8 hours; a formal in-patient admission for care or treatment, an amputation, or the loss of an eye within 24 hours, counted from the event or from when the employer or its agent learns of it. Phone 1-800-321-OSHA (6742), the Area Office, or osha.gov. A message, fax, or email does not count. | [29 CFR 1904.39(a), (b)(1), (b)(6) to (b)(11)](https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.39) |
 | The severe event banner stays up when the answer to work related is No or Not sure, with a note that work relatedness is presumed for events in the work environment and that a heart attack at work is still reported. | [29 CFR 1904.5(a); 1904.39(b)(5)](https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.39) |

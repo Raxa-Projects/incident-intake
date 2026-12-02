@@ -6,6 +6,8 @@ const http = require('http'), fs = require('fs'), path = require('path');
 const FILE = path.resolve(__dirname, '..', 'incident-intake.html');
 const OUT = path.resolve(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true });
 let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };
+const txt = x => Buffer.from(x).toString('utf8');   // the Excel files are stored without compression, so their text can be searched
+const DUMP = async () => { const out = {}; async function walk(dir, p) { for await (const [n, h] of dir.entries()) { if (h.kind === 'directory') await walk(h, p + n + '/'); else { const f = await h.getFile(); out[p + n] = n.endsWith('.xlsx') ? Array.from(new Uint8Array(await f.arrayBuffer())) : n.endsWith('.json') || n.endsWith('.html') ? await f.text() : f.size; } } } await walk(ROOT, ''); return out; };
 
 (async () => {
   const srv = http.createServer((q, r) => { r.setHeader('content-type', 'text/html'); r.end(fs.readFileSync(FILE)); }).listen(0);
@@ -31,9 +33,19 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   ok((rowOf('-PD-001')[3] || '').includes('Inventory') && rowOf('-PD-001')[3].includes('Water'), 'property damage sample shows on the home list');
   ok((rowOf('-TP-001')[3] || '').includes('Jane Q. Public') && rowOf('-TP-001')[3].includes('Customer'), 'non-employee injury sample shows on the home list');
   await page.screenshot({ path: path.join(OUT, 'home.png'), fullPage: true });
+  ok((await page.getAttribute('body', 'data-demo')).includes('SAMPLE'), 'demo pages carry a SAMPLE mark for printing');
   await page.click('#logs');
   const [dl] = await Promise.all([page.waitForEvent('download'), page.click('[data-dl="EI"]')]);
   await dl.saveAs(path.join(OUT, 'demo-log.xlsx'));
+  const demoLog = txt(fs.readFileSync(path.join(OUT, 'demo-log.xlsx')));
+  ok(dl.suggestedFilename().startsWith('SAMPLE ') && demoLog.includes('SAMPLE. Made up data, not a real record.'), 'demo log is named and marked SAMPLE');
+  ok(demoLog.includes('Not legal advice.') && demoLog.includes('Day counts are through'), 'Excel log carries the not legal advice line and the date its day counts run through');
+  ok(!demoLog.includes('(3) Date of birth') && !demoLog.includes('Jane Roe') && !demoLog.includes('12 Sample Lane'), 'yearly log holds no 301 data: no privacy case name, home address or birth date');
+  const [dl301] = await Promise.all([page.waitForEvent('download'), page.click('#dl301')]);
+  await dl301.saveAs(path.join(OUT, 'demo-301-data.xlsx'));
+  const demo301 = txt(fs.readFileSync(path.join(OUT, 'demo-301-data.xlsx')));
+  ok(dl301.suggestedFilename().includes('OSHA 301 Data (confidential)') && demo301.includes('Confidential.') && demo301.includes('(3) Date of birth') && demo301.includes('Jane Roe'), '301 data is its own confidential file');
+  ok((await page.innerText('#filesNote')).includes('1904.35'), 'logs screen says to keep the confidential files out of what is handed over');
   const [dl2] = await Promise.all([page.waitForEvent('download'), page.click('[data-dl="VA"]')]);
   await dl2.saveAs(path.join(OUT, 'demo-vehicle-log.xlsx'));
   const [dl3] = await Promise.all([page.waitForEvent('download'), page.click('[data-dl="PD"]')]);
@@ -44,6 +56,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   const f300 = await page.innerText('.formdoc');
   ok((await page.innerText('#formNote')).includes('Some states have different or additional requirements'), 'OSHA form screen carries the state rules note');
   ok(f300.includes('Privacy case') && !f300.includes('Jane Roe'), '300 hides the name on a privacy case');
+  ok(f300.includes('Not legal advice.') && f300.includes('Day counts are through'), '300 footer prints the not legal advice line and the counted through date');
   ok(f300.includes('OSHA has not reviewed or approved this tool') && !f300.includes('Printed from Incident Intake as an equivalent form under'), '300 footer says the tool is not reviewed by OSHA');
   ok(!f300.includes('Richard Roe'), '300 leaves out the first aid only case');
   await page.screenshot({ path: path.join(OUT, 'form300.png'), fullPage: true });
@@ -80,7 +93,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   ok((await page.getAttribute('[data-sev]', 'data-sev')) === 'sev24' && (await page.innerText('[data-sev]')).includes('fax o correo electrónico no cuenta'), 'admission for care of any length shows the 24 hour banner on the treatment step, with the voicemail warning');
   ok(!(await page.innerText('[data-sev]')).includes('carretera'), 'road exception stays off a case with no vehicle cause');
   await fill({ inpatient: 'yes' }); await page.click('#nx');
-  await fill({ workRelated: 'yes', death: 'no', daysAway: 'yes' }); await fill({ firstDayAway: iso(-9) < inj ? inj : iso(-9), restricted: 'no', loc: 'no', significant: 'yes', amputation: 'no', eyeLoss: 'no', sharps: 'no', privacy: 'no' });
+  await fill({ workRelated: 'yes', death: 'yes' }); await fill({ deathDate: inj }); await fill({ death: 'no', daysAway: 'yes' }); await fill({ firstDayAway: iso(-9) < inj ? inj : iso(-9), restricted: 'no', loc: 'no', significant: 'yes', amputation: 'no', eyeLoss: 'no', sharps: 'no', privacy: 'no' });
   const outcome = await page.innerText('#app');
   ok(outcome.includes('24 horas'), '24 hour OSHA banner shows for in-patient hospitalization');
   ok((await page.getAttribute('#sug', 'data-sug')) === 'yes' && !(await page.isChecked('[data-f="recordable"][value="yes"]')) && !(await page.isChecked('[data-f="recordable"][value="no"]')), 'tool suggests recordable but picks nothing for the owner');
@@ -108,6 +121,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   await page.click('#a'); for (let i = 0; i < 7; i++) { if (i === 1) await page.fill('[data-f="jobTitle"]', 'Operador'); await page.click('#nx'); }
   await page.fill('#aBy', 'Jane Doe'); await page.fill('#aWhy', 'Corregir el puesto'); await page.click('#nx'); await page.waitForSelector('#u');
   ok((await page.innerText('#app')).includes('Corregir el puesto'), 'amendment is kept in the history');
+  ok((await page.innerText('[data-through]')) === iso(0) && await page.locator('#printFoot').count() === 1, 'open case shows the date its days are counted through, and the page has a footer line for printing');
   // read back what was written to the folder
   const dump = await page.evaluate(async () => { const out = {}; async function walk(dir, p) { for await (const [n, h] of dir.entries()) { if (h.kind === 'directory') await walk(h, p + n + '/'); else { const f = await h.getFile(); out[p + n] = n.endsWith('.xlsx') ? Array.from(new Uint8Array(await f.arrayBuffer())) : n.endsWith('.json') ? await f.text() : f.size; } } } await walk(ROOT, ''); return out; });
   const names = Object.keys(dump).sort(); console.log(names.join('\n'));
@@ -118,6 +132,11 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   const xl = names.find(n => n.endsWith('Employee Injury Log.xlsx')); ok(!!xl, 'yearly Excel log written');
   fs.writeFileSync(path.join(OUT, 'real-log.xlsx'), Buffer.from(dump[xl]));
   const inc = JSON.parse(dump[folder + `${caseNo} data.json`]);
+  const realLog = txt(dump[xl]), f301 = names.find(n => n.endsWith('OSHA 301 Data (confidential).xlsx'));
+  ok(!!f301 && txt(dump[f301]).includes('John Doe') && !realLog.includes('(3) Date of birth') && !realLog.includes('123 Main Street') && !realLog.includes('SAMPLE'), '301 data is written to its own file in the folder, and a real log is not marked SAMPLE');
+  ok(realLog.includes('Not legal advice.') && realLog.includes(`Day counts are through ${iso(0)}`), 'real log carries the footer line and the counted through date');
+  ok(inc.data.deathDate === undefined && !txt(dump[f301]).includes(inj + '</t></is></c><c r="Y'), 'a date of death typed and then switched back to No is not saved');
+  ok(/[+-]\d\d:\d\d$/.test(inc.signature.at) && inc.signature.at.slice(0, 10) === iso(0) && inc.createdAt.slice(0, 10) === iso(0), 'time stamps carry the local date and time zone: ' + inc.signature.at);
   const c = await page.evaluate(i => countDays(i), inc);
   console.log('counts', JSON.stringify(c));
   ok(c.restr === 4 && c.current === 'restricted', `restricted days count through today inclusive (got ${c.restr})`);
@@ -132,6 +151,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
     est: countDays(mk({ daysAway: 'yes', firstDayAway: '2026-03-11' }, [{ status: 'away', effective: '2026-03-11', expected: '2026-03-31' }]), '2026-03-15'),
     perm: countDays(mk({ restricted: 'yes', restrictStart: '2026-03-11' }, [{ status: 'permanent', effective: '2026-03-11' }]), '2026-06-01'),
     cls: [classify(mk({ death: 'yes', daysAway: 'yes' })), classify(mk({ daysAway: 'yes' })), classify(mk({ restricted: 'yes' })), classify(mk({})), classify(mk({ recordable: 'no', daysAway: 'yes' }))],
+    prune: Object.keys(pruneHidden('EI', { death: 'no', deathDate: '2026-01-01', treatment: 'none', physician: 'Dr. X', facility: 'Clinic', facStreet: '1 Main', daysAway: 'yes', firstDayAway: '2026-01-02' })).join(),
     sug: [suggestion({ workRelated: 'yes', treatment: 'firstaid' }), suggestion({ workRelated: 'yes', treatment: 'medical' }), suggestion({ workRelated: 'no', treatment: 'medical' }), suggestion({ workRelated: 'unsure' }), suggestion({ workRelated: 'yes', treatment: 'none', loc: 'yes' }), suggestion({ workRelated: 'yes', treatment: 'firstaid', sharps: 'yes' }), suggestion({ workRelated: 'yes', treatment: 'firstaid', amputation: 'yes' }), suggestion({ workRelated: 'yes', treatment: 'none' }, { updates: [{ status: 'away' }] }), suggestion({ workRelated: 'yes', treatment: 'none' }, { updates: [{ status: 'full' }] })],
     sev: [severe({ death: 'yes' }), severe({ inpatient: 'yes', inpatientCare: 'no' }), severe({ inpatient: 'yes', inpatientCare: 'yes' }), severe({ amputation: 'yes' }), severe({ workRelated: 'no', death: 'yes' }), severe({ inpatient: 'no', inpatientCare: 'yes' })],
     ban: [bannersHtml({ death: 'yes', cause: 'vehicle' }).includes('carretera'), bannersHtml({ death: 'yes', cause: 'slip' }).includes('carretera'), bannersHtml({ death: 'yes', workRelated: 'unsure' }).includes('presume')],
@@ -148,6 +168,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   ok(logic.cls.join() === 'G,H,I,J,', 'most serious outcome picked for columns G to J');
   ok(logic.sug.join() === 'no,yes,no,unsure,yes,yes,yes,yes,no', 'recordability suggestion, including contaminated sharps, amputation and case updates');
   ok(JSON.stringify(logic.sev) === '[["sev8"],[],["sev24"],["sev24"],["sev8"],["sev24"]]', 'severe event banner rules, whatever the work related answer');
+  ok(logic.prune === 'death,treatment,daysAway,firstDayAway', 'answers to questions that are no longer shown are dropped, including ones that depend on a dropped answer (got ' + logic.prune + ')');
   ok(logic.ban.join() === 'true,false,true', 'road exception only on vehicle cases; presumption note when work related is not Yes');
   ok(logic.rev.join() === 'true,false,false,false,true', 'log check is needed after an away, restricted or death update on an off log case, until someone decides');
   await page.screenshot({ path: path.join(OUT, 'incident-es.png'), fullPage: true });
@@ -295,7 +316,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   // ---- Part 6: a first aid case kept off the log, then case updates that change the outcome ----
   await page.click('#new'); await page.click('[data-type="EI"]'); await page.waitForSelector('[data-f="reporterName"]');
   await fill({ reporterName: 'Jane Doe', location: 'Front gate', area: 'Turnstile 1' }); await page.click('#nx');
-  await fill({ empName: 'Jane Smith', jobTitle: 'Greeter' }); await page.click('#nx');
+  await fill({ empName: 'Jane Roe', jobTitle: 'Greeter' }); await page.click('#nx');
   await fill({ injuryDate: inj, activityBefore: 'Handing out park maps.', whatHappened: 'Twisted the left ankle stepping off the curb.', injuryDesc: 'Sprain', bodyPart: 'ankle', nature: 'sprain', cause: 'slip' }); await page.click('#nx');
   await fill({ treatment: 'firstaid', er: 'no', inpatient: 'no', inpatientCare: 'no' }); await page.click('#nx');
   await fill({ workRelated: 'yes', death: 'no', daysAway: 'no', restricted: 'no', loc: 'no', significant: 'no', amputation: 'no', eyeLoss: 'no', sharps: 'no', category: 'injury', privacy: 'no' });
@@ -326,10 +347,35 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   ok(miss.includes('3) Date of birth') && miss.includes('12) Time employee began work') && !miss.includes('1) Full name'), '301 screen lists the items left blank');
   ok((await page.innerText('.formdoc')).includes('OSHA has not reviewed or approved this tool'), '301 footer says the tool is not reviewed by OSHA');
   await page.click('#homeLink'); await page.waitForSelector('#new'); await page.click('#logs'); await page.click('#f300'); await page.waitForSelector('.formdoc');
-  ok((await page.innerText('.formdoc')).includes('Jane Smith'), 'the case now shows on the 300');
+  ok((await page.innerText('.formdoc')).includes('Jane Roe'), 'the case now shows on the 300');
   await page.click('#homeLink'); await page.waitForSelector('#new');
+  // the case becomes a privacy case through an amendment
+  await page.click(`[data-open="${ei3}"]`); await page.waitForSelector('#a'); await page.click('#a');
+  for (let i = 0; i < 7; i++) { if (i === 4) await fill({ privacy: 'yes' }); await page.click('#nx'); }
+  await page.fill('#aBy', 'Jane Doe'); await page.fill('#aWhy', 'Employee asked for privacy.'); await page.click('#nx'); await page.waitForSelector('#u');
+  const dump6 = await page.evaluate(DUMP), n6 = Object.keys(dump6).sort();
+  const privDir = `${inj.slice(0, 4)}/Employee Injury/${ei3} ${inj} Privacy Case/`;
+  ok(n6.includes(privDir + `${ei3} data.json`) && n6.includes(privDir + `${ei3} Incident Report.html`) && !n6.some(n => n.includes(`${ei3} ${inj} Roe J/`)), 'a case that becomes a privacy case gets its folder renamed, with every file moved');
+  const log6 = txt(dump6[n6.find(n => n.endsWith('Employee Injury Log.xlsx'))]);
+  const ctx6 = ['Jane Roe', 'Roe J'].map(w => { const i = log6.indexOf(w); return i < 0 ? '' : log6.slice(Math.max(0, i - 160), i + 60).replace(/[^\x20-\x7e]/g, ''); }).filter(Boolean).join(' || ');
+  ok(!log6.includes('Jane Roe') && !log6.includes('Roe J') && log6.includes('Privacy case'), 'the yearly log no longer shows the name anywhere, including the folder column' + (ctx6 ? ' :: ' + ctx6 : ''));
+  ok(txt(dump6[n6.find(n => n.endsWith('OSHA 301 Data (confidential).xlsx'))]).includes('Jane Roe') && txt(dump6[n6.find(n => n.endsWith('Privacy Case List (confidential).xlsx'))]).includes('Jane Roe'), 'the name stays in the two confidential files');
+  await page.click('#h'); await page.waitForSelector('#new');
+
+  // ---- Part 7: the clock moves forward five days; opening the folder brings open cases up to date ----
+  await page.clock.setFixedTime(new Date(Date.now() + 5 * 864e5));
+  const fut = await page.evaluate(() => today()), nOpen = await page.evaluate(() => refreshOpenLogs());
+  const dump7 = await page.evaluate(DUMP), n7 = Object.keys(dump7).sort(), y7 = inj.slice(0, 4);
+  const log7 = txt(dump7[n7.find(n => n.startsWith(y7) && n.endsWith('Employee Injury Log.xlsx'))]), rep7 = dump7[n7.find(n => n.includes(`${y7}-EI-001`) && n.endsWith('Incident Report.html'))];
+  ok(nOpen >= 1 && fut !== iso(0) && log7.includes(`Day counts are through ${fut}`) && rep7.includes(`data-through>${fut}<`), `open cases are recounted when the folder is opened: log and saved report now run through ${fut}`);
 
   ok(errors.length === 0, 'no browser errors' + (errors.length ? ': ' + errors.join(' | ') : ''));
+  // ---- Part 8: a time zone where the local date is not the UTC date ----
+  const tz = new Date().getUTCHours() < 11 ? 'Pacific/Pago_Pago' : 'Pacific/Kiritimati';
+  const ctx = await browser.newContext({ timezoneId: tz }), p8 = await ctx.newPage(); await p8.goto('file://' + FILE);
+  const st = await p8.evaluate(() => [nowStamp(), today(), new Date().toISOString(), stampText(nowStamp()), stampText('2026-03-10T12:00:00.000Z')]);
+  ok(st[0].slice(0, 10) === st[1] && st[0].slice(0, 10) !== st[2].slice(0, 10) && !st[3].includes('UTC') && st[4].endsWith('UTC'), `in ${tz} a record is stamped with the local date ${st[1]}, not the UTC date ${st[2].slice(0, 10)}`);
+  await ctx.close();
   await browser.close(); srv.close();
   console.log(fails ? `\n${fails} FAILED` : '\nALL PASSED'); process.exit(fails ? 1 : 0);
 })();

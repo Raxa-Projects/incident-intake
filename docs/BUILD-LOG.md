@@ -42,6 +42,10 @@ No employer or client data, forms, or proprietary material was given to the assi
 | 2026-12-01 | Source check | Assistant | Read 29 CFR 1904.4, 1904.5, 1904.7(b)(5), 1904.8, 1904.29(b)(3) and (b)(4), 1904.33(b)(1) and 1904.39(a) and (b)(1) to (b)(11) on osha.gov and compared them to the wording in the tool. | osha.gov pages listed in SOURCES.md |
 | 2026-12-01 | Build v0.4.2 | Assistant | Six fixes. After a case update that shows days away from work, a job transfer or restriction, or a death on a case that is off the log, the tool now asks whether to add it and keeps the answer, the name and the reason. The OSHA call banner no longer disappears when work related is answered No. The log question is never filled in by the tool, and a contaminated sharps question was added. The first aid help note carries OSHA's complete list. The banner says when the clock starts, how to report, and that a voicemail does not count; the road exception shows only on vehicle cases; the admission question covers any length of stay. The 7 day note and the form footers no longer suggest that saving or printing is enough, and the 301 screen lists blank items. | The review findings and the osha.gov pages |
 | 2026-12-01 | Test | Assistant | Automated run extended to every fix above, including a first aid case that becomes recordable through case updates. 107 checks passed. | Made up data only |
+| 2026-12-01 | Decision | Author | Approved the second batch of fixes from the review, the ones about what the tool saves and prints and about privacy. The other batches wait for a separate go ahead. | Author's approval |
+| 2026-12-01 | Source check | Assistant | Fetched 29 CFR 1904.35 from osha.gov and read paragraphs (b)(2)(iii) to (b)(2)(v): who gets a copy of the 300 log and of a 301, by when, and what is removed before an employee representative sees a 301. | https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.35 |
+| 2026-12-01 | Build v0.4.3 | Assistant | Six fixes. The 301 data moved out of the yearly log into its own file marked confidential, so the log can be handed over without home addresses and birth dates. When a case becomes a privacy case its folder is renamed, and the log no longer shows the old folder name. Every sheet, saved report and printed page carries a short "not legal advice" line. Day counts on open cases are refreshed each time the records folder is opened, and every log and form says the date its counts run through. Times are saved in the computer's own time zone. Answers to questions that no longer apply are cleared when a report is saved or amended. In demo mode every printout, sheet and download is marked SAMPLE. | The review findings and the osha.gov page |
+| 2026-12-01 | Test | Assistant | Automated run extended to every fix above: a case that becomes a privacy case, the clock moved forward five days, and a time zone where the local date is not the UTC date. 126 checks passed. | Made up data only |
 
 ## What the source check changed
 
@@ -63,8 +67,9 @@ Checking the brief against osha.gov on 2026-11-30 confirmed the rules and added 
 | An event on a commercial or public transportation system is not reported, but is still recorded | 29 CFR 1904.39(b)(4) | Added to the exception line, which now shows only on vehicle cases (2026-12-01) |
 | Every work-related needlestick or cut from a contaminated sharp is recorded, as an injury, with the name kept off the log | 29 CFR 1904.8(a) | Added a question and advice next to the suggestion (2026-12-01) |
 | The log has to be updated when a case's outcome changes | 29 CFR 1904.33(b)(1) | Added the log check after case updates (2026-12-01) |
+| An authorized employee representative gets only the part of a 301 about the case, with everything else removed. Names stay on the 300 except for privacy concern cases | 29 CFR 1904.35(b)(2)(iv), (b)(2)(v)(B) | The 301 data now has its own confidential file with a note on who may see what (2026-12-01) |
 
-## Known limits of v0.4.2
+## Known limits of v0.4.3
 
 | Limit | Note |
 |---|---|
@@ -73,7 +78,10 @@ Checking the brief against osha.gov on 2026-11-30 confirmed the rules and added 
 | Excel log was opened with LibreOffice and a Python reader, not Microsoft Excel itself | Needs a check in Excel |
 | On-device translation button is untested | The test browser has no built in translator |
 | Spanish wording is unreviewed | Needs a fluent reviewer |
-| Only the first batch of fixes from the outside review is in | The other findings wait for the author's go ahead. Until then the tool is not ready for real records |
+| Only the first two batches of fixes from the outside review are in | The other findings wait for the author's go ahead. Until then the tool is not ready for real records |
 | The suggestion does not check the special rules for hearing loss, medical removal or tuberculosis | The tool says so next to the suggestion |
 | The tool states OSHA's deadlines. It does not track them or remind anyone | Reminders are planned for a later version |
+| Day counts are as of the last time the tool was opened | A log left unopened goes stale. Each log and form says the date its counts run through |
+| A privacy case's folder is renamed by copying it, checking the copy, then removing the old one | If a file in the folder is open in another program the rename is skipped and the tool says so |
+| The tool does not decide who may see a record | The confidential files carry a note that points to 29 CFR 1904.35 |
 | No legal review yet | Planned before public release |
