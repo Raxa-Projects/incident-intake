@@ -170,4 +170,4 @@ MIT licensed. Use it, change it, have your developer tailor it. The whole tool i
 
 ## Author
 
-Built by RaxaRisk, LLC. If you'd like help tailoring this to your business, get in touch.
+Built by RaxaRisk, LLC. The tool is free. If you'd like help setting it up or tailoring it to your business, RaxaRisk offers that as a separate paid service.
