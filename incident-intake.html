@@ -782,7 +782,14 @@ async function saveIncident(inc, newFiles = [], quiet) {
   else if (inc.type === 'EI' && inc.data.privacy === 'yes' && inc.folder !== want && !inc.folder.endsWith('Privacy Case')) { if (await moveFolder(td, inc.folder, want)) inc.folder = want; else toast(t('privFolder'), 14000); }
   const dir = await td.getDirectoryHandle(inc.folder, { create: true });
   inc.files = inc.files || [];
-  for (const f of newFiles) { const ext = (f.file.name.match(/\.[A-Za-z0-9]{1,8}$/) || [''])[0].toLowerCase(); const kind = f.kind || (f.file.type.startsWith('image/') ? 'photo' : 'file'); const n = inc.files.filter(x => x.kind === kind).length + 1; const name = `${inc.caseNo} ${kind} ${pad(n)}${f.tag ? ' ' + f.tag : ''}${ext}`; await writeFile(dir, name, f.file); inc.files.push({ name, kind, original: f.file.name, added: nowStamp() }); }
+  for (const f of newFiles) {
+    if (f.written?.caseNo === inc.caseNo) {
+      if (!inc.files.some(entry => entry.name === f.written.entry.name)) inc.files.push(f.written.entry);
+      continue;
+    }
+    const ext = (f.file.name.match(/\.[A-Za-z0-9]{1,8}$/) || [''])[0].toLowerCase(); const kind = f.kind || (f.file.type.startsWith('image/') ? 'photo' : 'file'); const n = inc.files.filter(x => x.kind === kind).length + 1; const name = `${inc.caseNo} ${kind} ${pad(n)}${f.tag ? ' ' + f.tag : ''}${ext}`; await writeFile(dir, name, f.file); const entry = { name, kind, original: f.file.name, added: nowStamp() };
+    inc.files.push(entry); f.written = { caseNo: inc.caseNo, entry };
+  }
   const copy = { ...inc }; delete copy.folder; copy.folderName = inc.folder;
   await writeFile(dir, `${inc.caseNo} data.json`, JSON.stringify(copy, null, 2));
   await writeFile(dir, `${inc.caseNo} Incident Report.html`, reportDoc(inc, 'en'));
@@ -1342,7 +1349,7 @@ const SCREENS = {
       store.set('ii_reporter', d.reporterName); store.set('ii_reporterTitle', d.reporterTitle || ''); store.set('ii_reporterPhone', d.reporterPhone || ''); store.set('ii_location', d.location || '');
       const inc = { schema: 1, tool: 'Incident Intake ' + VERSION, type: W.type, year: +d[DF].slice(0, 4), lang: LANG, createdAt: nowStamp(), data: d, linked: W.linkTo ? [W.linkTo] : [], updates: [], amendments: [], files: [], signature: { name, title, phone, at: nowStamp(), drawn: W.sign.drawn || '' } };
       const prev = W.saved; if (prev && prev.year === inc.year) { inc.caseNo = prev.caseNo; inc.folder = prev.folder; inc.files = prev.files; }   // a second try after a failed save keeps the same case number
-      W.saved = inc; const logUpdated = await saveIncident(inc, prev && prev.files.length ? [] : W.files);
+      W.saved = inc; const logUpdated = await saveIncident(inc, W.files);
       if (W.linkTo) { const o = await findCase(W.linkTo); if (o) { o.linked = [...new Set([...(o.linked || []), inc.caseNo])]; await saveIncident(o, [], true); } }
       YEAR = inc.year; DRAFT = null; await dropDraft(); go('done', inc.caseNo, { logUpdated });
       } catch (err) { console.warn(err); if (DRAFT !== W) return; W.saveErr = String((err && err.message) || err); render(); }

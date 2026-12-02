@@ -150,6 +150,29 @@ checks["2M2"] = async page => {
   require('assert').deepStrictEqual(result.slice(1), [false, true]);
 };
 
+checks["2M3"] = async page => {
+  await page.click('#demo'); await page.waitForSelector('#new');
+  const actual = await page.evaluate(async () => {
+    const source = (await loadYear(YEAR, 'PD'))[0];
+    const files = ['a','b','c'].map(n => ({file: new File([n], n+'.png', {type:'image/png'})}));
+    DRAFT = { mode:'new', type:'PD', step:wizOf('PD').indexOf('sign'), data: {...source.data}, files, sign:{name:'Sample owner',cert:true} };
+    VIEW.name = 'wizard'; const original = writeFile, writes = [];
+    writeFile = async (dir, name, content) => {
+      if (name.endsWith('.png')) {
+        if (writes.length === 1 && content.name === 'b.png') { writes.push('retry'); throw Error('synthetic interruption'); }
+        writes.push(content.name);
+      }
+      return original(dir,name,content);
+    };
+    await SCREENS.wizard(); await $('#nx').onclick(); await RENDERING;
+    await $('#nx').onclick(); await RENDERING;
+    const inc = await findCase(VIEW.arg), dir = await (await typeDir('PD',YEAR,false)).getDirectoryHandle(inc.folder);
+    const bytes = []; for (const f of inc.files) bytes.push(await readText(dir,f.name));
+    return [writes, bytes];
+  });
+  require('assert').deepStrictEqual(actual, [['a.png','retry','b.png','c.png'], ['a','b','c']]);
+};
+
 // Next regression
 
 async function runChecks(browser, ok, only) {
