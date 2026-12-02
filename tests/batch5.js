@@ -20,6 +20,18 @@ checks["2B2"] = async page => {
   require('assert').deepStrictEqual(actual, [[0, 1, 'I'], [10, 1, 'H']]);
 };
 
+checks["2B3"] = async page => {
+  const result = await page.evaluate(() => {
+    const away = { status: 'away', effective: '2026-03-02' }, full = { status: 'full', effective: '2026-03-08' };
+    return [['away', []], ['restricted', []], ['restricted', [away, full]]].map(([estKind, prior]) => {
+      const inc = { data: { injuryDate: '2026-03-01', recordable: 'yes' }, updates: [...prior, { status: 'left_related', effective: '2026-03-10', estDays: 30, estKind }] };
+      const c = countDays(inc);
+      return [c.away, c.restr, classify(inc, c)];
+    });
+  });
+  require('assert').deepStrictEqual(result, [[30, 0, 'H'], [0, 30, 'I'], [6, 30, 'H']]);
+};
+
 // Next regression
 
 async function runChecks(browser, ok, only) {

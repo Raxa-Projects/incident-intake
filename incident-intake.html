@@ -173,6 +173,7 @@ const UI = {
   addUpd: ['Add case update', 'Agregar actualización del caso'], amend: ['Correct or change', 'Corregir o cambiar'], addFiles: ['Add files', 'Agregar archivos'], printRep: ['Print report', 'Imprimir informe'], p301: ['OSHA 301 equivalent', 'Equivalente a OSHA 301'],
   updates: ['Case updates', 'Actualizaciones del caso'], amends: ['Change history', 'Historial de cambios'], files: ['Files', 'Archivos'], noUpd: ['No updates yet.', 'Aún no hay actualizaciones.'],
   uDate: ['Update date', 'Fecha de actualización'], uStatus: ['New work status', 'Nuevo estado laboral'], uEff: ['Effective date (first day of the new status)', 'Fecha efectiva (primer día del nuevo estado)'],
+  uEstKind: ['What kind of days are you estimating?', '¿Qué tipo de días está estimando?'],
   uExp: ['Expected return or change date (estimate, optional)', 'Fecha esperada de regreso o cambio (estimado, opcional)'], uRestr: ['Restriction details', 'Detalles de la restricción'], uEst: ['Estimated remaining days (enter 0 if none)', 'Días restantes estimados (escriba 0 si no hay)'], uEstReq: ['Enter the estimated remaining days. When an employee leaves because of the injury, OSHA asks for an estimate of the total days.', 'Escriba los días restantes estimados. Cuando un empleado se va a causa de la lesión, OSHA pide un estimado del total de días.'],
   uFile: ['Doctor\'s note or other file (optional)', 'Nota del médico u otro archivo (opcional)'], uNotes: ['Notes', 'Notas'], uBy: ['Updated by', 'Actualizado por'],
   capped: ['180 day cap reached', 'Se alcanzó el límite de 180 días'], incEst: ['includes an estimate', 'incluye un estimado'],
@@ -816,7 +817,16 @@ function countDays(inc, asOf = today()) {
   const dth = inc.data.death === 'yes' && inc.data.deathDate && !badDate(inc.data.deathDate) ? dayNum(inc.data.deathDate) : null;   // no days are counted from the date of death on
   let away = 0, restr = 0, est = false, lastKind = '';
   ev.forEach((e, i) => {
-    if (e.status === 'left_related' && +e.estDays > 0 && lastKind) { if (lastKind === 'away') away += +e.estDays; else restr += +e.estDays; est = true; }
+    if (e.status === 'left_related' && +e.estDays > 0) {
+      const kind = e.estKind || lastKind; // Older updates stored only the preceding work status.
+      const start = Math.max(inj + 1, dayNum(e.effective));
+      const next = ev[i + 1];
+      const end = Math.min(start + Number(e.estDays), next ? dayNum(next.effective) : Infinity, dth ?? Infinity);
+      const n = Math.max(0, end - start);
+      if (kind === 'away') away += n;
+      if (kind === 'restricted') restr += n;
+      if (kind && n) est = true;
+    }
     if (e.status !== 'away' && e.status !== 'restricted') return;
     lastKind = e.status;
     const start = Math.max(dayNum(e.effective), inj + 1), nx = ev[i + 1]; let end;
@@ -1307,7 +1317,7 @@ const SCREENS = {
       <div><label class="f" for="ue">${esc(t('uEff'))} *</label><input type="date" id="ue" data-f="effective" value="${esc(U.effective)}"></div>
       ${openSt ? `<div><label class="f" for="ux">${esc(t('uExp'))}</label><input type="date" id="ux" data-f="expected" value="${esc(U.expected || '')}"></div>` : ''}
       ${U.status === 'restricted' ? `<div class="full"><label class="f" for="ur">${esc(t('uRestr'))}</label><input type="text" id="ur" data-f="restriction" value="${esc(U.restriction || '')}"></div>` : ''}
-      ${U.status === 'left_related' ? `<div><label class="f" for="un">${esc(t('uEst'))} *</label><input type="number" min="0" id="un" data-f="estDays" value="${esc(U.estDays || '')}"></div>` : ''}
+      ${U.status === 'left_related' ? `<div><label class="f" for="un">${esc(t('uEst'))} *</label><input type="number" min="0" id="un" data-f="estDays" value="${esc(U.estDays ?? '')}"></div><div><label class="f" for="estKind">${esc(t('uEstKind'))} *</label><select id="estKind" data-f="estKind" required><option value="">${esc(t('choose'))}</option>${WSTATUS.slice(0, 2).map(([code, en, es]) => `<option value="${code}"${U.estKind === code ? ' selected' : ''}>${esc(L([en, es]))}</option>`).join('')}</select></div>` : ''}
       <div class="full"><label class="f" for="uf">${esc(t('uFile'))}</label><input type="file" id="uf">${VIEW.file ? `<div class="small mute" id="ufName">${esc(VIEW.file.name)}</div>` : ''}</div>
       <div class="full"><label class="f" for="uno">${esc(t('uNotes'))}</label><textarea id="uno" data-f="notes">${esc(U.notes || '')}</textarea></div>
       <div><label class="f" for="ub">${esc(t('uBy'))} *</label><input type="text" id="ub" data-f="by" value="${esc(U.by || '')}"></div></div>
@@ -1316,7 +1326,8 @@ const SCREENS = {
     $('#uf').onchange = e => { VIEW.file = e.target.files[0] || VIEW.file; };   // the picked file survives a redraw
     $('#c').onclick = () => go('incident', inc.caseNo);
     $('#s').onclick = guarded(async () => { if (!U.status || !U.effective || !U.by) return toast(t('fixErrs'));
-      if (U.status === 'left_related' && !(String(U.estDays ?? '').trim() !== '' && +U.estDays >= 0)) return toast(t('uEstReq'), 9000);
+      if (U.status === 'left_related' && !(String(U.estDays ?? '').trim() !== '' && Number.isInteger(+U.estDays) && +U.estDays >= 0)) return toast(t('uEstReq'), 9000);
+      if (U.status === 'left_related' && !['away', 'restricted'].includes(U.estKind)) return toast(t('uEstKind'));
       if (badDate(U.effective) || badDate(U.date) || badDate(U.expected)) return toast(t('badDate'), 7000);
       if (U.effective < inc.data.injuryDate) return toast(t('uBefore') + ' (' + inc.data.injuryDate + ')', 7000);
       const f = $('#uf').files[0] || VIEW.file, was = JSON.stringify(inc);
