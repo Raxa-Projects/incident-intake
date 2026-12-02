@@ -253,6 +253,19 @@ checks["m1"] = async page => {
   require('assert').deepStrictEqual(names,['Unit 7','Unit 7','Unit 7','a'.repeat(59)]);
 };
 
+checks["m2"] = async page => {
+  await page.click('#demo'); await page.waitForSelector('#new');
+  const results = await page.evaluate(async () => {
+    const inert='<script type="text/plain">sample</script>';
+    SETTINGS.peakEmp[YEAR-1]=inert; await SCREENS.logs();
+    const log=document.querySelector('#exNote');
+    const inc=(await loadYear(YEAR,'EI'))[0]; inc.data.empName=inert; inc.signature.drawn=inert;
+    const report=new DOMParser().parseFromString(reportDoc(inc,'en'),'text/html');
+    return [!log.querySelector('script'), log.textContent.includes(inert), !report.querySelector('script'), !report.querySelector('img[src*="<script"]')];
+  });
+  require('assert').deepStrictEqual(results,[true,true,true,true]);
+};
+
 // Next regression
 
 async function runChecks(browser, ok, only) {

@@ -1144,7 +1144,7 @@ function historyHtml(inc, lang = LANG, live) {   // live: the incident screen, w
   if ((inc.logReviews || []).length) h += `<h3>${esc(L(UI.lrHist, lang))}</h3><table><tr><th>${esc(L(UI.date, lang))}</th><th>${esc(L(UI.lrBy, lang))}</th><th>${esc(L(UI.osha, lang))}</th><th>${esc(L(UI.lrWhy, lang))}</th></tr>${inc.logReviews.map(r => `<tr><td>${esc(r.at.slice(0, 10))}</td><td>${esc(r.by)}</td><td>${esc(L(r.decision === 'yes' ? UI.lrAdded : UI.lrKept, lang))}</td><td>${esc(r.why)}</td></tr>`).join('')}</table>`;
   if ((inc.voids || []).length) h += `<h3>${esc(L(UI.voidHist, lang))}</h3><table><tr><th>${esc(L(UI.date, lang))}</th><th>${esc(L(UI.voidAct, lang))}</th><th>${esc(L(UI.uBy, lang))}</th><th>${esc(L(UI.voidWhy, lang))}</th></tr>${inc.voids.map(v => `<tr><td>${esc(v.at.slice(0, 10))}</td><td>${esc(L(v.action === 'void' ? UI.voided : UI.restored, lang))}</td><td>${esc(v.by)}</td><td>${esc(v.why)}</td></tr>`).join('')}</table>`;
   if ((inc.files || []).length) h += `<h3>${esc(L(UI.files, lang))}</h3><ul>${inc.files.map(f => `<li>${esc(f.name)}</li>`).join('')}</ul>`;
-  const s = inc.signature; if (s) h += `<h3>${esc(L(UI.reviewT, lang))}</h3><p>${esc(L(UI.certify, lang))}<br><b>${esc(s.name)}</b>${s.title ? ', ' + esc(s.title) : ''}${s.phone ? ' · ' + esc(s.phone) : ''} · ${esc(stampText(s.at))}</p>${s.drawn ? `<img alt="signature" src="${s.drawn}" style="max-width:320px;border-bottom:1px solid #999">` : ''}`;
+  const s = inc.signature; if (s) h += `<h3>${esc(L(UI.reviewT, lang))}</h3><p>${esc(L(UI.certify, lang))}<br><b>${esc(s.name)}</b>${s.title ? ', ' + esc(s.title) : ''}${s.phone ? ' · ' + esc(s.phone) : ''} · ${esc(stampText(s.at))}</p>${typeof s.drawn === 'string' && /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(s.drawn) ? `<img alt="signature" src="${esc(s.drawn)}" style="max-width:320px;border-bottom:1px solid #999">` : ''}`;
   return h;
 }
 function reportDoc(inc, lang) {
@@ -1246,7 +1246,7 @@ function logInstruction(key, year) {
   return (smallEmployer(year) ? t('onlyLogs') + ' ' : '') + t(key);
 }
 function exemptHtml(year) {   // 29 CFR 1904.1: the size test looks at the whole company's peak headcount in the calendar year before
-  const pk = year - 1, n = SETTINGS && SETTINGS.peakEmp ? SETTINGS.peakEmp[pk] : undefined, fill = k => esc(t(k)).replace(/\{y\}/g, year).replace(/\{p\}/g, pk).replace(/\{n\}/g, n);
+  const pk = year - 1, n = SETTINGS && SETTINGS.peakEmp ? SETTINGS.peakEmp[pk] : undefined, fill = k => esc(t(k).replace(/\{y\}/g, () => year).replace(/\{p\}/g, () => pk).replace(/\{n\}/g, () => String(n)));
   if (n === undefined || n === null || n === '') return `<div class="note warn small" id="exNote" data-ex="ask">${esc(t('exempt'))}${pk === new Date().getFullYear() - 1 ? ' ' + fill('exAsk') : ''}</div>`;
   return `<div class="note small" id="exNote" data-ex="${n <= 10 ? 'small' : 'big'}">${fill(n <= 10 ? 'exSmall' : 'exBig')}</div>`;
 }
