@@ -1,5 +1,7 @@
 ## Rules built into the tool
 
+The employee injury Excel workbook includes the OSHA 300 log.
+
 | Rule | Source |
 |---|---|
 | A case is suggested as recordable when it is work related and results in death, days away from work, restricted work or job transfer, medical treatment beyond first aid, loss of consciousness, or a significant diagnosed injury or illness. Case updates that show one of those outcomes count too. The owner picks the answer; the tool never fills it in. | [29 CFR 1904.4(a); 1904.5(a); 1904.7(a)](https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.7) |

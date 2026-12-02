@@ -1,6 +1,6 @@
 # Flowcharts
 
-These are the design diagrams the tool was built from.
+These are the design diagrams the tool was built from. GitHub renders them automatically.
 
 ## Start to finish
 
@@ -181,7 +181,7 @@ stateDiagram-v2
 flowchart LR
     F["Intake form"] --> D["Incident data file in its folder"]
     U["Case updates"] --> D
-    D --> X["Yearly .xlsx log, rebuilt from the data files"]
+    D --> X["Yearly Excel log, rebuilt from the data files"]
     D --> C["Confidential files, employee injuries only: 301 data and privacy case list"]
     D --> R["Printable incident report"]
     W["Report in progress"] --> J["draft.json in the records folder, removed on submit"]

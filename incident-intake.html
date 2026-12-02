@@ -193,7 +193,7 @@ const UI = {
   enteredEs: ['Entered in Spanish', 'Ingresado en español'], translate: ['Translate typed answers to English', 'Traducir respuestas escritas al inglés'],
   noTr: ['Your browser\'s built-in translator isn\'t available here. The original Spanish text is kept for a person to translate.', 'El traductor integrado de su navegador no está disponible aquí. El texto original en español se conserva para que una persona lo traduzca.'],
   trDone: ['English machine translation saved next to the original.', 'La traducción automática al inglés se guardó junto al original.'], mt: ['Machine translation', 'Traducción automática'],
-  rebuild: ['Rebuild and save the .xlsx log', 'Reconstruir y guardar el registro .xlsx'], download: ['Download a copy of the .xlsx log', 'Descargar una copia del registro .xlsx'],
+  rebuild: ['Rebuild and save the Excel log', 'Reconstruir y guardar el registro de Excel'], download: ['Download a copy of the Excel log', 'Descargar una copia del registro de Excel'],
   v300: ['View OSHA 300 equivalent', 'Ver equivalente a OSHA 300'], v300a: ['View OSHA 300A equivalent', 'Ver equivalente a OSHA 300A'],
   yeT: ['Year end information for the 300A', 'Información de fin de año para el 300A'], avgEmp: ['Annual average number of employees', 'Promedio anual de empleados'], hours: ['Total hours worked by all employees last year', 'Total de horas trabajadas por todos los empleados el año pasado'],
   exec: ['Company executive certifying', 'Ejecutivo de la empresa que certifica'], execTitle: ['Title', 'Cargo'], execPhone: ['Phone', 'Teléfono'],
@@ -203,8 +203,8 @@ const UI = {
   settingsDamaged: ['The settings file is damaged. Backup:', 'El archivo de configuración está dañado. Copia de seguridad:'],
   settingsNoBackup: ['A backup could not be made. The original settings will be kept.', 'No se pudo crear una copia de seguridad. Se conservará la configuración original.'],
   replaceSettings: ['Replace the damaged settings file with the settings entered here?', '¿Reemplazar el archivo de configuración dañado con los datos ingresados aquí?'],
-  logBusy: ['The .xlsx log could not be saved. If it is open in a spreadsheet program, close it and try again. Your incident data is safe.', 'No se pudo guardar el registro .xlsx. Si está abierto en un programa de hojas de cálculo, ciérrelo e intente de nuevo. Los datos del incidente están a salvo.'],
-  logOk: ['.xlsx log saved.', 'Registro .xlsx guardado.'],
+  logBusy: ['The Excel log could not be saved. If it is open in Excel, close it and try again. Your incident data is safe.', 'No se pudo guardar el registro de Excel. Si está abierto en Excel, ciérrelo e intente de nuevo. Los datos del incidente están a salvo.'],
+  logOk: ['Excel log saved.', 'Registro de Excel guardado.'],
   through: ['Days counted through', 'Días contados hasta'],
   daysPending: ["Days not counted yet","Aún no se han contado los días"],
   sampleMark: ['SAMPLE. Made up data, not a real record.', 'MUESTRA. Datos ficticios, no es un registro real.'],
@@ -265,7 +265,7 @@ const UI = {
   multiLoc: ['You listed more than one location. If they are separate places of business, OSHA wants a separate 300 log and 300A for each one that is expected to operate for a year or longer (29 CFR 1904.30). This tool keeps one log per records folder, so use one records folder for each of those places. If your locations are areas of a single site, one log is right.', 'Usted indicó más de una ubicación. Si son lugares de negocio separados, OSHA pide un registro 300 y un 300A por separado para cada uno que se espera que opere un año o más (29 CFR 1904.30). Esta herramienta lleva un registro por carpeta de registros, así que use una carpeta de registros para cada uno de esos lugares. Si sus ubicaciones son áreas de un mismo sitio, un solo registro es lo correcto.'],
   openEst: ['These cases are still open and have no expected return date. When a case is still open as you prepare the summary, OSHA asks you to estimate the total days and correct the log later (29 CFR 1904.7(b)(3)(ix)). Add a case update with an expected date:', 'Estos casos siguen abiertos y no tienen fecha esperada de regreso. Cuando un caso sigue abierto al preparar el resumen, OSHA pide estimar el total de días y corregir el registro después (29 CFR 1904.7(b)(3)(ix)). Agregue una actualización del caso con una fecha esperada:'],
   footLine: ['Not legal advice. Based on federal OSHA rules; some states have different or additional requirements. Check what this tool produces before you rely on it.', 'No es asesoría legal. Basado en las reglas federales de OSHA; algunos estados tienen requisitos diferentes o adicionales. Revise lo que produce esta herramienta antes de confiar en ello.'],
-  rbAll: ['Rebuild and save all the .xlsx logs', 'Reconstruir y guardar todos los registros .xlsx'],
+  rbAll: ['Rebuild and save all the Excel logs', 'Reconstruir y guardar todos los registros de Excel'],
   rbP: ['The logs rebuild on their own every time a report changes. Use this only if a log looks out of date.', 'Los registros se reconstruyen solos cada vez que cambia un informe. Use esto solo si un registro parece desactualizado.'],
   execH: ['OSHA lets only these people certify the summary: an owner (only if the business is a sole proprietorship or partnership), an officer of the corporation, the highest ranking company official working at the establishment, or that person\'s immediate supervisor.', 'OSHA solo permite que estas personas certifiquen el resumen: un dueño (solo si el negocio es de un solo propietario o una sociedad), un funcionario de la corporación, el funcionario de mayor rango que trabaja en el establecimiento, o el supervisor inmediato de esa persona.'],
   showFields: ['fields. Show them with their sources', 'campos. Mostrarlos con sus fuentes'],
@@ -286,7 +286,7 @@ const UI = {
   lrAuto: ['A case update changed the outcome', 'Una actualización del caso cambió el resultado'],
   lrSugNo: ['You answered that this is not work related, so the tool is not suggesting it for the OSHA log. Check that answer against the Help note on the work related question. Use "Correct or change" if it needs to change. You make the final call below.', 'Respondió que esto no está relacionado con el trabajo, así que la herramienta no lo sugiere para el registro de OSHA. Revise esa respuesta con la Nota de ayuda de la pregunta sobre relación con el trabajo. Use "Corregir o cambiar" si hay que cambiarla. Usted toma la decisión final abajo.'],
   miss301: ['These items are blank on this form. Fill them in with "Correct or change" before you rely on it:', 'Estos puntos están en blanco en este formulario. Complételos con "Corregir o cambiar" antes de usarlo:'],
-  log: ['.xlsx log', 'Registro .xlsx'], oshaForms: ['OSHA forms (employee injuries)', 'Formularios de OSHA (lesiones de empleados)'],
+  log: ['Excel log', 'Registro de Excel'], oshaForms: ['OSHA forms (employee injuries)', 'Formularios de OSHA (lesiones de empleados)'],
   field: ['Field', 'Campo'], source: ['Source', 'Fuente'], rule: ['Rule built into the tool', 'Regla incorporada en la herramienta'],
 };
 const t = k => L(UI[k]);
@@ -1006,7 +1006,7 @@ function voidBannerHtml(inc, lang = LANG) { if (!isVoid(inc)) return ''; const v
 const logNameOf = inc => inc.data.privacy === 'yes' ? 'Privacy case' : inc.data.empName;
 
 /* =====================================================================
-   7. Workbook writer. A small .xlsx builder so the tool needs no outside
+   7. Excel writer. A small .xlsx builder so the tool needs no outside
       library. An .xlsx file is a zip of XML files.
    ===================================================================== */
 const CRC_T = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
@@ -1051,7 +1051,7 @@ function xlsx(sheets) {
   return zip(files);
 }
 
-/* Totals shared by the .xlsx log and the 300A screen. */
+/* Totals shared by the Excel log and the 300A screen. */
 function totals(list) {
   const T = { G: 0, H: 0, I: 0, J: 0, K: 0, L: 0, M: { injury: 0, skin: 0, respiratory: 0, poisoning: 0, hearing: 0, other: 0 } };
   for (const inc of list) { const c = countDays(inc), k = classify(inc, c); if (!k) continue; T[k]++; T.K += c.away; T.L += c.restr; T.M[inc.data.category || 'injury']++; }
@@ -1669,7 +1669,7 @@ function setBadge() { $('#modeBadge').innerHTML = MODE === 'demo' ? `<span class
 
 /* Markdown list of every field and rule with its source. Used to write docs/SOURCES.md. */
 function sourcesMarkdown() {
-  let m = '## Rules built into the tool\n\n| Rule | Source |\n|---|---|\n' + RULES.map(r => `| ${r[0]} | [${r[1]}](${r[2]}) |`).join('\n') + '\n\n## Next steps, photo checklists and other guidance\n\n| Guidance | Source |\n|---|---|\n' + GUIDANCE_SOURCES.map(s => `| ${UI[s.key][0]} | ${s.url ? `[${s.rule}](${s.url})` : SRC_KIND.P} |`).join('\n') + '\n\n## Fields\n';
+  let m = '## Rules built into the tool\n\nThe employee injury Excel workbook includes the OSHA 300 log.\n\n| Rule | Source |\n|---|---|\n' + RULES.map(r => `| ${r[0]} | [${r[1]}](${r[2]}) |`).join('\n') + '\n\n## Next steps, photo checklists and other guidance\n\n| Guidance | Source |\n|---|---|\n' + GUIDANCE_SOURCES.map(s => `| ${UI[s.key][0]} | ${s.url ? `[${s.rule}](${s.url})` : SRC_KIND.P} |`).join('\n') + '\n\n## Fields\n';
   for (const T of Object.values(TYPES)) { m += `\n### ${T.t[0]} form\n`; for (const s of T.steps) m += `\n#### ${s.t[0]}\n\n| Field | Source type | Citation or note |\n|---|---|---|\n` + srcFields(s).map(f => { const [k, c] = f.src.split('|'); return `| ${f.l[0]} | ${SRC_KIND[k]} | ${c || ''} |`; }).join('\n') + '\n'; }
   m += '\n## Help notes\n\n| Form | Field | Help note | Based on |\n|---|---|---|---|\n' + Object.values(TYPES).flatMap(T => T.steps.flatMap(srcFields).filter(f => f.help).map(f => `| ${T.t[0]} | ${f.l[0]} | ${f.help[0].replaceAll('{rule5}', `[29 CFR 1904.5](${OSHA}1904.5)`).replaceAll('{osha}', `[osha.gov/recordkeeping](${OSHA_RK})`).replace(/\n/g, '<br>')} | ${f.src.startsWith('O|') ? f.src.slice(2) : srcText(f, 'en')} |`)).join('\n') + '\n';
   return m;

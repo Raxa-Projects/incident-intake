@@ -12,7 +12,7 @@
 
 Something happens at work. Somebody gets hurt, a truck gets hit, or a customer slips at the front door. Six months later the insurance company asks what day it was, and nobody remembers.
 
-Incident Intake is for the business that has no form for that. You double click one file, answer guided questions, and it files the report in a folder on your own computer. It keeps a yearly .xlsx log up to date and prints equivalents of OSHA Forms 300, 300A and 301.
+Incident Intake is for the business that has no form for that. You double click one file, answer guided questions, and it files the report in a folder on your own computer. It keeps a yearly Excel log up to date and prints equivalents of OSHA Forms 300, 300A and 301.
 
 The tool sends nothing anywhere. There is no server, no account and no subscription. Where your records folder lives is up to you: a folder inside OneDrive, iCloud, Dropbox or Google Drive is copied to that service.
 
@@ -23,7 +23,7 @@ This is an early draft. Before you trust it with real records, these are still o
 | Open item | Note |
 |---|---|
 | Saving into a folder picked by a person | Tested through the browser's private test folder so far |
-| Opening the logs in the owner’s desktop spreadsheet program | Opened with two other spreadsheet readers so far |
+| Opening the logs in Microsoft Excel | Opened with two other spreadsheet readers so far |
 | On-device translation button | Optional, and untested |
 | Spanish wording | Needs a fluent reviewer |
 | AI review | Two rounds of review by AI reviewers, the same kind of AI that built the tool, not people. Fixes from the second round are going in batch by batch. No human or legal review yet. |
@@ -88,7 +88,7 @@ flowchart LR
     C --> D[Answer the guided questions]
     D --> E[Add photos, sign, submit]
     E --> F[(Report saved in your folder)]
-    F --> G[Yearly .xlsx log rebuilt]
+    F --> G[Yearly Excel log rebuilt]
     F --> H[OSHA form equivalents ready to print]
     F --> I[Short case updates until the person is back to full duty]
     I --> G
@@ -151,7 +151,7 @@ Incident Records/
         2026-TP-001 photo 01.jpg
 ```
 
-Reports are filed by the year the incident happened. The `data.json` files are the source of truth, and the .xlsx log is rebuilt from them every time something changes, so don't type in the log. Submitted reports lock. Changes go through **Correct or change**, which keeps a history of what changed, who changed it and why.
+Reports are filed by the year the incident happened. The `data.json` files are the source of truth, and the Excel log is rebuilt from them every time something changes, so don't type in the log. Submitted reports lock. Changes go through **Correct or change**, which keeps a history of what changed, who changed it and why.
 
 The yearly employee injury log holds no home addresses or birth dates. Those sit in the 301 data file, and names of privacy cases sit in the privacy case list. Both are marked confidential and saved as their own files, so the log can be shared on its own. The Logs screen also has a download that holds only the 300, and a note on who can ask for records and how fast. A privacy case's folder is named `Privacy Case` in place of the employee's name.
 
@@ -205,7 +205,7 @@ MIT licensed. Use it, change it, have your developer tailor it. The whole tool i
 
 | Command | What it does |
 |---|---|
-| `npm install` | Installs the browser test runner. Only needed for the two commands below |
+| `npm install` | Gets Playwright, the browser test runner. Only needed for the two commands below |
 | `npm test` | Runs the automated check in a headless browser, on made up data |
 | `npm run screenshots` | Retakes the pictures in `assets/` from the demo |
 

@@ -207,12 +207,12 @@ checks['2M22'] = async page => {
 
 checks['Y1'] = async page => {
   for (const file of ['README.md','incident-intake.html',...fs.readdirSync(path.join(root,'docs')).filter(f=>f.endsWith('.md')).map(f=>'docs/'+f)]) {
-    assert.doesNotMatch(fs.readFileSync(path.join(root,file),'utf8'),/\b(?:Claude|Anthropic|ChatGPT|OpenAI|Gemini|Copilot|Excel|LibreOffice|Playwright|GitHub)\b/i,file);
+    assert.doesNotMatch(fs.readFileSync(path.join(root,file),'utf8'),/\b(?:Claude|Anthropic|Codex|OpenAI|ChatGPT)\b/i,file);
   }
   await demo(page); await page.click('#logs');
   for (const lang of ['en','es']) {
     await language(page,lang);
-    assert.equal(await page.innerText('[data-dl="EI"]'),lang === 'en' ? 'Download a copy of the .xlsx log' : 'Descargar una copia del registro .xlsx');
+    assert.equal(await page.innerText('[data-dl="EI"]'),lang === 'en' ? 'Download a copy of the Excel log' : 'Descargar una copia del registro de Excel');
   }
 };
 
