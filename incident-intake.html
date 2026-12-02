@@ -199,7 +199,14 @@ const UI = {
   through: ['Days counted through', 'Días contados hasta'],
   sampleMark: ['SAMPLE. Made up data, not a real record.', 'MUESTRA. Datos ficticios, no es un registro real.'],
   dl301: ['Download the 301 data file (confidential)', 'Descargar el archivo de datos del 301 (confidencial)'],
-  filesNote: ['The 301 data and the privacy case list are saved as their own files next to the log. They hold names, home addresses, and birth dates. Keep them out of anything you hand over, and check 29 CFR 1904.35 for who may see what.', 'Los datos del 301 y la lista de casos de privacidad se guardan como archivos propios junto al registro. Contienen nombres, direcciones y fechas de nacimiento. No los incluya en lo que entregue, y revise 29 CFR 1904.35 para saber quién puede ver qué.'],
+  accessTitle: ['Who can ask for these records, and how fast', 'Quién puede pedir estos registros y en qué plazo'],
+  only300: ['Download the 300 log only', 'Descargar solo el registro 300'],
+  access1: ["An employee, a former employee, their personal representative, or an authorized employee representative can ask for a copy of the 300 log. Give it by the end of the next business day. Names stay on the 300, except privacy concern cases. ({rule35}(b)(2)(iii) and (iv))","Un empleado, un exempleado, su representante personal o un representante autorizado de los empleados puede pedir una copia del registro 300. Entréguela antes de que termine el siguiente día hábil. Los nombres permanecen en el 300, salvo en los casos de privacidad. ({rule35}(b)(2)(iii) y (iv))"],
+  access2: ["An employee, a former employee, or their personal representative can ask for the 301 about that employee. Give it by the end of the next business day. ({rule35}(b)(2)(v)(A))","Un empleado, un exempleado o su representante personal puede pedir el 301 de ese empleado. Entréguelo antes de que termine el siguiente día hábil. ({rule35}(b)(2)(v)(A))"],
+  access3: ["An authorized employee representative under a collective bargaining agreement can ask for the 301s for that establishment. Give them within 7 calendar days, with only the section called \"Tell us about the case\". Remove everything else. ({rule35}(b)(2)(v)(B))","Un representante autorizado de los empleados conforme a un convenio colectivo puede pedir los formularios 301 de ese establecimiento. Entréguelos en un plazo de 7 días calendario, solo con la sección «Tell us about the case» (Cuéntenos sobre el caso). Quite todo lo demás. ({rule35}(b)(2)(v)(B))"],
+  access4: ["The first copy is free. ({rule35}(b)(2))","La primera copia es gratuita. ({rule35}(b)(2))"],
+  access5: ["An OSHA inspector, NIOSH, or a state plan agency can ask for any of these records. Give copies within 4 business hours. ({rule40})","Un inspector de OSHA, NIOSH o una agencia del plan estatal puede pedir cualquiera de estos registros. Entregue copias en un plazo de 4 horas hábiles. ({rule40})"],
+  filesNote: ['The 301 data and the privacy case list are saved as their own files next to the log. They hold names, home addresses, and birth dates. Keep them out of anything you give to someone else. The note below says who can ask for what.', 'Los datos del 301 y la lista de casos de privacidad se guardan como archivos propios junto al registro. Contienen nombres, direcciones y fechas de nacimiento. No los incluya en nada que entregue a otra persona. La nota siguiente explica quién puede pedir cada registro.'],
   privFolder: ['This is now a privacy case, but its folder could not be renamed, so the folder name still shows the employee. Close any open files from that folder and save again, or rename the folder by hand.', 'Este es ahora un caso de privacidad, pero no se pudo cambiar el nombre de su carpeta, así que la carpeta aún muestra al empleado. Cierre los archivos abiertos de esa carpeta y guarde de nuevo, o cambie el nombre de la carpeta a mano.'],
   futureDate: ['This date cannot be in the future.', 'Esta fecha no puede ser futura.'],
   beforeInjury: ['This date cannot be before the injury.', 'Esta fecha no puede ser anterior a la lesión.'],
@@ -274,7 +281,7 @@ const t = k => L(UI[k]);
 // Disclaimer text with its links. CONTACT is the author's address for setup help; change or blank it in a fork.
 const OSHA_RK = 'https://www.osha.gov/recordkeeping', OSHA_STATE = 'https://www.osha.gov/stateplans', CONTACT = 'info@raxarisk.com';
 const rich = a => { const lk = (u, x) => `<a href="${u}" target="_blank" rel="noopener">${x}</a>`;
-  return esc(L(a)).replace(/\{b\}/g, '<b>').replace(/\{\/b\}/g, '</b>').replace('{osha}', lk(OSHA_RK, 'osha.gov/recordkeeping')).replace('{state}', lk(OSHA_STATE, 'osha.gov/stateplans')).replace('{mail}', lk('mailto:' + CONTACT, CONTACT)); };
+  return esc(L(a)).replace(/\{b\}/g, '<b>').replace(/\{\/b\}/g, '</b>').replace('{osha}', lk(OSHA_RK, 'osha.gov/recordkeeping')).replace('{state}', lk(OSHA_STATE, 'osha.gov/stateplans')).replaceAll('{rule35}', lk(OSHA + '1904.35', '29 CFR 1904.35')).replaceAll('{rule40}', lk(OSHA + '1904.40', '29 CFR 1904.40')).replace('{mail}', lk('mailto:' + CONTACT, CONTACT)); };
 const disclaimerHtml = () => UI.disclaimer.map(p => `<p class="small" style="margin-top:6px">${rich(p)}</p>`).join('');
 
 /* =====================================================================
@@ -1043,6 +1050,18 @@ const SUMMARY = {
     "Firma y fecha"
   ]
 };
+function sheet300(year, list, through) {
+  const biz = SETTINGS?.business || {}, recs = list.filter(i => i.data.recordable === 'yes');
+  const T = totals(list);
+  const s2 = [["Equivalent to OSHA's Form 300: Log of Work-Related Injuries and Illnesses"], ['Attention: This form contains information relating to employee health and must be used in a manner that protects the confidentiality of employees to the extent possible while the information is being used for occupational safety and health purposes.'], [`Year: ${year}`, '', `Establishment name: ${biz.name || ''}`, '', '', `City: ${biz.city || ''}`, `State: ${biz.state || ''}`],
+    ['(A) Case no.', "(B) Employee's name", '(C) Job title', '(D) Date of injury or onset of illness', '(E) Where the event occurred', '(F) Describe injury or illness, parts of body affected, and object/substance that directly injured or made person ill', '(G) Death', '(H) Days away from work', '(I) Job transfer or restriction', '(J) Other recordable cases', '(K) Away from work (days)', '(L) On job transfer or restriction (days)', '(M1) Injury', '(M2) Skin disorder', '(M3) Respiratory condition', '(M4) Poisoning', '(M5) Hearing loss', '(M6) All other illnesses']];
+  for (const inc of recs) { const d = inc.data, c = countDays(inc), k = classify(inc, c), m = d.category || 'injury', x = b => b ? 'X' : '';
+    s2.push([inc.caseNo, logNameOf(inc), d.jobTitle, d.injuryDate, [d.location, d.area].filter(Boolean).join(', '), colF(inc), x(k === 'G'), x(k === 'H'), x(k === 'I'), x(k === 'J'), c.away, c.restr, x(m === 'injury'), x(m === 'skin'), x(m === 'respiratory'), x(m === 'poisoning'), x(m === 'hearing'), x(m === 'other')]); }
+  s2.push(['Page totals', '', '', '', '', '', T.G, T.H, T.I, T.J, T.K, T.L, T.M.injury, T.M.skin, T.M.respiratory, T.M.poisoning, T.M.hearing, T.M.other]);
+  const s2bold = s2.length - 1; s2.push([through]);
+  // Sheet 3: 300A
+  return { name: 'OSHA 300', rows: s2, head: [3], bold: [0, 2, s2bold], widths: [14, 20, 18, 14, 24, 46, 8, 9, 10, 10, 9, 10, 8, 8, 10, 9, 8, 9] };
+}
 function buildWorkbook(year, list) {
   const THROUGH = `Day counts are through ${today()}. Open cases keep counting, so open the tool and rebuild the log for today's numbers.`;
   const biz = (SETTINGS && SETTINGS.business) || {}, NOTE = 'This file is rebuilt by Incident Intake every time a report changes. Do not type in it; changes here are overwritten. Make changes in the tool. ' + THROUGH + ' The 301 data and the privacy case list are separate files.';
@@ -1051,15 +1070,7 @@ function buildWorkbook(year, list) {
   const s1 = [[NOTE], ['Case no.', 'On OSHA log', 'Date reported', 'Date of injury', 'Employee', 'Job title', 'Location', 'Where it happened', 'Injury or illness', 'Body part', 'Side', 'Type of injury', 'Cause', 'Object or substance', 'Treatment', 'Emergency room', 'In-patient', 'Work related', 'OSHA classification', 'Days away from work', 'Days of job transfer or restriction', 'Count includes estimate', 'Current work status', 'Last update', 'Corrective action', 'Corrective action due', 'Corrective action done', 'Reported to workers\' comp carrier', 'Date reported to carrier', 'Claim number', 'Reported by', 'Entered in', 'Machine translated', 'Amendments', 'Folder']];
   for (const inc of list) { const d = inc.data, c = countDays(inc);
     s1.push([inc.caseNo, yn(d.recordable), d.dateReported, d.injuryDate, logNameOf(inc), d.jobTitle, d.location, d.area, en(inc, 'injuryDesc'), optLabel(BODY, d.bodyPart, 'en'), optLabel(SIDE, d.side, 'en'), optLabel(NATURE, d.nature, 'en'), optLabel(CAUSE, d.cause, 'en'), en(inc, 'object'), optLabel(TREAT, d.treatment, 'en'), yn(d.er), yn(d.inpatient), yn(d.workRelated), CLASS_LABEL[classify(inc, c)], c.away, c.restr, c.est ? 'Yes' : 'No', optLabel(WSTATUS, c.current, 'en'), c.lastUpdate, en(inc, 'corrective'), d.caDue, d.caDone, yn(d.reportedCarrier), d.carrierDate, d.claimNo, d.reporterName, inc.lang === 'es' ? 'Spanish' : 'English', inc.translations ? 'Yes' : 'No', (inc.amendments || []).length, d.privacy === 'yes' && !inc.folder.endsWith('Privacy Case') ? 'Privacy case' : inc.folder]); }
-  // Sheet 2: OSHA 300 equivalent
   const T = totals(list);
-  const s2 = [["Equivalent to OSHA's Form 300: Log of Work-Related Injuries and Illnesses"], ['Attention: This form contains information relating to employee health and must be used in a manner that protects the confidentiality of employees to the extent possible while the information is being used for occupational safety and health purposes.'], [`Year: ${year}`, '', `Establishment name: ${biz.name || ''}`, '', '', `City: ${biz.city || ''}`, `State: ${biz.state || ''}`],
-    ['(A) Case no.', "(B) Employee's name", '(C) Job title', '(D) Date of injury or onset of illness', '(E) Where the event occurred', '(F) Describe injury or illness, parts of body affected, and object/substance that directly injured or made person ill', '(G) Death', '(H) Days away from work', '(I) Job transfer or restriction', '(J) Other recordable cases', '(K) Away from work (days)', '(L) On job transfer or restriction (days)', '(M1) Injury', '(M2) Skin disorder', '(M3) Respiratory condition', '(M4) Poisoning', '(M5) Hearing loss', '(M6) All other illnesses']];
-  for (const inc of recs) { const d = inc.data, c = countDays(inc), k = classify(inc, c), m = d.category || 'injury', x = b => b ? 'X' : '';
-    s2.push([inc.caseNo, logNameOf(inc), d.jobTitle, d.injuryDate, [d.location, d.area].filter(Boolean).join(', '), colF(inc), x(k === 'G'), x(k === 'H'), x(k === 'I'), x(k === 'J'), c.away, c.restr, x(m === 'injury'), x(m === 'skin'), x(m === 'respiratory'), x(m === 'poisoning'), x(m === 'hearing'), x(m === 'other')]); }
-  s2.push(['Page totals', '', '', '', '', '', T.G, T.H, T.I, T.J, T.K, T.L, T.M.injury, T.M.skin, T.M.respiratory, T.M.poisoning, T.M.hearing, T.M.other]);
-  const s2bold = s2.length - 1; s2.push([THROUGH]);
-  // Sheet 3: 300A
   const ye = (SETTINGS && SETTINGS.yearEnd && SETTINGS.yearEnd[year]) || {};
   const s3 = [["Equivalent to OSHA's Form 300A: Summary of Work-Related Injuries and Illnesses"], [`Year: ${year}`], ['Item', 'Value'],
     ['Total number of deaths (G)', T.G], ['Total number of cases with days away from work (H)', T.H], ['Total number of cases with job transfer or restriction (I)', T.I], ['Total number of other recordable cases (J)', T.J], ['Total number of days away from work (K)', T.K], ['Total number of days of job transfer or restriction (L)', T.L],
@@ -1075,7 +1086,7 @@ function buildWorkbook(year, list) {
   for (const inc of list) for (const e of timeline(inc, true)) s5.push([inc.caseNo, logNameOf(inc), e.date || (inc.createdAt || '').slice(0, 10), optLabel(WSTATUS, e.status, 'en'), e.effective, e.expected, e.restriction || (e.from === 'intake' && e.status === 'restricted' ? inc.data.restrictDetail : ''), e.estDays ? +e.estDays : '', e.from === 'intake' ? 'From the intake report' : e.notes, e.by || inc.data.reporterName, e.void ? `Voided ${e.void.at.slice(0, 10)} by ${e.void.by}: ${e.void.why}` : '']);
   return xlsx([
     { name: 'Incident Log', rows: s1, head: [1], bold: [0], widths: [14, 11, 12, 12, 20, 18, 16, 22, 28, 14, 10, 20, 26, 20, 22, 10, 10, 10, 22, 10, 12, 10, 24, 12, 30, 12, 12, 18, 10, 10, 10, 34] },
-    { name: 'OSHA 300', rows: s2, head: [3], bold: [0, 2, s2bold], widths: [14, 20, 18, 14, 24, 46, 8, 9, 10, 10, 9, 10, 8, 8, 10, 9, 8, 9] },
+    sheet300(year, list, THROUGH),
     { name: 'OSHA 300A', rows: s3, head: [2], bold: [0, 1], widths: [58, 34] },
     { name: 'Case Updates', rows: s5, head: [0], widths: [14, 20, 12, 30, 12, 14, 28, 10, 34, 18, 40] },
   ]);
@@ -1565,12 +1576,17 @@ const SCREENS = {
     if (!VIEW.f || VIEW.fy !== YEAR) { VIEW.f = { ...((SETTINGS.yearEnd && SETTINGS.yearEnd[YEAR]) || {}) }; VIEW.fy = YEAR; } const ye = VIEW.f;   // what is typed survives a language switch
     const inp = (k, lab, type = 'text', help) => `<div><label class="f" for="y_${k}">${esc(lab)}${helpHtml(help)}</label><input type="${type}" id="y_${k}" value="${esc(ye[k] ?? '')}"></div>`;
     app().innerHTML = `<div class="card"><div class="row"><button id="h">← ${esc(t('home'))}</button><h2 style="margin:0">${esc(t('logs'))} · ${YEAR}</h2></div>${exemptHtml(YEAR)}${(SETTINGS.locations || []).length > 1 ? `<div class="note small" id="multiLoc">${esc(t('multiLoc'))}</div>` : ''}
-      <table style="margin-top:14px"><tr><th>${esc(t('log'))}</th><th></th></tr>${Object.keys(TYPES).map(ty => `<tr><td>${esc(L(TYPES[ty].t))}<div class="mute small">${esc(YEAR + ' / ' + TYPES[ty].dir + ' / ' + logName(YEAR, ty))}</div></td><td><button data-dl="${ty}">${esc(t('download'))}</button></td></tr>`).join('')}</table><p class="small mute">${esc(t('rbP'))} <button class="link" id="rbAll">${esc(t('rbAll'))}</button></p>
+      <table style="margin-top:14px"><tr><th>${esc(t('log'))}</th><th></th></tr>${Object.keys(TYPES).map(ty => `<tr><td>${esc(L(TYPES[ty].t))}<div class="mute small">${esc(YEAR + ' / ' + TYPES[ty].dir + ' / ' + logName(YEAR, ty))}</div></td><td><button data-dl="${ty}">${esc(t('download'))}</button>${ty === 'EI' ? ` <button id="only300">${esc(t('only300'))}</button>` : ''}</td></tr>`).join('')}</table><p class="small mute">${esc(t('rbP'))} <button class="link" id="rbAll">${esc(t('rbAll'))}</button></p>
       <h3>${esc(t('oshaForms'))}</h3><div class="row"><button id="f300">${esc(t('v300'))}</button><button id="f300a">${esc(t('v300a'))}</button></div>
-      <h3>${esc(t('p301'))}</h3>${recs.length ? `<ul>${recs.map(i => `<li><button class="link" data-301="${esc(i.caseNo)}">${esc(i.caseNo)} · ${esc(logNameOf(i))}</button></li>`).join('')}</ul><p><button id="dl301">${esc(t('dl301'))}</button></p>` : `<p class="mute">${esc(t('none'))}</p>`}<div class="note warn small" id="filesNote">${esc(t('filesNote'))}</div></div>
+      <h3>${esc(t('p301'))}</h3>${recs.length ? `<ul>${recs.map(i => `<li><button class="link" data-301="${esc(i.caseNo)}">${esc(i.caseNo)} · ${esc(logNameOf(i))}</button></li>`).join('')}</ul><p><button id="dl301">${esc(t('dl301'))}</button></p>` : `<p class="mute">${esc(t('none'))}</p>`}<div class="note warn small" id="filesNote">${esc(t('filesNote'))}</div><section id="recordAccess"><h3>${esc(t('accessTitle'))}</h3>${['access1','access2','access3','access4','access5'].map(k => `<p class="small">${rich(UI[k])}</p>`).join('')}</section></div>
       <div class="card"><h3 style="margin-top:0">${esc(t('yeT'))}</h3><div class="grid">${inp('avgEmp', t('avgEmp'), 'number')}${inp('hours', t('hours'), 'number')}${inp('exec', t('exec'), 'text', UI.execH)}${inp('execTitle', t('execTitle'))}${inp('execPhone', t('execPhone'))}</div><div class="note small">${esc(t('yeNote'))}</div><button class="primary" id="ys">${esc(t('save'))}</button></div>`;
     $('#h').onclick = () => go('home'); $('#rbAll').onclick = async () => { const ks = Object.keys(TYPES); for (const ty of ks) if (!await rebuildLog(YEAR, ty, ty !== ks[ks.length - 1])) break; };
     app().querySelectorAll('[data-dl]').forEach(b => b.onclick = async () => { const ty = b.dataset.dl, a = document.createElement('a'); a.href = URL.createObjectURL(buildLog(YEAR, ty, await loadYear(YEAR, ty))); a.download = dlName(logName(YEAR, ty)); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); });
+    $('#only300').onclick = () => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(xlsx([sheet300(YEAR, list, 'Day counts are through ' + today() + '.')]));
+      a.download = dlName(YEAR + ' OSHA 300 Log only.xlsx'); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    };
     if ($('#dl301')) $('#dl301').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(build301Data(YEAR, list)); a.download = dlName(name301(YEAR)); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); };
     $('#f300').onclick = () => go('form', { kind: '300' }); $('#f300a').onclick = () => go('form', { kind: '300A' });
     app().querySelectorAll('[data-301]').forEach(b => b.onclick = () => go('form', { kind: '301', caseNo: b.dataset['301'] }));

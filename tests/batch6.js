@@ -1,0 +1,43 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { pathToFileURL } = require('node:url');
+const root = path.resolve(__dirname, '..');
+const checks = {};
+async function demo(page) {
+  await page.click('#demo');
+  await page.waitForSelector('#new');
+}
+
+checks["2M8"] = async page => {
+  await demo(page); await page.click('#logs');
+  for (const [lang, days, hours] of [['en','7 calendar days','4 business hours'],['es','7 días calendario','4 horas hábiles']]) {
+    await page.click('[data-lang="'+lang+'"]'); await page.waitForFunction(lang => LANG === lang,lang); await page.evaluate(() => RENDERING);
+    const note = page.locator('#recordAccess');
+    assert.match(await note.innerText(), new RegExp(days)); assert.match(await note.innerText(), new RegExp(hours));
+    assert.equal(await note.locator('a[href$="1904.35"][target="_blank"]').count(),4);
+    assert.equal(await note.locator('a[href$="1904.40"]').count(),1);
+    assert.doesNotMatch(await page.locator('#filesNote').innerText(), /anything you hand over|revise 29 CFR/);
+  }
+  const [download] = await Promise.all([page.waitForEvent('download'),page.click('#only300')]);
+  assert.match(download.suggestedFilename(), /\d{4} OSHA 300 Log only\.xlsx$/);
+  const book = fs.readFileSync(await download.path()).toString('utf8');
+  assert.equal((book.match(/<sheet name="/g)||[]).length,1);
+  for (const text of ['OSHA 300','(A) Case no.','(M6)','Privacy case']) assert.ok(book.includes(text),text);
+  assert.doesNotMatch(book,/Jane Roe|Claim number|<f[ >]/);
+};
+
+// Checks
+
+module.exports = async function batch6(browser, ok) {
+  for (const [id, check] of Object.entries(checks)) {
+    const page = await browser.newPage();
+    try {
+      await page.goto(pathToFileURL(path.join(root, 'incident-intake.html')).href);
+      await page.waitForSelector('#demo');
+      await check(page);
+      ok(true, id);
+    } catch (error) { ok(false, id + ' ' + error.message); }
+    finally { await page.close(); }
+  }
+};

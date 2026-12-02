@@ -53,7 +53,7 @@ const DUMP = async () => { const out = {}; async function walk(dir, p) { for awa
   await dl301.saveAs(path.join(OUT, 'demo-301-data.xlsx'));
   const demo301 = txt(fs.readFileSync(path.join(OUT, 'demo-301-data.xlsx')));
   ok(dl301.suggestedFilename().includes('OSHA 301 Data (confidential)') && demo301.includes('Confidential.') && demo301.includes('(3) Date of birth') && demo301.includes('Jane Roe'), '301 data is its own confidential file');
-  ok((await page.innerText('#filesNote')).includes('1904.35'), 'logs screen says to keep the confidential files out of what is handed over');
+  ok((await page.innerText('#filesNote')).includes('anything you give to someone else'), 'logs screen says to keep the confidential files out of what is handed over');
   const [dl2] = await Promise.all([page.waitForEvent('download'), page.click('[data-dl="VA"]')]);
   await dl2.saveAs(path.join(OUT, 'demo-vehicle-log.xlsx'));
   const [dl3] = await Promise.all([page.waitForEvent('download'), page.click('[data-dl="PD"]')]);
@@ -502,6 +502,7 @@ const DUMP = async () => { const out = {}; async function walk(dir, p) { for awa
   ok(st[0].slice(0, 10) === st[1] && st[0].slice(0, 10) !== st[2].slice(0, 10) && !st[3].includes('UTC') && st[4].endsWith('UTC'), `in ${tz} a record is stamped with the local date ${st[1]}, not the UTC date ${st[2].slice(0, 10)}`);
   await ctx.close();
   await require('./batch5')(browser, ok);
+  await require('./batch6')(browser, ok);
   await browser.close(); srv.close();
   console.log(fails ? `\n${fails} FAILED` : '\nALL PASSED'); process.exit(fails ? 1 : 0);
 })();
