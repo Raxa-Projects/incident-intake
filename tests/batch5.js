@@ -266,6 +266,25 @@ checks["m2"] = async page => {
   require('assert').deepStrictEqual(results,[true,true,true,true]);
 };
 
+checks["m5"] = async page => {
+  await page.click('#demo'); await page.waitForSelector('#new');
+  const result = await page.evaluate(async () => {
+    const source = (await loadYear(YEAR,'PD'))[0], before = (await loadYear(YEAR,'PD')).length;
+    const original = writeFile;
+    DRAFT={mode:'new',type:'PD',step:wizOf('PD').indexOf('sign'),dirty:true,data:{...source.data,caDue:today()},files:[],sign:{name:'Sample owner',cert:true}};
+    VIEW={name:'wizard'}; await writeDraft(); await SCREENS.wizard();
+    writeFile = async (dir,name,data)=>{ if(name.endsWith('Incident Report.html')) throw Error('interrupted report'); return original(dir,name,data); };
+    await $('#nx').onclick(); await RENDERING;
+    const first = DRAFT.saved.caseNo, draft = await readDraft();
+    writeFile = original; DRAFT=null; await resumeDraft(draft); await RENDERING;
+    $('#sCert').checked=true; await $('#nx').onclick(); await RENDERING;
+    const list=await loadYear(YEAR,'PD'), inc=await findCase(first);
+    const dir=await (await typeDir('PD',YEAR,false)).getDirectoryHandle(inc.folder);
+    return [list.length-before, VIEW.arg===first, await fileExists(dir,first+' Incident Report.html')];
+  });
+  require('assert').deepStrictEqual(result,[1,true,true]);
+};
+
 // Next regression
 
 async function runChecks(browser, ok, only) {

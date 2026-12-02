@@ -749,7 +749,7 @@ async function saveSettings() { await writeFile(ROOT, 'settings.json', JSON.stri
 /* An unfinished report is kept as draft.json in the records folder, so a reload or a closed tab does not lose it. Attached files and the drawn signature are not kept. */
 let DRAFT_T = 0, DRAFT_W = Promise.resolve();
 function writeDraft() { const W = DRAFT; clearTimeout(DRAFT_T); if (!W || !ROOT || !W.dirty) return DRAFT_W;
-  const body = { savedAt: nowStamp(), mode: W.mode, type: W.type, step: W.step, linkTo: W.linkTo || '', caseNo: W.inc ? W.inc.caseNo : '', baseline: W.baseline, data: W.data, sign: { name: W.sign.name, title: W.sign.title, phone: W.sign.phone, by: W.sign.by, why: W.sign.why } };
+  const body = { savedAt: nowStamp(), submissionId: W.submissionId, submissionYear: W.submissionYear, mode: W.mode, type: W.type, step: W.step, linkTo: W.linkTo || '', caseNo: W.inc ? W.inc.caseNo : '', baseline: W.baseline, data: W.data, sign: { name: W.sign.name, title: W.sign.title, phone: W.sign.phone, by: W.sign.by, why: W.sign.why } };
   return DRAFT_W = DRAFT_W.then(() => writeFile(ROOT, 'draft.json', JSON.stringify(body, null, 2))).catch(e => console.warn(e)); }
 function queueDraft() { clearTimeout(DRAFT_T); DRAFT_T = setTimeout(writeDraft, 700); }
 async function readDraft() { try { const o = JSON.parse(await readText(ROOT, 'draft.json')); return o && TYPES[o.type] && o.data ? o : null; } catch { return null; } }
@@ -1215,7 +1215,7 @@ function correctionChanged(draft, current) {
   return !draft.baseline || JSON.stringify(draft.baseline) !== JSON.stringify(current);
 }
 async function resumeDraft(o) { let inc = null; if (o.mode === 'amend') { inc = await findCase(o.caseNo); if (correctionChanged(o, inc)) return go('correctionConflict', { draft: o, current: inc }); }
-  DRAFT = { mode: inc ? 'amend' : 'new', type: o.type, step: Math.max(0, Math.min(+o.step || 0, wizOf(o.type).length - 1)), linkTo: o.linkTo || undefined, inc, baseline: o.baseline, data: o.data, files: [], sign: o.sign || {}, dirty: true }; go('wizard'); }
+  DRAFT = { mode: inc ? 'amend' : 'new', type: o.type, step: Math.max(0, Math.min(+o.step || 0, wizOf(o.type).length - 1)), linkTo: o.linkTo || undefined, inc, baseline: o.baseline, submissionId: o.submissionId, submissionYear: o.submissionYear, data: o.data, files: [], sign: o.sign || {}, dirty: true }; go('wizard'); }
 function draftNoteHtml(o) { return `<div class="note warn" id="draftNote"><b>${esc(t('draftT'))}:</b> ${esc(L(TYPES[o.type].t))}${o.caseNo ? ' · ' + esc(o.caseNo) + ' · ' + esc(t('amend')) : ''} · ${esc(t('draftSaved'))} ${esc(stampText(o.savedAt))}<div class="small">${esc(t('draftP'))}</div><div class="row" style="margin-top:8px"><button class="primary" id="dCont">${esc(t('draftCont'))}</button><button id="dDrop">${esc(t('draftDrop'))}</button></div></div>`; }
 function bindDraftNote(o) { if (!$('#dCont')) return; $('#dCont').onclick = () => resumeDraft(o); $('#dDrop').onclick = async () => { if (confirm(t('draftDropQ'))) { await dropDraft(); render(); } }; }
 function helpHtml(h) { return h ? `<span class="help"><button type="button" aria-label="Help">?</button><span role="note">${esc(L(h))}</span></span>` : ''; }
@@ -1407,8 +1407,17 @@ const SCREENS = {
       const name = $('#sName').value.trim(), title = $('#sTitle').value.trim(), phone = $('#sPhone').value.trim(); Object.assign(W.sign, { name, title, phone });
       if (!name || !$('#sCert').checked) { $('#nx').disabled = false; return toast(t('fixErrs')); }
       store.set('ii_reporter', d.reporterName); store.set('ii_reporterTitle', d.reporterTitle || ''); store.set('ii_reporterPhone', d.reporterPhone || ''); store.set('ii_location', d.location || '');
-      const inc = { schema: 1, tool: 'Incident Intake ' + VERSION, type: W.type, year: +d[DF].slice(0, 4), lang: LANG, createdAt: nowStamp(), data: d, linked: W.linkTo ? [W.linkTo] : [], updates: [], amendments: [], files: [], signature: { name, title, phone, at: nowStamp(), drawn: W.sign.drawn || '' } };
-      const prev = W.saved; if (prev && prev.year === inc.year) { inc.caseNo = prev.caseNo; inc.folder = prev.folder; inc.files = prev.files; }   // a second try after a failed save keeps the same case number
+      const year = +d[DF].slice(0, 4);
+      W.submissionId ||= crypto.randomUUID();
+      W.submissionYear ||= year;
+      W.dirty = true; await writeDraft();
+      const checkpoint = await readDraft();
+      if (checkpoint?.submissionId !== W.submissionId) throw Error(t('saveErrT'));
+      const existing = (await loadYear(W.submissionYear, W.type)).find(i => i.submissionId === W.submissionId);
+      if (existing && existing.year !== year) throw Error(t('yearLocked'));
+      if (!existing && W.submissionYear !== year) { W.submissionYear = year; await writeDraft(); }
+      const inc = existing || { submissionId: W.submissionId, schema: 1, tool: 'Incident Intake ' + VERSION, type: W.type, year: +d[DF].slice(0, 4), lang: LANG, createdAt: nowStamp(), data: d, linked: W.linkTo ? [W.linkTo] : [], updates: [], amendments: [], files: [], signature: { name, title, phone, at: nowStamp(), drawn: W.sign.drawn || '' } };
+      const prev = W.saved; if (!existing && prev && prev.year === inc.year) { inc.caseNo = prev.caseNo; inc.folder = prev.folder; inc.files = prev.files; }   // a second try after a failed save keeps the same case number
       W.saved = inc; const logUpdated = await saveIncident(inc, W.files);
       if (W.linkTo) { const o = await findCase(W.linkTo); if (o) { o.linked = [...new Set([...(o.linked || []), inc.caseNo])]; await saveIncident(o, [], true); } }
       YEAR = inc.year; DRAFT = null; await dropDraft(); go('done', inc.caseNo, { logUpdated });
