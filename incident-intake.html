@@ -205,6 +205,7 @@ const UI = {
   logBusy: ['The Excel log could not be saved. If it is open in Excel, close it and try again. Your incident data is safe.', 'No se pudo guardar el registro de Excel. Si está abierto en Excel, ciérrelo e intente de nuevo. Los datos del incidente están a salvo.'],
   logOk: ['Excel log saved.', 'Registro de Excel guardado.'],
   through: ['Days counted through', 'Días contados hasta'],
+  daysPending: ["Days not counted yet","Aún no se han contado los días"],
   sampleMark: ['SAMPLE. Made up data, not a real record.', 'MUESTRA. Datos ficticios, no es un registro real.'],
   dl301: ['Download the 301 data file (confidential)', 'Descargar el archivo de datos del 301 (confidencial)'],
   accessTitle: ['Who can ask for these records, and how fast', 'Quién puede pedir estos registros y en qué plazo'],
@@ -891,10 +892,10 @@ async function refreshOpenLogs() {
 /* =====================================================================
    6. OSHA logic: day counting, classification, suggestions
    ===================================================================== */
-function dateError(id, value, injury) {
+function dateError(id, value, injury, plannedStatus = false) {
   if (!value) return '';
   if (badDate(value)) return t('badDate');
-  if (id !== 'expected' && value > today()) return t('futureDate');
+  if (!['expected', 'firstDayAway', 'restrictStart'].includes(id) && !plannedStatus && value > today()) return t('futureDate');
   if (injury && id === 'dob' && value > injury) return t('birthAfter');
   if (injury && ['firstDayAway','restrictStart','deathDate','effective','expected','updateDate'].includes(id) && value < injury) return t('beforeInjury');
   return '';
@@ -941,7 +942,8 @@ function countDays(inc, asOf = today()) {
   const current = inc.data.death === 'yes' ? 'deceased' : (last ? last.status : 'full');
   const lastUpdate = liveUps(inc).reduce((m, u) => u.date > m ? u.date : m, (inc.createdAt || '').slice(0, 10));
   const overdue = (current === 'away' || current === 'restricted') && !!last.expected && last.expected < asOf;
-  return { away, restr, est, capped, current, lastUpdate, overdue, departure, departureKind, open: (current === 'away' || current === 'restricted') && !capped };
+  const pendingDays = last && last.effective >= asOf && ((current === 'away' && !away) || (current === 'restricted' && !away && !restr)) ? current : '';
+  return { away, restr, est, capped, current, pendingDays, lastUpdate, overdue, departure, departureKind, open: (current === 'away' || current === 'restricted') && !capped };
 }
 /* Work statuses on a case update that are a recordable outcome by themselves, 29 CFR 1904.7(b)(1). */
 const LOGSTAT = ['away', 'restricted', 'permanent', 'left_related', 'deceased'];
@@ -981,8 +983,8 @@ function missing301(inc) {   // Form 301 items left blank
 function classify(inc, c = countDays(inc)) { // most serious outcome, one of G H I J
   if (inc.data.recordable !== 'yes') return '';
   if (c.current === 'deceased' || inc.data.death === 'yes') return 'G';
-  if (c.away > 0) return 'H';
-  if (c.restr > 0) return 'I';
+  if (c.away > 0 || c.pendingDays === 'away') return 'H';
+  if (c.restr > 0 || c.pendingDays === 'restricted') return 'I';
   return 'J';
 }
 const CLASS_LABEL = { G: 'Death', H: 'Days away from work', I: 'Job transfer or restriction', J: 'Other recordable case', '': 'Not on OSHA log' };
@@ -1163,7 +1165,7 @@ function estimateDaysText(days, lang = LANG) {
   return Number(days) === 1 ? L(UI.estOneDay, lang) : L(UI.estDayCount, lang).replace('{n}', String(Number(days)));
 }
 function countsHtml(inc, lang = LANG, c = countDays(inc)) {
-  return `<dl class="kv"><dt>${esc(L(UI.status, lang))}</dt><dd>${esc(optLabel(WSTATUS, c.current, lang))}</dd><dt>${esc(L(WSTATUS[0].slice(1), lang))}</dt><dd>${c.away}</dd><dt>${esc(L(WSTATUS[1].slice(1), lang))}</dt><dd>${c.restr}${c.capped ? ' · ' + esc(L(UI.capped, lang)) : ''}${c.est ? ' · ' + esc(L(UI.incEst, lang)) : ''}</dd><dt>${esc(L(UI.osha, lang))}</dt><dd>${esc(lang === 'es' && inc.data.recordable !== 'yes' ? L(UI.notOnLog, lang) : CLASS_LABEL[classify(inc, c)])}</dd>${c.open ? `<dt>${esc(L(UI.through, lang))}</dt><dd data-through>${esc(today())}</dd>` : ''}</dl>`; }
+  return `<dl class="kv"><dt>${esc(L(UI.status, lang))}</dt><dd>${esc(optLabel(WSTATUS, c.current, lang))}${c.pendingDays ? ` · ${esc(L(UI.daysPending, lang))}` : ''}</dd><dt>${esc(L(WSTATUS[0].slice(1), lang))}</dt><dd>${c.away}</dd><dt>${esc(L(WSTATUS[1].slice(1), lang))}</dt><dd>${c.restr}${c.capped ? ' · ' + esc(L(UI.capped, lang)) : ''}${c.est ? ' · ' + esc(L(UI.incEst, lang)) : ''}</dd><dt>${esc(L(UI.osha, lang))}</dt><dd>${esc(lang === 'es' && inc.data.recordable !== 'yes' ? L(UI.notOnLog, lang) : CLASS_LABEL[classify(inc, c)])}</dd>${c.open ? `<dt>${esc(L(UI.through, lang))}</dt><dd data-through>${esc(today())}</dd>` : ''}</dl>`; }
 function historyHtml(inc, lang = LANG, live) {   // live: the incident screen, where an update can be voided
   const ups = inc.type === 'EI' ? timeline(inc, true) : [], canVoid = live && !isVoid(inc), vd = e => e.void ? ' style="text-decoration:line-through;color:#5b6875"' : ''; let h = inc.type === 'EI' ? `<h3>${esc(L(UI.updates, lang))}</h3>` : '';
   if ((inc.linked || []).length) h += `<p><b>${esc(L(UI.linked, lang))}:</b> ${inc.linked.map(c => `<span data-link="${esc(c)}">${esc(c)}</span>`).join(', ')}</p>`;
@@ -1368,7 +1370,7 @@ const SCREENS = {
       ${list.map(i => { const T = TYPES[i.type];
         if (isVoid(i)) { const v = i.voids[i.voids.length - 1]; return `<tr class="mute"><td><button class="link" data-open="${esc(i.caseNo)}">${esc(i.caseNo)}</button></td><td>${esc(L(T.t))}</td><td>${esc(i.data[T.dateField])}</td><td>${esc(T.who(i.data))}</td><td colspan="3"><span class="badge bad" data-voidrow="${esc(i.caseNo)}">${esc(t('voided'))}</span> ${esc(v.at.slice(0, 10))} · ${esc(v.by)}</td></tr>`; }
         if (i.type !== 'EI') return `<tr><td><button class="link" data-open="${esc(i.caseNo)}">${esc(i.caseNo)}</button></td><td>${esc(L(T.t))}</td><td>${esc(i.data[T.dateField])}</td><td>${esc(T.who(i.data))}</td><td></td><td>${esc((i.amendments || []).reduce((m, a) => a.at.slice(0, 10) > m ? a.at.slice(0, 10) : m, (i.createdAt || '').slice(0, 10)))}</td><td></td></tr>`;
-        const c = countDays(i), ago = dayNum(td) - dayNum(c.lastUpdate || td); return `<tr><td><button class="link" data-open="${esc(i.caseNo)}">${esc(i.caseNo)}</button></td><td>${esc(L(T.t))}</td><td>${esc(i.data.injuryDate)}</td><td>${esc(i.data.empName)}${i.data.privacy === 'yes' ? ` <span class="badge">${esc(t('privacyCase'))}</span>` : ''}</td><td>${c.open ? `<span class="badge warn">${esc(optLabel(WSTATUS, c.current))}</span>` : esc(optLabel(WSTATUS, c.current))}${c.departure ? `<div class="small">${esc(estimateDaysText(c.departure.estDays))} · ${c.departureKind ? esc(optLabel(WSTATUS, c.departureKind)) : `<button class="link" data-estimate-case="${esc(i.caseNo)}">${esc(t('classifyEstimate'))}</button>`}</div>` : ''}${c.overdue ? `<span class="badge bad">${esc(t('needsUpdate'))}</span>` : ''}${c.away || c.restr ? `<div class="small mute">${esc(t('daysA'))} <b data-away>${c.away}</b> · ${esc(t('daysR'))} <b data-restr>${c.restr}</b></div>` : ''}</td><td>${c.open ? `${ago} ${esc(t('daysAgo'))}` : esc(c.lastUpdate)}</td><td>${i.data.recordable === 'yes' ? `<span class="badge ok">${esc(t('onLog'))}</span>` : needsLogReview(i) ? `<span class="badge bad" data-check="${esc(i.caseNo)}">${esc(t('checkLog'))}</span>` : `<span class="mute">${esc(t('notOnLog'))}</span>`}</td></tr>`; }).join('')}</table></div>` : `<p class="mute">${esc(t('none'))}</p>`}</div>`;
+        const c = countDays(i), ago = dayNum(td) - dayNum(c.lastUpdate || td); return `<tr><td><button class="link" data-open="${esc(i.caseNo)}">${esc(i.caseNo)}</button></td><td>${esc(L(T.t))}</td><td>${esc(i.data.injuryDate)}</td><td>${esc(i.data.empName)}${i.data.privacy === 'yes' ? ` <span class="badge">${esc(t('privacyCase'))}</span>` : ''}</td><td>${c.open ? `<span class="badge warn">${esc(optLabel(WSTATUS, c.current))}</span>` : esc(optLabel(WSTATUS, c.current))}${c.pendingDays ? `<div class="small">${esc(t('daysPending'))}</div>` : ''}${c.departure ? `<div class="small">${esc(estimateDaysText(c.departure.estDays))} · ${c.departureKind ? esc(optLabel(WSTATUS, c.departureKind)) : `<button class="link" data-estimate-case="${esc(i.caseNo)}">${esc(t('classifyEstimate'))}</button>`}</div>` : ''}${c.overdue ? `<span class="badge bad">${esc(t('needsUpdate'))}</span>` : ''}${c.away || c.restr ? `<div class="small mute">${esc(t('daysA'))} <b data-away>${c.away}</b> · ${esc(t('daysR'))} <b data-restr>${c.restr}</b></div>` : ''}</td><td>${c.open ? `${ago} ${esc(t('daysAgo'))}` : esc(c.lastUpdate)}</td><td>${i.data.recordable === 'yes' ? `<span class="badge ok">${esc(t('onLog'))}</span>` : needsLogReview(i) ? `<span class="badge bad" data-check="${esc(i.caseNo)}">${esc(t('checkLog'))}</span>` : `<span class="mute">${esc(t('notOnLog'))}</span>`}</td></tr>`; }).join('')}</table></div>` : `<p class="mute">${esc(t('none'))}</p>`}</div>`;
     app().querySelectorAll('[data-estimate-case]').forEach(b => b.onclick = () => go('incident', b.dataset.estimateCase));
     $('#yr').onchange = e => { YEAR = +e.target.value; render(); };
     $('#new').onclick = () => go('type'); $('#logs').onclick = () => go('logs'); $('#set').onclick = () => go('setup'); $('#about').onclick = () => go('about');
@@ -1547,7 +1549,8 @@ const SCREENS = {
       if (U.status === 'left_related' && !(String(U.estDays ?? '').trim() !== '' && Number.isInteger(+U.estDays) && +U.estDays >= 0)) return toast(t('uEstReq'), 9000);
       if (U.status === 'left_related' && !['away', 'restricted'].includes(U.estKind)) return toast(t('uEstKind'));
       if (!openSt) delete U.expected;
-      const problem = dateError('effective', U.effective, inc.data.injuryDate) || dateError('updateDate', U.date, inc.data.injuryDate) || dateError('expected', U.expected, inc.data.injuryDate);
+      const plannedStatus = openSt && !UPDATE_EVENTS.some(k => U[k] === 'yes');
+      const problem = dateError('effective', U.effective, inc.data.injuryDate, plannedStatus) || dateError('updateDate', U.date, inc.data.injuryDate) || dateError('expected', U.expected, inc.data.injuryDate);
       if (problem) return toast(problem, 7000);
       const f = $('#uf').files[0] || VIEW.file, was = JSON.stringify(inc);
       try { inc.updates = inc.updates || []; inc.updates.push({ ...U, at: nowStamp(), ...(U.status === 'deceased' ? { setDeath: inc.data.death !== 'yes' } : {}) }); if (U.status === 'deceased') { inc.data.death = 'yes'; inc.data.deathDate = inc.data.deathDate || U.effective; }

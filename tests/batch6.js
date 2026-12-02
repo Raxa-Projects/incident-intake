@@ -154,6 +154,33 @@ checks['m12'] = async page => {
   }
 };
 
+checks['m11b'] = async page => {
+  await demo(page);
+  const cases = await page.evaluate(async () => {
+    const base = (await loadYear(YEAR,'EI'))[0], ids = [];
+    const now = today(), tomorrow = new Date((dayNum(now)+1)*864e5).toISOString().slice(0,10);
+    for (const [kind,viaUpdate] of [['away',false],['restricted',false],['away',true],['restricted',true]]) {
+      const inc = {type:'EI',year:YEAR,lang:'en',data:{...base.data,injuryDate:now,daysAway:'no',restricted:'no',recordable:'yes'},updates:[]};
+      if (viaUpdate) inc.updates.push({status:kind,effective:now,date:now});
+      else if (kind === 'away') Object.assign(inc.data,{daysAway:'yes',firstDayAway:tomorrow});
+      else Object.assign(inc.data,{restricted:'yes',restrictStart:tomorrow});
+      await saveIncident(inc); ids.push([inc.caseNo,classify(inc),countDays(inc).away,countDays(inc).restr]);
+    }
+    const past = {data:{recordable:'yes',injuryDate:'2025-02-01',daysAway:'yes',firstDayAway:'2025-02-01'},updates:[{status:'full',effective:'2025-02-02'}]};
+    return {ids,past:[classify(past),countDays(past).pendingDays],fields:['firstDayAway','restrictStart'].map(k=>dateError(k,tomorrow,now))};
+  });
+  assert.deepEqual(cases.ids.map(row=>row.slice(1)),[['H',0,0],['I',0,0],['H',0,0],['I',0,0]]);
+  assert.deepEqual(cases.past,['J','']); assert.deepEqual(cases.fields,['','']);
+  for (const lang of ['en','es']) {
+    await language(page,lang);
+    const label = lang === 'en' ? 'Days not counted yet' : 'Aún no se han contado los días';
+    await page.evaluate(async()=>{go('home');await RENDERING;});
+    const row = page.locator('tr').filter({has:page.locator('[data-open="'+cases.ids[0][0]+'"]')});
+    assert.ok((await row.innerText()).includes(label)); await row.locator('button').click();
+    await page.waitForSelector('#u'); assert.ok((await page.innerText('#app')).includes(label));
+  }
+};
+
 // Checks
 
 module.exports = async function batch6(browser, ok) {
