@@ -187,6 +187,7 @@ const UI = {
   yeT: ['Year end information for the 300A', 'Información de fin de año para el 300A'], avgEmp: ['Annual average number of employees', 'Promedio anual de empleados'], hours: ['Total hours worked by all employees last year', 'Total de horas trabajadas por todos los empleados el año pasado'],
   exec: ['Company executive certifying', 'Ejecutivo de la empresa que certifica'], execTitle: ['Title', 'Cargo'], execPhone: ['Phone', 'Teléfono'],
   yeNote: ['Post the 300A from February 1 to April 30 of the following year. Keep these records for 5 years after the year ends. This tool does not submit anything to OSHA electronically; check whether that applies to you.', 'Publique el 300A del 1 de febrero al 30 de abril del año siguiente. Conserve estos registros durante 5 años después de terminar el año. Esta herramienta no envía nada electrónicamente a OSHA; verifique si eso le aplica.'],
+  logNotUpdated: ['The incident was saved. The yearly log was not updated. It may be open in another program. Close it and reopen the records folder to retry.', 'Se guardó el incidente. El registro anual no se actualizó. Puede estar abierto en otro programa. Ciérrelo y vuelva a abrir la carpeta de registros para reintentar.'],
   logBusy: ['The Excel log could not be saved. If it is open in Excel, close it and try again. Your incident data is safe.', 'No se pudo guardar el registro de Excel. Si está abierto en Excel, ciérrelo e intente de nuevo. Los datos del incidente están a salvo.'],
   logOk: ['Excel log saved.', 'Registro de Excel guardado.'],
   through: ['Days counted through', 'Días contados hasta'],
@@ -816,11 +817,15 @@ async function rebuildLog(year, type, quiet) {
 /* Day counts on open cases grow every day. When the folder is opened, the logs and saved reports of open cases are brought up to today. */
 async function refreshOpenLogs() {
   if (!ROOT || !SETTINGS) return 0; let n = 0;
-  for (const y of await listYears()) { const list = await loadYear(y, 'EI'), open = list.filter(i => !isVoid(i) && countDays(i).open); if (!open.length) continue;
-    try { const td = await typeDir('EI', y, false);
+  for (const y of await listYears()) { const list = await loadYear(y, 'EI'), open = list.filter(i => !isVoid(i) && countDays(i).open); 
+    try { const td = open.length && await typeDir('EI', y, false);
       for (const inc of open) { const dir = await td.getDirectoryHandle(inc.folder); await writeFile(dir, `${inc.caseNo} Incident Report.html`, reportDoc(inc, 'en')); if (inc.lang === 'es') await writeFile(dir, `${inc.caseNo} Informe de incidente.html`, reportDoc(inc, 'es')); n++; }
     } catch (e) { console.warn(e); }
-    await rebuildLog(y, 'EI', true); }
+    for (const type of Object.keys(TYPES)) {
+      const issues = {}, records = await loadYear(y, type, issues);
+      if (records.length && !issues.unreadable) await rebuildLog(y, type, true);
+    }
+  }
   return n;
 }
 
@@ -1337,16 +1342,16 @@ const SCREENS = {
       store.set('ii_reporter', d.reporterName); store.set('ii_reporterTitle', d.reporterTitle || ''); store.set('ii_reporterPhone', d.reporterPhone || ''); store.set('ii_location', d.location || '');
       const inc = { schema: 1, tool: 'Incident Intake ' + VERSION, type: W.type, year: +d[DF].slice(0, 4), lang: LANG, createdAt: nowStamp(), data: d, linked: W.linkTo ? [W.linkTo] : [], updates: [], amendments: [], files: [], signature: { name, title, phone, at: nowStamp(), drawn: W.sign.drawn || '' } };
       const prev = W.saved; if (prev && prev.year === inc.year) { inc.caseNo = prev.caseNo; inc.folder = prev.folder; inc.files = prev.files; }   // a second try after a failed save keeps the same case number
-      W.saved = inc; await saveIncident(inc, prev && prev.files.length ? [] : W.files);
+      W.saved = inc; const logUpdated = await saveIncident(inc, prev && prev.files.length ? [] : W.files);
       if (W.linkTo) { const o = await findCase(W.linkTo); if (o) { o.linked = [...new Set([...(o.linked || []), inc.caseNo])]; await saveIncident(o, [], true); } }
-      YEAR = inc.year; DRAFT = null; await dropDraft(); go('done', inc.caseNo);
+      YEAR = inc.year; DRAFT = null; await dropDraft(); go('done', inc.caseNo, { logUpdated });
       } catch (err) { console.warn(err); if (DRAFT !== W) return; W.saveErr = String((err && err.message) || err); render(); }
     };
   },
   /* ---------- after submit ---------- */
   async done() {
     const inc = await findCase(VIEW.arg), d = inc.data, needEI = inc.type !== 'EI' && d.empInjured === 'yes' && !(inc.linked || []).length;
-    app().innerHTML = `<div class="card">${MODE === 'demo' ? `<h2 id="doneDemoT">${esc(t('doneTDemo'))} · ${esc(inc.caseNo)}</h2><div class="note warn" id="doneDemo">${esc(t('doneDemo'))}<div style="margin-top:8px"><button id="leaveDemo">${esc(t('leaveDemo'))}</button></div></div>` : `<h2>✓ ${esc(t('doneT'))} · ${esc(inc.caseNo)}</h2><p>${esc(t('doneP'))}</p><p class="mute small">${esc(inc.year + ' / ' + TYPES[inc.type].dir + ' / ' + inc.folder)}</p>`}${bannersHtml(d)}${needEI ? `<div class="note warn"><p>${esc(t('linkedP'))}</p><button class="primary" id="lk">${esc(t('startLinked'))}</button></div>` : ''}<h3>${esc(t('nextT'))}</h3><ul>${(inc.type === 'EI' ? [...(d.reportedCarrier === 'yes' ? [] : ['n1EI']), 'n2', 'n3', 'n4'] : inc.type === 'TP' ? ['n1', 'n5', 'n3'] : ['n1', 'n3']).map(k => `<li>${esc(t(k))}</li>`).join('')}</ul><div class="row"><button class="primary" id="v">${esc(t('viewInc'))}</button><button id="h">${esc(t('home'))}</button></div></div>`;
+    app().innerHTML = `<div class="card">${MODE === 'demo' ? `<h2 id="doneDemoT">${esc(t('doneTDemo'))} · ${esc(inc.caseNo)}</h2><div class="note warn" id="doneDemo">${esc(t('doneDemo'))}<div style="margin-top:8px"><button id="leaveDemo">${esc(t('leaveDemo'))}</button></div></div>` : `<h2>✓ ${esc(t('doneT'))} · ${esc(inc.caseNo)}</h2>${VIEW.logUpdated === false ? `<div class="note bad" role="alert">${esc(t('logNotUpdated'))}</div>` : `<p>${esc(t('doneP'))}</p>`}<p class="mute small">${esc(inc.year + ' / ' + TYPES[inc.type].dir + ' / ' + inc.folder)}</p>`}${bannersHtml(d)}${needEI ? `<div class="note warn"><p>${esc(t('linkedP'))}</p><button class="primary" id="lk">${esc(t('startLinked'))}</button></div>` : ''}<h3>${esc(t('nextT'))}</h3><ul>${(inc.type === 'EI' ? [...(d.reportedCarrier === 'yes' ? [] : ['n1EI']), 'n2', 'n3', 'n4'] : inc.type === 'TP' ? ['n1', 'n5', 'n3'] : ['n1', 'n3']).map(k => `<li>${esc(t(k))}</li>`).join('')}</ul><div class="row"><button class="primary" id="v">${esc(t('viewInc'))}</button><button id="h">${esc(t('home'))}</button></div></div>`;
     $('#v').onclick = () => go('incident', inc.caseNo); $('#h').onclick = () => go('home');
     if ($('#lk')) $('#lk').onclick = () => startLinkedEI(inc); if ($('#leaveDemo')) $('#leaveDemo').onclick = leaveDemo;
   },

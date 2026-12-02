@@ -130,6 +130,26 @@ checks["2M1"] = async page => {
   require('assert').match(result[2], /-078$/);
 };
 
+checks["2M2"] = async page => {
+  await page.click('#demo'); await page.waitForSelector('#new');
+  const result = await page.evaluate(async () => {
+    MODE = 'folder';
+    const source = (await loadYear(YEAR, 'PD'))[0], td = await typeDir('PD', YEAR, false);
+    const original = writeFile;
+    writeFile = async (dir, name, data) => {
+      if (name === logName(YEAR, 'PD')) throw new Error('locked');
+      return original(dir, name, data);
+    };
+    DRAFT = { mode: 'new', type: 'PD', step: wizOf('PD').indexOf('sign'), data: { ...source.data, propDesc: 'Synthetic new item' }, files: [], sign: { name: 'Sample owner', cert: true } };
+    await SCREENS.wizard(); await document.querySelector('#nx').onclick(); await RENDERING;
+    const warning = app().textContent, stale = await readText(td, logName(YEAR, 'PD'));
+    writeFile = original; await enterRoot(ROOT, 'folder'); await RENDERING;
+    return [warning, stale.includes('Synthetic new item'), (await readText(td, logName(YEAR, 'PD'))).includes('Synthetic new item')];
+  });
+  require('assert').match(result[0], /yearly log was not updated/i);
+  require('assert').deepStrictEqual(result.slice(1), [false, true]);
+};
+
 // Next regression
 
 async function runChecks(browser, ok, only) {
