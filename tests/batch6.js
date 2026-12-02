@@ -62,6 +62,41 @@ checks['2M10'] = async page => {
   }
 };
 
+checks['2M11'] = async page => {
+  await demo(page);
+  for (const lang of ['en','es']) {
+    await language(page, lang);
+    const id = await page.evaluate(async () => {
+      const inc = (await loadYear(YEAR,'EI'))[0];
+      inc.data.injuryDate = '2025-01-01'; await saveIncident(inc); go('update',inc.caseNo); await RENDERING;
+      return inc.caseNo;
+    });
+    assert.equal(await page.locator('#app input[type=radio]:checked').count(), 0);
+    assert.match(await page.evaluate(() => L(H.amput)), lang === 'en' ? /medical amputation/ : /amputación médica/);
+    await page.selectOption('#us','full');
+    for (const event of ['uAdmission','uAmputation','uEyeLoss']) {
+      await page.fill('#ue','2025-01-02');
+      await page.check('[data-f="'+event+'"][value=yes]');
+      await page.waitForSelector('#updateAlerts [data-sev="sev24"]');
+      assert.match(await page.innerText('#updateAlerts'), lang === 'en' ? /If this happened within 24 hours/ : /Si esto ocurrió dentro de las 24 horas/);
+      await page.fill('#ue','2025-01-03');
+      assert.match(await page.innerText('#updateAlerts'),lang === 'en' ? /more than 24 hours/ : /más de 24 horas/);
+      await page.check('[data-f="'+event+'"][value=no]');
+    }
+    await page.fill('#ue','2025-01-31'); await page.selectOption('#us','deceased');
+    await page.waitForSelector('#updateAlerts [data-sev="sev8"]');
+    await page.fill('#ue','2025-02-01');
+    assert.match(await page.innerText('#updateAlerts'),lang === 'en' ? /more than 30 days/ : /más de 30 días/);
+    await page.check('[data-f="uEyeLoss"][value=yes]'); await page.fill('#ub','Sample owner');
+    await page.click('#s'); await page.waitForSelector('#u');
+    const values = await page.evaluate(async id => {
+      const inc = await findCase(id), u = inc.updates.at(-1);
+      return [u.uAdmission,u.uAmputation,u.uEyeLoss, historyHtml(inc).includes(t('uEyeLoss'))];
+    },id);
+    assert.deepEqual(values,['no','no','yes',true]);
+  }
+};
+
 // Checks
 
 module.exports = async function batch6(browser, ok) {
