@@ -32,6 +32,34 @@ checks["2B3"] = async page => {
   require('assert').deepStrictEqual(result, [[30, 0, 'H'], [0, 30, 'I'], [6, 30, 'H']]);
 };
 
+checks["2B4"] = async page => {
+  await page.click('#demo');
+  await page.waitForSelector('#new');
+  const result = await page.evaluate(async () => {
+    const inc = (await loadYear(YEAR, 'EI')).find(i => i.data.recordable === 'no');
+    const counts = [];
+    for (const [name, state, list] of [
+      ['update', { u: { status: 'away', effective: today(), date: today(), by: 'Demo owner' } }, 'updates'],
+      ['logReview', { r: { decision: 'yes', by: 'Demo owner' } }, 'logReviews'],
+      ['voidReport', { r: { by: 'Demo owner', why: 'Duplicate entry' } }, 'voids']
+    ]) {
+      VIEW = { name, arg: inc.caseNo, ...state };
+      await SCREENS[name]();
+      const save = document.querySelector('#s').onclick;
+      await Promise.all([save(), save()]);
+      await RENDERING;
+      counts.push((await findCase(inc.caseNo))[list].length - (inc[list] || []).length);
+    }
+    const estimate = { status: 'left_related', effective: '2026-04-07', estKind: 'away', estDays: 45 };
+    const sample = { data: { injuryDate: '2026-04-01', daysAway: 'yes', firstDayAway: '2026-04-02' }, updates: [estimate, estimate] };
+    counts.push(countDays(sample).away);
+    sample.updates.unshift({ ...estimate, effective: '2026-04-06' });
+    counts.push(countDays(sample).away);
+    return counts;
+  });
+  require('assert').deepStrictEqual(result, [1, 1, 1, 50, 49]);
+};
+
 // Next regression
 
 async function runChecks(browser, ok, only) {

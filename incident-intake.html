@@ -816,8 +816,9 @@ function countDays(inc, asOf = today()) {
   const ev = timeline(inc), inj = dayNum(inc.data.injuryDate), now = dayNum(asOf);
   const dth = inc.data.death === 'yes' && inc.data.deathDate && !badDate(inc.data.deathDate) ? dayNum(inc.data.deathDate) : null;   // no days are counted from the date of death on
   let away = 0, restr = 0, est = false, lastKind = '';
+  const lastEstimate = ev.findLast(e => e.status === 'left_related');
   ev.forEach((e, i) => {
-    if (e.status === 'left_related' && +e.estDays > 0) {
+    if (e === lastEstimate && +e.estDays > 0) {
       const kind = e.estKind || lastKind; // Older updates stored only the preceding work status.
       const start = Math.max(inj + 1, dayNum(e.effective));
       const next = ev[i + 1];
@@ -1119,6 +1120,14 @@ const app = () => $('#app');
 function go(name, arg, extra) { VIEW = { name, arg, ...extra }; render(); window.scrollTo(0, 0); }
 /* Wraps a save button: a failed save says so in plain words and leaves the screen as it is. */
 const guarded = fn => async (...a) => { try { return await fn(...a); } catch (e) { console.warn(e); toast(t('saveErrT') + ' ' + t('saveErrP'), 15000); } };
+function guardCaseSave(fn) {
+  const view = VIEW;
+  return guarded(async (...args) => {
+    if (view.saving) return;
+    view.saving = true;
+    try { return await fn(...args); } finally { view.saving = false; }
+  });
+}
 async function enterRoot(h, mode) { ROOT = h; MODE = mode; DRAFT = null; YEAR = new Date().getFullYear(); await loadSettings(); setBadge(); await refreshOpenLogs(); go(SETTINGS ? 'home' : 'setup'); }
 async function pickFolder() { try { const h = await window.showDirectoryPicker({ mode: 'readwrite' }); await kvSet('root', h); await enterRoot(h, 'folder'); } catch (e) { if (e.name !== 'AbortError') toast(e.message); } }
 function leaveDemo() { if ('showDirectoryPicker' in window) return pickFolder(); ROOT = null; MODE = ''; SETTINGS = null; DRAFT = null; setBadge(); go('welcome'); }
@@ -1325,7 +1334,7 @@ const SCREENS = {
     bindInputs(app(), U, render);
     $('#uf').onchange = e => { VIEW.file = e.target.files[0] || VIEW.file; };   // the picked file survives a redraw
     $('#c').onclick = () => go('incident', inc.caseNo);
-    $('#s').onclick = guarded(async () => { if (!U.status || !U.effective || !U.by) return toast(t('fixErrs'));
+    $('#s').onclick = guardCaseSave(async () => { if (!U.status || !U.effective || !U.by) return toast(t('fixErrs'));
       if (U.status === 'left_related' && !(String(U.estDays ?? '').trim() !== '' && Number.isInteger(+U.estDays) && +U.estDays >= 0)) return toast(t('uEstReq'), 9000);
       if (U.status === 'left_related' && !['away', 'restricted'].includes(U.estKind)) return toast(t('uEstKind'));
       if (badDate(U.effective) || badDate(U.date) || badDate(U.expected)) return toast(t('badDate'), 7000);
@@ -1349,7 +1358,7 @@ const SCREENS = {
       <div class="row" style="margin-top:16px"><button id="c">${esc(t('lrLater'))}</button><span style="flex:1"></span><button class="primary" id="s">${esc(t('save'))}</button></div></div>`;
     bindInputs(app(), R, render);
     $('#c').onclick = () => go('incident', inc.caseNo);
-    $('#s').onclick = guarded(async () => { const by = (R.by || '').trim(), why = (R.why || '').trim(); if (!R.decision || !by || (R.decision === 'no' && !why)) return toast(t('fixErrs'));
+    $('#s').onclick = guardCaseSave(async () => { const by = (R.by || '').trim(), why = (R.why || '').trim(); if (!R.decision || !by || (R.decision === 'no' && !why)) return toast(t('fixErrs'));
       const at = nowStamp(), from = valueText(f, inc, 'en');
       inc.logReviews = [...(inc.logReviews || []), { at, by, decision: R.decision, why }];
       if (R.decision === 'yes') { inc.data.recordable = 'yes'; inc.amendments = inc.amendments || []; inc.amendments.push({ at, by, reason: why || L(UI.lrAuto, 'en'), changes: [{ field: 'recordable', from, to: valueText(f, inc, 'en') }] }); }
@@ -1365,7 +1374,7 @@ const SCREENS = {
       <div class="row" style="margin-top:16px"><button id="c">${esc(t('cancel'))}</button><span style="flex:1"></span><button class="primary" id="s">${esc(t('voidUDo'))}</button></div></div>`;
     bindInputs(app(), R, render);
     $('#c').onclick = () => go('incident', inc.caseNo);
-    $('#s').onclick = guarded(async () => { const by = (R.by || '').trim(), why = (R.why || '').trim(); if (!by || !why) return toast(t('fixErrs'));
+    $('#s').onclick = guardCaseSave(async () => { const by = (R.by || '').trim(), why = (R.why || '').trim(); if (!by || !why) return toast(t('fixErrs'));
       const at = nowStamp(); u.void = { at, by, why };
       if (u.status === 'deceased' && u.setDeath !== false && inc.data.death === 'yes' && !liveUps(inc).some(x => x.status === 'deceased')) {   // the death answer came from this update, so it goes back
         const f = fieldsOf('EI').find(x => x.id === 'death'), from = valueText(f, inc, 'en'); inc.data.death = 'no'; delete inc.data.deathDate;
@@ -1382,7 +1391,7 @@ const SCREENS = {
       <div class="row" style="margin-top:16px"><button id="c">${esc(t('cancel'))}</button><span style="flex:1"></span>${vd ? '' : `<button id="s2">${esc(t('voidRCopy'))}</button>`}<button class="primary" id="s">${esc(t(vd ? 'restoreT' : 'voidRDo'))}</button></div></div>`;
     bindInputs(app(), R, render);
     $('#c').onclick = () => go('incident', inc.caseNo);
-    const save = copy => guarded(async () => { const by = (R.by || '').trim(), why = (R.why || '').trim(); if (!by || !why) return toast(t('fixErrs'));
+    const save = copy => guardCaseSave(async () => { const by = (R.by || '').trim(), why = (R.why || '').trim(); if (!by || !why) return toast(t('fixErrs'));
       if (copy && await readDraft() && !confirm(t('draftReplace'))) return;
       inc.voids = [...(inc.voids || []), { action: vd ? 'restore' : 'void', at: nowStamp(), by, why }]; await saveIncident(inc);
       if (!copy) return go('incident', inc.caseNo);
