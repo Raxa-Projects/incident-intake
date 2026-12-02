@@ -285,6 +285,14 @@ checks["m5"] = async page => {
   require('assert').deepStrictEqual(result,[1,true,true]);
 };
 
+checks["m11"] = async page => {
+  const classes = await page.evaluate(() => {
+    const inc={data:{recordable:'yes',daysAway:'yes',restricted:'yes'}};
+    return [[0,0,'deceased'],[2,1,'full'],[0,1,'full'],[0,0,'full']].map(([away,restr,current])=>classify(inc,{away,restr,current}));
+  });
+  require('assert').deepStrictEqual(classes,['G','H','I','J']);
+};
+
 // Next regression
 
 async function runChecks(browser, ok, only) {

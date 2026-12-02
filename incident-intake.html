@@ -960,8 +960,8 @@ function missing301(inc) {   // Form 301 items left blank
 function classify(inc, c = countDays(inc)) { // most serious outcome, one of G H I J
   if (inc.data.recordable !== 'yes') return '';
   if (c.current === 'deceased' || inc.data.death === 'yes') return 'G';
-  if (c.away > 0 || inc.data.daysAway === 'yes') return 'H';
-  if (c.restr > 0 || inc.data.restricted === 'yes') return 'I';
+  if (c.away > 0) return 'H';
+  if (c.restr > 0) return 'I';
   return 'J';
 }
 const CLASS_LABEL = { G: 'Death', H: 'Days away from work', I: 'Job transfer or restriction', J: 'Other recordable case', '': 'Not on OSHA log' };
