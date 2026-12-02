@@ -176,6 +176,7 @@ const UI = {
   updates: ['Case updates', 'Actualizaciones del caso'], amends: ['Change history', 'Historial de cambios'], files: ['Files', 'Archivos'], noUpd: ['No updates yet.', 'Aún no hay actualizaciones.'],
   uDate: ['Update date', 'Fecha de actualización'], uStatus: ['New work status', 'Nuevo estado laboral'], uEff: ['Effective date (first day of the new status)', 'Fecha efectiva (primer día del nuevo estado)'],
   uEstKind: ['What kind of days are you estimating?', '¿Qué tipo de días está estimando?'],
+  needsUpdate: ['Needs an update', 'Necesita una actualización'],
   uExp: ['Expected return or change date (estimate, optional)', 'Fecha esperada de regreso o cambio (estimado, opcional)'], uRestr: ['Restriction details', 'Detalles de la restricción'], uEst: ['Estimated remaining days (enter 0 if none)', 'Días restantes estimados (escriba 0 si no hay)'], uEstReq: ['Enter the estimated remaining days. When an employee leaves because of the injury, OSHA asks for an estimate of the total days.', 'Escriba los días restantes estimados. Cuando un empleado se va a causa de la lesión, OSHA pide un estimado del total de días.'],
   uFile: ['Doctor\'s note or other file (optional)', 'Nota del médico u otro archivo (opcional)'], uNotes: ['Notes', 'Notas'], uBy: ['Updated by', 'Actualizado por'],
   capped: ['180 day cap reached', 'Se alcanzó el límite de 180 días'], incEst: ['includes an estimate', 'incluye un estimado'],
@@ -856,7 +857,7 @@ async function rebuildLog(year, type, quiet) {
 /* Day counts on open cases grow every day. When the folder is opened, the logs and saved reports of open cases are brought up to today. */
 async function refreshOpenLogs() {
   if (!ROOT || !SETTINGS) return 0; let n = 0;
-  for (const y of await listYears()) { const list = await loadYear(y, 'EI'), open = list.filter(i => !isVoid(i) && countDays(i).open); 
+  for (const y of await listYears()) { const list = await loadYear(y, 'EI'), open = list.filter(i => !isVoid(i) && countDays(i).open);
     try { const td = open.length && await typeDir('EI', y, false);
       for (const inc of open) { const dir = await td.getDirectoryHandle(inc.folder); await writeFile(dir, `${inc.caseNo} Incident Report.html`, reportDoc(inc, 'en')); if (inc.lang === 'es') await writeFile(dir, `${inc.caseNo} Informe de incidente.html`, reportDoc(inc, 'es')); n++; }
     } catch (e) { console.warn(e); }
@@ -918,7 +919,8 @@ function countDays(inc, asOf = today()) {
   const last = ev[ev.length - 1];
   const current = inc.data.death === 'yes' ? 'deceased' : (last ? last.status : 'full');
   const lastUpdate = liveUps(inc).reduce((m, u) => u.date > m ? u.date : m, (inc.createdAt || '').slice(0, 10));
-  return { away, restr, est, capped, current, lastUpdate, open: (current === 'away' || current === 'restricted') && !capped };
+  const overdue = (current === 'away' || current === 'restricted') && !!last.expected && last.expected < asOf;
+  return { away, restr, est, capped, current, lastUpdate, overdue, open: (current === 'away' || current === 'restricted') && !capped };
 }
 /* Work statuses on a case update that are a recordable outcome by themselves, 29 CFR 1904.7(b)(1). */
 const LOGSTAT = ['away', 'restricted', 'permanent', 'left_related', 'deceased'];
@@ -1313,7 +1315,7 @@ const SCREENS = {
       ${list.map(i => { const T = TYPES[i.type];
         if (isVoid(i)) { const v = i.voids[i.voids.length - 1]; return `<tr class="mute"><td><button class="link" data-open="${esc(i.caseNo)}">${esc(i.caseNo)}</button></td><td>${esc(L(T.t))}</td><td>${esc(i.data[T.dateField])}</td><td>${esc(T.who(i.data))}</td><td colspan="3"><span class="badge bad" data-voidrow="${esc(i.caseNo)}">${esc(t('voided'))}</span> ${esc(v.at.slice(0, 10))} · ${esc(v.by)}</td></tr>`; }
         if (i.type !== 'EI') return `<tr><td><button class="link" data-open="${esc(i.caseNo)}">${esc(i.caseNo)}</button></td><td>${esc(L(T.t))}</td><td>${esc(i.data[T.dateField])}</td><td>${esc(T.who(i.data))}</td><td></td><td>${esc((i.amendments || []).reduce((m, a) => a.at.slice(0, 10) > m ? a.at.slice(0, 10) : m, (i.createdAt || '').slice(0, 10)))}</td><td></td></tr>`;
-        const c = countDays(i), ago = dayNum(td) - dayNum(c.lastUpdate || td); return `<tr><td><button class="link" data-open="${esc(i.caseNo)}">${esc(i.caseNo)}</button></td><td>${esc(L(T.t))}</td><td>${esc(i.data.injuryDate)}</td><td>${esc(i.data.empName)}${i.data.privacy === 'yes' ? ` <span class="badge">${esc(t('privacyCase'))}</span>` : ''}</td><td>${c.open ? `<span class="badge warn">${esc(optLabel(WSTATUS, c.current))}</span>` : esc(optLabel(WSTATUS, c.current))}${c.away || c.restr ? `<div class="small mute">${esc(t('daysA'))} <b data-away>${c.away}</b> · ${esc(t('daysR'))} <b data-restr>${c.restr}</b></div>` : ''}</td><td>${c.open ? `${ago} ${esc(t('daysAgo'))}` : esc(c.lastUpdate)}</td><td>${i.data.recordable === 'yes' ? `<span class="badge ok">${esc(t('onLog'))}</span>` : needsLogReview(i) ? `<span class="badge bad" data-check="${esc(i.caseNo)}">${esc(t('checkLog'))}</span>` : `<span class="mute">${esc(t('notOnLog'))}</span>`}</td></tr>`; }).join('')}</table></div>` : `<p class="mute">${esc(t('none'))}</p>`}</div>`;
+        const c = countDays(i), ago = dayNum(td) - dayNum(c.lastUpdate || td); return `<tr><td><button class="link" data-open="${esc(i.caseNo)}">${esc(i.caseNo)}</button></td><td>${esc(L(T.t))}</td><td>${esc(i.data.injuryDate)}</td><td>${esc(i.data.empName)}${i.data.privacy === 'yes' ? ` <span class="badge">${esc(t('privacyCase'))}</span>` : ''}</td><td>${c.open ? `<span class="badge warn">${esc(optLabel(WSTATUS, c.current))}</span>` : esc(optLabel(WSTATUS, c.current))}${c.overdue ? `<span class="badge bad">${esc(t('needsUpdate'))}</span>` : ''}${c.away || c.restr ? `<div class="small mute">${esc(t('daysA'))} <b data-away>${c.away}</b> · ${esc(t('daysR'))} <b data-restr>${c.restr}</b></div>` : ''}</td><td>${c.open ? `${ago} ${esc(t('daysAgo'))}` : esc(c.lastUpdate)}</td><td>${i.data.recordable === 'yes' ? `<span class="badge ok">${esc(t('onLog'))}</span>` : needsLogReview(i) ? `<span class="badge bad" data-check="${esc(i.caseNo)}">${esc(t('checkLog'))}</span>` : `<span class="mute">${esc(t('notOnLog'))}</span>`}</td></tr>`; }).join('')}</table></div>` : `<p class="mute">${esc(t('none'))}</p>`}</div>`;
     $('#yr').onchange = e => { YEAR = +e.target.value; render(); };
     $('#new').onclick = () => go('type'); $('#logs').onclick = () => go('logs'); $('#set').onclick = () => go('setup'); $('#about').onclick = () => go('about');
     app().querySelectorAll('[data-open]').forEach(b => b.onclick = () => go('incident', b.dataset.open));

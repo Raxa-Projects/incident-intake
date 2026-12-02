@@ -230,6 +230,24 @@ checks["2M6"] = async page => {
   require('assert').deepStrictEqual(result,[true,true,true,true,true,true]);
 };
 
+checks["2M7"] = async page => {
+  await page.click('#demo'); await page.waitForSelector('#new');
+  const flags = await page.evaluate(async () => {
+    const inc = (await loadYear(YEAR,'EI'))[0], results = [];
+    inc.data.death='no'; inc.data.daysAway='no'; inc.data.restricted='no'; inc.data.injuryDate='2025-01-01';
+    for (const effective of [today(), '2025-01-02']) {
+      const start = effective===today() ? new Date(Date.now()-8*864e5).toISOString().slice(0,10) : effective;
+      const expected = new Date(new Date(start+'T12:00:00Z').getTime()+864e5).toISOString().slice(0,10);
+      inc.updates=[{status:'away',effective:start,date:start,expected}]; await saveIncident(inc); await SCREENS.home();
+      results.push(document.querySelector('[data-open="'+inc.caseNo+'"]').closest('tr').textContent.includes('Needs an update'));
+    }
+    inc.updates.push({status:'full',effective:today(),date:today()}); await saveIncident(inc); await SCREENS.home();
+    results.push(document.querySelector('[data-open="'+inc.caseNo+'"]').closest('tr').textContent.includes('Needs an update'));
+    return results;
+  });
+  require('assert').deepStrictEqual(flags,[true,true,false]);
+};
+
 // Next regression
 
 async function runChecks(browser, ok, only) {
