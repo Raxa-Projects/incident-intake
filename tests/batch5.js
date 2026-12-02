@@ -293,6 +293,22 @@ checks["m11"] = async page => {
   require('assert').deepStrictEqual(classes,['G','H','I','J']);
 };
 
+checks["Y4"] = async page => {
+  await page.click('#demo'); await page.waitForSelector('#new');
+  const result=await page.evaluate(async()=>{
+    const old=(await loadYear(YEAR,'EI'))[0];
+    old.signature.drawn='data:image/png;base64,AAAA'; await saveIncident(old);
+    const doc=new DOMParser().parseFromString(reportDoc(old,'en'),'text/html');
+    const unchanged=(await findCase(old.caseNo)).signature.drawn;
+    DRAFT={mode:'new',type:'EI',step:wizOf('EI').indexOf('sign'),data:{...old.data},files:[],sign:{}};
+    VIEW={name:'wizard'}; await SCREENS.wizard();
+    const pad=!!$('#sig'); $('#sName').value='Synthetic signer'; $('#sCert').checked=true;
+    await $('#nx').onclick(); await RENDERING; const saved=await findCase(VIEW.arg);
+    return [pad,!!doc.querySelector('img[alt="signature"]'),unchanged,saved.signature.name,Object.hasOwn(saved.signature,'drawn')];
+  });
+  require('assert').deepStrictEqual(result,[false,false,'data:image/png;base64,AAAA','Synthetic signer',false]);
+};
+
 // Next regression
 
 async function runChecks(browser, ok, only) {

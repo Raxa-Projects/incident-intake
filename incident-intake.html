@@ -58,7 +58,6 @@ textarea{min-height:76px;resize:vertical}
 .note.warn{background:var(--warnbg)}.note.bad{background:var(--badbg);border:1px solid #e6a5a9}.note.ok{background:var(--okbg)}
 table{border-collapse:collapse;width:100%;font-size:14px}th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}th{background:#eef1f4}
 .kv{display:grid;grid-template-columns:minmax(150px,34%) 1fr;gap:4px 12px;font-size:14.5px}.kv dt{color:var(--mute)}.kv dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
-canvas.sig{border:1px dashed #8a97a3;border-radius:6px;background:#fff;touch-action:none;width:100%;max-width:420px;height:120px}
 #toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#16303a;color:#fff;padding:10px 16px;border-radius:8px;display:none;max-width:90vw;z-index:9}
 .formdoc{background:#fff;border:1px solid var(--line);padding:16px;overflow:auto}
 .formdoc table{font-size:12px}.formdoc h2{font-size:17px}
@@ -148,7 +147,6 @@ const UI = {
   reviewT: ['Review and sign', 'Revisar y firmar'],
   signName: ['Your full name (typing it is your signature)', 'Su nombre completo (escribirlo es su firma)'], signTitle: ['Your title', 'Su cargo'], signPhone: ['Your phone', 'Su teléfono'],
   certify: ['I certify this report is true to the best of my knowledge.', 'Certifico que este informe es verdadero según mi leal saber y entender.'],
-  drawn: ['Drawn signature (optional)', 'Firma dibujada (opcional)'], clear: ['Clear', 'Borrar'],
   submit: ['Sign and submit', 'Firmar y guardar'],
   amendBy: ['Changed by (full name)', 'Cambiado por (nombre completo)'], amendWhy: ['Reason for the change', 'Motivo del cambio'], saveAmend: ['Save changes', 'Guardar cambios'],
   sugT: ['Suggestion', 'Sugerencia'],
@@ -216,7 +214,7 @@ const UI = {
   freshCorrection: ['Start a fresh correction', 'Iniciar una corrección nueva'],
   duplicateCases: ['These folders have the same case number. Only the most recently saved copy is counted.', 'Estas carpetas tienen el mismo número de caso. Solo se cuenta la copia guardada más recientemente.'],
   unreadOne: ['case could not be read', 'caso no se pudo leer'], unreadMany: ['cases could not be read', 'casos no se pudieron leer'],
-  draftP: ['Attached files and the drawn signature were not kept. Add them again before you submit.', 'Los archivos adjuntos y la firma dibujada no se conservaron. Agréguelos de nuevo antes de enviar.'],
+  draftP: ['Attached files were not kept. Add them again before you submit.', 'No se conservaron los archivos adjuntos. Agréguelos de nuevo antes de enviar.'],
   draftDropQ: ['Discard the unfinished report? This cannot be undone.', '¿Descartar el informe sin terminar? Esto no se puede deshacer.'],
   draftReplace: ['You have an unfinished report. Starting a new one discards it. Continue?', 'Tiene un informe sin terminar. Iniciar uno nuevo lo descarta. ¿Continuar?'],
   draftKept: ['Your unfinished report is kept. You can continue it from the home screen.', 'Su informe sin terminar se conserva. Puede continuarlo desde la pantalla de inicio.'],
@@ -746,7 +744,7 @@ async function loadSettings() {
   }
 }
 async function saveSettings() { await writeFile(ROOT, 'settings.json', JSON.stringify(SETTINGS, null, 2)); }
-/* An unfinished report is kept as draft.json in the records folder, so a reload or a closed tab does not lose it. Attached files and the drawn signature are not kept. */
+/* An unfinished report is kept as draft.json in the records folder, so a reload or a closed tab does not lose it. Attached files are not kept. */
 let DRAFT_T = 0, DRAFT_W = Promise.resolve();
 function writeDraft() { const W = DRAFT; clearTimeout(DRAFT_T); if (!W || !ROOT || !W.dirty) return DRAFT_W;
   const body = { savedAt: nowStamp(), submissionId: W.submissionId, submissionYear: W.submissionYear, mode: W.mode, type: W.type, step: W.step, linkTo: W.linkTo || '', caseNo: W.inc ? W.inc.caseNo : '', baseline: W.baseline, data: W.data, sign: { name: W.sign.name, title: W.sign.title, phone: W.sign.phone, by: W.sign.by, why: W.sign.why } };
@@ -1144,7 +1142,7 @@ function historyHtml(inc, lang = LANG, live) {   // live: the incident screen, w
   if ((inc.logReviews || []).length) h += `<h3>${esc(L(UI.lrHist, lang))}</h3><table><tr><th>${esc(L(UI.date, lang))}</th><th>${esc(L(UI.lrBy, lang))}</th><th>${esc(L(UI.osha, lang))}</th><th>${esc(L(UI.lrWhy, lang))}</th></tr>${inc.logReviews.map(r => `<tr><td>${esc(r.at.slice(0, 10))}</td><td>${esc(r.by)}</td><td>${esc(L(r.decision === 'yes' ? UI.lrAdded : UI.lrKept, lang))}</td><td>${esc(r.why)}</td></tr>`).join('')}</table>`;
   if ((inc.voids || []).length) h += `<h3>${esc(L(UI.voidHist, lang))}</h3><table><tr><th>${esc(L(UI.date, lang))}</th><th>${esc(L(UI.voidAct, lang))}</th><th>${esc(L(UI.uBy, lang))}</th><th>${esc(L(UI.voidWhy, lang))}</th></tr>${inc.voids.map(v => `<tr><td>${esc(v.at.slice(0, 10))}</td><td>${esc(L(v.action === 'void' ? UI.voided : UI.restored, lang))}</td><td>${esc(v.by)}</td><td>${esc(v.why)}</td></tr>`).join('')}</table>`;
   if ((inc.files || []).length) h += `<h3>${esc(L(UI.files, lang))}</h3><ul>${inc.files.map(f => `<li>${esc(f.name)}</li>`).join('')}</ul>`;
-  const s = inc.signature; if (s) h += `<h3>${esc(L(UI.reviewT, lang))}</h3><p>${esc(L(UI.certify, lang))}<br><b>${esc(s.name)}</b>${s.title ? ', ' + esc(s.title) : ''}${s.phone ? ' · ' + esc(s.phone) : ''} · ${esc(stampText(s.at))}</p>${typeof s.drawn === 'string' && /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(s.drawn) ? `<img alt="signature" src="${esc(s.drawn)}" style="max-width:320px;border-bottom:1px solid #999">` : ''}`;
+  const s = inc.signature; if (s) h += `<h3>${esc(L(UI.reviewT, lang))}</h3><p>${esc(L(UI.certify, lang))}<br><b>${esc(s.name)}</b>${s.title ? ', ' + esc(s.title) : ''}${s.phone ? ' · ' + esc(s.phone) : ''} · ${esc(stampText(s.at))}</p>`;
   return h;
 }
 function reportDoc(inc, lang) {
@@ -1342,7 +1340,7 @@ const SCREENS = {
       body = `<h2>${esc(amend ? t('amend') : t('reviewT'))}</h2>${sizeNote}${bannersHtml(d)}${d.recordable === 'yes' ? `<div class="note">${esc(logInstruction('seven', caseYear))}</div>` : ''}${fy && fy !== new Date().getFullYear() ? `<div class="note warn" id="fileYear">${esc(t('fileYear'))} <b>${fy}</b>. ${esc(t('checkYear'))}</div>` : ''}<div class="card" style="background:#fafbfc">${summaryHtml(fake)}</div>` +
         (amend ? `<div class="grid"><div><label class="f" for="aBy">${esc(t('amendBy'))} *</label><input type="text" id="aBy" value="${esc(W.sign.by || '')}"></div><div class="full"><label class="f" for="aWhy">${esc(t('amendWhy'))} *</label><textarea id="aWhy">${esc(W.sign.why || '')}</textarea></div></div>`
           : `<div class="grid"><div class="full"><label class="f" for="sName">${esc(t('signName'))} *</label><input type="text" id="sName" value="${esc(W.sign.name ?? d.reporterName ?? '')}"></div><div><label class="f" for="sTitle">${esc(t('signTitle'))}</label><input type="text" id="sTitle" value="${esc(W.sign.title ?? d.reporterTitle ?? '')}"></div><div><label class="f" for="sPhone">${esc(t('signPhone'))}</label><input type="text" id="sPhone" value="${esc(W.sign.phone ?? d.reporterPhone ?? '')}"></div>
-          <div class="full"><label><input type="checkbox" id="sCert"${W.sign.cert ? ' checked' : ''}> ${esc(t('certify'))} *</label></div><div class="full"><label class="f">${esc(t('drawn'))}</label><canvas class="sig" id="sig" width="420" height="120"></canvas><div><button type="button" class="link" id="sigClr">${esc(t('clear'))}</button></div></div></div>`);
+          <div class="full"><label><input type="checkbox" id="sCert"${W.sign.cert ? ' checked' : ''}> ${esc(t('certify'))} *</label></div></div>`);
     } else {
       const s = STEPS[W.step], ei = W.type === 'EI', inStep = sid === 'treatment' || sid === 'outcome'; body = `<h2>${esc(L(s.t))}</h2>${sid === 'outcome' ? sizeNote : ''}`;
       if (ei && W.step === 0 && !amend) body += `<div class="note warn" id="sevFirst">${esc(t('sevFirst'))}</div>`;
@@ -1361,12 +1359,6 @@ const SCREENS = {
     for (const [id, k] of [['sName', 'name'], ['sTitle', 'title'], ['sPhone', 'phone'], ['aBy', 'by'], ['aWhy', 'why']]) { const el = $('#' + id); if (el) el.oninput = () => { W.sign[k] = el.value; }; }   // typed values survive a language switch
     if ($('#sCert')) $('#sCert').onchange = e => { W.sign.cert = e.target.checked; };
     if (sid === 'files') $('#fi').onchange = e => { for (const f of e.target.files) W.files.push({ file: f }); render(); };
-    if ($('#sig')) { const cv = $('#sig'), cx = cv.getContext('2d'); let on = false; cx.lineWidth = 2; cx.lineCap = 'round';
-      if (W.sign.drawn) { const im = new Image(); im.onload = () => cx.drawImage(im, 0, 0); im.src = W.sign.drawn; }
-      const pos = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * cv.width / r.width, (e.clientY - r.top) * cv.height / r.height]; };
-      cv.onpointerdown = e => { on = true; cx.beginPath(); cx.moveTo(...pos(e)); cv.setPointerCapture(e.pointerId); };
-      cv.onpointermove = e => { if (on) { cx.lineTo(...pos(e)); cx.stroke(); } }; cv.onpointerup = () => { if (on) W.sign.drawn = cv.toDataURL('image/png'); on = false; };
-      $('#sigClr').onclick = () => { cx.clearRect(0, 0, cv.width, cv.height); W.sign.drawn = ''; }; }
     $('#bk').onclick = async () => { W.errs = null; W.saveErr = ''; if (W.step) { W.step--; queueDraft(); render(); window.scrollTo(0, 0); return; }
       const kept = await leaveDraft(); go(amend ? 'incident' : 'home', amend ? W.inc.caseNo : undefined); if (kept) toast(t('draftKept'), 7000); };
     $('#nx').onclick = async () => {
@@ -1416,7 +1408,7 @@ const SCREENS = {
       const existing = (await loadYear(W.submissionYear, W.type)).find(i => i.submissionId === W.submissionId);
       if (existing && existing.year !== year) throw Error(t('yearLocked'));
       if (!existing && W.submissionYear !== year) { W.submissionYear = year; await writeDraft(); }
-      const inc = existing || { submissionId: W.submissionId, schema: 1, tool: 'Incident Intake ' + VERSION, type: W.type, year: +d[DF].slice(0, 4), lang: LANG, createdAt: nowStamp(), data: d, linked: W.linkTo ? [W.linkTo] : [], updates: [], amendments: [], files: [], signature: { name, title, phone, at: nowStamp(), drawn: W.sign.drawn || '' } };
+      const inc = existing || { submissionId: W.submissionId, schema: 1, tool: 'Incident Intake ' + VERSION, type: W.type, year: +d[DF].slice(0, 4), lang: LANG, createdAt: nowStamp(), data: d, linked: W.linkTo ? [W.linkTo] : [], updates: [], amendments: [], files: [], signature: { name, title, phone, at: nowStamp() } };
       const prev = W.saved; if (!existing && prev && prev.year === inc.year) { inc.caseNo = prev.caseNo; inc.folder = prev.folder; inc.files = prev.files; }   // a second try after a failed save keeps the same case number
       W.saved = inc; const logUpdated = await saveIncident(inc, W.files);
       if (W.linkTo) { const o = await findCase(W.linkTo); if (o) { o.linked = [...new Set([...(o.linked || []), inc.caseNo])]; await saveIncident(o, [], true); } }
@@ -1592,7 +1584,7 @@ async function loadDemo() {
   const y = new Date().getFullYear(), td = today(), dn = dayNum(td), jan1 = dayNum(`${y}-01-01`);
   const iso = n => new Date(Math.max(n, jan1) * 864e5).toISOString().slice(0, 10);
   const who = { reporterName: 'Sarah Smith', reporterTitle: 'Park Operations Manager', reporterPhone: '555-0100' };
-  const sig = d => ({ name: who.reporterName, title: who.reporterTitle, phone: who.reporterPhone, at: d + 'T12:00:00', drawn: '' });
+  const sig = d => ({ name: who.reporterName, title: who.reporterTitle, phone: who.reporterPhone, at: d + 'T12:00:00' });
   const base = { dateReported: td, ...who, location: 'Main park', workRelated: 'yes', death: 'no', daysAway: 'no', restricted: 'no', loc: 'no', significant: 'no', amputation: 'no', eyeLoss: 'no', sharps: 'no', er: 'no', inpatient: 'no', inpatientCare: 'no', category: 'injury', privacy: 'no', empState: 'XX', empCity: 'Anytown', empZip: '00000' };
   const mk = (d, updates = []) => ({ schema: 1, tool: 'Incident Intake ' + VERSION + ' (sample)', type: 'EI', year: y, lang: 'en', createdAt: d.dateReported + 'T12:00:00', data: { ...base, ...d }, updates, amendments: [], files: [], signature: sig(d.dateReported) });
   const other = (type, d, data) => ({ schema: 1, tool: 'Incident Intake ' + VERSION + ' (sample)', type, year: y, lang: 'en', createdAt: d + 'T12:00:00', linked: [], updates: [], amendments: [], files: [], signature: sig(d), data: { dateReported: d, ...who, ...data } });
