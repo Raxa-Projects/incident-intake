@@ -27,6 +27,17 @@ checks["2M8"] = async page => {
   assert.doesNotMatch(book,/Jane Roe|Claim number|<f[ >]/);
 };
 
+checks["2M9"] = async page => {
+  await demo(page);
+  for (const lang of ['en','es']) {
+    await page.evaluate(async lang=>{LANG=lang;go('setup');await RENDERING},lang);
+    assert.match(await page.locator('#app').innerText(),/Self-employed owners|cuenta propia/);
+    assert.doesNotMatch(await page.locator('#app').innerText(),/Count everyone on the payroll|Cuente a todos los que están en la nómina/);
+    for(const n of ['10.9','-3']){await page.fill('#peak',n);await page.click('#save');assert.ok(await page.locator('#peakError').isVisible());}
+    for(const n of ['10','11']){await page.fill('#peak',n);await page.click('#save');await page.click('#logs');assert.equal(await page.locator('#exNote').getAttribute('data-ex'),n==='10'?'small':'big');await page.evaluate(async()=>{go('setup');await RENDERING});}
+  }
+};
+
 // Checks
 
 module.exports = async function batch6(browser, ok) {
