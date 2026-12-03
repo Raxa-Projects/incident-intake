@@ -858,21 +858,62 @@ async function saveSettings() { await writeFile(ROOT, 'settings.json', JSON.stri
 /* An unfinished report is kept as draft.json in the records folder, so a reload or a closed tab does not lose it. Attached files are not kept. */
 let DRAFT_T = 0, DRAFT_W = Promise.resolve();
 const failedDrafts = new Map();
+// A shared worker can finish the folder write while the page that sent it reloads.
+function draftWriterMain() {
+  self.onconnect = ({ports:[port]}) => {
+    port.onmessage = ({data:{root,contents,id}}) => {
+      navigator.locks.request('incident-intake-draft', async () => {
+        const handle = await root.getFileHandle('draft.json', {create:true});
+        const stream = await handle.createWritable();
+        await stream.write(contents);
+        await stream.close();
+      }).then(() => port.postMessage({id}), error => port.postMessage({id,error:String(error)}));
+    };
+  };
+}
+let draftWriter, nextWrite = 0;
+const pendingWrites = new Map();
+function persistDraft(root, contents) {
+  if (!(typeof FileSystemDirectoryHandle !== 'undefined' && root instanceof FileSystemDirectoryHandle)
+      || !self.SharedWorker || !navigator.locks) return writeFile(root, 'draft.json', contents);
+  if (!draftWriter) {
+    const url = URL.createObjectURL(new Blob(['(' + draftWriterMain.toString() + ')()'], {type:'text/javascript'}));
+    try { draftWriter = new SharedWorker(url, {extendedLifetime:true}); }
+    catch { URL.revokeObjectURL(url); return writeFile(root, 'draft.json', contents); }
+    draftWriter.port.onmessage = ({data:{id,error}}) => {
+      const task = pendingWrites.get(id);
+      if (task) { pendingWrites.delete(id); error ? task.reject(Error(error)) : task.resolve(); }
+    };
+    draftWriter.onerror = () => {
+      for (const task of pendingWrites.values()) task.reject(Error(t('draftWriteFailed')));
+      pendingWrites.clear(); draftWriter = null;
+    };
+  }
+  return new Promise((resolve,reject) => {
+    const id = ++nextWrite;
+    pendingWrites.set(id,{resolve,reject});
+    try { draftWriter.port.postMessage({id,root,contents}); }
+    catch (error) { pendingWrites.delete(id); reject(error); }
+  });
+}
 function writeDraft() { const W = DRAFT; clearTimeout(DRAFT_T); if (!W || !ROOT || !W.dirty) return DRAFT_W;
   const body = { savedAt: nowStamp(), submissionId: W.submissionId, submissionYear: W.submissionYear, mode: W.mode, type: W.type, step: W.step, linkTo: W.linkTo || '', caseNo: W.inc ? W.inc.caseNo : '', baseline: W.baseline, data: W.data, sign: { name: W.sign.name, title: W.sign.title, phone: W.sign.phone, by: W.sign.by, why: W.sign.why } };
   const root = ROOT, contents = JSON.stringify(body, null, 2);
+  const native = typeof FileSystemDirectoryHandle !== 'undefined' && root instanceof FileSystemDirectoryHandle;
+  const write = (native ? persistDraft(root, contents) : DRAFT_W.then(() => persistDraft(root, contents))).then(() => true, () => false);
   return DRAFT_W = DRAFT_W.then(async () => {
-    try {
-      await writeFile(root, 'draft.json', contents);
+    if (await write) {
       failedDrafts.delete(root);
-    } catch {
+    } else {
       failedDrafts.set(root, {draft:W, snapshot:body});
     }
     if (ROOT === root && DRAFT === W && $('#draftWriteFailed')) $('#draftWriteFailed').hidden = !failedDrafts.has(root);
   });
 }
 function queueDraft() { clearTimeout(DRAFT_T); DRAFT_T = setTimeout(writeDraft, 700); }
-async function readDraft(diskOnly = false) { if (!diskOnly && failedDrafts.has(ROOT)) return failedDrafts.get(ROOT).snapshot; try { const o = JSON.parse(await readText(ROOT, 'draft.json')); return o && TYPES[o.type] && o.data ? o : null; } catch { return null; } }
+async function readDraft(diskOnly = false) { if (!diskOnly && failedDrafts.has(ROOT)) return failedDrafts.get(ROOT).snapshot; try { const root = ROOT;
+    const read = () => readText(root, 'draft.json');
+    const o = JSON.parse(await (navigator.locks ? navigator.locks.request('incident-intake-draft', read) : read())); return o && TYPES[o.type] && o.data ? o : null; } catch { return null; } }
 async function dropDraft() { clearTimeout(DRAFT_T); await DRAFT_W; failedDrafts.delete(ROOT); try { await ROOT.removeEntry('draft.json'); } catch { } }
 async function leaveDraft() { const W = DRAFT; if (!W) return false; const kept = !!W.dirty; if (kept) await writeDraft(); DRAFT = null; return kept; }   // leaving the form without submitting
 
@@ -2055,6 +2096,8 @@ window.addEventListener('beforeprint', () => {
   if (panel && panel.childElementCount === 1) panel.append(panel.querySelector('template').content.cloneNode(true));
 });
 window.addEventListener('afterprint', () => document.querySelector('.incidentPrint > table')?.remove());
+window.addEventListener('pagehide', () => { if (VIEW.name === 'wizard') writeDraft(); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && VIEW.name === 'wizard') writeDraft(); });
 window.addEventListener('beforeunload', e => { if ((VIEW.name === 'wizard' && DRAFT && DRAFT.dirty) || VIEW.dirty) { writeDraft(); e.preventDefault(); e.returnValue = ''; } });
 $('#homeLink').onclick = async () => { if (VIEW.dirty && !confirm(t('leaveQ'))) return; const kept = VIEW.name === 'wizard' && await leaveDraft(); go(ROOT && SETTINGS ? 'home' : 'welcome'); if (kept && !failedDrafts.has(ROOT)) toast(t('draftKept'), 7000); };
 (async function start() {

@@ -44,7 +44,7 @@ This is an early draft. Before you trust it with real records, these are still o
 
 Firefox, Safari, phones and tablets are not supported, because they can't save into a folder on your computer.
 
-This browser remembers the last reporter's name and location on this computer, to save typing.
+This browser remembers the last reporter's name and location on this computer, to save typing. Local HTML files opened in the same browser can share browser storage, so keep the tool in its own folder.
 
 ## What it does
 

@@ -242,14 +242,32 @@ checks['m8'] = async page => {
   assert.equal(await page.evaluate(()=>ROOT),null);
 };
 
-module.exports = async function batch7(browser, ok) {
+checks['m9'] = async (page, port) => {
+  await page.goto(`http://localhost:${port}/`); await page.waitForSelector('#demo');
+  page.on('dialog', d=>d.accept());
+  await page.evaluate(async () => {
+    const dir=await (await navigator.storage.getDirectory()).getDirectoryHandle('example-records',{create:true});
+    await kvSet('root', dir); await enterRoot(dir,'folder');
+    SETTINGS={business:{name:'Acme Corporation (made up)'},locations:[],yearEnd:{}};
+    await saveSettings(); await startDraft('EI'); await RENDERING;
+  });
+  for (let n=0;n<12;n++) {
+    const value='Carousel gate '+n;
+    await page.fill('#f_area',value);
+    await page.reload();
+    await page.waitForSelector('#dCont'); await page.click('#dCont');
+    assert.equal(await page.inputValue('#f_area'),value);
+  }
+};
+
+module.exports = async function batch7(browser, ok, port) {
   for (const [id, check] of Object.entries(checks)) {
     const page = await browser.newPage();
     try {
       await page.goto(pathToFileURL(path.join(root, 'incident-intake.html')).href);
       await page.click('#demo');
       await page.waitForSelector('#new');
-      await check(page);
+      await check(page, port);
       ok(true, id);
     } catch (error) {
       ok(false, id + ' ' + error.stack);
