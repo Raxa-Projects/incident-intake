@@ -49,6 +49,16 @@ module.exports = async function batch8b(browser, ok) {
       }
     }
     ok(true, 'F1 outcome, logs and setup each show one attorney note at the highest priority location in both languages');
+    for (const lang of ['en', 'es']) {
+      await page.evaluate(async lang => { LANG = lang; go('logs'); await RENDERING; }, lang);
+      const attribution = lang === 'en' ? 'OSHA requires employers' : 'OSHA exige que los empleadores';
+      const accessNotes = await page.locator('#recordAccess p:not(.attorney-note)').allInnerTexts();
+      assert.equal(accessNotes.length, 5);
+      for (const note of accessNotes) assert.ok(note.includes(attribution));
+      assert.match(await page.locator('#smallEmployerLine').innerText(), /29 CFR 1904\.39/);
+      assert.ok((await page.evaluate(() => t('yeNote'))).startsWith(attribution));
+    }
+    ok(true, 'F2 attributes the access and posting rules to OSHA and cites severe reporting in both languages');
   } finally {
     await page.close();
   }
