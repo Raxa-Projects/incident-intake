@@ -51,6 +51,19 @@ module.exports = async function batch8(browser, ok) {
     await page.selectOption('#f_treatment', 'medical'); assert.ok(await page.locator('#f_physician').isVisible());
     await page.check('[data-f="clinicVisit"][value="yes"]'); assert.equal(await page.locator('#f_er :checked').count(), 0);
     ok(true, 'E3 clinic gate retains OSHA answers, on-site physician and admission banner');
+    await page.evaluate(async () => { DRAFT.step = wizOf('EI').indexOf('outcome'); await render(); });
+    assert.equal(await page.locator('[data-outcome]').count(), 8);
+    assert.equal(await page.locator('[data-outcome]:checked').count(), 0);
+    await page.click('#nx'); assert.ok(await page.locator('#outcomes .err').isVisible());
+    await page.check('#out_daysAway'); await page.check('#out_restricted');
+    for (const id of ['firstDayAway', 'restrictStart', 'restrictDetail']) assert.ok(await page.locator('#f_' + id).isVisible());
+    await page.check('#out_none');
+    assert.deepEqual(await page.evaluate(() => outcomes.map(k => DRAFT.data[k])), Array(7).fill('no'));
+    assert.equal(await page.locator('#f_firstDayAway').count(), 0);
+    await page.check('#out_death'); assert.ok(await page.locator('#f_deathDate').isVisible());
+    assert.equal(await page.locator('#out_none').isChecked(), false);
+    await page.uncheck('#out_death'); assert.equal(await page.locator('[data-outcome]:checked').count(), 0);
+    ok(true, 'E4 checklist requires an explicit answer, excludes None and preserves separate OSHA outcomes');
   } finally { await page.close(); }
 };
 

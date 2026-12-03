@@ -1571,6 +1571,29 @@ function flagRequired(control, message = t('required')) {
   toast(message);
 }
 function helpHtml(h) { return h ? `<span class="help"><button type="button" aria-label="${esc(L(['Help','Ayuda']))}">?</button><span role="note">${rich(h)}</span></span>` : ''; }
+const outcomes = ['death', 'daysAway', 'restricted', 'loc', 'amputation', 'eyeLoss', 'sharps'];
+const outcomeFollowups = { death: ['deathDate'], daysAway: ['firstDayAway'], restricted: ['restrictStart', 'restrictDetail'] };
+const outcomePrompt = ['Did the injury or illness result in any of the following? Check all that apply.', '¿La lesión o enfermedad tuvo alguna de las siguientes consecuencias? Marque todas las que correspondan.'];
+const noneOutcome = ['None of these', 'Ninguna de estas'];
+function outcomeChecklist(fields, d, errors) {
+  const option = (id, label, checked, help) => `<label class="f"><input type="checkbox" id="out_${id}" data-outcome="${id}"${checked ? ' checked' : ''}> ${esc(L(label))}</label>${helpHtml(help)}`;
+  const items = outcomes.map(id => {
+    const f = fields.find(f => f.id === id);
+    const followups = (outcomeFollowups[id] || []).map(k => fields.find(f => f.id === k));
+    return `<div>${option(id, f.l, d[id] === 'yes', f.help)}${d[id] === 'yes' ? followups.map(f => inputHtml(f, d, errors)).join('') : ''}</div>`;
+  });
+  return `<fieldset class="grp full" id="outcomes"><legend>${esc(L(outcomePrompt))} *</legend>${items.join('')}${option('none', noneOutcome, outcomes.every(k => d[k] === 'no'))}${errors.death ? '<div class="err">' + esc(errors.death) + '</div>' : ''}</fieldset>`;
+}
+function changeOutcomes(d, key, checked) {
+  const selected = new Set(outcomes.filter(k => d[k] === 'yes'));
+  if (key === 'none') selected.clear();
+  else if (checked) selected.add(key);
+  else selected.delete(key);
+  for (const k of outcomes) {
+    if (selected.size || (key === 'none' && checked)) d[k] = selected.has(k) ? 'yes' : 'no';
+    else delete d[k];
+  }
+}
 function inputHtml(f, d, errs = {}, g) {
   if (f.type === 'group') { const arr = d[f.id] && d[f.id].length ? d[f.id] : (d[f.id] = [{}]);
     return `<div class="full"><p class="mute small">${esc(L(f.help))}</p>${arr.map((it, i) => `<fieldset class="grp"><legend>${esc(L(f.l))} ${i + 1}</legend><div class="grid">${f.sub.map(sf => inputHtml(sf, it, {}, { name: f.id, i })).join('')}</div>${arr.length > 1 ? `<p style="margin:8px 0 0"><button type="button" class="link" data-del="${f.id}" data-i="${i}">${esc(t('remove'))}</button></p>` : ''}</fieldset>`).join('')}<button type="button" data-add="${f.id}">＋ ${esc(L(f.addL))}</button></div>`; }
@@ -1751,12 +1774,21 @@ const SCREENS = {
       if (sid === 'outcome') { const sg = suggestion(d, W.inc), sev = severe(d).length, ready = ['workRelated', 'death', 'daysAway', 'restricted', 'loc', 'significant', 'amputation', 'eyeLoss', 'sharps'].every(k => d[k]) && d.treatment;
         const key = sg === 'unknown' ? 'sugUnknown' : sg === 'yes' ? 'sugYes' : sg === 'unsure' ? 'sugUnsure' : sev ? 'sugSevNo' : 'sugNo';
         W.sug = ready ? `<div class="note ${sg === 'no' && !sev ? 'ok' : sg === 'unsure' ? '' : 'warn'}" id="sug" data-sug="${sg}"><b>${esc(t('sugT'))}:</b> ${esc(t(key))}${helpHtml(GLOSS.recordable)}${W.inc && tlOutcome(W.inc) ? ' ' + esc(t('sugTimeline')) : ''}${d.sharps === 'yes' ? `<div style="margin-top:6px">${esc(t('sugSharps'))}</div>` : ''}<div class="small" style="margin-top:6px">${esc(t('sugScope'))}</div></div>` : ''; }
-      body += `<div class="grid">${stepFields(s).map(f => (f.suggest ? `<div class="full">${bannersHtml(d)}${W.sug || ''}</div>` : '') + inputHtml(f, d, errs)).join('')}</div>`;
+      body += `<div class="grid">${stepFields(s).map(f => {
+        if (sid === 'outcome') {
+          if (f.id === 'death') return outcomeChecklist(s.fields, d, errs);
+          if (outcomes.includes(f.id) || Object.values(outcomeFollowups).flat().includes(f.id)) return '';
+        }
+        return (f.suggest ? `<div class="full">${bannersHtml(d)}${W.sug || ''}</div>` : '') + inputHtml(f, d, errs); }).join('')}</div>`;
       if (sid === 'treatment') body += bannersHtml(d);
     }
     app().innerHTML = `<div class="card"><div class="row small mute" style="margin-bottom:6px"><span>${esc(L(TYPES[W.type].t))}${amend ? ' · ' + esc(W.inc.caseNo) + ' · ' + esc(t('amend')) : ''}</span><span style="flex:1"></span><span>${esc(t('stepOf'))} ${W.step + 1} ${esc(t('of'))} ${WIZ.length}</span></div><div class="steps">${WIZ.map((_, i) => `<i class="${i <= W.step ? 'on' : ''}"></i>`).join('')}</div>${body}
       ${Object.keys(errs).length ? `<div class="err" role="alert">${esc(t('fixErrs'))}</div>` : ''}<div class="note bad" role="alert" id="draftWriteFailed"${failedDrafts.has(ROOT) ? '' : ' hidden'}>${esc(t('draftWriteFailed'))}</div>${W.saveErr ? `<div class="note bad" id="saveErr" role="alert"><b>${esc(t('saveErrT'))}</b> ${esc(t('saveErrP'))}<div class="small mute">${esc(W.saveErr)}</div></div>` : ''}<div class="row" style="margin-top:16px"><button id="bk">${esc(W.step ? t('back') : t('cancel'))}</button><span style="flex:1"></span><button class="primary" id="nx">${esc(sid === 'sign' ? (amend ? t('saveAmend') : t('submit')) : t('next'))}</button></div></div>`;
     bindInputs(app(), d, () => { W.errs = null; const a = document.activeElement && document.activeElement.id; render().then(() => { if (a && document.getElementById(a)) document.getElementById(a).focus(); }); });
+    app().querySelectorAll('[data-outcome]').forEach(el => el.onchange = async () => {
+      changeOutcomes(d, el.dataset.outcome, el.checked);
+      W.errs = null; W.dirty = true; queueDraft(); await render(); document.getElementById(el.id)?.focus();
+    });
     app().querySelectorAll('[data-add]').forEach(b => b.onclick = () => { (d[b.dataset.add] = d[b.dataset.add] || []).push({}); W.dirty = true; queueDraft(); render(); });
     app().querySelectorAll('[data-del]').forEach(b => b.onclick = () => { d[b.dataset.del].splice(+b.dataset.i, 1); W.dirty = true; queueDraft(); render(); });
     for (const [id, k] of [['sName', 'name'], ['sTitle', 'title'], ['sPhone', 'phone'], ['aBy', 'by'], ['aWhy', 'why']]) { const el = $('#' + id); if (el) el.oninput = () => { W.sign[k] = el.value; }; }   // typed values survive a language switch
@@ -1789,7 +1821,7 @@ const SCREENS = {
       }
       if (Object.keys(e).length) {
         W.errs = e; await render();
-        const key = Object.keys(e)[0], control = app().querySelector('[data-f="' + key + '"]');
+        const key = Object.keys(e)[0], control = document.getElementById('out_' + key) || app().querySelector('[data-f="' + key + '"]');
         if (control) {
           const group = control.closest('[role="radiogroup"]') || control;
           group.setAttribute('aria-invalid', 'true');
