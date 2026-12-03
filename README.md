@@ -2,13 +2,7 @@
   <img src="assets/banner.png" alt="Incident Intake. A free incident form for small businesses. One file you double click. No install, no account, no cloud." width="100%">
 </p>
 
-<p align="center">
-  <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-0f5e75">
-  <img alt="Works offline" src="https://img.shields.io/badge/works-offline-0f5e75">
-  <img alt="No outside libraries" src="https://img.shields.io/badge/outside%20libraries-none-0f5e75">
-  <img alt="English and Spanish" src="https://img.shields.io/badge/languages-English%20%7C%20Espa%C3%B1ol-0f5e75">
-  <img alt="Status: early draft" src="https://img.shields.io/badge/status-early%20draft%20v0.4.5-8a5a00">
-</p>
+<p align="center">License: MIT · Works offline / Funciona sin conexión · No outside libraries / Sin bibliotecas externas · English / Español · Early draft / Borrador v0.4.5</p>
 
 Something happens at work. Somebody gets hurt, a truck gets hit, or a customer slips at the front door. Six months later the insurance company asks what day it was, and nobody remembers.
 
@@ -46,6 +40,67 @@ Firefox, Safari, phones and tablets are not supported, because they can't save i
 
 This browser remembers the last reporter's name and location on this computer, to save typing. Local HTML files opened in the same browser can share browser storage, so keep the tool in its own folder.
 
+## Features
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="assets/features/guided-intake.png" alt="Spanish incident details step with the English and Español switch. Formulario en español con el selector English/Español.">
+      <p>Switch between English and Spanish at any step of guided intake.<br><em lang="es">Cambie entre inglés y español en cualquier paso del formulario.</em></p>
+    </td>
+    <td width="50%" valign="top">
+      <img src="assets/features/recordability.png" alt="Recordability suggestion above an unselected Yes or No question. Sugerencia de registro con las opciones Sí y No sin marcar.">
+      <p>The tool suggests whether to record the case. The owner chooses the answer.<br><em lang="es">La herramienta sugiere si se debe registrar el caso. El responsable decide.</em></p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="assets/features/osha-call.png" alt="OSHA reporting banner with both federal deadlines and the state-plan notice. Aviso con ambos plazos federales y la nota del plan estatal.">
+      <p>The OSHA call banner flags 8 hours for a death and 24 hours for in-patient hospitalization, amputation or loss of an eye. State-plan guidance appears where applicable.<br><em lang="es">El aviso señala 8 horas para una muerte y 24 para hospitalización como paciente internado, amputación o pérdida de un ojo. Incluye el aviso estatal cuando corresponde.</em></p>
+    </td>
+    <td width="50%" valign="top">
+      <img src="assets/features/review-sign.png" alt="Typed sample signature, checked report certification and Sign and submit button. Firma escrita, certificación marcada y botón para firmar y enviar.">
+      <p>A typed name and the tool’s own certification are required to save and lock each report.<br><em lang="es">Cada informe se guarda y se bloquea tras escribir el nombre y marcar la certificación propia de la herramienta.</em></p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="assets/features/case-updates.png" alt="Case update showing seven days away and fourteen on restricted duty. Actualización con siete días de ausencia y catorce de trabajo restringido.">
+      <p>Work-status updates count days away and days of job transfer or restriction (light duty), up to 180 days combined.<br><em lang="es">Las actualizaciones cuentan los días de ausencia y de traslado o restricción laboral, hasta un total de 180 días.</em></p>
+    </td>
+    <td width="50%" valign="top">
+      <img src="assets/features/carrier-follow-up.png" alt="To do reminder and fields for the carrier report date and claim number. Recordatorio y campos para la fecha de notificación y el número de reclamo.">
+      <p>The To do box prompts follow-up with the carrier. Add the report date and claim number from the case.<br><em lang="es">La sección Pendiente recuerda el seguimiento con la aseguradora. Anote la fecha de notificación y el número de reclamo.</em></p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="assets/features/logs-and-forms.png" alt="Excel and 300-only downloads, OSHA form controls and the 300A executive certification. Descargas de Excel y del 300 por separado, formularios OSHA y certificación del 300A.">
+      <p>Download Excel logs or the 300 alone. Open the 300, 301 and 300A equivalents, including the required company executive certification on the 300A (29 CFR 1904.32).<br><em lang="es">Descargue los registros de Excel o solo el 300. Consulte los equivalentes 300, 301 y 300A, con la certificación ejecutiva exigida para el 300A (29 CFR 1904.32).</em></p>
+    </td>
+    <td width="50%" valign="top">
+      <img src="assets/features/records-access.png" alt="Records-access panel listing eligible requesters, records and response deadlines. Panel con solicitantes autorizados, registros y plazos de entrega.">
+      <p>See who may request each record and when a copy is due (29 CFR 1904.35 and 1904.40).<br><em lang="es">Consulte quién puede solicitar cada registro y el plazo de entrega (29 CFR 1904.35 y 1904.40).</em></p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="assets/features/privacy-case.png" alt="Employee name column on the OSHA 300 showing Privacy case in place of a name. Columna del nombre en el registro OSHA 300 con la indicación de caso de privacidad.">
+      <p>For a privacy concern case, the 300 shows “Privacy case” in the employee’s name column.<br><em lang="es">En un caso de privacidad, el 300 sustituye el nombre del empleado por «Privacy case».</em></p>
+    </td>
+    <td width="50%" valign="top">
+      <img src="assets/features/corrections-and-voids.png" alt="Change history with original and revised estimates above the dated void history. Historial con el costo anterior y el corregido, seguido del historial de anulación.">
+      <p>Corrections keep the original and revised answers, author, date and reason. Voiding keeps the record and its history.<br><em lang="es">Cada corrección conserva ambas respuestas, el autor, la fecha y el motivo. La anulación conserva el registro y su historial.</em></p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="assets/features/incident-types.png" alt="Incident selection screen with buttons for all four forms. Pantalla de selección con los cuatro tipos de incidente.">
+      <p>Alongside employee injuries, separate forms cover vehicle accidents, property damage or loss, and non-employee injuries.<br><em lang="es">Además de lesiones de empleados, hay formularios para accidentes de vehículos, daños o pérdidas de bienes y lesiones de terceros.</em></p>
+    </td>
+  </tr>
+</table>
+
 ## Using it tomorrow
 
 Double click `incident-intake.html` again. If the browser asks, click **Reconnect to folder** and allow access to the same records folder. Open a case from Home to add a carrier report date, claim number, or case update.
@@ -80,7 +135,7 @@ In the records folder, open the year, then the incident type. Each case has its 
   <tr>
     <td width="50%" valign="top">
       <img src="assets/spanish.png" alt="The same form shown in Spanish">
-      <p><b>English and Spanish.</b><br>One switch at the top. Logs and OSHA forms always print in English, and typed answers are kept exactly as written.</p>
+      <p><b>English and Spanish.</b><br>One switch at the top. Typed answers stay in the language in which they were entered. / Las respuestas escritas se conservan en el idioma original.</p>
     </td>
     <td width="50%" valign="top">
       <img src="assets/form300.png" alt="An OSHA Form 300 equivalent built from the sample incidents, with a privacy case shown without a name">

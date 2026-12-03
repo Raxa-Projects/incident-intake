@@ -69,6 +69,23 @@ async function checkSummaries(page, lang) {
   }
 }
 
+function checkGallery() {
+  const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
+  const images = [...readme.matchAll(/<img\b[^>]*>/gi)].map(([tag]) => ({
+    src: /\bsrc="([^"]+)"/i.exec(tag)?.[1], alt: /\balt="([^"]+)"/i.exec(tag)?.[1],
+  }));
+  for (const [, alt, src] of readme.matchAll(/!\[([^\]]*)\]\(([^)]+)\)/g)) images.push({ src, alt });
+  for (const { src, alt } of images) {
+    assert.ok(src && alt?.trim(), 'Image needs a source and descriptive alt text: ' + src);
+    assert.ok(fs.statSync(path.resolve(root, decodeURIComponent(src))).isFile(), src);
+  }
+  const gallery = readme.split(/^## Features\r?$/m)[1]?.split(/^## /m)[0];
+  assert.ok(gallery);
+  const pictures = [...gallery.matchAll(/src="assets\/features\/([^"]+)\.png"/g)].map(m => m[1]);
+  assert.deepEqual(pictures, ['guided-intake', 'recordability', 'osha-call', 'review-sign', 'case-updates',
+    'carrier-follow-up', 'logs-and-forms', 'records-access', 'privacy-case', 'corrections-and-voids', 'incident-types']);
+}
+
 module.exports = async function batch7b(browser, ok) {
   const page = await browser.newPage({ timezoneId: 'UTC' });
   try {
@@ -103,5 +120,7 @@ module.exports = async function batch7b(browser, ok) {
       await checkSummaries(page, lang);
     }
     ok(true, 'W2 review, case and print show required blanks and group answered optional fields in both languages');
+    checkGallery();
+    ok(true, 'F1 every README image exists locally with alt text and all eleven features appear in order');
   } finally { await page.close(); }
 };
