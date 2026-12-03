@@ -394,9 +394,9 @@ const H = {
 const STEPS_EI = [
   { id: 'basics', t: ["Incident details","Detalles del incidente"], fields: [
     { id: 'dateReported', type: 'date', l: ['Date reported', 'Fecha del reporte'], req: 1, src: 'R|Auto filled to today' },
-    { id: 'reporterName', type: 'text', l: ['Reported by (full name)', 'Reportado por (nombre completo)'], req: 1, src: 'O|Form 301, "Completed by"' },
-    { id: 'reporterTitle', type: 'text', l: ['Reporter\'s title', 'Cargo de quien reporta'], src: 'P|' },
-    { id: 'reporterPhone', type: 'text', l: ['Reporter\'s phone', 'Teléfono de quien reporta'], src: 'P|' },
+    { id: 'reporterName', type: 'text', signOnly: true, l: ['Reported by (full name)', 'Reportado por (nombre completo)'], req: 1, src: 'O|Form 301, "Completed by"' },
+    { id: 'reporterTitle', type: 'text', signOnly: true, l: ['Reporter\'s title', 'Cargo de quien reporta'], src: 'P|' },
+    { id: 'reporterPhone', type: 'text', signOnly: true, l: ['Reporter\'s phone', 'Teléfono de quien reporta'], src: 'P|' },
     { id: 'location', type: 'loc', l: ['Location', 'Ubicación'], req: 1, src: 'R|Free text, or a dropdown if locations are listed in setup' },
     { id: 'area', type: 'text', l: ["Exact location","Ubicación exacta"], ph: ['Example: kitchen, by the back door', 'Ejemplo: cocina, junto a la puerta trasera'], req: 1, src: 'O|Form 300 column E' },
   ] },
@@ -490,9 +490,9 @@ const HV = {
 const STEPS_VA = [
   { id: 'basics', t: ["Incident details","Detalles del incidente"], fields: [
     { id: 'dateReported', type: 'date', l: ['Date reported', 'Fecha del reporte'], req: 1, src: 'R|Auto filled to today' },
-    { id: 'reporterName', type: 'text', l: ['Reported by (full name)', 'Reportado por (nombre completo)'], req: 1, src: 'R|' },
-    { id: 'reporterTitle', type: 'text', l: ['Reporter\'s title', 'Cargo de quien reporta'], src: 'P|' },
-    { id: 'reporterPhone', type: 'text', l: ['Reporter\'s phone', 'Teléfono de quien reporta'], src: 'P|' },
+    { id: 'reporterName', type: 'text', signOnly: true, l: ['Reported by (full name)', 'Reportado por (nombre completo)'], req: 1, src: 'R|' },
+    { id: 'reporterTitle', type: 'text', signOnly: true, l: ['Reporter\'s title', 'Cargo de quien reporta'], src: 'P|' },
+    { id: 'reporterPhone', type: 'text', signOnly: true, l: ['Reporter\'s phone', 'Teléfono de quien reporta'], src: 'P|' },
     { id: 'location', type: 'loc', l: ["Business location where the vehicle is based","Sede de la empresa a la que está asignado el vehículo"], req: 1, src: 'R|Free text, or a dropdown if locations are listed in setup' },
   ] },
   { id: 'accident', t: ["Accident details","Detalles del accidente"], fields: [
@@ -578,9 +578,9 @@ const HP = {
 const STEPS_PD = [
   { id: 'basics', t: ["Incident details","Detalles del incidente"], fields: [
     { id: 'dateReported', type: 'date', l: ['Date reported', 'Fecha del reporte'], req: 1, src: 'R|Auto filled to today' },
-    { id: 'reporterName', type: 'text', l: ['Reported by (full name)', 'Reportado por (nombre completo)'], req: 1, src: 'R|' },
-    { id: 'reporterTitle', type: 'text', l: ['Reporter\'s title', 'Cargo de quien reporta'], src: 'P|' },
-    { id: 'reporterPhone', type: 'text', l: ['Reporter\'s phone', 'Teléfono de quien reporta'], src: 'P|' },
+    { id: 'reporterName', type: 'text', signOnly: true, l: ['Reported by (full name)', 'Reportado por (nombre completo)'], req: 1, src: 'R|' },
+    { id: 'reporterTitle', type: 'text', signOnly: true, l: ['Reporter\'s title', 'Cargo de quien reporta'], src: 'P|' },
+    { id: 'reporterPhone', type: 'text', signOnly: true, l: ['Reporter\'s phone', 'Teléfono de quien reporta'], src: 'P|' },
     { id: 'location', type: 'loc', l: ['Business location', 'Ubicación del negocio'], req: 1, src: 'R|Free text, or a dropdown if locations are listed in setup' },
     { id: 'area', type: 'text', l: ["Exact location","Ubicación exacta"], ph: ['Example: storage room, front counter, parking lot', 'Ejemplo: cuarto de almacenamiento, mostrador, estacionamiento'], src: 'P|' },
   ] },
@@ -655,9 +655,9 @@ const HT = {
 const STEPS_TP = [
   { id: 'basics', t: ["Incident details","Detalles del incidente"], fields: [
     { id: 'dateReported', type: 'date', l: ['Date reported', 'Fecha del reporte'], req: 1, src: 'R|Auto filled to today' },
-    { id: 'reporterName', type: 'text', l: ['Reported by (full name)', 'Reportado por (nombre completo)'], req: 1, src: 'R|' },
-    { id: 'reporterTitle', type: 'text', l: ['Reporter\'s title', 'Cargo de quien reporta'], src: 'P|' },
-    { id: 'reporterPhone', type: 'text', l: ['Reporter\'s phone', 'Teléfono de quien reporta'], src: 'P|' },
+    { id: 'reporterName', type: 'text', signOnly: true, l: ['Reported by (full name)', 'Reportado por (nombre completo)'], req: 1, src: 'R|' },
+    { id: 'reporterTitle', type: 'text', signOnly: true, l: ['Reporter\'s title', 'Cargo de quien reporta'], src: 'P|' },
+    { id: 'reporterPhone', type: 'text', signOnly: true, l: ['Reporter\'s phone', 'Teléfono de quien reporta'], src: 'P|' },
     { id: 'location', type: 'loc', l: ['Business location', 'Ubicación del negocio'], req: 1, src: 'R|Free text, or a dropdown if locations are listed in setup' },
     { id: 'area', type: 'text', l: ["Exact location","Ubicación exacta"], ph: ['Example: front entrance, aisle 4, parking lot row B', 'Ejemplo: entrada principal, pasillo 4, fila B del estacionamiento'], req: 1, src: 'P|' },
   ] },
@@ -1733,7 +1733,7 @@ const SCREENS = {
       if (sid === 'outcome') { const sg = suggestion(d, W.inc), sev = severe(d).length, ready = ['workRelated', 'death', 'daysAway', 'restricted', 'loc', 'significant', 'amputation', 'eyeLoss', 'sharps'].every(k => d[k]) && d.treatment;
         const key = sg === 'unknown' ? 'sugUnknown' : sg === 'yes' ? 'sugYes' : sg === 'unsure' ? 'sugUnsure' : sev ? 'sugSevNo' : 'sugNo';
         W.sug = ready ? `<div class="note ${sg === 'no' && !sev ? 'ok' : sg === 'unsure' ? '' : 'warn'}" id="sug" data-sug="${sg}"><b>${esc(t('sugT'))}:</b> ${esc(t(key))}${helpHtml(GLOSS.recordable)}${W.inc && tlOutcome(W.inc) ? ' ' + esc(t('sugTimeline')) : ''}${d.sharps === 'yes' ? `<div style="margin-top:6px">${esc(t('sugSharps'))}</div>` : ''}<div class="small" style="margin-top:6px">${esc(t('sugScope'))}</div></div>` : ''; }
-      body += `<div class="grid">${s.fields.filter(f => !f.showIf || f.showIf(d) || (['facStreet','facCity'].includes(f.id) && ['firstaid','medical'].includes(d.treatment))).map(f => (f.suggest ? `<div class="full">${bannersHtml(d)}${W.sug || ''}</div>` : '') + inputHtml(f, d, errs)).join('')}</div>`;
+      body += `<div class="grid">${s.fields.filter(f => !f.signOnly && (!f.showIf || f.showIf(d) || (['facStreet','facCity'].includes(f.id) && ['firstaid','medical'].includes(d.treatment)))).map(f => (f.suggest ? `<div class="full">${bannersHtml(d)}${W.sug || ''}</div>` : '') + inputHtml(f, d, errs)).join('')}</div>`;
       if (sid === 'treatment') body += bannersHtml(d);
     }
     app().innerHTML = `<div class="card"><div class="row small mute" style="margin-bottom:6px"><span>${esc(L(TYPES[W.type].t))}${amend ? ' · ' + esc(W.inc.caseNo) + ' · ' + esc(t('amend')) : ''}</span><span style="flex:1"></span><span>${esc(t('stepOf'))} ${W.step + 1} ${esc(t('of'))} ${WIZ.length}</span></div><div class="steps">${WIZ.map((_, i) => `<i class="${i <= W.step ? 'on' : ''}"></i>`).join('')}</div>${body}
@@ -1748,7 +1748,7 @@ const SCREENS = {
       const kept = await leaveDraft(); go(amend ? 'incident' : 'home', amend ? W.inc.caseNo : undefined); if (kept && !failedDrafts.has(ROOT)) toast(t('draftKept'), 7000); };
     $('#nx').onclick = async () => {
       const e = {}; W.saveErr = '';
-      if (STEPS[W.step]) { for (const f of STEPS[W.step].fields) { if (f.showIf && !f.showIf(d)) continue; if (f.req && !String(d[f.id] ?? '').trim()) e[f.id] = t('required'); else if (f.type === 'date') { const message = dateError(f.id, d[f.id], d.injuryDate); if (message) e[f.id] = message; } }
+      if (STEPS[W.step]) { for (const f of STEPS[W.step].fields) { if (f.signOnly || (f.showIf && !f.showIf(d))) continue; if (f.req && !String(d[f.id] ?? '').trim()) e[f.id] = t('required'); else if (f.type === 'date') { const message = dateError(f.id, d[f.id], d.injuryDate); if (message) e[f.id] = message; } }
         const hasDF = STEPS[W.step].fields.some(f => f.id === DF);
         if (hasDF && d.dob && d.injuryDate && d.dob > d.injuryDate) e[DF] = t('birthAfter');
         if (amend && hasDF && d[DF] && !e[DF] && +d[DF].slice(0, 4) !== W.inc.year) e[DF] = t('yearLocked'); }
@@ -1792,6 +1792,7 @@ const SCREENS = {
         DRAFT = null; await dropDraft(); return go('incident', inc.caseNo); }
       const name = $('#sName').value.trim(), title = $('#sTitle').value.trim(), phone = $('#sPhone').value.trim(); Object.assign(W.sign, { name, title, phone });
       if (!name || !$('#sCert').checked) { $('#nx').disabled = false; return flagRequired(name ? $('#sCert') : $('#sName')); }
+      Object.assign(d, { reporterName: name, reporterTitle: title, reporterPhone: phone });
       const year = +d[DF].slice(0, 4);
       W.submissionId ||= crypto.randomUUID();
       W.submissionYear ||= year;

@@ -174,7 +174,7 @@ checks['m3'] = async page => {
   await language(page,'es');
   assert.match(await page.innerText('#app'), /Este navegador recuerda/);
   await page.evaluate(async () => {await startDraft('EI'); await RENDERING;});
-  assert.equal(await page.inputValue('#f_reporterName'),'');
+  assert.equal(await page.evaluate(()=>DRAFT.data.reporterName),'');
 };
 
 checks['m4'] = async page => {

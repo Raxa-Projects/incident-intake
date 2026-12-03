@@ -83,7 +83,7 @@ async function capture(browser) {
     await frame.locator('main').screenshot({ path: path.join(out, 'features', name + '.png') });
   }
   await language('es'); await step('EI', 'basics');
-  await feature('guided-intake', region(loc('header'), loc('#f_reporterName')));
+  await feature('guided-intake', region(loc('header'), loc('#f_dateReported')));
   await language('en'); await step('EI', 'outcome', severe);
   await feature('recordability', region(loc('#sug'), loc('#f_recordable')));
   await step('EI', 'outcome', { ...severe, death: 'yes', deathDate: samples.EI.data.injuryDate });

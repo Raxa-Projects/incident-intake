@@ -111,7 +111,7 @@ const DUMP = async () => { const out = {}; async function walk(dir, p) { for awa
     if (tag.startsWith('SELECT')) await el.selectOption(v); else if (tag.endsWith(':radio')) await page.check(`[data-f="${k}"][value="${v}"]`); else if (tag.endsWith(':checkbox')) await el.check(); else await el.fill(v); } };
   await page.click('#nx'); ok(await page.locator('.err').count() > 0, 'required fields are enforced');
   ok((await page.innerText('#sevFirst')).includes('1-800-321-OSHA'), 'step 1 of an employee injury report says when to call OSHA');
-  await fill({ reporterName: 'Sarah Smith', reporterTitle: 'Supervisora del parque', reporterPhone: '555-0100', location: 'Parque principal', area: 'Plataforma del carrusel' }); await page.click('#nx');
+  await fill({ location: 'Parque principal', area: 'Plataforma del carrusel' }); await page.click('#nx');
   await fill({ empName: 'John Smith', jobTitle: 'Operador de juegos mecánicos', empStreet: '12 Sample Lane', empCity: 'Anytown', empState: 'XX', empZip: '00000', dob: '1988-01-01', hireDate: '2020-01-06', sex: 'male' }); await page.click('#nx');
   await fill({ injuryDate: inj, timeBegan: '07:00', timeEvent: '09:30', activityBefore: 'Ayudando a los visitantes a bajar del carrusel.', whatHappened: 'Se resbaló al bajar de la plataforma del carrusel y cayó sobre la muñeca.', injuryDesc: 'Fractura', bodyPart: 'wrist', side: 'right', object: 'piso de la plataforma', nature: 'fracture', cause: 'slip' }); await page.click('#nx');
   const faNote = await page.locator('#app').innerHTML();
@@ -141,6 +141,7 @@ const DUMP = async () => { const out = {}; async function walk(dir, p) { for awa
   await page.setInputFiles('#fi', { name: 'foto.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64') }); await page.click('#nx');
   ok((await page.innerText('#app')).includes('revise que cada dato esté correcto y completo') && (await page.locator('[data-sev]').count()) === 1, 'sign step repeats the banner and says to check the log entry, not that saving meets the 7 day rule');
   ok((await page.innerText('#nx')).includes('Firmar y guardar'), 'Spanish button says sign and save, not sign and send');
+  await page.fill('#sName', 'Sarah Smith'); await page.fill('#sTitle', 'Supervisora del parque'); await page.fill('#sPhone', '555-0100');
   await page.check('#sCert'); await page.click('#nx'); await page.waitForSelector('#v');
   ok(!(await page.innerText('#app')).includes('compensación de trabajadores'), 'done screen skips the carrier reminder when the report says it was already reported');
   const caseNo = `${inj.slice(0, 4)}-EI-001`;
@@ -357,8 +358,8 @@ const DUMP = async () => { const out = {}; async function walk(dir, p) { for awa
   await page.click('#homeLink'); await page.waitForSelector('#new');
 
   // ---- Part 6: a first aid case kept off the log, then case updates that change the outcome ----
-  await page.click('#new'); await page.click('[data-type="EI"]'); await page.waitForSelector('[data-f="reporterName"]');
-  await fill({ reporterName: 'Sarah Smith', location: 'Front gate', area: 'Turnstile 1' }); await page.click('#nx');
+  await page.click('#new'); await page.click('[data-type="EI"]'); await page.waitForSelector('[data-f="dateReported"]');
+  await fill({ location: 'Front gate', area: 'Turnstile 1' }); await page.click('#nx');
   await fill({ empName: 'Jane Roe', jobTitle: 'Greeter' }); await page.click('#nx');
   await fill({ injuryDate: inj, activityBefore: 'Handing out park maps.', whatHappened: 'Twisted the left ankle stepping off the curb.', injuryDesc: 'Sprain', bodyPart: 'ankle', nature: 'sprain', cause: 'slip' }); await page.click('#nx');
   await fill({ treatment: 'firstaid', er: 'no', inpatient: 'no', inpatientCare: 'no' }); await page.click('#nx');
@@ -407,8 +408,8 @@ const DUMP = async () => { const out = {}; async function walk(dir, p) { for awa
 
   // ---- Part 6b: not losing work. Dates, unfinished reports, failed saves, voiding ----
   await page.click('[data-lang="en"]'); await page.waitForFunction(() => document.querySelector('#new') && document.querySelector('#new').innerText.includes('New'));
-  await page.click('#new'); await page.waitForSelector('[data-type]'); await page.click('[data-type="EI"]'); await page.waitForSelector('[data-f="reporterName"]');
-  await fill({ reporterName: 'Sarah Smith', location: 'Front gate', area: 'Turnstile 1' }); await page.click('#nx');
+  await page.click('#new'); await page.waitForSelector('[data-type]'); await page.click('[data-type="EI"]'); await page.waitForSelector('[data-f="dateReported"]');
+  await fill({ location: 'Front gate', area: 'Turnstile 1' }); await page.click('#nx');
   await fill({ empName: 'Richard Roe', jobTitle: 'Greeter' }); await page.click('#nx');
   await fill({ injuryDate: '0026-11-10', activityBefore: 'Handing out park maps.', whatHappened: 'Rolled the right ankle on the curb.', injuryDesc: 'Sprain', bodyPart: 'ankle', nature: 'sprain', cause: 'slip' }); await page.click('#nx');
   ok((await page.innerText('#app')).includes('four digits') && await page.locator('[data-f="injuryDate"]').count() === 1, 'a date typed with a two digit year is refused on the step');
@@ -453,7 +454,7 @@ const DUMP = async () => { const out = {}; async function walk(dir, p) { for awa
   const v2 = await page.evaluate(async no => { const i = await findCase(no); return { death: i.data.death, dd: i.data.deathDate, am: (i.amendments || []).some(a => a.changes.some(c => c.field === 'death' && c.to === 'No')) }; }, b3);
   ok(dth === 'yes' && v2.death === 'no' && v2.dd === undefined && v2.am, 'voiding a mistaken "Deceased" update takes the death back off the case, with a record of the change');
   // an amendment can't move a report to another year, and an unfinished amendment can be discarded
-  await page.click('#a'); await page.waitForSelector('[data-f="reporterName"]'); await page.click('#nx'); await page.click('#nx'); await page.waitForSelector('[data-f="injuryDate"]');
+  await page.click('#a'); await page.waitForSelector('[data-f="dateReported"]'); await page.click('#nx'); await page.click('#nx'); await page.waitForSelector('[data-f="injuryDate"]');
   await fill({ injuryDate: `${+inj.slice(0, 4) - 1}-12-30` }); await page.click('#nx');
   ok((await page.innerText('#app')).includes('void this report and start a corrected copy'), 'changing the year on an amendment explains how to move a report to another year');
   await page.click('#homeLink'); await page.waitForSelector('#draftNote'); const dn = await page.innerText('#draftNote');
@@ -461,7 +462,7 @@ const DUMP = async () => { const out = {}; async function walk(dir, p) { for awa
   ok(dn.includes(b3) && await page.evaluate(() => readDraft()) === null, 'an unfinished amendment is offered on the home screen and can be discarded');
   // void a whole report and start a corrected copy
   await page.click(`[data-open="${b3}"]`); await page.waitForSelector('#vr'); await page.click('#vr'); await page.waitForSelector('#vb');
-  await page.fill('#vb', 'Sarah Smith'); await page.fill('#vw', 'Filed under the wrong date.'); await page.click('#s2'); await page.waitForSelector('[data-f="reporterName"]');
+  await page.fill('#vb', 'Sarah Smith'); await page.fill('#vw', 'Filed under the wrong date.'); await page.click('#s2'); await page.waitForSelector('[data-f="dateReported"]');
   for (let i = 0; i < 9 && !(await page.locator('#sName').count()); i++) { await page.click('#nx'); await page.waitForTimeout(150); }
   await page.check('#sCert'); await page.click('#nx'); await page.waitForSelector('#v');
   const b4 = (await page.innerText('#app h2')).match(/\d{4}-EI-\d{3}/)[0];
@@ -489,14 +490,14 @@ const DUMP = async () => { const out = {}; async function walk(dir, p) { for awa
   await page.clock.install({time:fixtureDate});
   await page.goto(`http://localhost:${port}/`); await page.waitForSelector('#demo'); await page.click('[data-lang="en"]'); await page.click('#demo'); await page.waitForSelector('#demoNote');
   ok((await page.innerText('#demoNote')).includes('Nothing here is saved') && await page.locator('#leaveDemo').count() === 1, 'the demo home screen says nothing is saved and offers a way out');
-  await page.click('#new'); await page.waitForSelector('[data-type]'); await page.click('[data-type="EI"]'); await page.waitForSelector('[data-f="reporterName"]');
-  await fill({ reporterName: 'Sarah Smith', location: 'Front gate', area: 'Turnstile 1' }); await page.click('#nx');
+  await page.click('#new'); await page.waitForSelector('[data-type]'); await page.click('[data-type="EI"]'); await page.waitForSelector('[data-f="dateReported"]');
+  await fill({ location: 'Front gate', area: 'Turnstile 1' }); await page.click('#nx');
   await fill({ empName: 'John Smith', jobTitle: 'Greeter' }); await page.click('#nx');
   await fill({ injuryDate: iso(0), activityBefore: 'Handing out park maps.', whatHappened: 'Rolled the right ankle on the curb.', injuryDesc: 'Sprain', bodyPart: 'ankle', nature: 'sprain', cause: 'slip' }); await page.click('#nx');
   await fill({ treatment: 'firstaid', er: 'no', inpatient: 'no', inpatientCare: 'no' }); await page.click('#nx');
   await fill({ workRelated: 'yes', death: 'no', daysAway: 'no', restricted: 'no', loc: 'no', significant: 'no', amputation: 'no', eyeLoss: 'no', sharps: 'no', category: 'injury', privacy: 'no' });
   await fill({ recordable: 'no' }); await page.click('#nx'); await page.click('#nx'); await page.click('#nx'); await page.waitForSelector('#sName');
-  await page.check('#sCert'); await page.click('#nx'); await page.waitForSelector('#doneDemo');
+  await page.fill('#sName', 'Sarah Smith'); await page.check('#sCert'); await page.click('#nx'); await page.waitForSelector('#doneDemo');
   const doneTxt = await page.innerText('#app');
   ok(doneTxt.includes('nothing was saved') && doneTxt.includes('disappears') && !doneTxt.includes('The incident folder was created'), 'after a report in the demo, the screen no longer says it was saved');
   await page.evaluate(() => { window.showDirectoryPicker = async () => (await navigator.storage.getDirectory()).getDirectoryHandle('leave-demo-' + Date.now(), { create: true }); });
@@ -514,6 +515,7 @@ const DUMP = async () => { const out = {}; async function walk(dir, p) { for awa
   await require('./batch6')(browser, ok);
   await require('./batch7')(browser, ok, port);
   await require('./batch7b')(browser, ok);
+  await require('./batch8')(browser, ok);
   await browser.close(); srv.close();
   console.log(fails ? `\n${fails} FAILED` : '\nALL PASSED'); process.exit(fails ? 1 : 0);
 })();
