@@ -55,6 +55,7 @@ textarea{min-height:76px;resize:vertical}
 .help>button{width:19px;height:19px;border-radius:50%;padding:0;font-size:12px;line-height:1;border:1px solid var(--brand);color:var(--brand);background:#fff;font-weight:700}
 .help>span{display:none;position:absolute;z-index:5;left:-8px;top:24px;width:min(400px,84vw);max-height:62vh;overflow:auto;white-space:pre-line;background:#16303a;color:#fff;font-weight:400;font-size:13.5px;padding:9px 11px;border-radius:7px;box-shadow:0 4px 14px #0003}
 .help a{color:inherit;text-decoration:underline}
+.outcome-option{display:flex;align-items:baseline;gap:.35rem}.outcome-option label.f{margin-bottom:0}.outcome-option>.help{flex:none}
 .help:hover>span,.help:focus-within>span{display:block}
 .steps{display:flex;gap:4px;margin:0 0 14px}.steps i{flex:1;height:6px;border-radius:3px;background:var(--line)}.steps i.on{background:var(--brand)}
 .note{border-radius:8px;padding:10px 12px;margin:10px 0;background:var(--brand2)}
@@ -1605,12 +1606,21 @@ const outcomes = ['death', 'daysAway', 'restricted', 'loc', 'amputation', 'eyeLo
 const outcomeFollowups = { death: ['deathDate'], daysAway: ['firstDayAway'], restricted: ['restrictStart', 'restrictDetail'] };
 const outcomePrompt = ['Did the injury or illness result in any of the following? Check all that apply.', '¿La lesión o enfermedad tuvo alguna de las siguientes consecuencias? Marque todas las que correspondan.'];
 const noneOutcome = ['None of these', 'Ninguna de estas'];
+const outcomeLabels = {
+  death: ["Death", "Muerte"],
+  daysAway: ["Days away from work (recommended by a physician or other licensed health care professional, or required by the employer)", "Días fuera del trabajo (por recomendación de un médico u otro profesional de la salud autorizado, o por exigencia del empleador)"],
+  restricted: ["Job transfer or restricted work (recommended by a physician or other licensed health care professional, or required by the employer)", "Traslado de puesto o trabajo restringido (por recomendación de un médico u otro profesional de la salud autorizado, o por exigencia del empleador)"],
+  loc: ["Loss of consciousness", "Pérdida del conocimiento"],
+  amputation: ["Amputation", "Amputación"],
+  eyeLoss: ["Loss of an eye", "Pérdida de un ojo"],
+  sharps: ["Needlestick or cut from a sharp object contaminated with another person's blood or other potentially infectious material", "Pinchazo de aguja o corte con un objeto punzocortante contaminado con sangre de otra persona u otro material potencialmente infeccioso"]
+};
 function outcomeChecklist(fields, d, errors) {
-  const option = (id, label, checked, help) => `<label class="f"><input type="checkbox" id="out_${id}" data-outcome="${id}"${checked ? ' checked' : ''}> ${esc(L(label))}</label>${helpHtml(help)}`;
+  const option = (id, label, checked, help) => `<div class="outcome-option"><label class="f"><input type="checkbox" id="out_${id}" data-outcome="${id}"${checked ? ' checked' : ''}> ${esc(L(label))}</label>${helpHtml(help)}</div>`;
   const items = outcomes.map(id => {
     const f = fields.find(f => f.id === id);
     const followups = (outcomeFollowups[id] || []).map(k => fields.find(f => f.id === k));
-    return `<div>${option(id, f.l, d[id] === 'yes', f.help)}${d[id] === 'yes' ? followups.map(f => inputHtml(f, d, errors)).join('') : ''}</div>`;
+    return `<div>${option(id, outcomeLabels[id], d[id] === 'yes', f.help)}${d[id] === 'yes' ? followups.map(f => inputHtml(f, d, errors)).join('') : ''}</div>`;
   });
   return `<fieldset class="grp full" id="outcomes"><legend>${esc(L(outcomePrompt))} *</legend>${items.join('')}${option('none', noneOutcome, outcomes.every(k => d[k] === 'no'))}${errors.death ? '<div class="err">' + esc(errors.death) + '</div>' : ''}</fieldset>`;
 }

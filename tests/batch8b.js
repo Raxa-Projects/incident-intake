@@ -17,6 +17,8 @@ module.exports = async function batch8b(browser, ok) {
     const readme = fs.readFileSync(path.join(__dirname, '../README.md'), 'utf8');
     assert.match(readme, /## Features\s+Incident Intake gives general information/);
     ok(true, 'L4 Features opens with the scope of the information');
+    assert.equal(await page.evaluate(() => outcomeLabels.loc[0]), 'Loss of consciousness');
+    ok(true, 'C1 uses short outcome labels');
   } finally {
     await page.close();
   }
