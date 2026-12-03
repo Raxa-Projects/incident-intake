@@ -43,6 +43,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .grid .full{grid-column:1/-1}
 @media(max-width:640px){.grid{grid-template-columns:1fr}}
 label.f{display:block;font-weight:600;font-size:14.5px;margin-bottom:4px}
+@media print { .card:has(>.incidentPrint)>:not(.incidentPrint):not(#printFoot){display:none!important} .incidentPrint .reportLayout>thead{display:table-header-group} .incidentPrint .reportLayout>tbody>tr>td{border:0;padding:0} }
 label.f .req{color:var(--bad)}
 input[type=text],input[type=date],input[type=time],input[type=number],select,textarea{width:100%;font:inherit;padding:8px 9px;border:1px solid #aab4be;border-radius:6px;background:#fff;color:var(--ink)}
 textarea{min-height:76px;resize:vertical}
@@ -152,6 +153,9 @@ const UI = {
   submit: ['Sign and submit', 'Firmar y guardar'],
   amendBy: ['Changed by (full name)', 'Cambiado por (nombre completo)'], amendWhy: ['Reason for the change', 'Motivo del cambio'], saveAmend: ['Save changes', 'Guardar cambios'],
   sugT: ['Suggestion', 'Sugerencia'],
+  confidentialMark: ['Confidential','Confidencial'],
+  asOf: ['As of','Al día de hoy,'],
+  firstReported: ['As first reported on','Según el informe inicial del'],
   todo: ['To do', 'Pendiente'],
   carrierForm: ['Add carrier report date and claim number', 'Agregar la fecha del reporte a la aseguradora y el número de reclamo'],
   carrierAdded: ['Added carrier report details', 'Se agregaron los datos del reporte a la aseguradora'],
@@ -1247,7 +1251,7 @@ function build301Data(year, list) {
   return xlsx([{ name: 'OSHA 301 data', rows: s4, head: [2], bold: [0, 1], widths: [10, 14, 20, 20, 14, 8, 8, 12, 12, 9, 22, 20, 20, 20, 10, 10, 12, 10, 12, 40, 40, 28, 22, 12, 18, 14, 14, 12] }]);
 }
 function buildWorkbookVA(year, list) {
-  const NOTE = 'This file is rebuilt by Incident Intake every time a report changes. Do not type in it; changes here are overwritten. Make changes in the tool.';
+  const NOTE = [SETTINGS?.business?.name, 'This file is rebuilt by Incident Intake every time a report changes. Do not type in it; changes here are overwritten. Make changes in the tool.'].filter(Boolean).join('\n');
   const s1 = [[NOTE], ['Case no.', 'Date reported', 'Date of accident', 'Time', 'Where it happened', 'Business location', 'Our driver', 'Driver is an employee', 'On company business', 'Whose vehicle', 'Vehicle', 'License plate', 'VIN', 'Unit', 'Drivable', 'Towed to', 'Weather', 'Road conditions', 'Light', 'What happened', 'Damage to our vehicle', 'Other parties', 'Anyone injured', 'Employee injured', 'Police called', 'Police agency', 'Police report no.', 'Tickets issued', 'Reported to insurance', 'Date reported to insurance', 'Claim number', 'Corrective action', 'Corrective action due', 'Corrective action done', 'Reported by', 'Entered in', 'Machine translated', 'Linked reports', 'Amendments', 'Folder']];
   const s2 = [['Case no.', 'No.', 'Who they are', 'Full name', 'Phone', 'Address', "Driver's license", 'Vehicle', 'License plate', 'Insurance company', 'Policy number', 'Their damage or injury, as observed']];
   for (const inc of list) { const d = inc.data, ps = d.otherInvolved === 'yes' ? (d.otherParties || []).filter(p => Object.values(p).some(Boolean)) : [];
@@ -1259,14 +1263,14 @@ function buildWorkbookVA(year, list) {
   ]);
 }
 function buildWorkbookPD(year, list) {
-  const NOTE = 'This file is rebuilt by Incident Intake every time a report changes. Do not type in it; changes here are overwritten. Make changes in the tool.';
+  const NOTE = [SETTINGS?.business?.name, 'This file is rebuilt by Incident Intake every time a report changes. Do not type in it; changes here are overwritten. Make changes in the tool.'].filter(Boolean).join('\n');
   const rows = [[NOTE], ['Case no.', 'Date reported', 'Date it happened', 'Exact date known', 'Time', 'Business location', 'Exact spot', 'Kind of property', 'What was damaged or lost', 'Who owns it', 'Owner contact', 'Cause', 'Forced entry', 'What happened', 'Found by', 'Date found', 'Time found', 'Last known to be fine', 'How bad', 'Rough cost estimate', 'Out of service', 'Out of service detail', 'Business stopped or slowed', 'Emergency steps', 'Repair or cleanup company', 'Anyone injured', 'Employee injured', 'Police called', 'Police agency', 'Police report no.', 'Fire department called', 'Fire department', 'Fire report no.', 'Camera footage', 'Reported to insurance', 'Date reported to insurance', 'Claim number', 'Corrective action', 'Corrective action due', 'Corrective action done', 'Reported by', 'Entered in', 'Machine translated', 'Linked reports', 'Amendments', 'Folder']];
   for (const inc of list) { const d = inc.data;
     rows.push([inc.caseNo, d.dateReported, d.incidentDate, d.dateEstimated ? 'No' : 'Yes', d.timeUnknown ? 'Cannot be determined' : d.incidentTime, d.location, d.area, optLabel(PTYPE, d.propType, 'en'), en(inc, 'propDesc'), optLabel(POWN, d.ownership, 'en'), d.ownerInfo, optLabel(PCAUSE, d.cause, 'en'), yn(d.forcedEntry), en(inc, 'whatHappened'), d.foundBy, d.foundDate, d.foundTime, d.lastGood, en(inc, 'extent'), d.estimate, yn(d.outOfService), d.outDetail, yn(d.businessSlowed), en(inc, 'emergencySteps'), d.vendorCalled === 'yes' ? (d.vendorInfo || 'Yes') : yn(d.vendorCalled), yn(d.anyoneInjured), yn(d.empInjured), yn(d.policeCalled), d.policeAgency, d.policeReport, yn(d.fireCalled), d.fireAgency, d.fireReport, yn(d.cameras), yn(d.reportedCarrier), d.carrierDate, d.claimNo, en(inc, 'corrective'), d.caDue, d.caDone, d.reporterName, spanishAnswers(inc) ? 'Spanish' : 'English', inc.translations ? 'Yes' : 'No', (inc.linked || []).join(', '), (inc.amendments || []).length, inc.folder]); }
   return xlsx([{ name: 'Incident Log', rows, head: [1], bold: [0], widths: [14, 12, 12, 9, 9, 18, 20, 20, 40, 20, 24, 16, 9, 44, 18, 12, 9, 26, 40, 12, 9, 24, 10, 36, 26, 9, 9, 9, 20, 16, 9, 20, 16, 9, 10, 12, 16, 30, 12, 12, 18, 10, 10, 16, 10, 34] }]);
 }
 function buildWorkbookTP(year, list) {
-  const NOTE = 'This file is rebuilt by Incident Intake every time a report changes. Do not type in it; changes here are overwritten. Make changes in the tool.';
+  const NOTE = [SETTINGS?.business?.name, 'This file is rebuilt by Incident Intake every time a report changes. Do not type in it; changes here are overwritten. Make changes in the tool.'].filter(Boolean).join('\n');
   const rows = [[NOTE], ['Case no.', 'Date reported', 'Date it happened', 'Time', 'Business location', 'Exact spot', 'Injured person', 'Why they were here', 'Their company', 'Phone', 'Address', 'What they were doing', 'What happened', 'In their own words', 'Floor or ground', 'Floor, ground, or hazard detail', 'Outdoors', 'Weather', 'Lighting', 'Warning signs or cones', 'Footwear, as observed', 'What they said hurts', 'Injury seen', 'Body part', 'Side', 'First aid offered', 'First aid given', 'Ambulance or 911 called', 'Turned down medical help', 'Where they went afterward', 'Witnesses', 'Photos of the spot taken', 'Camera footage', 'Footage saved', 'Reported to insurance', 'Date reported to insurance', 'Claim number', 'Corrective action', 'Corrective action due', 'Corrective action done', 'Reported by', 'Entered in', 'Machine translated', 'Linked reports', 'Amendments', 'Folder']];
   for (const inc of list) { const d = inc.data;
     rows.push([inc.caseNo, d.dateReported, d.incidentDate, d.timeUnknown ? 'Cannot be determined' : d.incidentTime, d.location, d.area, d.personName, d.personType === 'other' && d.personTypeOther ? 'Other: ' + d.personTypeOther : optLabel(PWHY, d.personType, 'en'), d.personCompany, d.personPhone, d.personAddress, en(inc, 'activity'), en(inc, 'whatHappened'), en(inc, 'theirWords'), optLabel(SURFACE, d.surface, 'en'), d.surfaceDetail, yn(d.outdoors), d.outdoors === 'yes' ? optLabel(WEATHER, d.weather, 'en') : '', optLabel(LIT, d.lighting, 'en'), optLabel(WARN, d.warnings, 'en'), d.footwear, en(inc, 'complaint'), en(inc, 'visibleInjury'), optLabel(BODY, d.bodyPart, 'en'), optLabel(SIDE, d.side, 'en'), yn(d.firstAidOffered), d.firstAidDetail, yn(d.ambulance), yn(d.declined), d.takenWhere, d.witnesses, yn(d.photosTaken), yn(d.cameras), d.cameras === 'yes' ? yn(d.videoSaved) : '', yn(d.reportedCarrier), d.carrierDate, d.claimNo, en(inc, 'corrective'), d.caDue, d.caDone, d.reporterName, spanishAnswers(inc) ? 'Spanish' : 'English', inc.translations ? 'Yes' : 'No', (inc.linked || []).join(', '), (inc.amendments || []).length, inc.folder]); }
@@ -1297,9 +1301,9 @@ function spanishAnswers(inc) {
   return [inc.data, ...(inc.data.otherParties || [])].some(data =>
     Object.entries(data.fieldLang || {}).some(([key, lang]) => lang === 'es' && data[key]));
 }
-function summaryHtml(inc, lang = LANG) {
+function summaryHtml(inc, lang = LANG, historicalText = {}) {
   let h = '';
-  for (const s of stepsOf(inc.type || 'EI')) { const rows = s.fields.filter(f => !f.showIf || f.showIf(inc.data)).map(f => { const v = valueText(f, inc, lang); if (!v) return ''; const tr = inc.translations && inc.translations[f.id];
+  for (const s of stepsOf(inc.type || 'EI')) { const rows = s.fields.filter(f => !f.showIf || f.showIf(inc.data)).map(f => { const v = historicalText[f.id] ?? valueText(f, inc, lang); if (!v) return ''; const tr = inc.translations && inc.translations[f.id];
     return `<dt>${esc(L(f.l, lang))}</dt><dd>${esc(v)}${answerLanguage(inc, inc.data, f.id) === 'es' && (f.free || f.type === 'text' || f.type === 'long') ? ' <small>' + esc(L(UI.enteredEs, lang)) + '</small>' : ''}${tr ? `<div class="mute small">${esc(L(UI.mt, lang))}: ${esc(tr)}</div>` : ''}</dd>`; }).join('');
     if (rows) h += `<h3>${esc(L(s.t, lang))}</h3><dl class="kv">${rows}</dl>`; }
   return h;
@@ -1320,9 +1324,41 @@ function historyHtml(inc, lang = LANG, live) {   // live: the incident screen, w
   const s = inc.signature; if (s) h += `<h3>${esc(L(UI.reviewT, lang))}</h3><p>${esc(L(UI.certify, lang))}<br><b>${esc(s.name)}</b>${s.title ? ', ' + esc(s.title) : ''}${s.phone ? ' · ' + esc(s.phone) : ''} · ${esc(stampText(s.at))}</p>`;
   return h;
 }
+const REPORT_STYLE = '.reportLayout{width:100%;border-collapse:collapse}.reportLayout>thead{display:table-header-group}.reportLayout>thead>tr>th{text-align:left;border:0;border-bottom:1px solid;padding:6px 0}.reportLayout>tbody>tr>td{border:0;padding:0}';
+function reportContents(inc, lang, saved) {
+  const biz = SETTINGS?.business?.name || '';
+  return `<table class="reportLayout"><thead><tr><th>${esc(biz)} · ${esc(L(UI.confidentialMark, lang))}${MODE === 'demo' ? ' · ' + esc(L(UI.sampleMark, lang)) : ''}</th></tr></thead>
+    <tbody><tr><td><h1>${esc(L(TYPES[inc.type].t, lang))} · ${esc(inc.caseNo)}</h1><p class="mute">${spanishAnswers(inc) ? esc(L(UI.enteredEs, lang)) : ''}</p>${voidBannerHtml(inc, lang)}
+    <h3>${esc(L(UI.asOf, lang))} ${esc(today())}</h3>
+    ${inc.type === 'EI' ? countsHtml(inc, lang) : ''}${historyHtml(inc, lang)}
+    <h3>${esc(L(UI.firstReported, lang))} ${esc(inc.firstReported?.dateReported || firstReportValue(inc, 'dateReported'))}</h3>
+    ${firstReportHtml(inc, lang)}${saved ? `<p class="mute small">Incident Intake ${VERSION}. ${esc(L(UI.repFoot, lang))}</p>` : ''}</td></tr></tbody></table>`;
+}
+function firstReportValue(inc, key) {
+  for (const amendment of inc.amendments || []) {
+    const change = amendment.changes?.find(c => c.field === key);
+    if (change) return change.from;
+  }
+  return inc.data[key] || '';
+}
+function firstReportHtml(inc, lang) {
+  if (inc.firstReported) {
+    const translations = Object.fromEntries(Object.entries(inc.translations || {}).filter(([key]) => inc.data[key] === inc.firstReported[key]));
+    return summaryHtml({ ...inc, data:inc.firstReported, translations }, lang);
+  }
+  // Older amendments store the original display value, including the English option label.
+  const data = { ...inc.data }, historicalText = {};
+  for (const field of fieldsOf(inc.type)) {
+    const first = firstReportValue(inc, field.id);
+    if (first === data[field.id]) continue;
+    const options = field.opts || (field.type === 'yn' || field.type === 'ynu' ? YNU : []);
+    data[field.id] = options.find(o => o[1] === first)?.[0] ?? first;
+    if (field.type === 'group' && !Array.isArray(first)) historicalText[field.id] = first;
+  }
+  return summaryHtml({ ...inc, data, translations:null }, lang, historicalText);
+}
 function reportDoc(inc, lang) {
-  const biz = (SETTINGS && SETTINGS.business) || {};
-  return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><title>${esc(inc.caseNo)}</title><style>body{font:14px/1.45 system-ui,Segoe UI,Arial,sans-serif;max-width:800px;margin:24px auto;padding:0 16px;color:#1c2733}h1{font-size:20px}h3{font-size:15px;margin:18px 0 6px;border-bottom:1px solid #d5dbe1;padding-bottom:3px}.kv{display:grid;grid-template-columns:34% 1fr;gap:4px 12px}.kv dt{color:#5b6875}.kv dd{margin:0;white-space:pre-wrap}table{border-collapse:collapse;width:100%}th,td{border:1px solid #d5dbe1;padding:5px 7px;text-align:left;vertical-align:top}.mute{color:#5b6875}.small{font-size:12.5px}</style></head><body><h1>${esc(L(TYPES[inc.type].t, lang))} · ${esc(inc.caseNo)}</h1><p class="mute">${esc(biz.name || '')}${spanishAnswers(inc) ? ' · ' + esc(L(UI.enteredEs, lang)) : ''}</p>${voidBannerHtml(inc, lang)}${inc.type === 'EI' ? countsHtml(inc, lang) : ''}${summaryHtml(inc, lang)}${historyHtml(inc, lang)}<p class="mute small">Incident Intake ${VERSION}. ${esc(L(UI.repFoot, lang))}</p></body></html>`;
+  return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><title>${esc(inc.caseNo)}</title><style>body{font:14px/1.45 system-ui,Segoe UI,Arial,sans-serif;max-width:800px;margin:24px auto;padding:0 16px;color:#1c2733}h1{font-size:20px}h3{font-size:15px;margin:18px 0 6px;border-bottom:1px solid #d5dbe1;padding-bottom:3px}.kv{display:grid;grid-template-columns:34% 1fr;gap:4px 12px}.kv dt{color:#5b6875}.kv dd{margin:0;white-space:pre-wrap}table{border-collapse:collapse;width:100%}th,td{border:1px solid #d5dbe1;padding:5px 7px;text-align:left;vertical-align:top}.mute{color:#5b6875}.small{font-size:12.5px}${REPORT_STYLE}</style></head><body>${reportContents(inc, lang, true)}</body></html>`;
 }
 
 /* =====================================================================
@@ -1633,7 +1669,7 @@ const SCREENS = {
         const current = await findCase(W.inc.caseNo);
         if (correctionChanged(W, current)) { await writeDraft(); return go('correctionConflict', { draft: { ...W, caseNo: W.inc.caseNo }, current }); }
         const inc = W.inc, changes = []; for (const f of fieldsOf(W.type)) { const a = valueText(f, inc, 'en'), b = valueText(f, { data: d }, 'en'); if (a !== b) changes.push({ field: f.id, from: a, to: b }); }
-        const was = JSON.stringify(inc); inc.data = d; if (changes.length || W.files.length) { inc.amendments = inc.amendments || []; inc.amendments.push({ at: nowStamp(), by, reason: why, changes }); if (changes.some(c => freeOf(W.type).includes(c.field))) delete inc.translations; }
+        const was = JSON.stringify(inc); if (!inc.firstReported && !inc.amendments?.length) inc.firstReported = structuredClone(inc.data); inc.data = d; if (changes.length || W.files.length) { inc.amendments = inc.amendments || []; inc.amendments.push({ at: nowStamp(), by, reason: why, changes }); if (changes.some(c => freeOf(W.type).includes(c.field))) delete inc.translations; }
         try { await saveIncident(inc, W.files); } catch (e2) { const folder = inc.folder; Object.assign(inc, JSON.parse(was)); inc.folder = folder; throw e2; }
         DRAFT = null; await dropDraft(); return go('incident', inc.caseNo); }
       const name = $('#sName').value.trim(), title = $('#sTitle').value.trim(), phone = $('#sPhone').value.trim(); Object.assign(W.sign, { name, title, phone });
@@ -1648,7 +1684,7 @@ const SCREENS = {
       const existing = (await loadYear(W.submissionYear, W.type)).find(i => i.submissionId === W.submissionId);
       if (existing && existing.year !== year) throw Error(t('yearLocked'));
       if (!existing && W.submissionYear !== year) { W.submissionYear = year; await writeDraft(); }
-      const inc = existing || { submissionId: W.submissionId, schema: 1, tool: 'Incident Intake ' + VERSION, type: W.type, year: +d[DF].slice(0, 4), lang: LANG, createdAt: nowStamp(), data: d, linked: W.linkTo ? [W.linkTo] : [], updates: [], amendments: [], files: [], signature: { name, title, phone, at: nowStamp() } };
+      const inc = existing || { submissionId: W.submissionId, schema: 1, tool: 'Incident Intake ' + VERSION, type: W.type, year: +d[DF].slice(0, 4), lang: LANG, createdAt: nowStamp(), firstReported: structuredClone(d), data: d, linked: W.linkTo ? [W.linkTo] : [], updates: [], amendments: [], files: [], signature: { name, title, phone, at: nowStamp() } };
       const prev = W.saved; if (!existing && prev && prev.year === inc.year) { inc.caseNo = prev.caseNo; inc.folder = prev.folder; inc.files = prev.files; }   // a second try after a failed save keeps the same case number
       W.saved = inc; const logUpdated = await saveIncident(inc, W.files);
       if (W.linkTo) { const o = await findCase(W.linkTo); if (o) { o.linked = [...new Set([...(o.linked || []), inc.caseNo])]; await saveIncident(o, [], true); } }
@@ -1675,7 +1711,7 @@ const SCREENS = {
         <label class="f" for="departureKind">${esc(t('uEstKind'))}</label><select id="departureKind"><option value="">${esc(t('choose'))}</option>${['away','restricted'].map(kind => `<option value="${kind}">${esc(optLabel(WSTATUS, kind))}</option>`).join('')}</select>
         <button id="saveDepartureKind" disabled>${esc(t('save'))}</button></div>` : ''}${counts ? countsHtml(inc, LANG, counts) : ''}${needEI ? `<div class="note warn noprint"><p>${esc(t('linkedP'))}</p><button class="primary" id="lk">${esc(t('startLinked'))}</button></div>` : ''}
       ${spanishAnswers(inc) && !inc.translations && !vd ? `<div class="note noprint">${hasTr ? `<button id="tr">${esc(t('translate'))}</button>` : esc(t('noTr'))}</div>` : ''}
-      ${summaryHtml(inc)}${historyHtml(inc, LANG, true)}<p class="mute small printonly" id="printFoot">Incident Intake ${VERSION}. ${esc(t('repFoot'))}</p></div>`;
+      ${summaryHtml(inc)}${historyHtml(inc, LANG, true)}<div class="incidentPrint printonly"><template>${reportContents(inc, LANG, false)}</template></div><p class="mute small printonly" id="printFoot">Incident Intake ${VERSION}. ${esc(t('repFoot'))}</p></div>`;
     $('#h').onclick = () => go('home'); $('#p').onclick = () => window.print();
     app().querySelectorAll('[data-link]').forEach(el => { el.style.cssText = 'color:var(--brand);text-decoration:underline;cursor:pointer'; el.onclick = () => go('incident', el.dataset.link); });
     if (vd) { $('#rs').onclick = () => go('voidReport', inc.caseNo); return; }
@@ -1690,6 +1726,7 @@ const SCREENS = {
       if (invalid) return toast(invalid);
       const current = await findCase(inc.caseNo);
       if (!current || isVoid(current) || ['carrierDate','claimNo','reportedCarrier'].some(key => current.data[key] !== inc.data[key])) return go('incident', inc.caseNo, { note: t('estimateChanged') });
+      if (!current.firstReported && !current.amendments?.length) current.firstReported = structuredClone(current.data);
       const changes = [];
       for (const [field, to] of Object.entries({ reportedCarrier: 'yes', carrierDate: date, claimNo: claim })) {
         const spec = fieldsOf(current.type).find(f => f.id === field);
@@ -1962,6 +1999,11 @@ document.querySelectorAll('.lang button').forEach(b => b.onclick = () => { LANG 
 /* Typed work: the form keeps an unfinished report in the folder; the short screens ask before you leave. */
 const DIRTY_SCREENS = ['update', 'logReview', 'voidUpdate', 'voidReport', 'setup', 'logs'];
 for (const ev of ['input', 'change']) $('#app').addEventListener(ev, () => { if (VIEW.name === 'wizard') { if (DRAFT) { DRAFT.dirty = true; queueDraft(); } } else if (DIRTY_SCREENS.includes(VIEW.name)) VIEW.dirty = true; }, true);
+window.addEventListener('beforeprint', () => {
+  const panel = document.querySelector('.incidentPrint');
+  if (panel && panel.childElementCount === 1) panel.append(panel.querySelector('template').content.cloneNode(true));
+});
+window.addEventListener('afterprint', () => document.querySelector('.incidentPrint > table')?.remove());
 window.addEventListener('beforeunload', e => { if ((VIEW.name === 'wizard' && DRAFT && DRAFT.dirty) || VIEW.dirty) { writeDraft(); e.preventDefault(); e.returnValue = ''; } });
 $('#homeLink').onclick = async () => { if (VIEW.dirty && !confirm(t('leaveQ'))) return; const kept = VIEW.name === 'wizard' && await leaveDraft(); go(ROOT && SETTINGS ? 'home' : 'welcome'); if (kept) toast(t('draftKept'), 7000); };
 (async function start() {

@@ -127,6 +127,40 @@ checks['2M18'] = async page => {
   }
 };
 
+checks['2M19'] = async page => {
+  for (const type of ['EI','VA','PD','TP']) {
+    const result = await page.evaluate(async type => {
+      const [inc] = await loadYear(YEAR,type);
+      const inspect = lang => {
+        const doc = new DOMParser().parseFromString(reportDoc(inc,lang),'text/html');
+        return [doc.querySelector('thead').textContent,doc.body.textContent];
+      };
+      return {en:inspect('en'),es:inspect('es'),name:SETTINGS.business.name,book:await buildLog(YEAR,type,[inc]).text()};
+    },type);
+    assert.ok(result.en[0].includes(result.name));
+    assert.match(result.en[0], /Confidential/);
+    assert.match(result.es[0], /Confidencial/);
+    assert.match(result.en[1], /As first reported on \d{4}/); assert.match(result.en[1], /As of \d{4}/);
+    assert.match(result.es[1], /Según el informe inicial del/);
+    assert.ok(result.book.includes(result.name));
+  }
+  // An older, already amended case must keep its original values after the next amendment.
+  const legacy=await page.evaluate(async () => {
+    const [inc]=await loadYear(YEAR,'VA'); delete inc.firstReported;
+    inc.data.area='Corrected gate';
+    inc.amendments=[{at:nowStamp(),by:'Sarah Smith',reason:'Corrected location and party',changes:[
+      {field:'area',from:'Original gate',to:'Corrected gate'},
+      {field:'otherParties',from:'Original passenger',to:'Changed passenger'}]}];
+    await saveIncident(inc); return inc.caseNo;
+  });
+  await show(page,'incident',legacy);
+  await page.locator('details').filter({has:page.locator('#carrierForm')}).locator('summary').click();
+  await page.fill('#f_claimNo','CLM-000004');await page.fill('#f_carrierBy','Sarah Smith');await page.click('#carrierForm button');
+  await page.waitForFunction(async id => (await findCase(id)).amendments.length===2,legacy);
+  const original=await page.evaluate(async id=>firstReportHtml(await findCase(id),'en'),legacy);
+  assert.match(original,/Original passenger/);assert.doesNotMatch(original,/Changed passenger/);
+};
+
 module.exports = async function batch7(browser, ok) {
   for (const [id, check] of Object.entries(checks)) {
     const page = await browser.newPage();
