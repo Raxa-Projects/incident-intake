@@ -43,6 +43,29 @@ checks['2M14'] = async page => {
   assert.doesNotMatch(await row.innerText(), /Pendiente/);
 };
 
+checks['2M15'] = async page => {
+  const sample = await example(page);
+  const results = await page.evaluate(async id => {
+    const inc = await findCase(id);
+    Object.assign(inc.data, {er:'unknown', treatment:'unknown', significant:'unknown', daysAway:'no', restricted:'no'});
+    inc.updates = [];
+    const result = [suggestion(inc.data), suggestion({...inc.data, daysAway:'yes'}), suggestion({workRelated:'yes', treatment:'firstaid'})];
+    await saveIncident(inc);
+    return [...result, form301(inc), await buildWorkbook(YEAR,[inc]).text(), reportDoc(inc,'es')];
+  }, sample.caseNo);
+  assert.deepEqual(results.slice(0,3), ['unknown','yes','no']);
+  assert.match(results[3], /Not known yet/);
+  assert.match(results[4], /Not known yet/);
+  assert.match(results[5], /Aún no se sabe/);
+  for (const [lang, flag] of [['en','Answers to finish'],['es','Respuestas pendientes']]) {
+    await language(page,lang);
+    for (const screen of ['home','incident']) {
+      await show(page,screen,sample.caseNo);
+      assert.ok((await page.innerText('#app')).includes(flag));
+    }
+  }
+};
+
 module.exports = async function batch7(browser, ok) {
   for (const [id, check] of Object.entries(checks)) {
     const page = await browser.newPage();
