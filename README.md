@@ -42,6 +42,8 @@ The browser remembers the last reporter’s name, title and phone for signing. A
 
 ## Features
 
+Incident Intake gives general information based on OSHA's published rules. It is not legal advice. If you're unsure how a rule applies to your business, consult an attorney.<br><em lang="es">Incident Intake ofrece información general basada en las normas publicadas por OSHA. No es asesoramiento legal. Si tiene dudas sobre cómo se aplica una norma a su negocio, consulte a un abogado.</em>
+
 <table>
   <tr>
     <td width="50%" valign="top">
@@ -129,7 +131,7 @@ In the records folder, open the year, then the incident type. Each case has its 
     </td>
     <td width="50%" valign="top">
       <img src="assets/visitor.png" alt="The conditions step of the non-employee injury form, filled in with a made up park guest who slipped on a wet walkway">
-      <p><b>Injured customers, visitors and vendors.</b><br>Who they are and why they were here, what happened in plain facts, the floor, lighting and warning signs, first aid offered, and whether they turned down help. Help notes remind you not to discuss fault or promise to pay bills.</p>
+      <p><b>Injured customers, visitors and vendors.</b><br>Who they are and why they were here, what happened in plain facts, the floor, lighting and warning signs, first aid offered, and whether they turned down help. Help notes distinguish observations from witness accounts.<br><em lang="es">Las notas de ayuda distinguen las observaciones de los relatos de los testigos.</em></p>
     </td>
   </tr>
   <tr>

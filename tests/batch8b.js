@@ -14,6 +14,9 @@ module.exports = async function batch8b(browser, ok) {
     ok(true, 'L2 next steps document the assistance offered');
     assert.match(await page.evaluate(() => attorneyHtml()), /consult an attorney/);
     ok(true, 'L3 judgment note points to an attorney');
+    const readme = fs.readFileSync(path.join(__dirname, '../README.md'), 'utf8');
+    assert.match(readme, /## Features\s+Incident Intake gives general information/);
+    ok(true, 'L4 Features opens with the scope of the information');
   } finally {
     await page.close();
   }
