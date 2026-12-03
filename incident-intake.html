@@ -1774,12 +1774,14 @@ const SCREENS = {
       if (sid === 'outcome') { const sg = suggestion(d, W.inc), sev = severe(d).length, ready = ['workRelated', 'death', 'daysAway', 'restricted', 'loc', 'significant', 'amputation', 'eyeLoss', 'sharps'].every(k => d[k]) && d.treatment;
         const key = sg === 'unknown' ? 'sugUnknown' : sg === 'yes' ? 'sugYes' : sg === 'unsure' ? 'sugUnsure' : sev ? 'sugSevNo' : 'sugNo';
         W.sug = ready ? `<div class="note ${sg === 'no' && !sev ? 'ok' : sg === 'unsure' ? '' : 'warn'}" id="sug" data-sug="${sg}"><b>${esc(t('sugT'))}:</b> ${esc(t(key))}${helpHtml(GLOSS.recordable)}${W.inc && tlOutcome(W.inc) ? ' ' + esc(t('sugTimeline')) : ''}${d.sharps === 'yes' ? `<div style="margin-top:6px">${esc(t('sugSharps'))}</div>` : ''}<div class="small" style="margin-top:6px">${esc(t('sugScope'))}</div></div>` : ''; }
+      if (ei && sid === 'investigation') body += `<h3>${esc(L(['Root cause and corrective action (optional)', 'Causa raíz y acción correctiva (opcional)']))}</h3><p><a href="https://www.osha.gov/incident-investigation" target="_blank" rel="noopener noreferrer">${esc(L(['OSHA strongly encourages investigating incidents to find root causes and corrective actions, not to find fault.', 'OSHA recomienda encarecidamente investigar los incidentes para identificar las causas raíz y las acciones correctivas, sin buscar culpables.']))}</a></p>`;
       body += `<div class="grid">${stepFields(s).map(f => {
         if (sid === 'outcome') {
           if (f.id === 'death') return outcomeChecklist(s.fields, d, errs);
           if (outcomes.includes(f.id) || Object.values(outcomeFollowups).flat().includes(f.id)) return '';
         }
-        return (f.suggest ? `<div class="full">${bannersHtml(d)}${W.sug || ''}</div>` : '') + inputHtml(f, d, errs); }).join('')}</div>`;
+        const carrierHeading = ei && sid === 'investigation' && f.id === 'reportedCarrier' ? '<h3 class="full">' + esc(L(["Workers’ compensation", 'Compensación laboral'])) + '</h3>' : '';
+        return carrierHeading + (f.suggest ? `<div class="full">${bannersHtml(d)}${W.sug || ''}</div>` : '') + inputHtml(f, d, errs); }).join('')}</div>`;
       if (sid === 'treatment') body += bannersHtml(d);
     }
     app().innerHTML = `<div class="card"><div class="row small mute" style="margin-bottom:6px"><span>${esc(L(TYPES[W.type].t))}${amend ? ' · ' + esc(W.inc.caseNo) + ' · ' + esc(t('amend')) : ''}</span><span style="flex:1"></span><span>${esc(t('stepOf'))} ${W.step + 1} ${esc(t('of'))} ${WIZ.length}</span></div><div class="steps">${WIZ.map((_, i) => `<i class="${i <= W.step ? 'on' : ''}"></i>`).join('')}</div>${body}

@@ -64,6 +64,15 @@ module.exports = async function batch8(browser, ok) {
     assert.equal(await page.locator('#out_none').isChecked(), false);
     await page.uncheck('#out_death'); assert.equal(await page.locator('[data-outcome]:checked').count(), 0);
     ok(true, 'E4 checklist requires an explicit answer, excludes None and preserves separate OSHA outcomes');
+    await page.evaluate(async () => { DRAFT.step = wizOf('EI').indexOf('investigation'); await render(); });
+    for (const [lang, label] of [['en', 'Root cause and corrective action (optional)'], ['es', 'Causa raíz y acción correctiva (opcional)']]) {
+      await page.click('[data-lang="' + lang + '"]');
+      assert.ok(await page.getByRole('heading', { name: label }).isVisible());
+      assert.ok(await page.locator('a[href="https://www.osha.gov/incident-investigation"]').isVisible());
+      for (const id of ['rootCause', 'corrective', 'caOwner', 'caDue', 'reportedCarrier']) assert.ok(await page.locator('#f_' + id).isVisible());
+    }
+    await page.click('[data-lang="en"]');
+    ok(true, 'E5 optional investigation guidance and carrier questions appear in both languages');
   } finally { await page.close(); }
 };
 
