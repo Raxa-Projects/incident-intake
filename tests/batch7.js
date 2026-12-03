@@ -274,6 +274,15 @@ checks['m13'] = async page => {
   }
 };
 
+checks['m14'] = async page => {
+  await page.evaluate(async () => {await startDraft('EI'); DRAFT.step=wizOf('EI').indexOf('treatment'); DRAFT.data.treatment='medical'; await render();});
+  assert.ok(await page.locator('#f_facStreet').isHidden());
+  await page.locator('#f_facility').pressSequentially('A');
+  assert.ok(await page.locator('#f_facStreet').isVisible()); assert.ok(await page.locator('#f_facCity').isVisible());
+  assert.equal(await page.evaluate(()=>document.activeElement.id),'f_facility');
+  await page.fill('#f_facility',''); assert.ok(await page.locator('#f_facStreet').isHidden());
+};
+
 module.exports = async function batch7(browser, ok, port) {
   for (const [id, check] of Object.entries(checks)) {
     const page = await browser.newPage();

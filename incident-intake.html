@@ -1539,11 +1539,14 @@ function inputHtml(f, d, errs = {}, g) {
   else if (f.type === 'yn' || f.type === 'ynu') c = `<div class="opts" id="${id}" role="radiogroup">${(f.opts || (f.type === 'yn' ? YN : YNU)).map(o => `<label><input type="radio" name="${id}" ${da} data-re="1" value="${o[0]}"${o[0] === v ? ' checked' : ''}> ${esc(o[LANG === 'es' ? 2 : 1])}</label>`).join('')}</div>`;
   else if (f.type === 'check') return `<div><label class="f" style="font-weight:400"><input type="checkbox" id="${id}" ${da} data-re="1"${v ? ' checked' : ''}> ${esc(L(f.l))}</label></div>`;
   else c = `<input type="${f.type === 'loc' ? 'text' : f.type}" id="${id}" ${da} value="${esc(v)}" placeholder="${esc(L(f.ph))}"${f.type === 'date' ? ' min="1900-01-01" max="2100-12-31"' : ''}>`;
-  return `<div class="${f.type === 'long' || f.suggest || f.full ? 'full' : ''}">${lab}${c}${errs[f.id] ? `<div class="err">${esc(errs[f.id])}</div>` : ''}</div>`;
+  return `<div${['facStreet','facCity'].includes(f.id) && !d.facility ? ' hidden' : ''} class="${f.type === 'long' || f.suggest || f.full ? 'full' : ''}">${lab}${c}${errs[f.id] ? `<div class="err">${esc(errs[f.id])}</div>` : ''}</div>`;
 }
 function bindInputs(root, d, rerender) {
   root.querySelectorAll('[data-f]').forEach(el => { const k = el.dataset.f;
     const h = () => { const tgt = el.dataset.g ? d[el.dataset.g][+el.dataset.i] : d; tgt[k] = el.type === 'checkbox' ? el.checked : el.value; if (DRAFT && d === DRAFT.data && (el.type === 'text' || el.tagName === 'TEXTAREA')) { (tgt.fieldLang ||= {})[k] = LANG; }
+      if (k === 'facility') {
+        for (const address of root.querySelectorAll('[data-f="facStreet"],[data-f="facCity"]')) address.parentElement.hidden = !el.value;
+      }
       if (el.dataset.re) rerender(); };
     el.addEventListener(el.dataset.re ? 'change' : 'input', h); });
 }
@@ -1700,7 +1703,7 @@ const SCREENS = {
       if (sid === 'outcome') { const sg = suggestion(d, W.inc), sev = severe(d).length, ready = ['workRelated', 'death', 'daysAway', 'restricted', 'loc', 'significant', 'amputation', 'eyeLoss', 'sharps'].every(k => d[k]) && d.treatment;
         const key = sg === 'unknown' ? 'sugUnknown' : sg === 'yes' ? 'sugYes' : sg === 'unsure' ? 'sugUnsure' : sev ? 'sugSevNo' : 'sugNo';
         W.sug = ready ? `<div class="note ${sg === 'no' && !sev ? 'ok' : sg === 'unsure' ? '' : 'warn'}" id="sug" data-sug="${sg}"><b>${esc(t('sugT'))}:</b> ${esc(t(key))}${W.inc && tlOutcome(W.inc) ? ' ' + esc(t('sugTimeline')) : ''}${d.sharps === 'yes' ? `<div style="margin-top:6px">${esc(t('sugSharps'))}</div>` : ''}<div class="small" style="margin-top:6px">${esc(t('sugScope'))}</div></div>` : ''; }
-      body += `<div class="grid">${s.fields.filter(f => !f.showIf || f.showIf(d)).map(f => (f.suggest ? `<div class="full">${bannersHtml(d)}${W.sug || ''}</div>` : '') + inputHtml(f, d, errs)).join('')}</div>`;
+      body += `<div class="grid">${s.fields.filter(f => !f.showIf || f.showIf(d) || (['facStreet','facCity'].includes(f.id) && ['firstaid','medical'].includes(d.treatment))).map(f => (f.suggest ? `<div class="full">${bannersHtml(d)}${W.sug || ''}</div>` : '') + inputHtml(f, d, errs)).join('')}</div>`;
       if (sid === 'treatment') body += bannersHtml(d);
     }
     app().innerHTML = `<div class="card"><div class="row small mute" style="margin-bottom:6px"><span>${esc(L(TYPES[W.type].t))}${amend ? ' · ' + esc(W.inc.caseNo) + ' · ' + esc(t('amend')) : ''}</span><span style="flex:1"></span><span>${esc(t('stepOf'))} ${W.step + 1} ${esc(t('of'))} ${WIZ.length}</span></div><div class="steps">${WIZ.map((_, i) => `<i class="${i <= W.step ? 'on' : ''}"></i>`).join('')}</div>${body}
