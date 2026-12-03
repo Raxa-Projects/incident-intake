@@ -161,6 +161,22 @@ checks['2M19'] = async page => {
   assert.match(original,/Original passenger/);assert.doesNotMatch(original,/Changed passenger/);
 };
 
+checks['m3'] = async page => {
+  const sample = await example(page);
+  await page.evaluate(async data => {
+    await startDraft('EI'); Object.assign(DRAFT.data,data); DRAFT.step=wizOf('EI').indexOf('sign'); await render();
+  },sample.data);
+  await page.check('#sCert'); await page.click('#nx'); await page.waitForSelector('#doneDemo');
+  assert.deepEqual(await page.evaluate(() => ['ii_reporter','ii_reporterTitle','ii_reporterPhone','ii_location'].map(key=>store.get(key))),[null,null,null,null]);
+  await page.evaluate(async () => { await enterRoot(new MemDir('Example'), 'folder'); });
+  await page.waitForSelector('#b_name');
+  assert.match(await page.innerText('#app'), /This browser remembers the last reporter/);
+  await language(page,'es');
+  assert.match(await page.innerText('#app'), /Este navegador recuerda/);
+  await page.evaluate(async () => {await startDraft('EI'); await RENDERING;});
+  assert.equal(await page.inputValue('#f_reporterName'),'');
+};
+
 module.exports = async function batch7(browser, ok) {
   for (const [id, check] of Object.entries(checks)) {
     const page = await browser.newPage();

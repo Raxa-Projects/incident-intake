@@ -156,6 +156,7 @@ const UI = {
   confidentialMark: ['Confidential','Confidencial'],
   asOf: ['As of','Al día de hoy,'],
   firstReported: ['As first reported on','Según el informe inicial del'],
+  browserRemembers: ["This browser remembers the last reporter's name and location on this computer, to save typing.",'Este navegador recuerda en esta computadora el nombre y la ubicación de la última persona que hizo un reporte para ahorrar tiempo al escribir.'],
   todo: ['To do', 'Pendiente'],
   carrierForm: ['Add carrier report date and claim number', 'Agregar la fecha del reporte a la aseguradora y el número de reclamo'],
   carrierAdded: ['Added carrier report details', 'Se agregaron los datos del reporte a la aseguradora'],
@@ -1513,9 +1514,10 @@ function exemptHtml(year) {   // 29 CFR 1904.1: the size test looks at the whole
 }
 function logReviewHtml(inc) { return needsLogReview(inc) ? `<div class="note bad noprint" id="lrNote" role="alert"><p style="margin-top:0"><b>${esc(t('lrT'))}.</b> ${esc(t('lrP'))}</p><button class="primary" id="lr">${esc(t('lrNow'))}</button></div>` : ''; }
 
-const lastLocation = () => { const ls = (SETTINGS && SETTINGS.locations) || []; return ls.length === 1 ? ls[0] : ls.length ? '' : (store.get('ii_location') || ''); };   // one listed location, or the last one typed
+const remembered = key => MODE === 'demo' ? '' : (store.get(key) || '');
+const lastLocation = () => { const ls = (SETTINGS && SETTINGS.locations) || []; return ls.length === 1 ? ls[0] : ls.length ? '' : (remembered('ii_location')); };   // one listed location, or the last one typed
 function startLinkedEI(src) { const d = src.data; startDraft('EI', { location: d.location, area: d.accidentPlace || d.area, injuryDate: d.incidentDate, timeEvent: d.incidentTime, timeUnknown: d.timeUnknown, empName: d.driverIsEmployee === 'yes' ? d.driverName : '', whatHappened: d.whatHappened, ...(src.type === 'VA' ? { cause: 'vehicle' } : {}) }, src.caseNo); }
-async function startDraft(type, extra = {}, linkTo) { if (await readDraft() && !confirm(t('draftReplace'))) return; await dropDraft(); DRAFT = { mode: 'new', type, step: 0, linkTo, data: { fieldLang: {}, dateReported: today(), reporterName: store.get('ii_reporter') || '', reporterTitle: store.get('ii_reporterTitle') || '', reporterPhone: store.get('ii_reporterPhone') || '', location: lastLocation(), ...TYPES[type].defaults, ...extra }, files: [], sign: {} }; go('wizard'); }
+async function startDraft(type, extra = {}, linkTo) { if (await readDraft() && !confirm(t('draftReplace'))) return; await dropDraft(); DRAFT = { mode: 'new', type, step: 0, linkTo, data: { fieldLang: {}, dateReported: today(), reporterName: remembered('ii_reporter'), reporterTitle: remembered('ii_reporterTitle'), reporterPhone: remembered('ii_reporterPhone'), location: lastLocation(), ...TYPES[type].defaults, ...extra }, files: [], sign: {} }; go('wizard'); }
 const SCREENS = {
   async correctionConflict() {
     const { draft, current } = VIEW.arg, original = draft.baseline;
@@ -1550,7 +1552,7 @@ const SCREENS = {
     const s = SETTINGS || { business: {}, locations: [], yearEnd: {} }, b = s.business, first = !SETTINGS, KEYS = ['name', 'street', 'city', 'state', 'zip', 'industry', 'naics'], LY = new Date().getFullYear() - 1;
     const F = VIEW.f || (VIEW.f = { ...b, locs: (s.locations || []).join('\n'), acc: !!s.acceptedAt, peak: (s.peakEmp && s.peakEmp[LY]) ?? '' });   // what is typed survives a language switch
     const inp = (k, lab, cls = '') => `<div class="${cls}"><label class="f" for="b_${k}">${esc(lab)}</label><input type="text" id="b_${k}" value="${esc(F[k] || '')}"></div>`;
-    app().innerHTML = `<div class="card"><h2>${esc(first ? t('setup') : t('settings'))}</h2>${settingsDamage ? `<div class="note bad" id="settingsDamage" role="alert">${esc(t('settingsDamaged'))} ${esc(settingsDamage.backup || t('settingsNoBackup'))}</div>` : ''}<div class="grid">${inp('name', t('bizName') + ' *', 'full')}${inp('street', t('street'))}${inp('city', t('city'))}${inp('state', t('state'))}${inp('zip', t('zip'))}${inp('industry', t('industry'))}${inp('naics', t('naics'))}
+    app().innerHTML = `<div class="card"><h2>${esc(first ? t('setup') : t('settings'))}</h2><p>${esc(t('browserRemembers'))}</p>${settingsDamage ? `<div class="note bad" id="settingsDamage" role="alert">${esc(t('settingsDamaged'))} ${esc(settingsDamage.backup || t('settingsNoBackup'))}</div>` : ''}<div class="grid">${inp('name', t('bizName') + ' *', 'full')}${inp('street', t('street'))}${inp('city', t('city'))}${inp('state', t('state'))}${inp('zip', t('zip'))}${inp('industry', t('industry'))}${inp('naics', t('naics'))}
       <div class="full"><label class="f" for="locs">${esc(t('locations'))}</label><textarea id="locs">${esc(F.locs)}</textarea><div class="mute small">${esc(t('locationsH'))}</div><div class="note warn small" id="multiLoc" style="display:none">${esc(t('multiLoc'))}</div></div>
       <div class="full"><label class="f" for="peak">${esc(t('peakEmp').replace('{p}', LY))}</label><input type="number" min="0" step="1" id="peak" value="${esc(F.peak ?? '')}" style="max-width:180px"><div class="mute small">${rich(UI.peakH)}</div><div class="err" id="peakError" role="alert" hidden>${esc(t('peakError'))}</div></div></div>
       <div class="note warn small" id="exNote">${esc(t('exempt'))}</div><div class="note small" id="privNote">${esc(t('privacyP'))}</div>
@@ -1674,7 +1676,6 @@ const SCREENS = {
         DRAFT = null; await dropDraft(); return go('incident', inc.caseNo); }
       const name = $('#sName').value.trim(), title = $('#sTitle').value.trim(), phone = $('#sPhone').value.trim(); Object.assign(W.sign, { name, title, phone });
       if (!name || !$('#sCert').checked) { $('#nx').disabled = false; return flagRequired(name ? $('#sCert') : $('#sName')); }
-      store.set('ii_reporter', d.reporterName); store.set('ii_reporterTitle', d.reporterTitle || ''); store.set('ii_reporterPhone', d.reporterPhone || ''); store.set('ii_location', d.location || '');
       const year = +d[DF].slice(0, 4);
       W.submissionId ||= crypto.randomUUID();
       W.submissionYear ||= year;
@@ -1687,6 +1688,12 @@ const SCREENS = {
       const inc = existing || { submissionId: W.submissionId, schema: 1, tool: 'Incident Intake ' + VERSION, type: W.type, year: +d[DF].slice(0, 4), lang: LANG, createdAt: nowStamp(), firstReported: structuredClone(d), data: d, linked: W.linkTo ? [W.linkTo] : [], updates: [], amendments: [], files: [], signature: { name, title, phone, at: nowStamp() } };
       const prev = W.saved; if (!existing && prev && prev.year === inc.year) { inc.caseNo = prev.caseNo; inc.folder = prev.folder; inc.files = prev.files; }   // a second try after a failed save keeps the same case number
       W.saved = inc; const logUpdated = await saveIncident(inc, W.files);
+      if (MODE !== 'demo') {
+        store.set('ii_reporter', d.reporterName);
+        store.set('ii_reporterTitle', d.reporterTitle || '');
+        store.set('ii_reporterPhone', d.reporterPhone || '');
+        store.set('ii_location', d.location || '');
+      }
       if (W.linkTo) { const o = await findCase(W.linkTo); if (o) { o.linked = [...new Set([...(o.linked || []), inc.caseNo])]; await saveIncident(o, [], true); } }
       YEAR = inc.year; DRAFT = null; await dropDraft(); go('done', inc.caseNo, { logUpdated });
       } catch (err) { console.warn(err); if (DRAFT !== W) return; W.saveErr = String((err && err.message) || err); render(); }
@@ -1770,7 +1777,7 @@ const SCREENS = {
   },
   /* ---------- case update ---------- */
   async update() {
-    const inc = await findCase(VIEW.arg), U = VIEW.u || (VIEW.u = { date: today(), effective: today(), by: store.get('ii_reporter') || '' });
+    const inc = await findCase(VIEW.arg), U = VIEW.u || (VIEW.u = { date: today(), effective: today(), by: remembered('ii_reporter') });
     const sel = `<select id="us" data-f="status" data-re="1"><option value="">${esc(t('choose'))}</option>${WSTATUS.map(o => `<option value="${o[0]}"${U.status === o[0] ? ' selected' : ''}>${esc(o[LANG === 'es' ? 2 : 1])}</option>`).join('')}</select>`;
     const openSt = U.status === 'away' || U.status === 'restricted';
     app().innerHTML = `<div class="card"><h2>${esc(t('addUpd'))} · ${esc(inc.caseNo)}</h2>${countsHtml(inc)}<div class="grid" style="margin-top:14px">
@@ -1805,7 +1812,7 @@ const SCREENS = {
   /* ---------- OSHA log check after a case update, 29 CFR 1904.33(b)(1) ---------- */
   async logReview() {
     const inc = await findCase(VIEW.arg); if (!inc || !needsLogReview(inc)) return go(inc ? 'incident' : 'home', inc && inc.caseNo);
-    const prev = lastLogReview(inc), R = VIEW.r || (VIEW.r = { by: store.get('ii_reporter') || '', why: (prev && prev.decision === 'no' && prev.why) || '' });
+    const prev = lastLogReview(inc), R = VIEW.r || (VIEW.r = { by: remembered('ii_reporter'), why: (prev && prev.decision === 'no' && prev.why) || '' });
     const d = inc.data, sg = suggestion(d, inc), f = fieldsOf('EI').find(x => x.id === 'recordable');
     app().innerHTML = `<div class="card"><h2>${esc(t('lrT'))} · ${esc(inc.caseNo)}</h2><div class="note bad" role="alert">${esc(t('lrP'))}</div>${bannersHtml(d)}${countsHtml(inc)}
       <div class="note ${sg === 'unsure' ? '' : 'warn'}" id="sug" data-sug="${sg}"><b>${esc(t('sugT'))}:</b> ${esc(t(sg === 'unknown' ? 'sugUnknown' : sg === 'yes' ? 'sugYes' : sg === 'unsure' ? 'sugUnsure' : 'lrSugNo'))} ${esc(t('sugTimeline'))}<div class="small" style="margin-top:6px">${esc(t('sugScope'))}</div></div>
@@ -1826,7 +1833,7 @@ const SCREENS = {
   /* ---------- void a case update: it stays in the history, lined out, and stops counting. 29 CFR 1904.33(b)(1) ---------- */
   async voidUpdate() {
     const a = VIEW.arg, inc = await findCase(a.caseNo), u = inc && (inc.updates || [])[a.i]; if (!u || u.void || isVoid(inc)) return go(inc ? 'incident' : 'home', inc && inc.caseNo);
-    const R = VIEW.r || (VIEW.r = { by: store.get('ii_reporter') || '', why: '' });
+    const R = VIEW.r || (VIEW.r = { by: remembered('ii_reporter'), why: '' });
     app().innerHTML = `<div class="card"><h2>${esc(t('voidUT'))} · ${esc(inc.caseNo)}</h2><p>${esc(t('voidUP'))}</p>
       <dl class="kv"><dt>${esc(t('uEff'))}</dt><dd>${esc(u.effective)}</dd><dt>${esc(t('status'))}</dt><dd>${esc(optLabel(WSTATUS, u.status))}</dd><dt>${esc(t('uNotes'))}</dt><dd>${esc([u.restriction, u.notes].filter(Boolean).join(' · '))}</dd><dt>${esc(t('uBy'))}</dt><dd>${esc(u.by)}</dd></dl>
       <div class="grid" style="margin-top:14px"><div><label class="f" for="vb">${esc(t('voidBy'))} *</label><input type="text" id="vb" data-f="by" value="${esc(R.by || '')}"></div><div class="full"><label class="f" for="vw">${esc(t('voidWhy'))} *</label><textarea id="vw" data-f="why">${esc(R.why || '')}</textarea></div></div>
@@ -1844,7 +1851,7 @@ const SCREENS = {
   /* ---------- void or restore a whole report: nothing is deleted ---------- */
   async voidReport() {
     const inc = await findCase(VIEW.arg); if (!inc) return go('home');
-    const vd = isVoid(inc), R = VIEW.r || (VIEW.r = { by: store.get('ii_reporter') || '', why: '' });
+    const vd = isVoid(inc), R = VIEW.r || (VIEW.r = { by: remembered('ii_reporter'), why: '' });
     app().innerHTML = `<div class="card"><h2>${esc(t(vd ? 'restoreT' : 'voidRT'))} · ${esc(inc.caseNo)}</h2><p>${esc(t(vd ? 'restoreP' : 'voidRP'))}</p>${vd ? voidBannerHtml(inc) : `<p class="mute small">${esc(t('voidRCopyP'))}</p>`}
       <div class="grid" style="margin-top:14px"><div><label class="f" for="vb">${esc(t('voidBy'))} *</label><input type="text" id="vb" data-f="by" value="${esc(R.by || '')}"></div><div class="full"><label class="f" for="vw">${esc(t('voidWhy'))} *</label><textarea id="vw" data-f="why">${esc(R.why || '')}</textarea></div></div>
       <div class="row" style="margin-top:16px"><button id="c">${esc(t('cancel'))}</button><span style="flex:1"></span>${vd ? '' : `<button id="s2">${esc(t('voidRCopy'))}</button>`}<button class="primary" id="s">${esc(t(vd ? 'restoreT' : 'voidRDo'))}</button></div></div>`;
