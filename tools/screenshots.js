@@ -85,7 +85,7 @@ async function capture(browser) {
   await language('es'); await step('EI', 'basics');
   await feature('guided-intake', region(loc('header'), loc('#f_dateReported')));
   await language('en'); await step('EI', 'outcome', severe);
-  await feature('recordability', region(loc('#sug'), loc('#f_recordable')));
+  await feature('recordability', region(loc('#outcomes')), region(loc('#sug'), loc('#f_recordable')));
   await step('EI', 'outcome', { ...severe, death: 'yes', deathDate: samples.EI.data.injuryDate });
   await feature('osha-call', region(loc('[data-sev]')));
   await step('EI', 'sign'); await page.check('#sCert');

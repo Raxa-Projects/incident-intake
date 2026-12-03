@@ -760,7 +760,13 @@ const TYPES = {
 };
 const stepsOf = type => TYPES[type].steps;
 const fieldsOf = type => stepsOf(type).flatMap(s => s.fields);
-const srcFields = s => s.fields.flatMap(f => f.sub ? [f, ...f.sub.map(x => ({ ...x, l: [f.l[0] + ': ' + x.l[0], f.l[1] + ': ' + x.l[1]] }))] : [f]);
+const srcFields = s => s.fields.filter(f => !f.legacy).flatMap(f => f.sub ? [f, ...f.sub.filter(sf => !sf.legacy).map(x => ({ ...x, l: [f.l[0] + ': ' + x.l[0], f.l[1] + ': ' + x.l[1]] }))] : [f]);
+function sourceSteps(T) {
+  const fields = T.steps.flatMap(s => s.fields);
+  return [...T.steps.map(s => ({ ...s, fields: s.fields.filter(f => !f.signOnly && !f.correctionOnly) })),
+    { t: UI.reviewT, fields: fields.filter(f => f.signOnly) },
+    { t: UI.amend, fields: fields.filter(f => f.correctionOnly) }].filter(s => s.fields.length);
+}
 const wizardField = (field, amend) => !field.signOnly && !field.legacy && (!field.correctionOnly || amend);
 const freeOf = type => fieldsOf(type).filter(f => f.free).map(f => f.id);
 const wizOf = type => [...stepsOf(type).map(s => s.id), 'files', 'sign'];
@@ -2133,7 +2139,7 @@ const SCREENS = {
   async about() {
     app().innerHTML = `<div class="card"><div class="row noprint"><button id="h">← ${esc(t('back'))}</button></div><h2 style="margin-top:12px">${esc(t('srcT'))}</h2><p id="aboutVersion">Incident Intake ${esc(VERSION)}, ${esc(RELEASE_DATE)}. ${esc(t('madeBy'))}</p><p>${esc(t('srcP'))}</p><p class="small mute">Incident Intake ${VERSION} · MIT License</p>
       <h3>${esc(t('rule'))}</h3><table><tr><th>${esc(t('rule'))}</th><th>${esc(t('source'))}</th></tr>${RULES.map(r => `<tr><td>${esc(LANG === 'es' ? r[3] : r[0])}</td><td><a href="${esc(r[2])}" target="_blank" rel="noopener">${esc(LANG === 'es' ? SOURCE_ES[r[1]] || r[1] : r[1])}</a></td></tr>`).join('')}${GUIDANCE_SOURCES.map(s => `<tr><td>${esc(t(s.key))}</td><td>${s.url ? `<a href="${s.url}" target="_blank" rel="noopener">${esc(s.rule)}</a>` : esc(srcText({src:'P|'}))}</td></tr>`).join('')}</table>
-      ${Object.values(TYPES).map(T => `<details class="src"><summary>${esc(L(T.t))}: ${T.steps.flatMap(srcFields).length} ${esc(t('showFields'))}</summary>` + T.steps.map(s => `<h3>${esc(L(s.t))}</h3><table><tr><th>${esc(t('field'))}</th><th>${esc(t('source'))}</th></tr>${srcFields(s).map(f => `<tr><td>${esc(L(f.l))}</td><td>${esc(srcText(f))}</td></tr>`).join('')}</table>`).join('') + '</details>').join('')}
+      ${Object.values(TYPES).map(T => `<details class="src"><summary>${esc(L(T.t))}: ${sourceSteps(T).flatMap(srcFields).length} ${esc(t('showFields'))}</summary>` + sourceSteps(T).map(s => `<h3>${esc(L(s.t))}</h3><table><tr><th>${esc(t('field'))}</th><th>${esc(t('source'))}</th></tr>${srcFields(s).map(f => `<tr><td>${esc(L(f.l))}</td><td>${esc(srcText(f))}</td></tr>`).join('')}</table>`).join('') + '</details>').join('')}
       <h3>${esc(t('disclaimerT'))}</h3><div id="disc">${disclaimerHtml()}</div></div>`;
     $('#h').onclick = () => go(ROOT && SETTINGS ? 'home' : 'welcome');
   },
@@ -2200,7 +2206,7 @@ The tables below are generated from the tool's own code, so they can't drift fro
 
 `;
   m += '## Rules built into the tool\n\nThe employee injury Excel workbook includes the OSHA 300 log.\n\n| Rule | Source |\n|---|---|\n' + RULES.map(r => `| ${r[0]} | [${r[1]}](${r[2]}) |`).join('\n') + '\n\n## Next steps, photo checklists and other guidance\n\n| Guidance | Source |\n|---|---|\n' + GUIDANCE_SOURCES.map(s => `| ${UI[s.key][0]} | ${s.url ? `[${s.rule}](${s.url})` : SRC_KIND.P} |`).join('\n') + '\n\n## Fields\n';
-  for (const T of Object.values(TYPES)) { m += `\n### ${T.t[0]} form\n`; for (const s of T.steps) m += `\n#### ${s.t[0]}\n\n| Field | Source type | Citation or note |\n|---|---|---|\n` + srcFields(s).map(f => { const [k, c] = f.src.split('|'); return `| ${f.l[0]} | ${SRC_KIND[k]} | ${c || ''} |`; }).join('\n') + '\n'; }
+  for (const T of Object.values(TYPES)) { m += `\n### ${T.t[0]} form\n`; for (const s of sourceSteps(T)) m += `\n#### ${s.t[0]}\n\n| Field | Source type | Citation or note |\n|---|---|---|\n` + srcFields(s).map(f => { const [k, c] = f.src.split('|'); return `| ${f.l[0]} | ${SRC_KIND[k]} | ${c || ''} |`; }).join('\n') + '\n'; }
   m += '\n## Help notes\n\n| Form | Field | Help note | Based on |\n|---|---|---|---|\n' + Object.values(TYPES).flatMap(T => T.steps.flatMap(srcFields).filter(f => f.help).map(f => `| ${T.t[0]} | ${f.l[0]} | ${f.help[0].replaceAll('{rule5}', `[29 CFR 1904.5](${OSHA}1904.5)`).replaceAll('{osha}', `[osha.gov/recordkeeping](${OSHA_RK})`).replace(/\n/g, '<br>')} | ${f.src.startsWith('O|') ? f.src.slice(2) : srcText(f, 'en')} |`)).join('\n') + '\n';
   return m;
 }

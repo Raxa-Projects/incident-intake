@@ -56,6 +56,9 @@ No employer or client data, forms, or proprietary material was given to the assi
 | 2026-12-02 | Test | Assistant | Automated run extended to the fixes above: the headcount note for 9 and 12 employees, the location note, the workers' comp fields and log columns, the privacy note, the footer, death and future dates in the day count, the required estimate, open cases on the 300A, an empty past year, and the folded About tables. 169 checks passed. | Made up data only |
 | 2026-12-02 | Batch 5 | AI coding assistant | Fixed day counts, log classifications, saving and recovery. Owners can classify older departure estimates and sign by typing their name. | Made up data only |
 | 2026-12-02 | Batch 6 | AI coding assistant | Added a 300-only download and guidance on access, headcount, state plans, later severe events and year-end filing. Updated the classification of cases awaiting their first counted day and documented the sources and limits of the tool. | Made up data only |
+| 2026-12-02 | Batch 7 | AI coding assistant | Improved recovery of unfinished reports, privacy handling, case history, date validation and the English and Spanish workflows. | Made up data only |
+| 2026-12-03 | Batch 7b | AI coding assistant | Updated the English and Spanish form wording, grouped optional answers in reports and added a bilingual feature gallery. | Made up data only |
+| 2026-12-03 | Batch 8 | AI coding assistant | Shortened setup and all four forms. The first-time employee first-aid report takes 18 answers through signature and certification, down from 27. Older answers remain available in the case and printed report. | Made up data only |
 
 ## What the source check changed
 
@@ -86,7 +89,7 @@ Checking the brief against osha.gov on 2026-11-30 confirmed the rules and added 
 | Only an owner, a corporate officer, the highest ranking official at the establishment, or that person's immediate supervisor may certify the summary | 29 CFR 1904.32(b)(3), (b)(4) | Added as a help note on the certifying executive field (2026-12-02) |
 | An authorized employee representative gets only the part of a 301 about the case, with everything else removed. Names stay on the 300 except for privacy concern cases | 29 CFR 1904.35(b)(2)(iv), (b)(2)(v)(B) | The 301 data now has its own confidential file with a note on who may see what (2026-12-01) |
 
-## Known limits after batch 6
+## Known limits after batch 8
 
 | Limit | Note |
 |---|---|
@@ -100,7 +103,7 @@ Checking the brief against osha.gov on 2026-11-30 confirmed the rules and added 
 | One log per records folder | A business with more than one establishment uses one records folder for each. The tool does not split the forms by location |
 | The workers' comp fields are a reminder and a place to keep the date and claim number | The tool does not know any state's deadline and does not file a claim |
 | The full notice still shows in full where it did before | The review suggested a shorter version on most screens. Its wording waits for the attorney. A one line notice was added at the foot of every screen |
-| Type of injury and cause are optional | The tool includes general incident questions alongside the OSHA fields |
+| New employee reports describe the injury in the incident narrative | Type of injury and cause from older reports appear under Additional details. The OSHA injury or illness category remains required on every employee case |
 | The suggestion does not check whether this is a new case | If the employee already has a recorded injury or illness of the same type affecting the same body part and had not fully recovered, it is not a new case (29 CFR 1904.6) |
 | The suggestion does not check the special rules for hearing loss, medical removal or tuberculosis | The tool says so next to the suggestion |
 | The tool states OSHA's deadlines. It does not track them or remind anyone | Reminders are planned for a later version |

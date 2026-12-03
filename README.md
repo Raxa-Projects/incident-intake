@@ -38,7 +38,7 @@ This is an early draft. Before you trust it with real records, these are still o
 
 Firefox, Safari, phones and tablets are not supported, because they can't save into a folder on your computer.
 
-This browser remembers the last reporter's name and location on this computer, to save typing. Local HTML files opened in the same browser can share browser storage, so keep the tool in its own folder.
+The browser remembers the last reporter’s name, title and phone for signing. A report uses the sole listed location automatically, or the business name if no location is listed. Local HTML files opened in the same browser can share browser storage, so keep the tool in its own folder.
 
 ## Features
 
@@ -49,7 +49,7 @@ This browser remembers the last reporter's name and location on this computer, t
       <p>Switch between English and Spanish at any step of guided intake.<br><em lang="es">Cambie entre inglés y español en cualquier paso del formulario.</em></p>
     </td>
     <td width="50%" valign="top">
-      <img src="assets/features/recordability.png" alt="Recordability suggestion above an unselected Yes or No question. Sugerencia de registro con las opciones Sí y No sin marcar.">
+      <img src="assets/features/recordability.png" alt="Outcome checklist and recordability suggestion above an unanswered log decision. Lista de consecuencias y sugerencia de registro antes de la decisión pendiente.">
       <p>The tool suggests whether to record the case. The owner chooses the answer.<br><em lang="es">La herramienta sugiere si se debe registrar el caso. El responsable decide.</em></p>
     </td>
   </tr>
@@ -59,7 +59,7 @@ This browser remembers the last reporter's name and location on this computer, t
       <p>The OSHA call banner flags 8 hours for a death and 24 hours for in-patient hospitalization, amputation or loss of an eye. State-plan guidance appears where applicable.<br><em lang="es">El aviso señala 8 horas para una muerte y 24 para hospitalización como paciente internado, amputación o pérdida de un ojo. Incluye el aviso estatal cuando corresponde.</em></p>
     </td>
     <td width="50%" valign="top">
-      <img src="assets/features/review-sign.png" alt="Typed sample signature, checked report certification and Sign and submit button. Firma escrita, certificación marcada y botón para firmar y enviar.">
+      <img src="assets/features/review-sign.png" alt="Typed sample signature, checked report certification and Sign and submit button. Firma escrita, certificación marcada y botón para firmar y guardar.">
       <p>A typed name and the tool’s own certification are required to save and lock each report.<br><em lang="es">Cada informe se guarda y se bloquea tras escribir el nombre y marcar la certificación propia de la herramienta.</em></p>
     </td>
   </tr>

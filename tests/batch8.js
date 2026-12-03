@@ -4,6 +4,7 @@ const { pathToFileURL } = require('node:url');
 
 module.exports = async function batch8(browser, ok) {
   const page = await browser.newPage();
+  page.on('dialog', dialog => dialog.accept());
   try {
     await page.clock.setFixedTime(new Date('2026-10-15T12:00:00Z'));
     await page.goto(pathToFileURL(path.resolve(__dirname, '../incident-intake.html')).href);
@@ -78,8 +79,6 @@ module.exports = async function batch8(browser, ok) {
       officer: 'Officer Example', factors: 'Sample vehicle factor', caOwner: 'Sample owner', caDue: '2026-09-01', caDone: '2026-09-03' });
     const vehicle = await page.evaluate(async () => {
       const inc = (await loadYear(YEAR, 'VA'))[0];
-      inc.data.otherInvolved = 'yes'; inc.data.otherParties = [{name:'Example party', address:'12 Sample Street'}];
-      await saveIncident(inc);
       const saved = await findCase(inc.caseNo);
       go('incident', inc.caseNo); await RENDERING;
       return [vehText(saved.data), vehicleConditions(saved.data, 'en'), policeDetails(saved.data),
@@ -107,7 +106,7 @@ module.exports = async function batch8(browser, ok) {
     assert.deepEqual(site, [true,true,true,'rain']);
     ok(true, 'T1 visitor reports retain former answers and distinguish indoor from outdoor weather');
     await page.evaluate(async () => {
-      SETTINGS.business.state = 'CA'; DRAFT.type = 'EI'; DRAFT.step = wizOf('EI').indexOf('outcome');
+      SETTINGS.business.state = 'CA'; await startDraft('EI'); DRAFT.step = wizOf('EI').indexOf('outcome');
       Object.assign(DRAFT.data, {death:'yes', inpatientCare:'yes'}); go('wizard'); await RENDERING;
     });
     const banner = page.locator('[data-sev]').first();
@@ -135,6 +134,15 @@ module.exports = async function batch8(browser, ok) {
     assert.deepEqual(firstTime, {EI:18, VA:13, PD:11, TP:9});
     assert.equal(returning, 17);
     ok(true, 'S9 first-time answers ' + JSON.stringify(firstTime) + ', returning employee reporter ' + returning);
+    const fs = require('node:fs');
+    const buildLog = fs.readFileSync(path.resolve(__dirname, '../docs/BUILD-LOG.md'), 'utf8');
+    for (const batch of ['7', '7b', '8']) assert.ok(buildLog.includes('| Batch ' + batch + ' | AI coding assistant |'));
+    const imageDir = path.resolve(__dirname,'../assets/features');
+    for (const file of fs.readdirSync(imageDir)) {
+      const png = fs.readFileSync(path.join(imageDir,file));
+      assert.equal(png.toString('ascii',1,4), 'PNG'); assert.ok(png.readUInt32BE(16) > 0 && png.readUInt32BE(20) > 0);
+    }
+    ok(true, 'S10 gallery contains readable PNGs and the build log covers all three batches');
   } finally { await page.close(); }
 };
 
@@ -142,6 +150,7 @@ async function checkLegacy(page, type, old) {
   const result = await page.evaluate(async ({type, old}) => {
     const inc = (await loadYear(YEAR, type))[0];
     Object.assign(inc.data, old);
+    if (type === 'VA') Object.assign(inc.data, {otherInvolved:'yes', otherParties:[{name:'Example party', address:'12 Sample Street'}]});
     await saveIncident(inc);
     const saved = await findCase(inc.caseNo);
     go('incident', saved.caseNo); await RENDERING;
@@ -151,7 +160,7 @@ async function checkLegacy(page, type, old) {
     }
     const printed = new DOMParser().parseFromString(reportDoc(saved, 'en'), 'text/html');
     const fields = fieldsOf(type);
-    return { data: saved.data, visible: additional(app()), printed: additional(printed),
+    return { caseNo: saved.caseNo, data: saved.data, visible: additional(app()), printed: additional(printed),
       expected: Object.keys(old).map(id => valueText(fields.find(f => f.id === id), saved, 'en')),
       intake: fields.filter(f => wizardField(f, false)).map(f => f.id),
       correction: fields.filter(f => wizardField(f, true)).map(f => f.id) };
@@ -165,6 +174,15 @@ async function checkLegacy(page, type, old) {
     assert.ok(result.printed.includes(value), value);
   }
   if (type === 'EI') assert.ok(result.correction.includes('caDone'));
+  await page.click('#a'); await page.waitForSelector('#f_dateReported');
+  await page.evaluate(async () => { DRAFT.step = wizOf(DRAFT.type).indexOf(DRAFT.type === 'EI' ? 'investigation' : 'followup'); await render(); });
+  await page.fill('#f_corrective', 'Rechecked the sample incident.');
+  await page.click('#nx'); await page.click('#nx');
+  await page.fill('#aBy', 'Sample reviewer'); await page.fill('#aWhy', 'Checked the corrective action.');
+  await page.click('#nx'); await page.waitForSelector('#a');
+  const corrected = await page.evaluate(async id => (await findCase(id)).data, result.caseNo);
+  assert.equal(corrected.corrective, 'Rechecked the sample incident.');
+  for (const [key,value] of Object.entries(old)) assert.deepEqual(corrected[key], value, key);
 }
 
 async function countAnswers(browser, file, type, rememberedSigner = false) {

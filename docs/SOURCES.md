@@ -115,9 +115,6 @@ The employee injury Excel workbook includes the OSHA 300 log.
 | Field | Source type | Citation or note |
 |---|---|---|
 | Date reported | General industry practice, requested by the author | Auto filled to today |
-| Reported by (full name) | OSHA (public) | Form 301, "Completed by" |
-| Reporter's title | General industry practice, proposed during the AI assisted build |  |
-| Reporter's phone | General industry practice, proposed during the AI assisted build |  |
 | Location | General industry practice, requested by the author | Free text, or a dropdown if locations are listed in setup |
 | Exact location | OSHA (public) | Form 300 column E |
 
@@ -134,7 +131,6 @@ The employee injury Excel workbook includes the OSHA 300 log.
 | Date of birth | OSHA (public) | Form 301 item 3 |
 | Date hired | OSHA (public) | Form 301 item 4 |
 | Sex | OSHA (public) | Form 301 item 5 |
-| Supervisor | General industry practice, proposed during the AI assisted build |  |
 
 #### Incident description
 
@@ -150,8 +146,6 @@ The employee injury Excel workbook includes the OSHA 300 log.
 | Body part affected | General industry practice, requested by the author | Also feeds Form 300 column F |
 | Side of body | General industry practice, proposed during the AI assisted build |  |
 | What object or substance directly harmed the employee? | OSHA (public) | Form 301 item 17; Form 300 column F |
-| Type of injury | General industry practice, requested by the author | List wording is general practice. Optional, since OSHA does not ask for it |
-| Cause | General industry practice, requested by the author | List wording is general practice. Optional, since OSHA does not ask for it |
 | Witnesses (name and phone, one per line) | General industry practice, proposed during the AI assisted build |  |
 
 #### Treatment
@@ -195,21 +189,27 @@ The employee injury Excel workbook includes the OSHA 300 log.
 
 | Field | Source type | Citation or note |
 |---|---|---|
-| Was personal protective equipment (PPE) required for the task? | General industry practice, requested by the author |  |
-| Was the required PPE being worn? | General industry practice, requested by the author |  |
-| Type of personal protective equipment | General industry practice, requested by the author |  |
-| Had the employee been trained on this task? | General industry practice, proposed during the AI assisted build |  |
-| Equipment or tool involved | General industry practice, proposed during the AI assisted build |  |
-| Contributing unsafe condition or act | General industry practice, proposed during the AI assisted build |  |
 | Root cause | General industry practice, proposed during the AI assisted build |  |
-| Employee's own statement | General industry practice, proposed during the AI assisted build |  |
 | Corrective action to prevent recurrence | General industry practice, requested by the author |  |
 | Person responsible | General industry practice, proposed during the AI assisted build |  |
 | Due date | General industry practice, proposed during the AI assisted build |  |
-| Date completed | General industry practice, proposed during the AI assisted build |  |
 | Reported to the workers' compensation carrier or agent? | General industry practice, proposed during the AI assisted build | The same three insurance questions as the other forms |
 | Date reported to the carrier | General industry practice, proposed during the AI assisted build |  |
 | Claim number | General industry practice, proposed during the AI assisted build |  |
+
+#### Review and sign
+
+| Field | Source type | Citation or note |
+|---|---|---|
+| Reported by (full name) | OSHA (public) | Form 301, "Completed by" |
+| Reporter's title | General industry practice, proposed during the AI assisted build |  |
+| Reporter's phone | General industry practice, proposed during the AI assisted build |  |
+
+#### Correct or change
+
+| Field | Source type | Citation or note |
+|---|---|---|
+| Date completed | General industry practice, proposed during the AI assisted build |  |
 
 ### Vehicle accident form
 
@@ -218,9 +218,6 @@ The employee injury Excel workbook includes the OSHA 300 log.
 | Field | Source type | Citation or note |
 |---|---|---|
 | Date reported | General industry practice, requested by the author | Auto filled to today |
-| Reported by (full name) | General industry practice, requested by the author |  |
-| Reporter's title | General industry practice, proposed during the AI assisted build |  |
-| Reporter's phone | General industry practice, proposed during the AI assisted build |  |
 | Business location where the vehicle is based | General industry practice, requested by the author | Free text, or a dropdown if locations are listed in setup |
 
 #### Accident details
@@ -232,10 +229,6 @@ The employee injury Excel workbook includes the OSHA 300 log.
 | Time cannot be determined | General industry practice, proposed during the AI assisted build |  |
 | Accident location | General industry practice, proposed during the AI assisted build |  |
 | Conditions (weather, road, lighting) | General industry practice, proposed during the AI assisted build |  |
-| Weather | General industry practice, proposed during the AI assisted build |  |
-| Road conditions | General industry practice, proposed during the AI assisted build |  |
-| Lighting conditions | General industry practice, proposed during the AI assisted build |  |
-| Direction of travel of the company vehicle | General industry practice, proposed during the AI assisted build |  |
 | Describe what happened. | General industry practice, requested by the author |  |
 
 #### Driver and vehicle information
@@ -249,9 +242,6 @@ The employee injury Excel workbook includes the OSHA 300 log.
 | Was the driver on company business at the time? | General industry practice, proposed during the AI assisted build |  |
 | Vehicle ownership | General industry practice, requested by the author |  |
 | Vehicle (year, make, model) | General industry practice, requested by the author |  |
-| Vehicle year | General industry practice, requested by the author |  |
-| Make | General industry practice, requested by the author |  |
-| Model | General industry practice, requested by the author |  |
 | License plate and state | General industry practice, requested by the author |  |
 | VIN | General industry practice, requested by the author |  |
 | Unit or fleet number, if any | General industry practice, proposed during the AI assisted build |  |
@@ -269,7 +259,6 @@ The employee injury Excel workbook includes the OSHA 300 log.
 | Other party: Role in the incident | General industry practice, proposed during the AI assisted build |  |
 | Other party: Full name | General industry practice, requested by the author |  |
 | Other party: Phone | General industry practice, requested by the author |  |
-| Other party: Address | General industry practice, proposed during the AI assisted build |  |
 | Other party: Driver's license number and state | General industry practice, proposed during the AI assisted build |  |
 | Other party: Vehicle (year, make, model, color) | General industry practice, requested by the author |  |
 | Other party: License plate and state | General industry practice, requested by the author |  |
@@ -286,9 +275,6 @@ The employee injury Excel workbook includes the OSHA 300 log.
 | Was a company employee injured? | General industry practice, proposed during the AI assisted build | Leads to a linked employee injury report |
 | Were police called? | General industry practice, requested by the author |  |
 | Police agency, report number and officer | General industry practice, requested by the author |  |
-| Police agency | General industry practice, requested by the author |  |
-| Police report number | General industry practice, requested by the author |  |
-| Officer name and badge number | General industry practice, proposed during the AI assisted build |  |
 | Were any citations issued? | General industry practice, proposed during the AI assisted build |  |
 | Citation issued to whom, and for what violation? | General industry practice, proposed during the AI assisted build |  |
 | Witnesses (name and phone, one per line) | General industry practice, proposed during the AI assisted build |  |
@@ -300,11 +286,15 @@ The employee injury Excel workbook includes the OSHA 300 log.
 | Reported to the insurance carrier or agent? | General industry practice, proposed during the AI assisted build |  |
 | Date reported to insurance | General industry practice, proposed during the AI assisted build |  |
 | Claim number | General industry practice, proposed during the AI assisted build |  |
-| What contributed to the accident? | General industry practice, proposed during the AI assisted build |  |
 | Corrective action to prevent recurrence | General industry practice, requested by the author |  |
-| Person responsible | General industry practice, proposed during the AI assisted build |  |
-| Due date | General industry practice, proposed during the AI assisted build |  |
-| Date completed | General industry practice, proposed during the AI assisted build |  |
+
+#### Review and sign
+
+| Field | Source type | Citation or note |
+|---|---|---|
+| Reported by (full name) | General industry practice, requested by the author |  |
+| Reporter's title | General industry practice, proposed during the AI assisted build |  |
+| Reporter's phone | General industry practice, proposed during the AI assisted build |  |
 
 ### Property damage or loss form
 
@@ -313,9 +303,6 @@ The employee injury Excel workbook includes the OSHA 300 log.
 | Field | Source type | Citation or note |
 |---|---|---|
 | Date reported | General industry practice, requested by the author | Auto filled to today |
-| Reported by (full name) | General industry practice, requested by the author |  |
-| Reporter's title | General industry practice, proposed during the AI assisted build |  |
-| Reporter's phone | General industry practice, proposed during the AI assisted build |  |
 | Business location | General industry practice, requested by the author | Free text, or a dropdown if locations are listed in setup |
 | Exact location | General industry practice, proposed during the AI assisted build |  |
 
@@ -341,7 +328,6 @@ The employee injury Excel workbook includes the OSHA 300 log.
 | Describe what happened. | General industry practice, requested by the author |  |
 | Person who discovered the damage or loss | General industry practice, proposed during the AI assisted build |  |
 | Date found | General industry practice, proposed during the AI assisted build |  |
-| Time found | General industry practice, proposed during the AI assisted build |  |
 | When was the property last seen intact or in place? | General industry practice, proposed during the AI assisted build | Asked only when the exact date or time is not known |
 
 #### Extent of loss and response
@@ -351,13 +337,9 @@ The employee injury Excel workbook includes the OSHA 300 log.
 | Extent of damage or loss | General industry practice, proposed during the AI assisted build |  |
 | Estimated cost | General industry practice, proposed during the AI assisted build |  |
 | Is any equipment or area out of service, or are business operations interrupted? | General industry practice, proposed during the AI assisted build |  |
-| Is any equipment or area out of service? | General industry practice, proposed during the AI assisted build |  |
 | What is affected, and until when? | General industry practice, proposed during the AI assisted build |  |
-| Did it interrupt business operations? | General industry practice, proposed during the AI assisted build |  |
 | Emergency steps taken | General industry practice, proposed during the AI assisted build |  |
 | Repair or remediation vendor contacted (name and phone) | General industry practice, proposed during the AI assisted build |  |
-| Was a repair or remediation vendor contacted? | General industry practice, proposed during the AI assisted build |  |
-| Company name and phone | General industry practice, proposed during the AI assisted build |  |
 
 #### Injuries, police, fire, and witnesses
 
@@ -368,12 +350,8 @@ The employee injury Excel workbook includes the OSHA 300 log.
 | Was a company employee injured? | General industry practice, proposed during the AI assisted build | Leads to a linked employee injury report |
 | Were police called? | General industry practice, proposed during the AI assisted build |  |
 | Police agency and report number | General industry practice, proposed during the AI assisted build |  |
-| Police agency | General industry practice, proposed during the AI assisted build |  |
-| Police report number | General industry practice, proposed during the AI assisted build |  |
 | Was the fire department called? | General industry practice, proposed during the AI assisted build |  |
 | Fire department and report number | General industry practice, proposed during the AI assisted build |  |
-| Fire department | General industry practice, proposed during the AI assisted build |  |
-| Fire report or incident number | General industry practice, proposed during the AI assisted build |  |
 | Is video footage available? | General industry practice, proposed during the AI assisted build |  |
 | Witnesses (name and phone, one per line) | General industry practice, proposed during the AI assisted build |  |
 
@@ -384,11 +362,15 @@ The employee injury Excel workbook includes the OSHA 300 log.
 | Reported to the insurance carrier or agent? | General industry practice, proposed during the AI assisted build |  |
 | Date reported to insurance | General industry practice, proposed during the AI assisted build |  |
 | Claim number | General industry practice, proposed during the AI assisted build |  |
-| What contributed to the damage or loss? | General industry practice, proposed during the AI assisted build |  |
 | Corrective action to prevent recurrence | General industry practice, requested by the author |  |
-| Person responsible | General industry practice, proposed during the AI assisted build |  |
-| Due date | General industry practice, proposed during the AI assisted build |  |
-| Date completed | General industry practice, proposed during the AI assisted build |  |
+
+#### Review and sign
+
+| Field | Source type | Citation or note |
+|---|---|---|
+| Reported by (full name) | General industry practice, requested by the author |  |
+| Reporter's title | General industry practice, proposed during the AI assisted build |  |
+| Reporter's phone | General industry practice, proposed during the AI assisted build |  |
 
 ### Non-employee injury (customer, visitor, vendor) form
 
@@ -397,9 +379,6 @@ The employee injury Excel workbook includes the OSHA 300 log.
 | Field | Source type | Citation or note |
 |---|---|---|
 | Date reported | General industry practice, requested by the author | Auto filled to today |
-| Reported by (full name) | General industry practice, requested by the author |  |
-| Reporter's title | General industry practice, proposed during the AI assisted build |  |
-| Reporter's phone | General industry practice, proposed during the AI assisted build |  |
 | Business location | General industry practice, requested by the author | Free text, or a dropdown if locations are listed in setup |
 | Exact location | General industry practice, proposed during the AI assisted build |  |
 
@@ -421,7 +400,6 @@ The employee injury Excel workbook includes the OSHA 300 log.
 | Date of incident | General industry practice, requested by the author | The author asked that every report capture the actual date |
 | Time of incident | General industry practice, proposed during the AI assisted build |  |
 | Time cannot be determined | General industry practice, proposed during the AI assisted build |  |
-| What was the person doing immediately before the incident? | General industry practice, proposed during the AI assisted build |  |
 | Describe what happened. | General industry practice, requested by the author |  |
 | The person's account of what happened, in their own words | General industry practice, proposed during the AI assisted build |  |
 
@@ -431,8 +409,6 @@ The employee injury Excel workbook includes the OSHA 300 log.
 |---|---|---|
 | Walking surface | General industry practice, proposed during the AI assisted build |  |
 | Lighting conditions | General industry practice, proposed during the AI assisted build |  |
-| Describe the walking surface or hazard | General industry practice, proposed during the AI assisted build |  |
-| Did the incident occur outdoors? | General industry practice, proposed during the AI assisted build |  |
 | Weather or indoors | General industry practice, proposed during the AI assisted build |  |
 | Were warning signs or cones in place? | General industry practice, proposed during the AI assisted build |  |
 | Footwear, as observed | General industry practice, proposed during the AI assisted build |  |
@@ -444,7 +420,6 @@ The employee injury Excel workbook includes the OSHA 300 log.
 | Pain or injury reported by the person | General industry practice, proposed during the AI assisted build |  |
 | Visible injury, as observed | General industry practice, proposed during the AI assisted build |  |
 | Body part | General industry practice, proposed during the AI assisted build |  |
-| Side of body | General industry practice, proposed during the AI assisted build |  |
 | Was first aid offered? | General industry practice, proposed during the AI assisted build |  |
 | What first aid was given, and by whom? | General industry practice, proposed during the AI assisted build |  |
 | Was an ambulance or 911 called? | General industry practice, proposed during the AI assisted build |  |
@@ -467,11 +442,15 @@ The employee injury Excel workbook includes the OSHA 300 log.
 | Reported to the insurance carrier or agent? | General industry practice, proposed during the AI assisted build |  |
 | Date reported to insurance | General industry practice, proposed during the AI assisted build |  |
 | Claim number | General industry practice, proposed during the AI assisted build |  |
-| What contributed to the incident? | General industry practice, proposed during the AI assisted build |  |
 | Corrective action to prevent recurrence | General industry practice, requested by the author |  |
-| Person responsible | General industry practice, proposed during the AI assisted build |  |
-| Due date | General industry practice, proposed during the AI assisted build |  |
-| Date completed | General industry practice, proposed during the AI assisted build |  |
+
+#### Review and sign
+
+| Field | Source type | Citation or note |
+|---|---|---|
+| Reported by (full name) | General industry practice, requested by the author |  |
+| Reporter's title | General industry practice, proposed during the AI assisted build |  |
+| Reporter's phone | General industry practice, proposed during the AI assisted build |  |
 
 ## Help notes
 
@@ -500,7 +479,6 @@ The employee injury Excel workbook includes the OSHA 300 log.
 | Employee injury or illness | Injury or illness category | Most cases are "Injury". Pick an illness category for things like a rash from chemicals, breathing problems from fumes, or work related hearing loss. | Form 300 column M (1) to (6) |
 | Employee injury or illness | Is this a privacy concern case? (The employee's name is kept off the OSHA 300 log.) | A case where the employee's name stays off the log. Only these: injury to an intimate body part or the reproductive system, sexual assault, mental illness, HIV, hepatitis, tuberculosis, a needlestick or cut from a sharp object contaminated with another person's blood, or another illness where the employee asks to keep their name off the log. The name stays off the OSHA 300. | 29 CFR 1904.29(b)(6) to (b)(8) |
 | Employee injury or illness | Record this case on the OSHA 300 log? | Goes on the OSHA 300 log. The tool's suggestion comes from your answers and any case updates. Nothing is picked for you. You make the final call. When unsure, check OSHA's recordkeeping pages at osha.gov/recordkeeping or call your OSHA Area Office. A safety professional can also help. | 29 CFR 1904.4(a), 1904.7(a), 1904.8(a); the owner makes the decision |
-| Employee injury or illness | Was personal protective equipment (PPE) required for the task? | protective gear such as gloves, safety glasses or a hard hat | General industry practice, requested by the author |
 | Employee injury or illness | Root cause | the underlying reason it happened | General industry practice, proposed during the AI assisted build |
 | Employee injury or illness | Reported to the workers' compensation carrier or agent? | Your workers' comp insurance company. Workers' compensation is separate from OSHA. This tool does not file a claim or tell your carrier anything. | General industry practice, proposed during the AI assisted build. The same three insurance questions as the other forms |
 | Vehicle accident | Describe what happened. | Write what happened, in order. Facts only. Don't guess, and don't say who was at fault. Include each vehicle’s direction of travel. | General industry practice, requested by the author |
@@ -509,7 +487,6 @@ The employee injury Excel workbook includes the OSHA 300 log.
 | Vehicle accident | Other party | Add one entry for each other driver, pedestrian, cyclist, passenger, or owner of property that was hit. | General industry practice, requested by the author |
 | Vehicle accident | Other party: Insurance company | Copy it from the other driver's insurance card, or take a photo of the card. | General industry practice, requested by the author |
 | Vehicle accident | Was a company employee injured? | If yes, you'll be asked to start a linked employee injury report after you submit this one. That form holds the OSHA questions. | General industry practice, proposed during the AI assisted build. Leads to a linked employee injury report |
-| Vehicle accident | Police report number | The report or incident number the officer gives you. You'll need it for the insurance claim. | General industry practice, requested by the author |
 | Property damage or loss | What kind of property? | Pick "Vehicle (parked)" only if the vehicle was parked. If it was being driven, use the vehicle accident form. | General industry practice, proposed during the AI assisted build |
 | Property damage or loss | Owner's or leasing company's name and phone | Record the owner's name and phone. Stick to facts, and don't promise to pay for it. | General industry practice, proposed during the AI assisted build |
 | Property damage or loss | Date of incident | If you don't know when it happened, enter the date it was found and check "The exact date is not known". | General industry practice, requested by the author. The author asked that every report capture the actual date |
@@ -518,7 +495,6 @@ The employee injury Excel workbook includes the OSHA 300 log.
 | Property damage or loss | Estimated cost | Enter an approximate cost. Leave blank if the cost is unknown. | General industry practice, proposed during the AI assisted build |
 | Property damage or loss | Emergency steps taken | Do what is reasonable and safe to stop more damage, such as shutting off water or covering a broken window. Keep receipts. Keep damaged items until your insurance company has seen them or says you can throw them away. | General industry practice, proposed during the AI assisted build |
 | Property damage or loss | Was a company employee injured? | If yes, you'll be asked to start a linked employee injury report after you submit this one. That form holds the OSHA questions. | General industry practice, proposed during the AI assisted build. Leads to a linked employee injury report |
-| Property damage or loss | Police report number | The report or incident number the officer gives you. You'll need it for the insurance claim. | General industry practice, proposed during the AI assisted build |
 | Property damage or loss | Is video footage available? | Save a copy now. Many camera systems record over old footage within days. | General industry practice, proposed during the AI assisted build |
 | Non-employee injury (customer, visitor, vendor) | Reason for visit | If the person is your employee, use the employee injury form. The same goes for a temp or contract worker you supervise day to day. OSHA puts their injuries on your log. | General industry practice, proposed during the AI assisted build. Help note based on 29 CFR 1904.31(a), (b)(2) and (b)(3) |
 | Non-employee injury (customer, visitor, vendor) | Phone | Ask politely. If the person declines to provide contact information, record “declined.” | General industry practice, proposed during the AI assisted build |
