@@ -596,6 +596,14 @@ const HP = {
   emergency: ['Do what is reasonable and safe to stop more damage, such as shutting off water or covering a broken window. Keep receipts. Keep damaged items until your insurance company has seen them or says you can throw them away.', 'Haga lo razonable y seguro para evitar más daños, como cerrar el agua o cubrir una ventana rota. Guarde los recibos. Conserve los artículos dañados hasta que su aseguradora los haya visto o le diga que puede desecharlos.'],
   cameras: ['Save a copy now. Many camera systems record over old footage within days.', 'Guarde una copia ahora. Muchos sistemas de cámaras graban encima del video anterior en pocos días.'],
 };
+function propertyImpact(d) {
+  const prior = [d.outOfService, d.businessSlowed];
+  if (prior.includes('yes')) return 'yes';
+  if (prior.includes('unsure')) return 'unsure';
+  return prior.includes('no') ? 'no' : '';
+}
+function propertyVendor(d, lang) { return d.vendorInfo || optLabel(YN, d.vendorCalled, lang); }
+function fireDetails(d) { return [d.fireAgency, d.fireReport].filter(Boolean).join(', '); }
 const STEPS_PD = [
   { id: 'basics', t: ["Incident details","Detalles del incidente"], fields: [
     { id: 'dateReported', type: 'date', l: ['Date reported', 'Fecha del reporte'], req: 1, src: 'R|Auto filled to today' },
@@ -621,29 +629,33 @@ const STEPS_PD = [
     { id: 'whatHappened', type: 'long', free: 1, l: ["Describe what happened.","Describa lo ocurrido."], help: HP.facts, req: 1, src: 'R|' },
     { id: 'foundBy', type: 'text', l: ["Person who discovered the damage or loss","Persona que descubrió los daños o la pérdida"], src: 'P|' },
     { id: 'foundDate', type: 'date', l: ['Date found', 'Fecha en que se encontró'], src: 'P|' },
-    { id: 'foundTime', type: 'time', l: ['Time found', 'Hora en que se encontró'], src: 'P|' },
+    { id: 'foundTime', legacy: true, type: 'time', l: ['Time found', 'Hora en que se encontró'], src: 'P|' },
     { id: 'lastGood', type: 'text', l: ["When was the property last seen intact or in place?","¿Cuándo se vio el bien por última vez intacto o en su lugar?"], help: HP.lastGood, ph: ['Date and time, and who saw it', 'Fecha y hora, y quién lo vio'], full: 1, showIf: d => !!(d.dateEstimated || d.timeUnknown), src: 'P|Asked only when the exact date or time is not known' },
   ] },
   { id: 'extent', t: ["Extent of loss and response","Magnitud de la pérdida y medidas adoptadas"], fields: [
     { id: 'extent', type: 'long', free: 1, l: ["Extent of damage or loss","Magnitud de los daños o de la pérdida"], src: 'P|' },
     { id: 'estimate', type: 'text', l: ["Estimated cost","Costo estimado"], help: HP.estimate, src: 'P|' },
-    { id: 'outOfService', type: 'yn', l: ["Is any equipment or area out of service?","¿Hay equipos o áreas fuera de servicio?"], src: 'P|' },
-    { id: 'outDetail', type: 'text', l: ['What is out of service, and until when?', '¿Qué quedó fuera de servicio y hasta cuándo?'], showIf: d => d.outOfService === 'yes', src: 'P|' },
-    { id: 'businessSlowed', type: 'ynu', l: ["Did it interrupt business operations?","¿El incidente interrumpió las operaciones de la empresa?"], src: 'P|' },
+    { id: 'serviceImpact', type: 'ynu', l: ['Is any equipment or area out of service, or are business operations interrupted?', '¿Hay equipos o áreas fuera de servicio o se han interrumpido las operaciones de la empresa?'], fallback: propertyImpact, src: 'P|' },
+    { id: 'outOfService', legacy: true, type: 'yn', l: ["Is any equipment or area out of service?","¿Hay equipos o áreas fuera de servicio?"], src: 'P|' },
+    { id: 'outDetail', type: 'text', l: ['What is affected, and until when?', '¿Qué se ha visto afectado y hasta cuándo?'], showIf: d => (d.serviceImpact ?? propertyImpact(d)) === 'yes', src: 'P|' },
+    { id: 'businessSlowed', legacy: true, type: 'ynu', l: ["Did it interrupt business operations?","¿El incidente interrumpió las operaciones de la empresa?"], src: 'P|' },
     { id: 'emergencySteps', type: 'long', free: 1, l: ['Emergency steps taken', 'Medidas de emergencia tomadas'], help: HP.emergency, src: 'P|' },
-    { id: 'vendorCalled', type: 'yn', l: ["Was a repair or remediation vendor contacted?","¿Se contactó a un proveedor de servicios de reparación o remediación?"], src: 'P|' },
-    { id: 'vendorInfo', type: 'text', l: ['Company name and phone', 'Nombre y teléfono de la empresa'], showIf: d => d.vendorCalled === 'yes', src: 'P|' },
+    { id: 'vendor', type: 'text', l: ['Repair or remediation vendor contacted (name and phone)', 'Proveedor de reparación o remediación contactado (nombre y teléfono)'], fallback: propertyVendor, src: 'P|' },
+    { id: 'vendorCalled', legacy: true, type: 'yn', l: ["Was a repair or remediation vendor contacted?","¿Se contactó a un proveedor de servicios de reparación o remediación?"], src: 'P|' },
+    { id: 'vendorInfo', legacy: true, type: 'text', l: ['Company name and phone', 'Nombre y teléfono de la empresa'], showIf: d => d.vendorCalled === 'yes', src: 'P|' },
   ] },
   { id: 'people', t: ['Injuries, police, fire, and witnesses', 'Lesiones, policía, bomberos y testigos'], fields: [
     { id: 'anyoneInjured', type: 'ynu', l: ['Was anyone injured?', '¿Hubo algún lesionado?'], req: 1, src: 'P|' },
     { id: 'injuredWho', type: 'long', free: 1, l: ['Who was injured, how, and where were they taken?', '¿Quién se lesionó, cómo y a dónde lo llevaron?'], showIf: d => d.anyoneInjured === 'yes', src: 'P|' },
     { id: 'empInjured', type: 'yn', l: ["Was a company employee injured?","¿Se lesionó algún empleado de la empresa?"], help: HV.empInj, showIf: d => d.anyoneInjured === 'yes', req: 1, src: 'P|Leads to a linked employee injury report' },
     { id: 'policeCalled', type: 'yn', l: ['Were police called?', '¿Se llamó a la policía?'], req: 1, src: 'P|' },
-    { id: 'policeAgency', type: 'text', l: ['Police agency', 'Agencia de policía'], showIf: d => d.policeCalled === 'yes', src: 'P|' },
-    { id: 'policeReport', type: 'text', l: ['Police report number', 'Número de reporte policial'], help: HV.police, showIf: d => d.policeCalled === 'yes', src: 'P|' },
+    { id: 'policeInfo', type: 'text', l: ['Police agency and report number', 'Agencia de policía y número de informe'], fallback: policeDetails, showIf: d => d.policeCalled === 'yes', src: 'P|' },
+    { id: 'policeAgency', legacy: true, type: 'text', l: ['Police agency', 'Agencia de policía'], showIf: d => d.policeCalled === 'yes', src: 'P|' },
+    { id: 'policeReport', legacy: true, type: 'text', l: ['Police report number', 'Número de reporte policial'], help: HV.police, showIf: d => d.policeCalled === 'yes', src: 'P|' },
     { id: 'fireCalled', type: 'yn', l: ['Was the fire department called?', '¿Se llamó a los bomberos?'], req: 1, src: 'P|' },
-    { id: 'fireAgency', type: 'text', l: ['Fire department', 'Departamento de bomberos'], showIf: d => d.fireCalled === 'yes', src: 'P|' },
-    { id: 'fireReport', type: 'text', l: ['Fire report or incident number', 'Número de reporte o incidente de bomberos'], showIf: d => d.fireCalled === 'yes', src: 'P|' },
+    { id: 'fireInfo', type: 'text', l: ['Fire department and report number', 'Departamento de bomberos y número de informe'], fallback: fireDetails, showIf: d => d.fireCalled === 'yes', src: 'P|' },
+    { id: 'fireAgency', legacy: true, type: 'text', l: ['Fire department', 'Departamento de bomberos'], showIf: d => d.fireCalled === 'yes', src: 'P|' },
+    { id: 'fireReport', legacy: true, type: 'text', l: ['Fire report or incident number', 'Número de reporte o incidente de bomberos'], showIf: d => d.fireCalled === 'yes', src: 'P|' },
     { id: 'cameras', type: 'ynu', l: ["Is video footage available?","¿Hay grabaciones de video disponibles?"], help: HP.cameras, src: 'P|' },
     { id: 'witnesses', type: 'long', l: ['Witnesses (name and phone, one per line)', 'Testigos (nombre y teléfono, uno por línea)'], src: 'P|' },
   ] },
@@ -651,11 +663,11 @@ const STEPS_PD = [
     { id: 'reportedCarrier', type: 'yn', l: ["Reported to the insurance carrier or agent?","¿Se notificó a la aseguradora o al agente de seguros?"], src: 'P|' },
     { id: 'carrierDate', type: 'date', l: ['Date reported to insurance', 'Fecha del reporte al seguro'], showIf: d => d.reportedCarrier === 'yes', src: 'P|' },
     { id: 'claimNo', type: 'text', l: ['Claim number', 'Número de reclamo'], showIf: d => d.reportedCarrier === 'yes', src: 'P|' },
-    { id: 'factors', type: 'long', free: 1, l: ['What contributed to the damage or loss?', '¿Qué contribuyó al daño o a la pérdida?'], src: 'P|' },
+    { id: 'factors', legacy: true, type: 'long', free: 1, l: ['What contributed to the damage or loss?', '¿Qué contribuyó al daño o a la pérdida?'], src: 'P|' },
     { id: 'corrective', type: 'long', free: 1, l: ["Corrective action to prevent recurrence","Acción correctiva para evitar que se repita el incidente"], src: 'R|' },
-    { id: 'caOwner', type: 'text', l: ["Person responsible","Persona responsable"], src: 'P|' },
-    { id: 'caDue', type: 'date', l: ['Due date', 'Fecha límite'], src: 'P|' },
-    { id: 'caDone', type: 'date', l: ['Date completed', 'Fecha de finalización'], src: 'P|' },
+    { id: 'caOwner', legacy: true, type: 'text', l: ["Person responsible","Persona responsable"], src: 'P|' },
+    { id: 'caDue', legacy: true, type: 'date', l: ['Due date', 'Fecha límite'], src: 'P|' },
+    { id: 'caDone', legacy: true, type: 'date', l: ['Date completed', 'Fecha de finalización'], src: 'P|' },
   ] },
 ];
 /* ---- Non-employee injury form (customer, visitor, vendor). Sources: R = asked for by the author on every
@@ -1366,10 +1378,10 @@ function buildWorkbookVA(year, list) {
 }
 function buildWorkbookPD(year, list) {
   const NOTE = [SETTINGS?.business?.name, 'This file is rebuilt by Incident Intake every time a report changes. Do not type in it; changes here are overwritten. Make changes in the tool.'].filter(Boolean).join('\n');
-  const rows = [[NOTE], ['Case no.', 'Date reported', 'Date it happened', 'Exact date known', 'Time', 'Business location', 'Exact spot', 'Kind of property', 'What was damaged or lost', 'Who owns it', 'Owner contact', 'Cause', 'Forced entry', 'What happened', 'Found by', 'Date found', 'Time found', 'Last known to be fine', 'How bad', 'Rough cost estimate', 'Out of service', 'Out of service detail', 'Business stopped or slowed', 'Emergency steps', 'Repair or cleanup company', 'Anyone injured', 'Employee injured', 'Police called', 'Police agency', 'Police report no.', 'Fire department called', 'Fire department', 'Fire report no.', 'Camera footage', 'Reported to insurance', 'Date reported to insurance', 'Claim number', 'Corrective action', 'Corrective action due', 'Corrective action done', 'Reported by', 'Entered in', 'Machine translated', 'Linked reports', 'Amendments', 'Folder']];
+  const rows = [[NOTE], ['Case no.', 'Date reported', 'Date it happened', 'Exact date known', 'Time', 'Business location', 'Exact spot', 'Kind of property', 'What was damaged or lost', 'Who owns it', 'Owner contact', 'Cause', 'Forced entry', 'What happened', 'Found by', 'Date found', 'Last known to be fine', 'How bad', 'Rough cost estimate', 'Equipment, area or operations affected', 'What is affected and until when', 'Emergency steps', 'Repair or remediation vendor contacted (name and phone)', 'Anyone injured', 'Employee injured', 'Police called', 'Police agency and report number', 'Fire department called', 'Fire department and report number', 'Camera footage', 'Reported to insurance', 'Date reported to insurance', 'Claim number', 'Corrective action', 'Reported by', 'Entered in', 'Machine translated', 'Linked reports', 'Amendments', 'Folder']];
   for (const inc of list) { const d = inc.data;
-    rows.push([inc.caseNo, d.dateReported, d.incidentDate, d.dateEstimated ? 'No' : 'Yes', d.timeUnknown ? 'Cannot be determined' : d.incidentTime, d.location, d.area, optLabel(PTYPE, d.propType, 'en'), en(inc, 'propDesc'), optLabel(POWN, d.ownership, 'en'), d.ownerInfo, optLabel(PCAUSE, d.cause, 'en'), yn(d.forcedEntry), en(inc, 'whatHappened'), d.foundBy, d.foundDate, d.foundTime, d.lastGood, en(inc, 'extent'), d.estimate, yn(d.outOfService), d.outDetail, yn(d.businessSlowed), en(inc, 'emergencySteps'), d.vendorCalled === 'yes' ? (d.vendorInfo || 'Yes') : yn(d.vendorCalled), yn(d.anyoneInjured), yn(d.empInjured), yn(d.policeCalled), d.policeAgency, d.policeReport, yn(d.fireCalled), d.fireAgency, d.fireReport, yn(d.cameras), yn(d.reportedCarrier), d.carrierDate, d.claimNo, en(inc, 'corrective'), d.caDue, d.caDone, d.reporterName, spanishAnswers(inc) ? 'Spanish' : 'English', inc.translations ? 'Yes' : 'No', (inc.linked || []).join(', '), (inc.amendments || []).length, inc.folder]); }
-  return xlsx([{ name: 'Incident Log', rows, head: [1], bold: [0], widths: [14, 12, 12, 9, 9, 18, 20, 20, 40, 20, 24, 16, 9, 44, 18, 12, 9, 26, 40, 12, 9, 24, 10, 36, 26, 9, 9, 9, 20, 16, 9, 20, 16, 9, 10, 12, 16, 30, 12, 12, 18, 10, 10, 16, 10, 34] }]);
+    rows.push([inc.caseNo, d.dateReported, d.incidentDate, d.dateEstimated ? 'No' : 'Yes', d.timeUnknown ? 'Cannot be determined' : d.incidentTime, d.location, d.area, optLabel(PTYPE, d.propType, 'en'), en(inc, 'propDesc'), optLabel(POWN, d.ownership, 'en'), d.ownerInfo, optLabel(PCAUSE, d.cause, 'en'), yn(d.forcedEntry), en(inc, 'whatHappened'), d.foundBy, d.foundDate, d.lastGood, en(inc, 'extent'), d.estimate, yn(d.serviceImpact ?? propertyImpact(d)), d.outDetail, en(inc, 'emergencySteps'), d.vendor ?? propertyVendor(d, 'en'), yn(d.anyoneInjured), yn(d.empInjured), yn(d.policeCalled), d.policeInfo ?? policeDetails(d), yn(d.fireCalled), d.fireInfo ?? fireDetails(d), yn(d.cameras), yn(d.reportedCarrier), d.carrierDate, d.claimNo, en(inc, 'corrective'), d.reporterName, spanishAnswers(inc) ? 'Spanish' : 'English', inc.translations ? 'Yes' : 'No', (inc.linked || []).join(', '), (inc.amendments || []).length, inc.folder]); }
+  return xlsx([{ name: 'Incident Log', rows, head: [1], bold: [0], widths: [14, 12, 12, 9, 9, 18, 20, 20, 40, 20, 24, 16, 9, 44, 18, 12, 26, 40, 12, 9, 24, 36, 26, 9, 9, 9, 20, 9, 20, 9, 10, 12, 16, 30, 18, 10, 10, 16, 10, 34] }]);
 }
 function buildWorkbookTP(year, list) {
   const NOTE = [SETTINGS?.business?.name, 'This file is rebuilt by Incident Intake every time a report changes. Do not type in it; changes here are overwritten. Make changes in the tool.'].filter(Boolean).join('\n');

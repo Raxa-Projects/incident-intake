@@ -350,10 +350,12 @@ The employee injury Excel workbook includes the OSHA 300 log.
 |---|---|---|
 | Extent of damage or loss | General industry practice, proposed during the AI assisted build |  |
 | Estimated cost | General industry practice, proposed during the AI assisted build |  |
+| Is any equipment or area out of service, or are business operations interrupted? | General industry practice, proposed during the AI assisted build |  |
 | Is any equipment or area out of service? | General industry practice, proposed during the AI assisted build |  |
-| What is out of service, and until when? | General industry practice, proposed during the AI assisted build |  |
+| What is affected, and until when? | General industry practice, proposed during the AI assisted build |  |
 | Did it interrupt business operations? | General industry practice, proposed during the AI assisted build |  |
 | Emergency steps taken | General industry practice, proposed during the AI assisted build |  |
+| Repair or remediation vendor contacted (name and phone) | General industry practice, proposed during the AI assisted build |  |
 | Was a repair or remediation vendor contacted? | General industry practice, proposed during the AI assisted build |  |
 | Company name and phone | General industry practice, proposed during the AI assisted build |  |
 
@@ -365,9 +367,11 @@ The employee injury Excel workbook includes the OSHA 300 log.
 | Who was injured, how, and where were they taken? | General industry practice, proposed during the AI assisted build |  |
 | Was a company employee injured? | General industry practice, proposed during the AI assisted build | Leads to a linked employee injury report |
 | Were police called? | General industry practice, proposed during the AI assisted build |  |
+| Police agency and report number | General industry practice, proposed during the AI assisted build |  |
 | Police agency | General industry practice, proposed during the AI assisted build |  |
 | Police report number | General industry practice, proposed during the AI assisted build |  |
 | Was the fire department called? | General industry practice, proposed during the AI assisted build |  |
+| Fire department and report number | General industry practice, proposed during the AI assisted build |  |
 | Fire department | General industry practice, proposed during the AI assisted build |  |
 | Fire report or incident number | General industry practice, proposed during the AI assisted build |  |
 | Is video footage available? | General industry practice, proposed during the AI assisted build |  |

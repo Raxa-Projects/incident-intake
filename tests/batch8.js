@@ -87,6 +87,16 @@ module.exports = async function batch8(browser, ok) {
     });
     assert.deepEqual(vehicle, ['2020 Example Van','Rain, Wet, Daylight','Sample police, VA-0100, Officer Example',true,true]);
     ok(true, 'V1 merged fields support older vehicle descriptions, conditions, police and other-party addresses');
+    await checkLegacy(page, 'PD', { foundTime: '11:15', outOfService: 'no', businessSlowed: 'yes', vendorCalled: 'yes',
+      vendorInfo: 'Example Repairs, 555-0123', policeAgency: 'Sample police', policeReport: 'PD-0100',
+      fireAgency: 'Sample fire department', fireReport: 'FD-0100', factors: 'Sample property factor', caOwner: 'Sample owner',
+      caDue: '2026-09-01', caDone: '2026-09-03' });
+    const property = await page.evaluate(async () => {
+      const {data} = (await loadYear(YEAR, 'PD'))[0];
+      return [propertyImpact(data), propertyImpact({businessSlowed:'unsure'}), propertyVendor(data, 'en'), fireDetails(data)];
+    });
+    assert.deepEqual(property, ['yes','unsure','Example Repairs, 555-0123','Sample fire department, FD-0100']);
+    ok(true, 'P1 older interruptions, vendors and emergency service details remain readable');
   } finally { await page.close(); }
 };
 

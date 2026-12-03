@@ -275,8 +275,8 @@ const DUMP = async () => { const out = {}; async function walk(dir, p) { for awa
   await fill({ incidentDate: inj, dateEstimated: 1, timeUnknown: 1, cause: 'theft' });
   ok(await page.locator('[data-f="forcedEntry"]').count() > 0, 'theft shows the forced entry question');
   await fill({ forcedEntry: 'yes', whatHappened: 'The generator was missing from the maintenance shed when the crew arrived. The padlock was cut.', foundBy: 'Sarah Smith', foundDate: inj, lastGood: 'The evening before, at lock up' }); await page.click('#nx');
-  await fill({ extent: 'Generator gone. Padlock destroyed.', estimate: '$1,200', outOfService: 'no', vendorCalled: 'no' }); await page.click('#nx');
-  await fill({ anyoneInjured: 'no', policeCalled: 'yes', fireCalled: 'no' }); await fill({ policeAgency: 'Anytown Police (made up)', policeReport: '00-000002' }); await page.click('#nx');
+  await fill({ extent: 'Generator gone. Padlock destroyed.', estimate: '$1,200', serviceImpact: 'no', vendor: 'Example Repairs, 555-0123' }); await page.click('#nx');
+  await fill({ anyoneInjured: 'no', policeCalled: 'yes', fireCalled: 'no' }); await fill({ policeInfo: 'Anytown Police (made up), 00-000002' }); await page.click('#nx');
   await fill({ reportedCarrier: 'no', corrective: 'Add a second lock and a camera at the maintenance shed.' }); await page.click('#nx');
   ok((await page.innerText('#app')).includes('before cleanup'), 'property form shows its photo checklist');
   await page.click('#nx'); await page.check('#sCert'); await page.click('#nx'); await page.waitForSelector('#v');
