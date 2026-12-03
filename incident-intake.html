@@ -362,7 +362,7 @@ const STATUS_HELP = [
   ["The employee died. If the death happened within 30 days of the work incident, it must be reported to OSHA within 8 hours.","El empleado falleció. Si la muerte ocurrió dentro de los 30 días del incidente laboral, debe reportarse a OSHA dentro de las 8 horas."]
 ];
 const attorneyNote = ["General information based on OSHA's published rules, not legal advice. If you're unsure how this applies to your business, consult an attorney.", "Información general basada en las normas publicadas por OSHA. No es asesoramiento legal. Si tiene dudas sobre cómo se aplican a su negocio, consulte a un abogado."];
-function attorneyHtml() { return `<p class="small">${esc(L(attorneyNote))}</p>`; }
+function attorneyHtml() { return `<p class="small attorney-note">${esc(L(attorneyNote))}</p>`; }
 const GLOSS = {
   recordable: ["goes on the OSHA 300 log","se anota en el registro OSHA 300"],
   privacy: ["a case where the employee's name stays off the log","un caso en el que el nombre del empleado se mantiene fuera del registro"],
@@ -1662,6 +1662,12 @@ const PRIVATE_STATE_PLANS = new Set([
   'sc', 'south carolina', 'tn', 'tennessee', 'ut', 'utah', 'vt', 'vermont', 'va', 'virginia',
   'wa', 'washington', 'wy', 'wyoming'
 ]);
+function keepHighestPriorityAttorneyNote() {
+  const notes = [...app().querySelectorAll('.attorney-note')];
+  const keep = app().querySelector('#sug .attorney-note, #recordAccess .attorney-note')
+    || app().querySelector('.statePlan + .attorney-note') || notes[0];
+  for (const note of notes) if (note !== keep) note.remove();
+}
 function statePlanHtml() {
   const state = String(SETTINGS?.business?.state || '').replaceAll('.', '').trim().toLowerCase();
   return PRIVATE_STATE_PLANS.has(state) ? `<p class="statePlan"><strong>${rich(UI.statePlan)}</strong></p>${attorneyHtml()}` : '';
@@ -1770,11 +1776,16 @@ const SCREENS = {
     app().innerHTML = `<div class="card"><h2>${esc(first ? t('setup') : t('settings'))}</h2><p>${esc(t('browserRemembers'))}</p>${settingsDamage ? `<div class="note bad" id="settingsDamage" role="alert">${esc(t('settingsDamaged'))} ${esc(settingsDamage.backup || t('settingsNoBackup'))}</div>` : ''}<div class="grid">${inp('name', t('bizName') + ' *', 'full')}${inp('state', t('state'))}${first ? '' : `${inp('street', t('street'))}${inp('city', t('city'))}${inp('zip', t('zip'))}${inp('industry', t('industry'))}${inp('naics', t('naics'))}
       <div class="full"><label class="f" for="locs">${esc(t('locations'))}</label><textarea id="locs">${esc(F.locs)}</textarea><div class="mute small">${esc(t('locationsH'))}</div><div class="note warn small" id="multiLoc" style="display:none">${esc(t('multiLoc'))}${helpHtml(GLOSS.establishment)}</div></div>`}
       <div class="full"><label class="f" for="peak">${esc(t('peakEmp').replace('{p}', LY))}</label><input type="number" min="0" step="1" id="peak" value="${esc(F.peak ?? '')}" style="max-width:180px"><div class="mute small">${rich(UI.peakH)}</div><div class="err" id="peakError" role="alert" hidden>${esc(t('peakError'))}</div></div></div>
-      <div class="note warn small" id="exNote">${esc(t('exempt'))}</div><div class="note small" id="privNote">${esc(t('privacyP'))}</div>
+      <div class="note warn small" id="exNote">${esc(t('exempt'))}<div id="setupAttorney" hidden>${attorneyHtml()}</div></div><div class="note small" id="privNote">${esc(t('privacyP'))}</div>
       <div class="note"><b>${esc(t('disclaimerT'))}</b><div id="disc">${disclaimerHtml()}</div><label style="margin-top:8px;display:block"><input type="checkbox" id="acc"${F.acc ? ' checked' : ''}> ${esc(t('accept'))} <span class="req">*</span></label></div>
       <div class="row"><button class="primary" id="save">${esc(t('save'))}</button>${first ? '' : `<button id="cancel">${esc(t('cancel'))}</button>`}</div></div>`;
     for (const k of KEYS) $('#b_' + k).oninput = e => { F[k] = e.target.value; }; const many = () => { $('#multiLoc').style.display = F.locs.split('\n').filter(x => x.trim()).length > 1 ? '' : 'none'; }; if (!first) many();
-    if (!first) $('#locs').oninput = e => { F.locs = e.target.value; many(); }; $('#peak').oninput = e => { F.peak = e.target.value; $('#peakError').hidden = true; }; $('#acc').onchange = e => { F.acc = e.target.checked; };
+    const updateSetupAttorney = () => {
+      const peak = $('#peak');
+      $('#setupAttorney').hidden = peak.value === '' || !peak.validity.valid || peak.valueAsNumber > 10;
+    };
+    updateSetupAttorney();
+    if (!first) $('#locs').oninput = e => { F.locs = e.target.value; many(); }; $('#peak').oninput = e => { F.peak = e.target.value; updateSetupAttorney(); $('#peakError').hidden = true; }; $('#acc').onchange = e => { F.acc = e.target.checked; };
     $('#save').onclick = guarded(async () => { const nb = {}; for (const k of KEYS) nb[k] = $('#b_' + k).value.trim();
       if (!nb.name) return flagRequired($('#b_name'));
       if (!$('#acc').checked) return flagRequired($('#acc'));
@@ -2157,7 +2168,7 @@ const SCREENS = {
   },
 };
 let RENDERING = Promise.resolve();   // one screen is drawn at a time, so a slow redraw can't land on top of a newer screen
-function render() { return RENDERING = RENDERING.then(async () => { document.documentElement.lang = LANG; document.body.dataset.demo = MODE === 'demo' ? t('sampleMark') : ''; document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === LANG)); try { await SCREENS[VIEW.name](); } catch (e) { console.error(e); toast(e.message || String(e), 9000); } $('#foot').textContent = t('footLine'); }); }
+function render() { return RENDERING = RENDERING.then(async () => { document.documentElement.lang = LANG; document.body.dataset.demo = MODE === 'demo' ? t('sampleMark') : ''; document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === LANG)); try { await SCREENS[VIEW.name](); keepHighestPriorityAttorneyNote(); } catch (e) { console.error(e); toast(e.message || String(e), 9000); } $('#foot').textContent = t('footLine'); }); }
 function setBadge() { $('#modeBadge').innerHTML = MODE === 'demo' ? `<span class="badge warn">${esc(t('demo'))}</span>` : ROOT ? `<span class="badge">📁 ${esc(ROOT.name)}</span>` : ''; }
 
 /* Markdown list of every field and rule with its source. Used to write docs/SOURCES.md. */

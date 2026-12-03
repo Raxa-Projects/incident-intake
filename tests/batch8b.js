@@ -28,6 +28,27 @@ module.exports = async function batch8b(browser, ok) {
       for (const line of lines) assert.match(line, /^⚠ .*1-800-321-OSHA \(6742\)$/);
     }
     ok(true, 'C2 gives each deadline its own warning and phone number');
+    await page.click('#demo');
+    await page.waitForSelector('[data-open]');
+    await page.evaluate(async () => {
+      SETTINGS.business.state = 'CA';
+      SETTINGS.peakEmp = { [YEAR - 1]: 10 };
+      const [sample] = await loadYear(YEAR, 'EI');
+      const data = { ...sample.data, death: 'yes', workRelated: 'yes', treatment: 'first' };
+      for (const key of ['daysAway','restricted','loc','significant','amputation','eyeLoss','sharps']) data[key] = 'no';
+      DRAFT = { mode: 'new', type: 'EI', step: wizOf('EI').indexOf('outcome'), data, files: [], sign: {} };
+      go('wizard'); await RENDERING;
+    });
+    for (const lang of ['en', 'es']) {
+      for (const [screen, owner] of [['wizard', '#sug'], ['logs', '#recordAccess'], ['setup', '#exNote']]) {
+        await page.evaluate(async ([lang, screen]) => { LANG = lang; go(screen); await RENDERING; }, [lang, screen]);
+        const note = await page.evaluate(() => L(attorneyNote));
+        const visible = await page.locator('#app').innerText();
+        assert.equal(visible.split(note).length - 1, 1, screen + ' ' + lang);
+        assert.ok((await page.locator(owner).innerText()).includes(note));
+      }
+    }
+    ok(true, 'F1 outcome, logs and setup each show one attorney note at the highest priority location in both languages');
   } finally {
     await page.close();
   }
