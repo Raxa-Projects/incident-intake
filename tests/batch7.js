@@ -86,6 +86,20 @@ checks['2M16'] = async page => {
   }
 };
 
+checks['2M17'] = async page => {
+  const sample = await example(page);
+  await show(page,'update',sample.caseNo);
+  for (const [lang,light,last] of [['en','light duty','within 8 hours'],['es','trabajo liviano','8 horas']]) {
+    await language(page,lang);
+    assert.ok((await page.innerText('#us')).includes(light));
+    const help = await page.locator('label[for="us"] [role="note"]').textContent();
+    assert.equal(help.split('\n').length,7);
+    assert.ok(help.includes(last));
+  }
+  const forms = await page.evaluate(async () => {const list=await loadYear(YEAR,'EI');return [form300(YEAR,list), form300A(YEAR,list)];});
+  for (const form of forms) assert.doesNotMatch(form, /light duty|trabajo liviano/i);
+};
+
 module.exports = async function batch7(browser, ok) {
   for (const [id, check] of Object.entries(checks)) {
     const page = await browser.newPage();
