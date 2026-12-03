@@ -66,6 +66,26 @@ checks['2M15'] = async page => {
   }
 };
 
+checks['2M16'] = async page => {
+  const sample = await example(page);
+  for (const lang of ['en','es']) {
+    await language(page,lang);
+    const verify = async id => {
+      assert.equal(await page.evaluate(() => document.activeElement.id), id);
+      assert.equal(await page.locator('#'+id).getAttribute('aria-invalid'), 'true');
+      assert.equal(await page.innerText('#'+id+'Required'), lang === 'en' ? 'Required' : 'Obligatorio');
+      assert.ok(await page.locator('#'+id).evaluate(el => {const r=el.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight;}));
+    };
+    await show(page,'setup');
+    await page.uncheck('#acc'); await page.click('#save'); await verify('acc');
+    await show(page,'update',sample.caseNo);
+    await page.click('#s'); await verify('us');
+    await page.evaluate(async data => {await startDraft('EI'); Object.assign(DRAFT.data,data); DRAFT.step=wizOf('EI').indexOf('sign'); await render();},sample.data);
+    await page.click('#nx'); await verify('sCert');
+    await page.evaluate(async () => {await dropDraft(); DRAFT=null;});
+  }
+};
+
 module.exports = async function batch7(browser, ok) {
   for (const [id, check] of Object.entries(checks)) {
     const page = await browser.newPage();

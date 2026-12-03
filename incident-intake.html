@@ -47,6 +47,7 @@ label.f .req{color:var(--bad)}
 input[type=text],input[type=date],input[type=time],input[type=number],select,textarea{width:100%;font:inherit;padding:8px 9px;border:1px solid #aab4be;border-radius:6px;background:#fff;color:var(--ink)}
 textarea{min-height:76px;resize:vertical}
 .opts{display:flex;gap:14px;flex-wrap:wrap}.opts label{font-weight:400;display:flex;gap:5px;align-items:center}
+[aria-invalid="true"]{outline:2px solid var(--bad);outline-offset:2px}
 .err{color:var(--bad);font-size:13.5px;margin-top:3px}
 .tag{font-size:11.5px;color:var(--mute);font-weight:400;margin-left:6px}
 .help{position:relative;display:inline-block;margin-left:5px}
@@ -1283,6 +1284,27 @@ async function resumeDraft(o) { let inc = null; if (o.mode === 'amend') { inc = 
   DRAFT = { mode: inc ? 'amend' : 'new', type: o.type, step: Math.max(0, Math.min(+o.step || 0, wizOf(o.type).length - 1)), linkTo: o.linkTo || undefined, inc, baseline: o.baseline, submissionId: o.submissionId, submissionYear: o.submissionYear, data: o.data, files: [], sign: o.sign || {}, dirty: true }; go('wizard'); }
 function draftNoteHtml(o) { return `<div class="note warn" id="draftNote"><b>${esc(t('draftT'))}:</b> ${esc(L(TYPES[o.type].t))}${o.caseNo ? ' · ' + esc(o.caseNo) + ' · ' + esc(t('amend')) : ''} · ${esc(t('draftSaved'))} ${esc(stampText(o.savedAt))}<div class="small">${esc(t('draftP'))}</div><div class="row" style="margin-top:8px"><button class="primary" id="dCont">${esc(t('draftCont'))}</button><button id="dDrop">${esc(t('draftDrop'))}</button></div></div>`; }
 function bindDraftNote(o) { if (!$('#dCont')) return; $('#dCont').onclick = () => resumeDraft(o); $('#dDrop').onclick = async () => { if (confirm(t('draftDropQ'))) { await dropDraft(); render(); } }; }
+function flagRequired(control, message = t('required')) {
+  const group = control.closest('[role="radiogroup"]') || control;
+  const target = group.querySelector('input') || control;
+  group.setAttribute('aria-invalid', 'true');
+  const container = group.closest('label') || group;
+  let note = document.getElementById(target.id + 'Required');
+  if (!note) {
+    note = document.createElement('div');
+    note.id = target.id + 'Required';
+    note.className = 'err';
+    note.setAttribute('role', 'alert');
+    container.after(note);
+  }
+  note.textContent = message;
+  target.setAttribute('aria-describedby', note.id);
+  const clear = () => { group.removeAttribute('aria-invalid'); target.removeAttribute('aria-describedby'); note.remove(); };
+  group.addEventListener('input', clear, {once:true});
+  target.focus();
+  target.scrollIntoView({block:'center'});
+  toast(message);
+}
 function helpHtml(h) { return h ? `<span class="help"><button type="button" aria-label="Help">?</button><span role="note">${rich(h)}</span></span>` : ''; }
 function inputHtml(f, d, errs = {}, g) {
   if (f.type === 'group') { const arr = d[f.id] && d[f.id].length ? d[f.id] : (d[f.id] = [{}]);
@@ -1381,12 +1403,13 @@ const SCREENS = {
       <div class="full"><label class="f" for="locs">${esc(t('locations'))}</label><textarea id="locs">${esc(F.locs)}</textarea><div class="mute small">${esc(t('locationsH'))}</div><div class="note warn small" id="multiLoc" style="display:none">${esc(t('multiLoc'))}</div></div>
       <div class="full"><label class="f" for="peak">${esc(t('peakEmp').replace('{p}', LY))}</label><input type="number" min="0" step="1" id="peak" value="${esc(F.peak ?? '')}" style="max-width:180px"><div class="mute small">${rich(UI.peakH)}</div><div class="err" id="peakError" role="alert" hidden>${esc(t('peakError'))}</div></div></div>
       <div class="note warn small" id="exNote">${esc(t('exempt'))}</div><div class="note small" id="privNote">${esc(t('privacyP'))}</div>
-      <div class="note"><b>${esc(t('disclaimerT'))}</b><div id="disc">${disclaimerHtml()}</div><label style="margin-top:8px;display:block"><input type="checkbox" id="acc"${F.acc ? ' checked' : ''}> ${esc(t('accept'))}</label></div>
+      <div class="note"><b>${esc(t('disclaimerT'))}</b><div id="disc">${disclaimerHtml()}</div><label style="margin-top:8px;display:block"><input type="checkbox" id="acc"${F.acc ? ' checked' : ''}> ${esc(t('accept'))} <span class="req">*</span></label></div>
       <div class="row"><button class="primary" id="save">${esc(t('save'))}</button>${first ? '' : `<button id="cancel">${esc(t('cancel'))}</button>`}</div></div>`;
     for (const k of KEYS) $('#b_' + k).oninput = e => { F[k] = e.target.value; }; const many = () => { $('#multiLoc').style.display = F.locs.split('\n').filter(x => x.trim()).length > 1 ? '' : 'none'; }; many();
     $('#locs').oninput = e => { F.locs = e.target.value; many(); }; $('#peak').oninput = e => { F.peak = e.target.value; $('#peakError').hidden = true; }; $('#acc').onchange = e => { F.acc = e.target.checked; };
     $('#save').onclick = guarded(async () => { const nb = {}; for (const k of KEYS) nb[k] = $('#b_' + k).value.trim();
-      if (!nb.name || !$('#acc').checked) return toast(t('fixErrs'));
+      if (!nb.name) return flagRequired($('#b_name'));
+      if (!$('#acc').checked) return flagRequired($('#acc'));
       if (settingsDamage && (!settingsDamage.backup || !confirm(t('replaceSettings')))) return;
       const peak = $('#peak'), pk = peak.value.trim(), peakEmp = { ...(s.peakEmp || {}) };
       if (peak.validity.badInput || (pk && (!Number.isSafeInteger(+pk) || +pk < 0))) { $('#peakError').hidden = false; peak.focus(); return; }
@@ -1433,7 +1456,7 @@ const SCREENS = {
       body = `<h2>${esc(amend ? t('amend') : t('reviewT'))}</h2>${sizeNote}${bannersHtml(d)}${d.recordable === 'yes' ? `<div class="note">${esc(logInstruction('seven', caseYear))}</div>` : ''}${fy && fy !== new Date().getFullYear() ? `<div class="note warn" id="fileYear">${esc(t('fileYear'))} <b>${fy}</b>. ${esc(t('checkYear'))}</div>` : ''}<div class="card" style="background:#fafbfc">${summaryHtml(fake)}</div>` +
         (amend ? `<div class="grid"><div><label class="f" for="aBy">${esc(t('amendBy'))} *</label><input type="text" id="aBy" value="${esc(W.sign.by || '')}"></div><div class="full"><label class="f" for="aWhy">${esc(t('amendWhy'))} *</label><textarea id="aWhy">${esc(W.sign.why || '')}</textarea></div></div>`
           : `<div class="grid"><div class="full"><label class="f" for="sName">${esc(t('signName'))} *</label><input type="text" id="sName" value="${esc(W.sign.name ?? d.reporterName ?? '')}"></div><div><label class="f" for="sTitle">${esc(t('signTitle'))}</label><input type="text" id="sTitle" value="${esc(W.sign.title ?? d.reporterTitle ?? '')}"></div><div><label class="f" for="sPhone">${esc(t('signPhone'))}</label><input type="text" id="sPhone" value="${esc(W.sign.phone ?? d.reporterPhone ?? '')}"></div>
-          <div class="full"><label><input type="checkbox" id="sCert"${W.sign.cert ? ' checked' : ''}> ${esc(t('certify'))} *</label></div></div>`);
+          <div class="full"><label><input type="checkbox" id="sCert"${W.sign.cert ? ' checked' : ''}> ${esc(t('certify'))} <span class="req">*</span></label></div></div>`);
     } else {
       const s = STEPS[W.step], ei = W.type === 'EI', inStep = sid === 'treatment' || sid === 'outcome'; body = `<h2>${esc(L(s.t))}</h2>${sid === 'outcome' ? sizeNote : ''}`;
       if (ei && W.step === 0 && !amend) body += `<div class="note warn" id="sevFirst">${esc(t('sevFirst'))}</div>`;
@@ -1477,7 +1500,16 @@ const SCREENS = {
           W.confirmedAge = dates;
         }
       }
-      if (Object.keys(e).length) { W.errs = e; render(); return; }
+      if (Object.keys(e).length) {
+        W.errs = e; await render();
+        const key = Object.keys(e)[0], control = app().querySelector('[data-f="' + key + '"]');
+        if (control) {
+          const group = control.closest('[role="radiogroup"]') || control;
+          group.setAttribute('aria-invalid', 'true');
+          control.focus(); control.scrollIntoView({block:'center'});
+        }
+        toast(e[key]); return;
+      }
       W.errs = null;
       if (sid !== 'sign') { W.step++; queueDraft(); render(); window.scrollTo(0, 0); return; }
       $('#nx').disabled = true; pruneHidden(W.type, d);
@@ -1490,7 +1522,7 @@ const SCREENS = {
         try { await saveIncident(inc, W.files); } catch (e2) { const folder = inc.folder; Object.assign(inc, JSON.parse(was)); inc.folder = folder; throw e2; }
         DRAFT = null; await dropDraft(); return go('incident', inc.caseNo); }
       const name = $('#sName').value.trim(), title = $('#sTitle').value.trim(), phone = $('#sPhone').value.trim(); Object.assign(W.sign, { name, title, phone });
-      if (!name || !$('#sCert').checked) { $('#nx').disabled = false; return toast(t('fixErrs')); }
+      if (!name || !$('#sCert').checked) { $('#nx').disabled = false; return flagRequired(name ? $('#sCert') : $('#sName')); }
       store.set('ii_reporter', d.reporterName); store.set('ii_reporterTitle', d.reporterTitle || ''); store.set('ii_reporterPhone', d.reporterPhone || ''); store.set('ii_location', d.location || '');
       const year = +d[DF].slice(0, 4);
       W.submissionId ||= crypto.randomUUID();
@@ -1606,9 +1638,9 @@ const SCREENS = {
     $('#ue').addEventListener('input', () => { $('#updateAlerts').innerHTML = updateAlerts(inc.data, U); });
     $('#uf').onchange = e => { VIEW.file = e.target.files[0] || VIEW.file; };   // the picked file survives a redraw
     $('#c').onclick = () => go('incident', inc.caseNo);
-    $('#s').onclick = guardCaseSave(async () => { if (!U.status || !U.effective || !U.by) return toast(t('fixErrs'));
+    $('#s').onclick = guardCaseSave(async () => { if (!U.status || !U.effective || !U.by) return flagRequired(!U.status ? $('#us') : !U.effective ? $('#ue') : $('#ub'));
       if (U.status === 'left_related' && !(String(U.estDays ?? '').trim() !== '' && Number.isInteger(+U.estDays) && +U.estDays >= 0)) return toast(t('uEstReq'), 9000);
-      if (U.status === 'left_related' && !['away', 'restricted'].includes(U.estKind)) return toast(t('uEstKind'));
+      if (U.status === 'left_related' && !['away', 'restricted'].includes(U.estKind)) return flagRequired($('#estKind'));
       if (!openSt) delete U.expected;
       const plannedStatus = openSt && !UPDATE_EVENTS.some(k => U[k] === 'yes');
       const problem = dateError('effective', U.effective, inc.data.injuryDate, plannedStatus) || dateError('updateDate', U.date, inc.data.injuryDate) || dateError('expected', U.expected, inc.data.injuryDate);
@@ -1632,7 +1664,8 @@ const SCREENS = {
       <div class="row" style="margin-top:16px"><button id="c">${esc(t('lrLater'))}</button><span style="flex:1"></span><button class="primary" id="s">${esc(t('save'))}</button></div></div>`;
     bindInputs(app(), R, render);
     $('#c').onclick = () => go('incident', inc.caseNo);
-    $('#s').onclick = guardCaseSave(async () => { const by = (R.by || '').trim(), why = (R.why || '').trim(); if (!R.decision || !by || (R.decision === 'no' && !why)) return toast(t('fixErrs'));
+    $('#s').onclick = guardCaseSave(async () => { const by = (R.by || '').trim(), why = (R.why || '').trim(); if (!R.decision) return flagRequired($('[data-f="decision"]'));
+      if (!by || (R.decision === 'no' && !why)) return toast(t('fixErrs'));
       const at = nowStamp(), from = valueText(f, inc, 'en');
       inc.logReviews = [...(inc.logReviews || []), { at, by, decision: R.decision, why }];
       if (R.decision === 'yes') { inc.data.recordable = 'yes'; inc.amendments = inc.amendments || []; inc.amendments.push({ at, by, reason: why || L(UI.lrAuto, 'en'), changes: [{ field: 'recordable', from, to: valueText(f, inc, 'en') }] }); }
