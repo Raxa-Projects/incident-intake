@@ -337,6 +337,22 @@ checks['m23'] = async page => {
   }
 };
 
+checks['SP1'] = async page => {
+  for (const lang of ['en','es']) {
+    await language(page,lang);
+    for (const state of ['CA','TX']) {
+      const results = await page.evaluate(state => {
+        SETTINGS.business.state=state;
+        return [bannersHtml({death:'yes'}), updateAlerts({injuryDate:today()},{effective:today(),uAmputation:'yes'})].map(html=>{
+          const node=document.createElement('div'); node.innerHTML=html;
+          return [node.querySelectorAll('.statePlan strong').length,node.textContent.includes(t('sevState'))];
+        });
+      },state);
+      for(const flags of results) assert.deepEqual(flags,state==='CA' ? [1,false] : [0,true]);
+    }
+  }
+};
+
 module.exports = async function batch7(browser, ok, port) {
   for (const [id, check] of Object.entries(checks)) {
     const page = await browser.newPage();

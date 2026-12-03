@@ -1577,7 +1577,8 @@ function statePlanHtml() {
   return PRIVATE_STATE_PLANS.has(state) ? `<p class="statePlan"><strong>${rich(UI.statePlan)}</strong></p>` : '';
 }
 function bannersHtml(d, sv = severe(d), intro = '') { const line = k => `<div class="small" style="margin-top:6px">${esc(t(k))}</div>`;
-  return sv.length ? `<div class="note bad" role="alert" data-sev="${sv.join(' ')}">${statePlanHtml()}${intro ? `<p><b>${esc(t(intro))}</b></p>` : ''}<b>⚠ ${sv.map(k => esc(t(k))).join('<br>⚠ ')}</b>${d.workRelated === 'no' || d.workRelated === 'unsure' ? line('sevWork') : ''}${d.cause === 'vehicle' ? line('sevRoad') : ''}${line('sevState')}</div>` : ''; }
+  const plan = statePlanHtml();
+  return sv.length ? `<div class="note bad" role="alert" data-sev="${sv.join(' ')}">${plan}${intro ? `<p><b>${esc(t(intro))}</b></p>` : ''}<b>⚠ ${sv.map(k => esc(t(k))).join('<br>⚠ ')}</b>${d.workRelated === 'no' || d.workRelated === 'unsure' ? line('sevWork') : ''}${d.cause === 'vehicle' ? line('sevRoad') : ''}${plan ? '' : line('sevState')}</div>` : ''; }
 const UPDATE_EVENTS = ['uAdmission', 'uAmputation', 'uEyeLoss'];
 function updateAlerts(d, update) {
   if (!d.injuryDate || !update.effective || dateError('effective', update.effective, d.injuryDate)) return '';
