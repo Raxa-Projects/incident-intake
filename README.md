@@ -46,6 +46,14 @@ Firefox, Safari, phones and tablets are not supported, because they can't save i
 
 This browser remembers the last reporter's name and location on this computer, to save typing. Local HTML files opened in the same browser can share browser storage, so keep the tool in its own folder.
 
+## Using it tomorrow
+
+Double click `incident-intake.html` again. If the browser asks, click **Reconnect to folder** and allow access to the same records folder. Open a case from Home to add a carrier report date, claim number, or case update.
+
+In the records folder, open the year, then the incident type. Each case has its own folder with the printable report, its data file, and any attachments. To back up your records, copy the entire records folder to a secure backup location after saving. The tool rebuilds the yearly Excel logs. Make corrections in the tool so your changes survive the next rebuild.
+
+[Open a sample printed incident report made from the demo](samples/SAMPLE%20Employee%20Incident%20Report.html).
+
 ## What it does
 
 <table>

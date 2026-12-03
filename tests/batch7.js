@@ -283,6 +283,15 @@ checks['m14'] = async page => {
   await page.fill('#f_facility',''); assert.ok(await page.locator('#f_facStreet').isHidden());
 };
 
+checks['m15'] = async () => {
+  const readme=fs.readFileSync(path.join(root,'README.md'),'utf8');
+  const section=readme.split('## Using it tomorrow')[1].split('\n## ')[0];
+  assert.match(section,/Reconnect to folder/); assert.match(section,/copy the entire records folder/); assert.match(section,/rebuilds the yearly Excel logs/);
+  const link=section.match(/\]\((samples\/[^)]+)\)/)[1];
+  const report=fs.readFileSync(path.join(root,decodeURIComponent(link)),'utf8');
+  for(const label of ['SAMPLE','Acme Corporation (made up)','John Smith','Confidential','As first reported on']) assert.ok(report.includes(label),label);
+};
+
 module.exports = async function batch7(browser, ok, port) {
   for (const [id, check] of Object.entries(checks)) {
     const page = await browser.newPage();
