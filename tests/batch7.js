@@ -177,6 +177,18 @@ checks['m3'] = async page => {
   assert.equal(await page.inputValue('#f_reporterName'),'');
 };
 
+checks['m4'] = async page => {
+  const result = await page.evaluate(async () => {
+    const i=(await loadYear(YEAR,'EI')).find(item=>item.data.privacy==='yes');
+    i.data.reporterName=i.data.empName;
+    i.updates.push({status:'full',by:i.data.empName,at:nowStamp(),effective:today()});
+    await saveIncident(i);
+    const saved=await findCase(i.caseNo);
+    return [saved.data.empName,saved.data.reporterName,await buildWorkbook(YEAR,[saved]).text(),reportDoc(saved,'en')];
+  });
+  assert.equal(result[0],result[1]); assert.ok(!result[2].includes(result[0])); assert.ok(result[3].includes(result[0]));
+};
+
 module.exports = async function batch7(browser, ok) {
   for (const [id, check] of Object.entries(checks)) {
     const page = await browser.newPage();
