@@ -19,6 +19,15 @@ module.exports = async function batch8b(browser, ok) {
     ok(true, 'L4 Features opens with the scope of the information');
     assert.equal(await page.evaluate(() => outcomeLabels.loc[0]), 'Loss of consciousness');
     ok(true, 'C1 uses short outcome labels');
+    for (const keys of [['sev8'], ['sev24'], ['sev8', 'sev24']]) {
+      const lines = await page.evaluate(keys => {
+        const box = document.createElement('div');
+        box.innerHTML = bannersHtml({}, keys);
+        return [...box.querySelector('[data-sev]').children].slice(0, keys.length).map(el => el.textContent);
+      }, keys);
+      for (const line of lines) assert.match(line, /^⚠ .*1-800-321-OSHA \(6742\)$/);
+    }
+    ok(true, 'C2 gives each deadline its own warning and phone number');
   } finally {
     await page.close();
   }

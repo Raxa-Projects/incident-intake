@@ -1669,7 +1669,7 @@ function statePlanHtml() {
 function bannersHtml(d, sv = severe(d), intro = '') { const line = k => `<div class="small" style="margin-top:6px">${esc(t(k))}</div>`;
   const plan = statePlanHtml();
   const deadlines = sv.map(k => t(k).split(k === 'sev8' ? ',' : ':')[0]);
-  return sv.length ? `<div class="note bad" role="alert" data-sev="${sv.join(' ')}">${plan}<b>${deadlines.map(esc).join('<br>')} · 1-800-321-OSHA (6742)</b><details><summary>${esc(L(['Details and exceptions', 'Detalles y excepciones']))}</summary>${intro ? `<p><b>${esc(t(intro))}</b></p>` : ''}<b>⚠ ${sv.map(k => esc(t(k))).join('<br>⚠ ')}</b>${d.workRelated === 'no' || d.workRelated === 'unsure' ? line('sevWork') : ''}${d.cause === 'vehicle' ? line('sevRoad') : ''}${plan ? '' : line('sevState')}</details></div>` : ''; }
+  return sv.length ? `<div class="note bad" role="alert" data-sev="${sv.join(' ')}">${deadlines.map(deadline => `<div><b>⚠ ${esc(deadline)} · 1-800-321-OSHA (6742)</b></div>`).join('')}${plan}<details><summary>${esc(L(['Details and exceptions', 'Detalles y excepciones']))}</summary>${intro ? `<p><b>${esc(t(intro))}</b></p>` : ''}<b>⚠ ${sv.map(k => esc(t(k))).join('<br>⚠ ')}</b>${d.workRelated === 'no' || d.workRelated === 'unsure' ? line('sevWork') : ''}${d.cause === 'vehicle' ? line('sevRoad') : ''}${plan ? '' : line('sevState')}</details></div>` : ''; }
 const UPDATE_EVENTS = ['uAdmission', 'uAmputation', 'uEyeLoss'];
 function updateAlerts(d, update) {
   if (!d.injuryDate || !update.effective || dateError('effective', update.effective, d.injuryDate)) return '';

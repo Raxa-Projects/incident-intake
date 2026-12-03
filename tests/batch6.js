@@ -52,7 +52,7 @@ checks['2M10'] = async page => {
         SETTINGS.business.state = state; await render();
         return [{ death:'yes' },{ amputation:'yes' },{ death:'yes', eyeLoss:'yes' }].map(d => {
           const box = document.createElement('div'); box.innerHTML = bannersHtml(d);
-          return !!box.querySelector('[data-sev] > .statePlan:first-child strong a[href="https://www.osha.gov/stateplans"]');
+          return !!box.querySelector('[data-sev] > .statePlan strong a[href="https://www.osha.gov/stateplans"]');
         });
       },state);
       assert.deepEqual(banners,[expected,expected,expected]);
