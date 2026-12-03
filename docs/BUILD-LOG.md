@@ -57,6 +57,8 @@ No employer or client data, forms, or proprietary material was given to the assi
 | 2026-12-02 | Batch 5 | AI coding assistant | Fixed day counts, log classifications, saving and recovery. Owners can classify older departure estimates and sign by typing their name. | Made up data only |
 | 2026-12-02 | Batch 6 | AI coding assistant | Added a 300-only download and guidance on access, headcount, state plans, later severe events and year-end filing. Updated the classification of cases awaiting their first counted day and documented the sources and limits of the tool. | Made up data only |
 | 2026-12-02 | Batch 7 | AI coding assistant | Improved recovery of unfinished reports, privacy handling, case history, date validation and the English and Spanish workflows. | Made up data only |
+| 2026-12-02 | Wording | Author asks, assistant does | Added the state OSHA plan sentence to the in-tool disclaimer, in English and Spanish, to match the README. Made it clear in the README that the tool is free and that setup help is a separate paid service. | Author's request after a wording review |
+| 2026-12-02 | Repository | Author asks, assistant does | Author made the repository public, including for use as a portfolio piece. The author's attorney was asked to review it the same day; that review has not been completed. | Author's request |
 | 2026-12-03 | Batch 7b | AI coding assistant | Updated the English and Spanish form wording, grouped optional answers in reports and added a bilingual feature gallery. | Made up data only |
 | 2026-12-03 | Batch 8 | AI coding assistant | Shortened setup and all four forms. The first-time employee first-aid report takes 18 answers through signature and certification, down from 27. Older answers remain available in the case and printed report. | Made up data only |
 
@@ -114,4 +116,4 @@ Checking the brief against osha.gov on 2026-11-30 confirmed the rules and added 
 | Voiding hides a report from the logs and forms. It does not delete anything | The folder and its files stay where they are. Removing them is a manual step outside the tool |
 | A corrected copy starts from the intake answers only | Case updates on the voided report are not copied and have to be entered again |
 | The tool does not say whether a voided case still belongs on the OSHA log | When an update is voided on a case that is on the log, the tool says to check the log answer |
-| No legal review yet | Planned before public release |
+| No legal review yet | Requested on 2026-12-02. Not completed yet |

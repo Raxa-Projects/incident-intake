@@ -21,7 +21,7 @@ This is an early draft. Before you trust it with real records, these are still o
 | On-device translation button | Optional, and untested |
 | Spanish wording | Needs a fluent reviewer |
 | AI review | Two rounds of review by AI reviewers, the same kind of AI that built the tool, not people. Fixes from the second round are going in batch by batch. No human or legal review yet. |
-| Legal review | Planned |
+| Legal review | Requested, not completed yet |
 
 <p align="center">
   <img src="assets/home.png" alt="The home screen with seven made up sample incidents, their work status, days away and days restricted" width="820">
@@ -279,4 +279,4 @@ MIT licensed. Use it, change it, have your developer tailor it. The whole tool i
 
 ## Author
 
-Built by RaxaRisk, LLC. If you'd like help tailoring this to your business, get in touch.
+Built by RaxaRisk, LLC. The tool is free. If you'd like help setting it up or tailoring it to your business, RaxaRisk offers that as a separate paid service.
