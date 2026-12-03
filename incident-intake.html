@@ -410,7 +410,7 @@ const STEPS_EI = [
     { id: 'dob', type: 'date', l: ['Date of birth', 'Fecha de nacimiento'], help: H.personal, src: 'O|Form 301 item 3' },
     { id: 'hireDate', type: 'date', l: ['Date hired', 'Fecha de contratación'], help: H.personal, src: 'O|Form 301 item 4' },
     { id: 'sex', type: 'select', opts: SEX, l: ['Sex', 'Sexo'], help: H.personal, src: 'O|Form 301 item 5' },
-    { id: 'supervisor', type: 'text', l: ['Supervisor', 'Supervisor'], src: 'P|' },
+    { id: 'supervisor', legacy: true, type: 'text', l: ['Supervisor', 'Supervisor'], src: 'P|' },
   ] },
   { id: 'event', t: ["Incident description","Descripción del incidente"], fields: [
     { id: 'injuryDate', type: 'date', l: ['Date of injury or onset of illness', 'Fecha de la lesión o inicio de la enfermedad'], req: 1, src: 'O|Form 300 column D; Form 301 item 11' },
@@ -423,8 +423,8 @@ const STEPS_EI = [
     { id: 'bodyPart', type: 'select', opts: BODY, l: ['Body part affected', 'Parte del cuerpo afectada'], req: 1, src: 'R|Also feeds Form 300 column F' },
     { id: 'side', type: 'select', opts: SIDE, l: ['Side of body', 'Lado del cuerpo'], src: 'P|' },
     { id: 'object', type: 'text', free: 1, l: ['What object or substance directly harmed the employee?', '¿Qué objeto o sustancia dañó directamente al empleado?'], help: H.object, src: 'O|Form 301 item 17; Form 300 column F' },
-    { id: 'nature', type: 'select', opts: NATURE, l: ['Type of injury', 'Tipo de lesión'], src: 'R|List wording is general practice. Optional, since OSHA does not ask for it' },
-    { id: 'cause', type: 'select', opts: CAUSE, l: ['Cause', 'Causa'], src: 'R|List wording is general practice. Optional, since OSHA does not ask for it' },
+    { id: 'nature', legacy: true, type: 'select', opts: NATURE, l: ['Type of injury', 'Tipo de lesión'], src: 'R|List wording is general practice. Optional, since OSHA does not ask for it' },
+    { id: 'cause', legacy: true, type: 'select', opts: CAUSE, l: ['Cause', 'Causa'], src: 'R|List wording is general practice. Optional, since OSHA does not ask for it' },
     { id: 'witnesses', type: 'long', l: ['Witnesses (name and phone, one per line)', 'Testigos (nombre y teléfono, uno por línea)'], src: 'P|' },
   ] },
   { id: 'treatment', t: ['Treatment', 'Tratamiento'], fields: [
@@ -458,18 +458,18 @@ const STEPS_EI = [
     { id: 'logDecisionWhy', type: 'long', free: 1, l: ["Reason for excluding the case from the OSHA 300 log","Motivo para excluir el caso del registro OSHA 300"], showIf: againstSuggestion, req: 1, src: 'P|' },
   ] },
   { id: 'investigation', t: ["Investigation, corrective action and workers' compensation","Investigación, acción correctiva y compensación laboral"], fields: [
-    { id: 'ppeRequired', type: 'ynu', l: ["Was personal protective equipment (PPE) required for the task?","¿La tarea requería equipo de protección personal (EPP)?"], help: GLOSS.ppe, src: 'R|' },
-    { id: 'ppeWorn', type: 'ynu', l: ["Was the required PPE being worn?","¿Se utilizaba el EPP requerido?"], showIf: d => d.ppeRequired === 'yes', src: 'R|' },
-    { id: 'ppeWhich', type: 'text', l: ["Type of personal protective equipment","Tipo de equipo de protección personal"], showIf: d => d.ppeRequired === 'yes', src: 'R|' },
-    { id: 'trained', type: 'ynu', l: ["Had the employee been trained on this task?","¿Había recibido el empleado capacitación para esta tarea?"], src: 'P|' },
-    { id: 'equipment', type: 'text', l: ['Equipment or tool involved', 'Equipo o herramienta involucrada'], src: 'P|' },
-    { id: 'unsafe', type: 'long', free: 1, l: ["Contributing unsafe condition or act","Condición o acto inseguro que contribuyó al incidente"], src: 'P|' },
+    { id: 'ppeRequired', legacy: true, type: 'ynu', l: ["Was personal protective equipment (PPE) required for the task?","¿La tarea requería equipo de protección personal (EPP)?"], help: GLOSS.ppe, src: 'R|' },
+    { id: 'ppeWorn', legacy: true, type: 'ynu', l: ["Was the required PPE being worn?","¿Se utilizaba el EPP requerido?"], showIf: d => d.ppeRequired === 'yes', src: 'R|' },
+    { id: 'ppeWhich', legacy: true, type: 'text', l: ["Type of personal protective equipment","Tipo de equipo de protección personal"], showIf: d => d.ppeRequired === 'yes', src: 'R|' },
+    { id: 'trained', legacy: true, type: 'ynu', l: ["Had the employee been trained on this task?","¿Había recibido el empleado capacitación para esta tarea?"], src: 'P|' },
+    { id: 'equipment', legacy: true, type: 'text', l: ['Equipment or tool involved', 'Equipo o herramienta involucrada'], src: 'P|' },
+    { id: 'unsafe', legacy: true, type: 'long', free: 1, l: ["Contributing unsafe condition or act","Condición o acto inseguro que contribuyó al incidente"], src: 'P|' },
     { id: 'rootCause', type: 'long', free: 1, l: ["Root cause","Causa raíz"], help: GLOSS.rootCause, src: 'P|' },
-    { id: 'empStatement', type: 'long', free: 1, l: ["Employee's own statement","Declaración del empleado"], src: 'P|' },
+    { id: 'empStatement', legacy: true, type: 'long', free: 1, l: ["Employee's own statement","Declaración del empleado"], src: 'P|' },
     { id: 'corrective', type: 'long', free: 1, l: ["Corrective action to prevent recurrence","Acción correctiva para evitar que se repita el incidente"], src: 'R|' },
     { id: 'caOwner', type: 'text', l: ["Person responsible","Persona responsable"], src: 'P|' },
     { id: 'caDue', type: 'date', l: ['Due date', 'Fecha límite'], src: 'P|' },
-    { id: 'caDone', type: 'date', l: ['Date completed', 'Fecha de finalización'], src: 'P|' },
+    { id: 'caDone', correctionOnly: true, type: 'date', l: ['Date completed', 'Fecha de finalización'], src: 'P|' },
     { id: 'reportedCarrier', type: 'yn', full: 1, l: ["Reported to the workers' compensation carrier or agent?","¿Se notificó a la aseguradora o al agente de compensación laboral?"], help: H.wc, src: 'P|The same three insurance questions as the other forms' },
     { id: 'carrierDate', type: 'date', l: ['Date reported to the carrier', 'Fecha del reporte a la aseguradora'], showIf: d => d.reportedCarrier === 'yes', src: 'P|' },
     { id: 'claimNo', type: 'text', l: ['Claim number', 'Número de reclamo'], showIf: d => d.reportedCarrier === 'yes', src: 'P|' },
@@ -726,6 +726,7 @@ const TYPES = {
 const stepsOf = type => TYPES[type].steps;
 const fieldsOf = type => stepsOf(type).flatMap(s => s.fields);
 const srcFields = s => s.fields.flatMap(f => f.sub ? [f, ...f.sub.map(x => ({ ...x, l: [f.l[0] + ': ' + x.l[0], f.l[1] + ': ' + x.l[1]] }))] : [f]);
+const wizardField = (field, amend) => !field.signOnly && !field.legacy && (!field.correctionOnly || amend);
 const freeOf = type => fieldsOf(type).filter(f => f.free).map(f => f.id);
 const wizOf = type => [...stepsOf(type).map(s => s.id), 'files', 'sign'];
 const typeOfCase = caseNo => caseNo.split('-')[1];
@@ -961,7 +962,7 @@ async function loadYear(year, type, issues = {}) {   // every type when no type 
 /* Answers to questions that are no longer on screen (for example a date of death after "Did the employee die?" went back to No) are dropped, so they can't print. */
 function pruneHidden(type, d) {
   for (let pass = 0; pass < 6; pass++) { let changed = false;
-    for (const f of fieldsOf(type)) if (f.showIf && !f.showIf(d) && d[f.id] !== undefined) { delete d[f.id]; if (d.fieldLang) delete d.fieldLang[f.id]; changed = true; }
+    for (const f of fieldsOf(type)) if (!f.legacy && f.showIf && !f.showIf(d) && d[f.id] !== undefined) { delete d[f.id]; if (d.fieldLang) delete d.fieldLang[f.id]; changed = true; }
     if (!changed) break; }
   return d;
 }
@@ -1298,9 +1299,9 @@ function buildWorkbook(year, list) {
   const biz = (SETTINGS && SETTINGS.business) || {}, NOTE = 'This file is rebuilt by Incident Intake every time a report changes. Do not type in it; changes here are overwritten. Make changes in the tool. ' + THROUGH + ' The 301 data and the privacy case list are separate files.';
   const recs = list.filter(i => i.data.recordable === 'yes');
   // Sheet 1: every case
-  const s1 = [[NOTE], ['Case no.', 'On OSHA log', 'Date reported', 'Date of injury', 'Employee', 'Job title', 'Location', 'Where it happened', 'Injury or illness', 'Body part', 'Side', 'Type of injury', 'Cause', 'Object or substance', 'Treatment', 'Emergency room', 'In-patient', 'Work related', 'OSHA classification', 'Days away from work', 'Days of job transfer or restriction', 'Count includes estimate', 'Current work status', 'Last update', 'Corrective action', 'Corrective action due', 'Corrective action done', 'Reported to workers\' comp carrier', 'Date reported to carrier', 'Claim number', 'Reported by', 'Entered in', 'Machine translated', 'Amendments', 'Folder', 'Who made this decision?', "Why isn't it going on the OSHA log?"]];
+  const s1 = [[NOTE], ['Case no.', 'On OSHA log', 'Date reported', 'Date of injury', 'Employee', 'Job title', 'Location', 'Where it happened', 'Injury or illness', 'Body part', 'Side', 'Object or substance', 'Treatment', 'Emergency room', 'In-patient', 'Work related', 'OSHA classification', 'Days away from work', 'Days of job transfer or restriction', 'Count includes estimate', 'Current work status', 'Last update', 'Corrective action', 'Corrective action due', 'Corrective action done', 'Reported to workers\' comp carrier', 'Date reported to carrier', 'Claim number', 'Reported by', 'Entered in', 'Machine translated', 'Amendments', 'Folder', 'Who made this decision?', "Why isn't it going on the OSHA log?"]];
   for (const inc of list) { const d = inc.data, c = countDays(inc);
-    s1.push([inc.caseNo, yn(d.recordable), d.dateReported, d.injuryDate, logNameOf(inc), d.jobTitle, d.location, d.area, en(inc, 'injuryDesc'), optLabel(BODY, d.bodyPart, 'en'), optLabel(SIDE, d.side, 'en'), optLabel(NATURE, d.nature, 'en'), optLabel(CAUSE, d.cause, 'en'), en(inc, 'object'), optLabel(TREAT, d.treatment, 'en'), yn(d.er), yn(d.inpatient), yn(d.workRelated), CLASS_LABEL[classify(inc, c)], c.away, c.restr, c.est ? 'Yes' : 'No', optLabel(WSTATUS, c.current, 'en'), c.lastUpdate, en(inc, 'corrective'), d.caDue, d.caDone, yn(d.reportedCarrier), d.carrierDate, d.claimNo, d.privacy === 'yes' ? '' : d.reporterName, spanishAnswers(inc) ? 'Spanish' : 'English', inc.translations ? 'Yes' : 'No', (inc.amendments || []).length, d.privacy === 'yes' && !inc.folder.endsWith('Privacy Case') ? 'Privacy case' : inc.folder, d.privacy === 'yes' ? '' : d.logDecisionBy, d.logDecisionWhy]); }
+    s1.push([inc.caseNo, yn(d.recordable), d.dateReported, d.injuryDate, logNameOf(inc), d.jobTitle, d.location, d.area, en(inc, 'injuryDesc'), optLabel(BODY, d.bodyPart, 'en'), optLabel(SIDE, d.side, 'en'), en(inc, 'object'), optLabel(TREAT, d.treatment, 'en'), yn(d.er), yn(d.inpatient), yn(d.workRelated), CLASS_LABEL[classify(inc, c)], c.away, c.restr, c.est ? 'Yes' : 'No', optLabel(WSTATUS, c.current, 'en'), c.lastUpdate, en(inc, 'corrective'), d.caDue, d.caDone, yn(d.reportedCarrier), d.carrierDate, d.claimNo, d.privacy === 'yes' ? '' : d.reporterName, spanishAnswers(inc) ? 'Spanish' : 'English', inc.translations ? 'Yes' : 'No', (inc.amendments || []).length, d.privacy === 'yes' && !inc.folder.endsWith('Privacy Case') ? 'Privacy case' : inc.folder, d.privacy === 'yes' ? '' : d.logDecisionBy, d.logDecisionWhy]); }
   const T = totals(list);
   const ye = (SETTINGS && SETTINGS.yearEnd && SETTINGS.yearEnd[year]) || {};
   const s3 = [["Equivalent to OSHA's Form 300A: Summary of Work-Related Injuries and Illnesses"], [`Year: ${year}`], ['Item', 'Value'],
@@ -1316,7 +1317,7 @@ function buildWorkbook(year, list) {
   const s5 = [['Case no.', 'Employee', 'Update date', 'Work status', 'Effective date', 'Expected return or change (estimate)', 'Restriction details', 'Estimated remaining days', 'Notes', 'Updated by', 'Voided']];
   for (const inc of list) for (const e of timeline(inc, true)) s5.push([inc.caseNo, logNameOf(inc), e.date || (inc.createdAt || '').slice(0, 10), optLabel(WSTATUS, e.status, 'en'), e.effective, e.expected, e.restriction || (e.from === 'intake' && e.status === 'restricted' ? inc.data.restrictDetail : ''), e.estDays ? +e.estDays : '', e.from === 'intake' ? 'From the intake report' : e.notes, inc.data.privacy === 'yes' ? '' : e.by || inc.data.reporterName, e.void ? `Voided ${e.void.at.slice(0, 10)} ${inc.data.privacy === 'yes' ? '' : 'by ' + e.void.by}: ${e.void.why}` : '']);
   return xlsx([
-    { name: 'Incident Log', rows: s1, head: [1], bold: [0], widths: [14, 11, 12, 12, 20, 18, 16, 22, 28, 14, 10, 20, 26, 20, 22, 10, 10, 10, 22, 10, 12, 10, 24, 12, 30, 12, 12, 18, 10, 10, 10, 34] },
+    { name: 'Incident Log', rows: s1, head: [1], bold: [0], widths: [14, 11, 12, 12, 20, 18, 16, 22, 28, 14, 10, 20, 22, 10, 10, 10, 22, 10, 12, 10, 24, 12, 30, 12, 12, 18, 10, 10, 10, 34] },
     sheet300(year, list, THROUGH),
     { name: 'OSHA 300A', rows: s3, head: [2], bold: [0, 1], widths: [58, 34] },
     { name: 'Case Updates', rows: s5, head: [0], widths: [14, 20, 12, 30, 12, 14, 28, 10, 34, 18, 40] },
@@ -1387,7 +1388,7 @@ function summaryHtml(inc, lang = LANG, historicalText = {}) {
   for (const step of stepsOf(inc.type || 'EI')) {
     const rows = [];
     for (const field of step.fields) {
-      if (field.showIf && !field.showIf(inc.data)) continue;
+      if (!field.legacy && field.showIf && !field.showIf(inc.data)) continue;
       const value = historicalText[field.id] ?? valueText(field, inc, lang);
       const answered = String(value).trim() !== '';
       if (!answered && !field.req) continue;
@@ -1733,7 +1734,7 @@ const SCREENS = {
       if (sid === 'outcome') { const sg = suggestion(d, W.inc), sev = severe(d).length, ready = ['workRelated', 'death', 'daysAway', 'restricted', 'loc', 'significant', 'amputation', 'eyeLoss', 'sharps'].every(k => d[k]) && d.treatment;
         const key = sg === 'unknown' ? 'sugUnknown' : sg === 'yes' ? 'sugYes' : sg === 'unsure' ? 'sugUnsure' : sev ? 'sugSevNo' : 'sugNo';
         W.sug = ready ? `<div class="note ${sg === 'no' && !sev ? 'ok' : sg === 'unsure' ? '' : 'warn'}" id="sug" data-sug="${sg}"><b>${esc(t('sugT'))}:</b> ${esc(t(key))}${helpHtml(GLOSS.recordable)}${W.inc && tlOutcome(W.inc) ? ' ' + esc(t('sugTimeline')) : ''}${d.sharps === 'yes' ? `<div style="margin-top:6px">${esc(t('sugSharps'))}</div>` : ''}<div class="small" style="margin-top:6px">${esc(t('sugScope'))}</div></div>` : ''; }
-      body += `<div class="grid">${s.fields.filter(f => !f.signOnly && (!f.showIf || f.showIf(d) || (['facStreet','facCity'].includes(f.id) && ['firstaid','medical'].includes(d.treatment)))).map(f => (f.suggest ? `<div class="full">${bannersHtml(d)}${W.sug || ''}</div>` : '') + inputHtml(f, d, errs)).join('')}</div>`;
+      body += `<div class="grid">${s.fields.filter(f => wizardField(f, amend) && (!f.showIf || f.showIf(d) || (['facStreet','facCity'].includes(f.id) && ['firstaid','medical'].includes(d.treatment)))).map(f => (f.suggest ? `<div class="full">${bannersHtml(d)}${W.sug || ''}</div>` : '') + inputHtml(f, d, errs)).join('')}</div>`;
       if (sid === 'treatment') body += bannersHtml(d);
     }
     app().innerHTML = `<div class="card"><div class="row small mute" style="margin-bottom:6px"><span>${esc(L(TYPES[W.type].t))}${amend ? ' · ' + esc(W.inc.caseNo) + ' · ' + esc(t('amend')) : ''}</span><span style="flex:1"></span><span>${esc(t('stepOf'))} ${W.step + 1} ${esc(t('of'))} ${WIZ.length}</span></div><div class="steps">${WIZ.map((_, i) => `<i class="${i <= W.step ? 'on' : ''}"></i>`).join('')}</div>${body}
@@ -1748,13 +1749,13 @@ const SCREENS = {
       const kept = await leaveDraft(); go(amend ? 'incident' : 'home', amend ? W.inc.caseNo : undefined); if (kept && !failedDrafts.has(ROOT)) toast(t('draftKept'), 7000); };
     $('#nx').onclick = async () => {
       const e = {}; W.saveErr = '';
-      if (STEPS[W.step]) { for (const f of STEPS[W.step].fields) { if (f.signOnly || (f.showIf && !f.showIf(d))) continue; if (f.req && !String(d[f.id] ?? '').trim()) e[f.id] = t('required'); else if (f.type === 'date') { const message = dateError(f.id, d[f.id], d.injuryDate); if (message) e[f.id] = message; } }
+      if (STEPS[W.step]) { for (const f of STEPS[W.step].fields) { if (!wizardField(f, amend) || (f.showIf && !f.showIf(d))) continue; if (f.req && !String(d[f.id] ?? '').trim()) e[f.id] = t('required'); else if (f.type === 'date') { const message = dateError(f.id, d[f.id], d.injuryDate); if (message) e[f.id] = message; } }
         const hasDF = STEPS[W.step].fields.some(f => f.id === DF);
         if (hasDF && d.dob && d.injuryDate && d.dob > d.injuryDate) e[DF] = t('birthAfter');
         if (amend && hasDF && d[DF] && !e[DF] && +d[DF].slice(0, 4) !== W.inc.year) e[DF] = t('yearLocked'); }
       if (sid === 'sign') {
         for (const [index, step] of STEPS.entries()) {
-          for (const f of step.fields) if (f.type === 'date' && (!f.showIf || f.showIf(d))) {
+          for (const f of step.fields) if (wizardField(f, amend) && f.type === 'date' && (!f.showIf || f.showIf(d))) {
             const message = dateError(f.id, d[f.id], d.injuryDate);
             if (message) e[f.id] = message;
           }

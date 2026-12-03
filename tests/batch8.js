@@ -24,5 +24,39 @@ module.exports = async function batch8(browser, ok) {
       assert.deepEqual([data.reporterName, data.reporterTitle, data.reporterPhone], ['Sample Signer', 'Sample Title', '555-0108']);
     }
     ok(true, 'E1 signer supplies the reporter fields for all four reports');
+    const oldEmployee = { supervisor: 'Sample supervisor', nature: 'sprain', cause: 'slip', ppeRequired: 'yes',
+      ppeWorn: 'no', ppeWhich: 'Sample gloves', trained: 'yes', equipment: 'Sample tool', unsafe: 'Sample condition',
+      empStatement: 'Sample statement', caDone: '2026-10-10' };
+    await checkLegacy(page, 'EI', oldEmployee);
+    ok(true, 'E2 saved employee answers survive corrections and appear in Additional details on screen and in print');
   } finally { await page.close(); }
 };
+
+async function checkLegacy(page, type, old) {
+  const result = await page.evaluate(async ({type, old}) => {
+    const inc = (await loadYear(YEAR, type))[0];
+    Object.assign(inc.data, old);
+    await saveIncident(inc);
+    const saved = await findCase(inc.caseNo);
+    go('incident', saved.caseNo); await RENDERING;
+    function additional(root) {
+      return [...root.querySelectorAll('h3')].filter(h => h.textContent === 'Additional details')
+        .map(h => h.nextElementSibling.textContent).join(' ');
+    }
+    const printed = new DOMParser().parseFromString(reportDoc(saved, 'en'), 'text/html');
+    const fields = fieldsOf(type);
+    return { data: saved.data, visible: additional(app()), printed: additional(printed),
+      expected: Object.keys(old).map(id => valueText(fields.find(f => f.id === id), saved, 'en')),
+      intake: fields.filter(f => wizardField(f, false)).map(f => f.id),
+      correction: fields.filter(f => wizardField(f, true)).map(f => f.id) };
+  }, {type, old});
+  for (const [key, value] of Object.entries(old)) {
+    assert.deepEqual(result.data[key], value);
+    assert.ok(!result.intake.includes(key), key);
+  }
+  for (const value of result.expected) {
+    assert.ok(value && result.visible.includes(value), value);
+    assert.ok(result.printed.includes(value), value);
+  }
+  if (type === 'EI') assert.ok(result.correction.includes('caDone'));
+}

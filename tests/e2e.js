@@ -113,7 +113,7 @@ const DUMP = async () => { const out = {}; async function walk(dir, p) { for awa
   ok((await page.innerText('#sevFirst')).includes('1-800-321-OSHA'), 'step 1 of an employee injury report says when to call OSHA');
   await fill({ location: 'Parque principal', area: 'Plataforma del carrusel' }); await page.click('#nx');
   await fill({ empName: 'John Smith', jobTitle: 'Operador de juegos mecánicos', empStreet: '12 Sample Lane', empCity: 'Anytown', empState: 'XX', empZip: '00000', dob: '1988-01-01', hireDate: '2020-01-06', sex: 'male' }); await page.click('#nx');
-  await fill({ injuryDate: inj, timeBegan: '07:00', timeEvent: '09:30', activityBefore: 'Ayudando a los visitantes a bajar del carrusel.', whatHappened: 'Se resbaló al bajar de la plataforma del carrusel y cayó sobre la muñeca.', injuryDesc: 'Fractura', bodyPart: 'wrist', side: 'right', object: 'piso de la plataforma', nature: 'fracture', cause: 'slip' }); await page.click('#nx');
+  await fill({ injuryDate: inj, timeBegan: '07:00', timeEvent: '09:30', activityBefore: 'Ayudando a los visitantes a bajar del carrusel.', whatHappened: 'Se resbaló al bajar de la plataforma del carrusel y cayó sobre la muñeca.', injuryDesc: 'Fractura', bodyPart: 'wrist', side: 'right', object: 'piso de la plataforma' }); await page.click('#nx');
   const faNote = await page.locator('#app').innerHTML();
   ok(faNote.includes('La lista de primeros auxilios de OSHA es completa') && faNote.includes('Protectores para dedos') && faNote.includes('Tomar líquidos por estrés de calor') && faNote.includes('puntos, grapas'), 'first aid help note carries the full OSHA list and medical treatment examples');
   await fill({ treatment: 'medical' }); await fill({ physician: 'Dr. A. Example', facility: 'Anytown Urgent Care (made up)', er: 'yes', inpatient: 'no', inpatientCare: 'no' });
@@ -137,7 +137,7 @@ const DUMP = async () => { const out = {}; async function walk(dir, p) { for awa
   await page.screenshot({ path: path.join(OUT, 'outcome-es.png'), fullPage: true });
   await page.click('#nx');
   ok(await page.locator('[data-f="carrierDate"]').count() === 0, 'carrier date and claim number stay hidden until the carrier question is Yes');
-  await fill({ ppeRequired: 'no', rootCause: 'Escalón mojado.', corrective: 'Colocar cinta antideslizante.', reportedCarrier: 'yes' }); await fill({ carrierDate: iso(0), claimNo: 'CLM-000004' }); await page.click('#nx');
+  await fill({ rootCause: 'Escalón mojado.', corrective: 'Colocar cinta antideslizante.', reportedCarrier: 'yes' }); await fill({ carrierDate: iso(0), claimNo: 'CLM-000004' }); await page.click('#nx');
   await page.setInputFiles('#fi', { name: 'foto.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64') }); await page.click('#nx');
   ok((await page.innerText('#app')).includes('revise que cada dato esté correcto y completo') && (await page.locator('[data-sev]').count()) === 1, 'sign step repeats the banner and says to check the log entry, not that saving meets the 7 day rule');
   ok((await page.innerText('#nx')).includes('Firmar y guardar'), 'Spanish button says sign and save, not sign and send');
@@ -243,7 +243,7 @@ const DUMP = async () => { const out = {}; async function walk(dir, p) { for awa
   await page.click('#nx'); ok(await page.inputValue('[data-f="empName"]') === 'Tom Smith', 'linked report copies the driver as the employee');
   await fill({ jobTitle: 'Shuttle driver' }); await page.click('#nx');
   ok(await page.inputValue('[data-f="injuryDate"]') === inj, 'linked report copies the date');
-  await fill({ timeBegan: '07:00', activityBefore: 'Driving the guest shuttle van.', injuryDesc: 'Neck strain', bodyPart: 'neck', nature: 'sprain' }); await page.click('#nx');
+  await fill({ timeBegan: '07:00', activityBefore: 'Driving the guest shuttle van.', injuryDesc: 'Neck strain', bodyPart: 'neck' }); await page.click('#nx');
   await fill({ treatment: 'medical', er: 'no', inpatient: 'no', inpatientCare: 'no' }); await page.click('#nx');
   await fill({ workRelated: 'yes', death: 'no', daysAway: 'no', restricted: 'no', loc: 'no', significant: 'no', amputation: 'no', eyeLoss: 'no', sharps: 'no', category: 'injury', privacy: 'no', recordable: 'yes' }); await page.click('#nx'); await page.click('#nx'); await page.click('#nx');
   await page.check('#sCert'); await page.click('#nx'); await page.waitForSelector('#v');
@@ -361,7 +361,7 @@ const DUMP = async () => { const out = {}; async function walk(dir, p) { for awa
   await page.click('#new'); await page.click('[data-type="EI"]'); await page.waitForSelector('[data-f="dateReported"]');
   await fill({ location: 'Front gate', area: 'Turnstile 1' }); await page.click('#nx');
   await fill({ empName: 'Jane Roe', jobTitle: 'Greeter' }); await page.click('#nx');
-  await fill({ injuryDate: inj, activityBefore: 'Handing out park maps.', whatHappened: 'Twisted the left ankle stepping off the curb.', injuryDesc: 'Sprain', bodyPart: 'ankle', nature: 'sprain', cause: 'slip' }); await page.click('#nx');
+  await fill({ injuryDate: inj, activityBefore: 'Handing out park maps.', whatHappened: 'Twisted the left ankle stepping off the curb.', injuryDesc: 'Sprain', bodyPart: 'ankle' }); await page.click('#nx');
   await fill({ treatment: 'firstaid', er: 'no', inpatient: 'no', inpatientCare: 'no' }); await page.click('#nx');
   await fill({ workRelated: 'yes', death: 'no', daysAway: 'no', restricted: 'no', loc: 'no', significant: 'no', amputation: 'no', eyeLoss: 'no', sharps: 'no', category: 'injury', privacy: 'no' });
   ok((await page.getAttribute('#sug', 'data-sug')) === 'no' && (await page.locator('#sug').getAttribute('class')).includes('ok'), 'first aid only case is suggested as not recordable');
@@ -411,7 +411,7 @@ const DUMP = async () => { const out = {}; async function walk(dir, p) { for awa
   await page.click('#new'); await page.waitForSelector('[data-type]'); await page.click('[data-type="EI"]'); await page.waitForSelector('[data-f="dateReported"]');
   await fill({ location: 'Front gate', area: 'Turnstile 1' }); await page.click('#nx');
   await fill({ empName: 'Richard Roe', jobTitle: 'Greeter' }); await page.click('#nx');
-  await fill({ injuryDate: '0026-11-10', activityBefore: 'Handing out park maps.', whatHappened: 'Rolled the right ankle on the curb.', injuryDesc: 'Sprain', bodyPart: 'ankle', nature: 'sprain', cause: 'slip' }); await page.click('#nx');
+  await fill({ injuryDate: '0026-11-10', activityBefore: 'Handing out park maps.', whatHappened: 'Rolled the right ankle on the curb.', injuryDesc: 'Sprain', bodyPart: 'ankle' }); await page.click('#nx');
   ok((await page.innerText('#app')).includes('four digits') && await page.locator('[data-f="injuryDate"]').count() === 1, 'a date typed with a two digit year is refused on the step');
   await page.waitForTimeout(1100);
   const dr1 = await page.evaluate(() => readDraft());
@@ -493,7 +493,7 @@ const DUMP = async () => { const out = {}; async function walk(dir, p) { for awa
   await page.click('#new'); await page.waitForSelector('[data-type]'); await page.click('[data-type="EI"]'); await page.waitForSelector('[data-f="dateReported"]');
   await fill({ location: 'Front gate', area: 'Turnstile 1' }); await page.click('#nx');
   await fill({ empName: 'John Smith', jobTitle: 'Greeter' }); await page.click('#nx');
-  await fill({ injuryDate: iso(0), activityBefore: 'Handing out park maps.', whatHappened: 'Rolled the right ankle on the curb.', injuryDesc: 'Sprain', bodyPart: 'ankle', nature: 'sprain', cause: 'slip' }); await page.click('#nx');
+  await fill({ injuryDate: iso(0), activityBefore: 'Handing out park maps.', whatHappened: 'Rolled the right ankle on the curb.', injuryDesc: 'Sprain', bodyPart: 'ankle' }); await page.click('#nx');
   await fill({ treatment: 'firstaid', er: 'no', inpatient: 'no', inpatientCare: 'no' }); await page.click('#nx');
   await fill({ workRelated: 'yes', death: 'no', daysAway: 'no', restricted: 'no', loc: 'no', significant: 'no', amputation: 'no', eyeLoss: 'no', sharps: 'no', category: 'injury', privacy: 'no' });
   await fill({ recordable: 'no' }); await page.click('#nx'); await page.click('#nx'); await page.click('#nx'); await page.waitForSelector('#sName');

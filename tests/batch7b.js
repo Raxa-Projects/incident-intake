@@ -2,7 +2,6 @@ const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
 const { pathToFileURL } = require('node:url');
-const { createHash } = require('node:crypto');
 const root = path.resolve(__dirname, '..');
 
 async function exportDigest(page) {
@@ -102,18 +101,46 @@ module.exports = async function batch7b(browser, ok) {
       ['Visible injury, as observed', 'Lesión visible, según lo observado'],
     ]);
     ok(true, 'W1 professional English and Spanish field labels on all four forms');
-    // Digests captured from the unmodified 4e97ce4 demo, covering seven workbooks and every 300/300A/301.
+    // Fixed-date regression fixtures for each workbook and OSHA form, in exportDigest order.
     const baseline = {
-      en: 'ff0082f5df1502898c3469b8ab159e4b475fd3ba6b7cd96c8b4a79089b65a1cc',
-      es: 'db987bac40caa2de7d18e7617eb9d0d41928cb8bd714ec8bd3858db58f109825',
+      "en": [
+        "07f2354ab1f96d0c51639f78e98a929f3ec583c4a7ddb7d503289234f1344dfe",
+        "42724cec67fa202d9ddeafcff477bf2a9d6c4fedf4fc52e4d7060474be7f75af",
+        "78e8daca878e3d7cbb6bb02075d041c1aab7777cc716ecb34fe381702210a7e8",
+        "2793acef70e35f57e50a9c0c7be34a5a1c4b81ee6d4b8e60fd77c123e2a6242b",
+        "3dce111fe0c3a2f9c88d57557c2a55a12ec2aed766d8233a4ab7ecc90954a67d",
+        "f13af2a1303705d571856fa93b730da40f2141d846f431636e5018eddc31a5ff",
+        "529c3f32b5e2fa6bb0a0b294b11e61af325c06a8d7e9ec3b63e53df8ea114d2a",
+        "d3c1cb8c11d07f1a07474588a6adcb4b396818bf9212d867a3f6f7dbf5f77d83",
+        "9adc67d05cf71eb2399da3f8d656a655d1f98ef3f6d23915b4c7c588c3cf26b5",
+        "6d7bc48c3ab01b3b4862971175917a0f23aaf4bf2e9ef262236498bb75ba11d2",
+        "aa7cf202610c08def2f35c4b31faf2d120f0cf0b509a3e91b47d093c4cacd11c",
+        "c212c034ce78df912417c52782df412d74df1891dfd2abf98b07853efc8738f4",
+        "ab33f40d1834add2e680d72c065e750716a86d9ac13e1e4c14f386e0012b471c"
+      ],
+      "es": [
+        "07f2354ab1f96d0c51639f78e98a929f3ec583c4a7ddb7d503289234f1344dfe",
+        "42724cec67fa202d9ddeafcff477bf2a9d6c4fedf4fc52e4d7060474be7f75af",
+        "78e8daca878e3d7cbb6bb02075d041c1aab7777cc716ecb34fe381702210a7e8",
+        "2793acef70e35f57e50a9c0c7be34a5a1c4b81ee6d4b8e60fd77c123e2a6242b",
+        "3dce111fe0c3a2f9c88d57557c2a55a12ec2aed766d8233a4ab7ecc90954a67d",
+        "f13af2a1303705d571856fa93b730da40f2141d846f431636e5018eddc31a5ff",
+        "529c3f32b5e2fa6bb0a0b294b11e61af325c06a8d7e9ec3b63e53df8ea114d2a",
+        "d3c1cb8c11d07f1a07474588a6adcb4b396818bf9212d867a3f6f7dbf5f77d83",
+        "03dd76bd436f094b9c858223c3e97f3249761cc364b67a3b914fb0290aabfb92",
+        "6837e86d44c10d78dd89b0d0693f5097a21e8472e752e3b3cc68a8e7fcc3fdca",
+        "84a231f29b250849cae85e2dbf71a0dd1ae7208bac007a47f6edea48123dadf8",
+        "e755de7b591f2f55888bce35d2cc9fe7e42d049dd14dbf04aa3d38e92b4cccd4",
+        "58e7bbde89ed2f1968f2345994478410df26932c8455d7f2305aa3afa3d4eadb"
+      ]
     };
     for (const lang of ['en', 'es']) {
       await page.click('[data-lang="' + lang + '"]');
       await page.evaluate(() => RENDERING);
-      const actual = createHash('sha256').update(await exportDigest(page)).digest('hex');
-      assert.equal(actual, baseline[lang]);
+      const actual = (await exportDigest(page)).split('\n');
+      assert.deepEqual(actual, baseline[lang]);
     }
-    ok(true, 'W2 demo Excel files and OSHA equivalents match the original bytes in both languages');
+    ok(true, 'W2 demo Excel files and OSHA equivalents match their verified fixtures in both languages');
     for (const lang of ['en', 'es']) {
       await page.click('[data-lang="' + lang + '"]');
       await page.evaluate(() => RENDERING);

@@ -333,7 +333,9 @@ checks['m23'] = async page => {
     await show(page,'incident',sample.caseNo); assert.ok((await page.locator('#app').textContent()).includes(voidGloss));
     await page.evaluate(async () => {await startDraft('EI');DRAFT.step=wizOf('EI').indexOf('investigation');await render();});
     const notes=await page.locator('#app [role="note"]').allTextContents();
-    for(const gloss of [rootCause,ppe]) assert.ok(notes.some(note=>note.includes(gloss)));
+    assert.ok(notes.some(note=>note.includes(rootCause)));
+    assert.equal(await page.locator('#f_ppeRequired').count(), 0);
+    assert.ok((await page.evaluate(()=>L(GLOSS.ppe))).includes(ppe));
   }
 };
 
