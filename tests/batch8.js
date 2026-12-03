@@ -106,6 +106,28 @@ module.exports = async function batch8(browser, ok) {
     });
     assert.deepEqual(site, [true,true,true,'rain']);
     ok(true, 'T1 visitor reports retain former answers and distinguish indoor from outdoor weather');
+    await page.evaluate(async () => {
+      SETTINGS.business.state = 'CA'; DRAFT.type = 'EI'; DRAFT.step = wizOf('EI').indexOf('outcome');
+      Object.assign(DRAFT.data, {death:'yes', inpatientCare:'yes'}); go('wizard'); await RENDERING;
+    });
+    const banner = page.locator('[data-sev]').first();
+    assert.equal(await banner.locator('details').getAttribute('open'), null);
+    for (const fragment of ['8 hours','24 hours','1-800-321-OSHA (6742)','Your state runs its own OSHA plan']) assert.ok((await banner.innerText()).includes(fragment));
+    await banner.locator('summary').click(); assert.ok((await banner.innerText()).includes('A voicemail, fax, or email does not count.'));
+    await page.evaluate(async () => { SETTINGS.peakEmp[YEAR-1] = 10; go('logs'); await RENDERING; });
+    assert.ok(await page.locator('#smallEmployerLine').isVisible());
+    assert.ok(await page.locator('#f300').isHidden()); await page.click('#foldedForms summary');
+    await page.click('#f300a'); await page.waitForSelector('#annualDetails');
+    await page.fill('#annual_naics','000000'); await page.click('#annualDetails button'); await page.waitForSelector('#annualDetails', {state:'detached'});
+    assert.equal(await page.evaluate(()=>SETTINGS.business.naics),'000000');
+    for (const locations of [[], ['Sample site']]) {
+      await page.evaluate(async locations => { SETTINGS.locations = locations; await startDraft('EI'); await RENDERING; }, locations);
+      assert.equal(await page.locator('#f_location').count(), 0);
+      assert.equal(await page.evaluate(()=>DRAFT.data.location), locations[0] || await page.evaluate(()=>SETTINGS.business.name));
+    }
+    await page.evaluate(async () => {SETTINGS = null; go('setup'); await RENDERING;});
+    assert.deepEqual(await page.locator('#app input, #app textarea').evaluateAll(all=>all.map(el=>el.id)), ['b_name','b_state','peak','acc']);
+    ok(true, 'S8 short setup, single location, folded small-employer forms and deferred 300A details');
   } finally { await page.close(); }
 };
 

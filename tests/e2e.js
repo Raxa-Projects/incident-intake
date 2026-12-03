@@ -92,14 +92,16 @@ const DUMP = async () => { const out = {}; async function walk(dir, p) { for awa
   await page.waitForSelector('#demo');
   await page.click('#pick');
   await page.waitForSelector('#b_name');
-  await page.fill('#b_name', 'Acme Corporation (made up)'); await page.fill('#b_city', 'Anytown'); await page.fill('#b_state', 'XX');
+  await page.fill('#b_name', 'Acme Corporation (made up)'); await page.fill('#b_state', 'XX');
   ok((await page.innerText('#disc')).includes('Not legal advice.'), 'setup screen shows the disclaimer above the accept box');
-  ok(await page.isHidden('#multiLoc'), 'no location note with no locations listed');
-  await page.fill('#locs', 'Main park\nWater park'); ok(await page.isVisible('#multiLoc'), 'two locations in setup bring up the one log per establishment note');
-  await page.fill('#locs', ''); ok(await page.isHidden('#multiLoc'), 'the note goes away again');
   ok((await page.innerText('#exNote')).includes('10 or fewer') && (await page.innerText('#exNote')).includes('Bureau of Labor Statistics') && (await page.innerText('#privNote')).includes('driver'), 'setup carries the small employer rule and the privacy note');
   await page.fill('#peak', '9');
   await page.check('#acc'); await page.click('#save'); await page.waitForSelector('#new');
+  await page.click('#set'); await page.fill('#b_city', 'Anytown');
+  ok(await page.isHidden('#multiLoc'), 'no location note with no locations listed');
+  await page.fill('#locs', 'Main park\nWater park'); ok(await page.isVisible('#multiLoc'), 'two locations in setup bring up the one log per establishment note');
+  await page.fill('#locs', ''); ok(await page.isHidden('#multiLoc'), 'the note goes away again');
+  await page.fill('#locs', 'Parque principal\nParking lot\nMain park\nFront gate'); await page.click('#save'); await page.waitForSelector('#new');
   const ex9 = await page.evaluate(() => ({ html: exemptHtml(YEAR), pk: SETTINGS.peakEmp[new Date().getFullYear() - 1], old: exemptHtml(YEAR - 2) }));
   ok(ex9.pk === 9 && ex9.html.includes('data-ex="small"') && ex9.html.includes('1-800-321-OSHA') && ex9.old.includes('data-ex="ask"'), 'a peak headcount of 9 says OSHA logs are not required and what still must be reported; a year with no headcount gets the general rule');
   await page.click('[data-lang="es"]'); await page.waitForFunction(() => document.querySelector('#new') && document.querySelector('#new').innerText.includes('Nuevo'), null, { timeout: 3000 }).catch(() => {});
@@ -119,6 +121,7 @@ const DUMP = async () => { const out = {}; async function walk(dir, p) { for awa
   await fill({ treatment: 'medical', clinicVisit: 'yes' }); await fill({ physician: 'Dr. A. Example', facility: 'Anytown Urgent Care (made up)', er: 'yes', inpatient: 'no', inpatientCare: 'no' });
   ok(await page.locator('[data-sev]').count() === 0, 'no OSHA call banner without an admission for care');
   await fill({ inpatientCare: 'yes' });
+  await page.click('[data-sev] summary');
   ok((await page.getAttribute('[data-sev]', 'data-sev')) === 'sev24' && (await page.innerText('[data-sev]')).includes('fax o correo electrónico no cuenta'), 'admission for care of any length shows the 24 hour banner on the treatment step, with the voicemail warning');
   ok(!(await page.innerText('[data-sev]')).includes('carretera'), 'road exception stays off a case with no vehicle cause');
   await fill({ inpatient: 'yes' }); await page.click('#nx');
@@ -128,7 +131,7 @@ const DUMP = async () => { const out = {}; async function walk(dir, p) { for awa
   ok((await page.getAttribute('#sug', 'data-sug')) === 'yes' && !(await page.isChecked('[data-f="recordable"][value="yes"]')) && !(await page.isChecked('[data-f="recordable"][value="no"]')), 'tool suggests recordable but picks nothing for the owner');
   ok(outcome.includes('1904.9 a 1904.11'), 'suggestion says which special rules it does not check');
   await fill({ workRelated: 'no' });
-  ok(await page.locator('[data-sev]').count() === 1 && (await page.innerText('[data-sev]')).includes('presume') && !(await page.locator('#sug').getAttribute('class')).includes('ok'), 'OSHA call banner stays up when work related is No, with no green "not recordable" box');
+  ok(await page.locator('[data-sev]').count() === 1 && (await page.textContent('[data-sev]')).includes('presume') && !(await page.locator('#sug').getAttribute('class')).includes('ok'), 'OSHA call banner stays up when work related is No, with no green "not recordable" box');
   await fill({ workRelated: 'yes' }); await page.check('#out_sharps');
   ok((await page.innerText('#sug')).includes('caso de privacidad'), 'contaminated sharps answer brings up the record as injury and privacy case advice');
   await page.uncheck('#out_sharps');
@@ -218,7 +221,7 @@ const DUMP = async () => { const out = {}; async function walk(dir, p) { for awa
   // ---- Part 3: vehicle accident with two other parties and an injured employee, then a linked injury report ----
   await page.click('#h'); await page.waitForSelector('#new'); await page.click('[data-lang="en"]'); await page.waitForFunction(() => document.querySelector('#new') && document.querySelector('#new').innerText.includes('New incident'));
   await page.click('#new'); await page.click('[data-type="VA"]'); await page.waitForSelector('[data-f="location"]');
-  ok(await page.inputValue('[data-f="location"]') === 'Parque principal', 'the location typed on the last report is filled in on the next one');
+  ok(await page.inputValue('[data-f="location"]') === '' && await page.evaluate(()=>store.get('ii_location')) === 'Parque principal', 'the previous location is remembered and a multi-location report requires an explicit choice');
   await fill({ location: 'Parking lot' }); await page.click('#nx');
   await fill({ incidentDate: inj, incidentTime: '15:20', accidentPlace: 'Main Street and 2nd Street, Anytown', conditions: 'Rain, wet road, daylight', whatHappened: 'Our shuttle van was struck from behind while stopped at a light.' }); await page.click('#nx');
   await fill({ driverName: 'Tom Smith', driverIsEmployee: 'yes', onBusiness: 'yes', vehOwner: 'company', vehDesc: '2021 Example Shuttle Van', vehPlate: '0EXM000 XX', vehUnit: '3', drivable: 'no' }); await fill({ towedTo: 'Example Tow (made up), 555-0188' }); await page.click('#nx');
@@ -390,7 +393,7 @@ const DUMP = async () => { const out = {}; async function walk(dir, p) { for awa
   const miss = await page.innerText('#miss301');
   ok(miss.includes('3) Date of birth') && miss.includes('12) Time employee began work') && !miss.includes('1) Full name'), '301 screen lists the items left blank');
   ok((await page.innerText('.formdoc')).includes('OSHA has not reviewed or approved this tool'), '301 footer says the tool is not reviewed by OSHA');
-  await page.click('#homeLink'); await page.waitForSelector('#new'); await page.click('#logs'); await page.click('#f300'); await page.waitForSelector('.formdoc');
+  await page.click('#homeLink'); await page.waitForSelector('#new'); await page.click('#logs'); await page.click('#foldedForms summary'); await page.click('#f300'); await page.waitForSelector('.formdoc');
   ok((await page.innerText('.formdoc')).includes('Jane Roe'), 'the case now shows on the 300');
   await page.click('#homeLink'); await page.waitForSelector('#new');
   // the case becomes a privacy case through an amendment

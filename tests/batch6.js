@@ -78,6 +78,7 @@ checks['2M11'] = async page => {
       await page.fill('#ue','2025-01-02');
       await page.check('[data-f="'+event+'"][value=yes]');
       await page.waitForSelector('#updateAlerts [data-sev="sev24"]');
+      await page.click('#updateAlerts details summary');
       assert.match(await page.innerText('#updateAlerts'), lang === 'en' ? /If this happened within 24 hours/ : /Si esto ocurrió dentro de las 24 horas/);
       await page.fill('#ue','2025-01-03');
       assert.match(await page.innerText('#updateAlerts'),lang === 'en' ? /more than 24 hours/ : /más de 24 horas/);

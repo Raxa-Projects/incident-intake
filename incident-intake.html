@@ -1650,7 +1650,8 @@ function statePlanHtml() {
 }
 function bannersHtml(d, sv = severe(d), intro = '') { const line = k => `<div class="small" style="margin-top:6px">${esc(t(k))}</div>`;
   const plan = statePlanHtml();
-  return sv.length ? `<div class="note bad" role="alert" data-sev="${sv.join(' ')}">${plan}${intro ? `<p><b>${esc(t(intro))}</b></p>` : ''}<b>⚠ ${sv.map(k => esc(t(k))).join('<br>⚠ ')}</b>${d.workRelated === 'no' || d.workRelated === 'unsure' ? line('sevWork') : ''}${d.cause === 'vehicle' ? line('sevRoad') : ''}${plan ? '' : line('sevState')}</div>` : ''; }
+  const deadlines = sv.map(k => t(k).split(k === 'sev8' ? ',' : ':')[0]);
+  return sv.length ? `<div class="note bad" role="alert" data-sev="${sv.join(' ')}">${plan}<b>${deadlines.map(esc).join('<br>')} · 1-800-321-OSHA (6742)</b><details><summary>${esc(L(['Details and exceptions', 'Detalles y excepciones']))}</summary>${intro ? `<p><b>${esc(t(intro))}</b></p>` : ''}<b>⚠ ${sv.map(k => esc(t(k))).join('<br>⚠ ')}</b>${d.workRelated === 'no' || d.workRelated === 'unsure' ? line('sevWork') : ''}${d.cause === 'vehicle' ? line('sevRoad') : ''}${plan ? '' : line('sevState')}</details></div>` : ''; }
 const UPDATE_EVENTS = ['uAdmission', 'uAmputation', 'uEyeLoss'];
 function updateAlerts(d, update) {
   if (!d.injuryDate || !update.effective || dateError('effective', update.effective, d.injuryDate)) return '';
@@ -1677,9 +1678,43 @@ function exemptHtml(year) {   // 29 CFR 1904.1: the size test looks at the whole
 function logReviewHtml(inc) { return needsLogReview(inc) ? `<div class="note bad noprint" id="lrNote" role="alert"><p style="margin-top:0"><b>${esc(t('lrT'))}.</b> ${esc(t('lrP'))}</p><button class="primary" id="lr">${esc(t('lrNow'))}</button></div>` : ''; }
 
 const remembered = key => MODE === 'demo' ? '' : (store.get(key) || '');
-const lastLocation = () => { const ls = (SETTINGS && SETTINGS.locations) || []; return ls.length === 1 ? ls[0] : ls.length ? '' : (remembered('ii_location')); };   // one listed location, or the last one typed
+const lastLocation = () => { const ls = SETTINGS?.locations || []; return ls.length > 1 ? '' : ls[0] || SETTINGS?.business?.name || ''; };
 function startLinkedEI(src) { const d = src.data; startDraft('EI', { location: d.location, area: d.accidentPlace || d.area, injuryDate: d.incidentDate, timeEvent: d.incidentTime, timeUnknown: d.timeUnknown, empName: d.driverIsEmployee === 'yes' ? d.driverName : '', whatHappened: d.whatHappened, ...(src.type === 'VA' ? { cause: 'vehicle' } : {}) }, src.caseNo); }
 async function startDraft(type, extra = {}, linkTo) { if (await readDraft() && !confirm(t('draftReplace'))) return; await dropDraft(); DRAFT = { mode: 'new', type, step: 0, linkTo, data: { fieldLang: {}, dateReported: today(), reporterName: remembered('ii_reporter'), reporterTitle: remembered('ii_reporterTitle'), reporterPhone: remembered('ii_reporterPhone'), location: lastLocation(), ...TYPES[type].defaults, ...extra }, files: [], sign: {} }; go('wizard'); }
+const annualKeys = ['street', 'city', 'zip', 'industry', 'naics'];
+function annualDetailsHtml() {
+  if (SETTINGS.annualDetailsReviewed) return '';
+  const keys = annualKeys.filter(k => !SETTINGS.business[k]);
+  if (!SETTINGS.locations?.length) keys.push('locations');
+  if (!keys.length) return '';
+  const draft = VIEW.establishment || (VIEW.establishment = {});
+  return `<form id="annualDetails" class="card noprint"><h3>${esc(L(['Establishment details for Form 300A', 'Datos del establecimiento para el formulario 300A']))}</h3><div class="grid">${keys.map(k => {
+    const id = 'annual_' + k, value = esc(draft[k] || '');
+    const control = k === 'locations' ? `<textarea id="${id}" data-annual="${k}">${value}</textarea><p class="small">${esc(t('locationsH'))}</p>`
+      : `<input id="${id}" type="text" data-annual="${k}" value="${value}">`;
+    return `<div><label class="f" for="${id}">${esc(t(k))}</label>${control}</div>`;
+  }).join('')}</div><button type="submit" class="primary">${esc(L(['Save and continue', 'Guardar y continuar']))}</button></form>`;
+}
+function bindAnnualDetails() {
+  const form = $('#annualDetails');
+  if (!form) return;
+  const draft = VIEW.establishment;
+  form.oninput = e => { draft[e.target.dataset.annual] = e.target.value; VIEW.dirty = true; };
+  form.onsubmit = e => { e.preventDefault(); save(); };
+  const save = guarded(async () => {
+    const old = SETTINGS, next = { ...old, business: { ...old.business }, annualDetailsReviewed: true };
+    for (const el of form.querySelectorAll('[data-annual]')) {
+      const key = el.dataset.annual;
+      if (key === 'locations') {
+        next.locations = el.value.split('\n').map(s => s.trim()).filter(Boolean);
+        if (new Set(next.locations.map(s => s.toLowerCase())).size !== next.locations.length) return flagRequired(el, t('duplicateLocation'));
+      } else next.business[key] = el.value.trim();
+    }
+    SETTINGS = next;
+    try { await saveSettings(); } catch (error) { SETTINGS = old; throw error; }
+    VIEW.dirty = false; await render();
+  });
+}
 const SCREENS = {
   async correctionConflict() {
     const { draft, current } = VIEW.arg, original = draft.baseline;
@@ -1711,17 +1746,17 @@ const SCREENS = {
   },
   /* ---------- setup / settings ---------- */
   async setup() {
-    const s = SETTINGS || { business: {}, locations: [], yearEnd: {} }, b = s.business, first = !SETTINGS, KEYS = ['name', 'street', 'city', 'state', 'zip', 'industry', 'naics'], LY = new Date().getFullYear() - 1;
+    const s = SETTINGS || { business: {}, locations: [], yearEnd: {} }, b = s.business, first = !SETTINGS, KEYS = first ? ['name', 'state'] : ['name', 'street', 'city', 'state', 'zip', 'industry', 'naics'], LY = new Date().getFullYear() - 1;
     const F = VIEW.f || (VIEW.f = { ...b, locs: (s.locations || []).join('\n'), acc: !!s.acceptedAt, peak: (s.peakEmp && s.peakEmp[LY]) ?? '' });   // what is typed survives a language switch
     const inp = (k, lab, cls = '') => `<div class="${cls}"><label class="f" for="b_${k}">${esc(lab)}</label><input type="text" id="b_${k}" value="${esc(F[k] || '')}"></div>`;
-    app().innerHTML = `<div class="card"><h2>${esc(first ? t('setup') : t('settings'))}</h2><p>${esc(t('browserRemembers'))}</p>${settingsDamage ? `<div class="note bad" id="settingsDamage" role="alert">${esc(t('settingsDamaged'))} ${esc(settingsDamage.backup || t('settingsNoBackup'))}</div>` : ''}<div class="grid">${inp('name', t('bizName') + ' *', 'full')}${inp('street', t('street'))}${inp('city', t('city'))}${inp('state', t('state'))}${inp('zip', t('zip'))}${inp('industry', t('industry'))}${inp('naics', t('naics'))}
-      <div class="full"><label class="f" for="locs">${esc(t('locations'))}</label><textarea id="locs">${esc(F.locs)}</textarea><div class="mute small">${esc(t('locationsH'))}</div><div class="note warn small" id="multiLoc" style="display:none">${esc(t('multiLoc'))}${helpHtml(GLOSS.establishment)}</div></div>
+    app().innerHTML = `<div class="card"><h2>${esc(first ? t('setup') : t('settings'))}</h2><p>${esc(t('browserRemembers'))}</p>${settingsDamage ? `<div class="note bad" id="settingsDamage" role="alert">${esc(t('settingsDamaged'))} ${esc(settingsDamage.backup || t('settingsNoBackup'))}</div>` : ''}<div class="grid">${inp('name', t('bizName') + ' *', 'full')}${inp('state', t('state'))}${first ? '' : `${inp('street', t('street'))}${inp('city', t('city'))}${inp('zip', t('zip'))}${inp('industry', t('industry'))}${inp('naics', t('naics'))}
+      <div class="full"><label class="f" for="locs">${esc(t('locations'))}</label><textarea id="locs">${esc(F.locs)}</textarea><div class="mute small">${esc(t('locationsH'))}</div><div class="note warn small" id="multiLoc" style="display:none">${esc(t('multiLoc'))}${helpHtml(GLOSS.establishment)}</div></div>`}
       <div class="full"><label class="f" for="peak">${esc(t('peakEmp').replace('{p}', LY))}</label><input type="number" min="0" step="1" id="peak" value="${esc(F.peak ?? '')}" style="max-width:180px"><div class="mute small">${rich(UI.peakH)}</div><div class="err" id="peakError" role="alert" hidden>${esc(t('peakError'))}</div></div></div>
       <div class="note warn small" id="exNote">${esc(t('exempt'))}</div><div class="note small" id="privNote">${esc(t('privacyP'))}</div>
       <div class="note"><b>${esc(t('disclaimerT'))}</b><div id="disc">${disclaimerHtml()}</div><label style="margin-top:8px;display:block"><input type="checkbox" id="acc"${F.acc ? ' checked' : ''}> ${esc(t('accept'))} <span class="req">*</span></label></div>
       <div class="row"><button class="primary" id="save">${esc(t('save'))}</button>${first ? '' : `<button id="cancel">${esc(t('cancel'))}</button>`}</div></div>`;
-    for (const k of KEYS) $('#b_' + k).oninput = e => { F[k] = e.target.value; }; const many = () => { $('#multiLoc').style.display = F.locs.split('\n').filter(x => x.trim()).length > 1 ? '' : 'none'; }; many();
-    $('#locs').oninput = e => { F.locs = e.target.value; many(); }; $('#peak').oninput = e => { F.peak = e.target.value; $('#peakError').hidden = true; }; $('#acc').onchange = e => { F.acc = e.target.checked; };
+    for (const k of KEYS) $('#b_' + k).oninput = e => { F[k] = e.target.value; }; const many = () => { $('#multiLoc').style.display = F.locs.split('\n').filter(x => x.trim()).length > 1 ? '' : 'none'; }; if (!first) many();
+    if (!first) $('#locs').oninput = e => { F.locs = e.target.value; many(); }; $('#peak').oninput = e => { F.peak = e.target.value; $('#peakError').hidden = true; }; $('#acc').onchange = e => { F.acc = e.target.checked; };
     $('#save').onclick = guarded(async () => { const nb = {}; for (const k of KEYS) nb[k] = $('#b_' + k).value.trim();
       if (!nb.name) return flagRequired($('#b_name'));
       if (!$('#acc').checked) return flagRequired($('#acc'));
@@ -1729,7 +1764,7 @@ const SCREENS = {
       const peak = $('#peak'), pk = peak.value.trim(), peakEmp = { ...(s.peakEmp || {}) };
       if (invalidCount(peak)) { $('#peakError').hidden = false; peak.focus(); return; }
       if (!pk) delete peakEmp[LY]; else peakEmp[LY] = +pk;
-      const locations = $('#locs').value.split('\n').map(x => x.trim()).filter(Boolean);
+      const locations = F.locs.split('\n').map(x => x.trim()).filter(Boolean);
       if (new Set(locations.map(x => x.toLowerCase())).size !== locations.length) return flagRequired($('#locs'), t('duplicateLocation'));
       const next = { ...s, business: nb, locations, peakEmp, acceptedAt: s.acceptedAt || nowStamp() }, old = SETTINGS;
       SETTINGS = next; try { await saveSettings(); settingsDamage = null; } catch (e) { SETTINGS = old; throw e; } go('home'); });
@@ -1772,10 +1807,12 @@ const SCREENS = {
   /* ---------- the form ---------- */
   async wizard() {
     const W = DRAFT, d = W.data, WIZ = wizOf(W.type), STEPS = stepsOf(W.type), DF = TYPES[W.type].dateField, sid = WIZ[W.step], errs = W.errs || {}, amend = W.mode === 'amend';
+    if (!amend && !d.location && (SETTINGS?.locations || []).length <= 1) d.location = lastLocation();
     const caseYear = Number((d[DF] || today()).slice(0, 4));
     const sizeNote = W.type === 'EI' && smallEmployer(caseYear) ? '<div class="note" id="smallEmployer">' + esc(t('smallEmployer')) + '</div>' : '';
     const requiredHint = '<p class="small mute">* ' + esc(t('required')) + '</p>';
     const stepFields = step => step.fields.filter(f => {
+      if (f.id === 'location' && (SETTINGS?.locations || []).length <= 1) return false;
       if (!wizardField(f, amend) || (f.showIf && !f.showIf(d))) return false;
       if (!clinicFields.includes(f.id) || seenAtClinic(d)) return true;
       if (d.clinicVisit === 'no') return f.id === 'physician' && d.treatment === 'medical';
@@ -2062,10 +2099,10 @@ const SCREENS = {
     const list = (await loadYear(YEAR, 'EI')).filter(i => !isVoid(i)), YK = ['avgEmp', 'hours', 'exec', 'execTitle', 'execPhone'], recs = list.filter(i => i.data.recordable === 'yes');
     if (!VIEW.f || VIEW.fy !== YEAR) { VIEW.f = { ...((SETTINGS.yearEnd && SETTINGS.yearEnd[YEAR]) || {}) }; VIEW.fy = YEAR; } const ye = VIEW.f;   // what is typed survives a language switch
     const inp = (k, lab, type = 'text', help) => `<div><label class="f" for="y_${k}">${esc(lab)}${helpHtml(help)}</label><input type="${type}" id="y_${k}"${type === 'number' ? ' min="0" step="1"' : ''} value="${esc(ye[k] ?? '')}"></div>`;
-    app().innerHTML = `<div class="card"><div class="row"><button id="h">← ${esc(t('home'))}</button><h2 style="margin:0">${esc(t('logs'))} · ${YEAR}</h2></div>${statePlanHtml()}${exemptHtml(YEAR)}${(SETTINGS.locations || []).length > 1 ? `<div class="note small" id="multiLoc">${esc(t('multiLoc'))}${helpHtml(GLOSS.establishment)}</div>` : ''}
+    app().innerHTML = `<div class="card"><div class="row"><button id="h">← ${esc(t('home'))}</button><h2 style="margin:0">${esc(t('logs'))} · ${YEAR}</h2></div>${smallEmployer(YEAR) ? `<p id="smallEmployerLine">${esc(L(['With 10 or fewer employees, OSHA logs may be optional. Severe incidents must still be reported.', 'Con 10 empleados o menos, los registros de OSHA pueden ser opcionales. Los incidentes graves aún deben reportarse.']))}</p>` : exemptHtml(YEAR)}${statePlanHtml()}${(SETTINGS.locations || []).length > 1 ? `<div class="note small" id="multiLoc">${esc(t('multiLoc'))}${helpHtml(GLOSS.establishment)}</div>` : ''}
       <table style="margin-top:14px"><tr><th>${esc(t('log'))}</th><th></th></tr>${Object.keys(TYPES).map(ty => `<tr><td>${esc(L(TYPES[ty].t))}<div class="mute small">${esc(YEAR + ' / ' + TYPES[ty].dir + ' / ' + logName(YEAR, ty))}</div></td><td><button data-dl="${ty}">${esc(t('download'))}</button>${ty === 'EI' ? ` <button id="only300">${esc(t('only300'))}</button>` : ''}</td></tr>`).join('')}</table><p class="small mute">${esc(t('rbP'))} <button class="link" id="rbAll">${esc(t('rbAll'))}</button></p>
-      <h3>${esc(t('oshaForms'))}</h3><div class="row"><button id="f300">${esc(t('v300'))}</button><button id="f300a">${esc(t('v300a'))}</button></div>
-      <h3>${esc(t('p301'))}</h3>${recs.length ? `<ul>${recs.map(i => `<li><button class="link" data-301="${esc(i.caseNo)}">${esc(i.caseNo)} · ${esc(i.data.privacy === 'yes' ? t('privacyCase') : logNameOf(i))}</button></li>`).join('')}</ul><p><button id="dl301">${esc(t('dl301'))}</button></p>` : `<p class="mute">${esc(t('none'))}</p>`}<div class="note warn small" id="filesNote">${esc(t('filesNote'))}</div><section id="recordAccess"><h3>${esc(t('accessTitle'))}</h3>${['access1','access2','access3','access4','access5'].map(k => `<p class="small">${rich(UI[k])}</p>`).join('')}</section></div>
+      ${smallEmployer(YEAR) ? `<details id="foldedForms"><summary>${esc(L(['OSHA forms', 'Formularios de OSHA']))}</summary>${exemptHtml(YEAR)}` : `<h3>${esc(t('oshaForms'))}</h3>`}<div class="row"><button id="f300">${esc(t('v300'))}</button><button id="f300a">${esc(t('v300a'))}</button></div>
+      <h3>${esc(t('p301'))}</h3>${recs.length ? `<ul>${recs.map(i => `<li><button class="link" data-301="${esc(i.caseNo)}">${esc(i.caseNo)} · ${esc(i.data.privacy === 'yes' ? t('privacyCase') : logNameOf(i))}</button></li>`).join('')}</ul><p><button id="dl301">${esc(t('dl301'))}</button></p>` : `<p class="mute">${esc(t('none'))}</p>`}${smallEmployer(YEAR) ? '</details>' : ''}<div class="note warn small" id="filesNote">${esc(t('filesNote'))}</div><section id="recordAccess"><h3>${esc(t('accessTitle'))}</h3>${['access1','access2','access3','access4','access5'].map(k => `<p class="small">${rich(UI[k])}</p>`).join('')}</section></div>
       <div class="card"><h3 style="margin-top:0">${esc(t('yeT'))}</h3><div class="grid">${inp('avgEmp', t('avgEmp'), 'number')}${inp('hours', t('hours'), 'number')}${inp('exec', t('exec'), 'text', UI.execH)}${inp('execTitle', t('execTitle'))}${inp('execPhone', t('execPhone'))}</div><div class="note small" id="yeNote">${t('yeNote').split('\n').map(line => `<p>${rich(line)}</p>`).join('')}</div><button class="primary" id="ys">${esc(t('save'))}</button></div>`;
     $('#h').onclick = () => go('home'); $('#rbAll').onclick = async () => { const ks = Object.keys(TYPES); for (const ty of ks) if (!await rebuildLog(YEAR, ty, ty !== ks[ks.length - 1])) break; };
     app().querySelectorAll('[data-dl]').forEach(b => b.onclick = async () => { const ty = b.dataset.dl, a = document.createElement('a'); a.href = URL.createObjectURL(buildLog(YEAR, ty, await loadYear(YEAR, ty))); a.download = dlName(logName(YEAR, ty)); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); });
@@ -2087,7 +2124,8 @@ const SCREENS = {
     const one = a.kind === '301' ? list.find(i => i.caseNo === a.caseNo) : null, miss = one ? missing301(one) : [];
     const noEst = a.kind === '300A' ? list.filter(i => i.data.recordable === 'yes' && openNoEst(i)) : [];
     const doc = a.kind === '300' ? form300(year, list) : a.kind === '300A' ? form300A(year, list) : form301(one);
-    app().innerHTML = `<div class="row noprint" style="margin-bottom:12px"><button id="b">← ${esc(t('back'))}</button><button class="primary" id="p">${esc(t('print'))}</button></div><div class="note warn small noprint" id="formNote">${rich(UI.formNote)}</div>${miss.length ? `<div class="note bad small noprint" id="miss301"><b>${esc(logInstruction('miss301', year))}</b> ${esc(miss.join('; '))}</div>` : ''}${noEst.length ? `<div class="note warn small noprint" id="openEst">${esc(t('openEst'))} ${noEst.map(i => `<button class="link" data-open="${esc(i.caseNo)}">${esc(i.caseNo)}</button>`).join(', ')}</div>` : ''}${a.kind === '300' ? '<p class="small noprint" id="scroll300">' + esc(t('scroll300')) + '</p>' : ''}${doc}`;
+    app().innerHTML = `<div class="row noprint" style="margin-bottom:12px"><button id="b">← ${esc(t('back'))}</button><button class="primary" id="p">${esc(t('print'))}</button></div><div class="note warn small noprint" id="formNote">${rich(UI.formNote)}</div>${miss.length ? `<div class="note bad small noprint" id="miss301"><b>${esc(logInstruction('miss301', year))}</b> ${esc(miss.join('; '))}</div>` : ''}${noEst.length ? `<div class="note warn small noprint" id="openEst">${esc(t('openEst'))} ${noEst.map(i => `<button class="link" data-open="${esc(i.caseNo)}">${esc(i.caseNo)}</button>`).join(', ')}</div>` : ''}${a.kind === '300' ? '<p class="small noprint" id="scroll300">' + esc(t('scroll300')) + '</p>' : ''}${a.kind === '300A' ? annualDetailsHtml() : ''}${doc}`;
+    bindAnnualDetails();
     app().querySelectorAll('[data-open]').forEach(b => b.onclick = () => go('incident', b.dataset.open));
     $('#b').onclick = () => a.kind === '301' && a.from !== 'logs' ? go('incident', a.caseNo) : go('logs'); $('#p').onclick = () => window.print();
   },
