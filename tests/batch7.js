@@ -300,6 +300,16 @@ checks['m17'] = async page => {
   }
 };
 
+checks['m18'] = async page => {
+  const sample=await example(page);
+  for (const [lang,label,scroll] of [['en','On the OSHA log as:','Scroll sideways to see every column.'],['es','En el registro de OSHA como:','Desplácese de lado para ver todas las columnas.']]) {
+    await language(page,lang);
+    for (const name of ['home','incident']) {await show(page,name,sample.caseNo);assert.ok((await page.innerText('#app')).includes(label));}
+    await show(page,'form',{kind:'300'});assert.equal(await page.innerText('#scroll300'),scroll);
+    assert.ok(!(await page.innerText('.formdoc')).includes(label));
+  }
+};
+
 module.exports = async function batch7(browser, ok, port) {
   for (const [id, check] of Object.entries(checks)) {
     const page = await browser.newPage();
