@@ -128,6 +128,13 @@ module.exports = async function batch8(browser, ok) {
     await page.evaluate(async () => {SETTINGS = null; go('setup'); await RENDERING;});
     assert.deepEqual(await page.locator('#app input, #app textarea').evaluateAll(all=>all.map(el=>el.id)), ['b_name','b_state','peak','acc']);
     ok(true, 'S8 short setup, single location, folded small-employer forms and deferred 300A details');
+    const file = path.resolve(__dirname, '../incident-intake.html');
+    const firstTime = {};
+    for (const type of ['EI', 'VA', 'PD', 'TP']) firstTime[type] = (await countAnswers(browser, file, type)).length;
+    const returning = (await countAnswers(browser, file, 'EI', true)).length;
+    assert.deepEqual(firstTime, {EI:18, VA:13, PD:11, TP:9});
+    assert.equal(returning, 17);
+    ok(true, 'S9 first-time answers ' + JSON.stringify(firstTime) + ', returning employee reporter ' + returning);
   } finally { await page.close(); }
 };
 
@@ -158,4 +165,62 @@ async function checkLegacy(page, type, old) {
     assert.ok(result.printed.includes(value), value);
   }
   if (type === 'EI') assert.ok(result.correction.includes('caDone'));
+}
+
+async function countAnswers(browser, file, type, rememberedSigner = false) {
+  const page = await browser.newPage({timezoneId: 'UTC'});
+  const answers = [];
+  try {
+    await page.clock.setFixedTime(new Date('2026-10-15T12:00:00Z'));
+    await page.goto(pathToFileURL(file).href); await page.click('#demo'); await page.waitForSelector('[data-open]');
+    await page.evaluate(async ({type, rememberedSigner}) => {
+      SETTINGS.locations = [];
+      if (rememberedSigner) {
+        MODE = 'folder'; // The demo's in-memory folder, with ordinary reporter preferences enabled.
+        store.set('ii_reporter', 'Sample Reporter');
+      }
+      await startDraft(type);
+      await RENDERING;
+    }, {type, rememberedSigner});
+    const values = { reporterName:'Sample Reporter', location:'Example Park', area:'Ticket booth',
+      empName:'Sample Employee', jobTitle:'Attendant', injuryDate:'2026-10-15', activityBefore:'Lifting a box',
+      whatHappened:'A sample incident occurred at the counter.', injuryDesc:'Small cut', bodyPart:'hand',
+      treatment:'firstaid', clinicVisit:'no', er:'no', inpatient:'no', inpatientCare:'no', workRelated:'yes',
+      death:'no', daysAway:'no', restricted:'no', loc:'no', amputation:'no', eyeLoss:'no', sharps:'no',
+      significant:'no', category:'injury', privacy:'no', recordable:'no', incidentDate:'2026-10-15',
+      accidentPlace:'Example Street', driverName:'Sample Driver', driverIsEmployee:'yes', onBusiness:'yes',
+      vehOwner:'company', otherInvolved:'yes', name:'Sample Other Driver', anyoneInjured:'no', policeCalled:'no',
+      propType:'equipment', ownership:'owned', propDesc:'A sample lift', cause:'impact', fireCalled:'no',
+      personName:'Sample Visitor', personType:'visitor', firstAidOffered:'yes', ambulance:'no' };
+    if (type !== 'PD') delete values.cause;
+    if (type === 'PD') delete values.area;
+    if (type !== 'EI') delete values.bodyPart;
+    const steps = await page.evaluate(type => wizOf(type).length, type);
+    for (let step=0; step<steps; step++) {
+      if (await page.locator('#out_none').count()) {
+        await page.check('#out_none'); answers.push('none');
+      }
+      for (const [key, value] of Object.entries(values)) {
+        const input = page.locator('[data-f="' + key + '"]').first();
+        if (!await input.isVisible()) continue;
+        const kind = await input.getAttribute('type');
+        if (kind === 'radio') {
+          const option = page.locator('[data-f="' + key + '"][value="' + value + '"]');
+          if (!await option.isChecked()) { await option.check(); answers.push(key); }
+        } else if (await input.inputValue() !== value) {
+          if (await input.evaluate(el => el.tagName === 'SELECT')) await input.selectOption(value);
+          else await input.fill(value);
+          answers.push(key);
+        }
+      }
+      if (await page.locator('#sName').isVisible()) {
+        if (!await page.inputValue('#sName')) { await page.fill('#sName','Sample Reporter'); answers.push('signature'); }
+        await page.check('#sCert'); answers.push('certification');
+      }
+      await page.click('#nx'); await page.evaluate(() => RENDERING);
+      if (await page.locator('.err:visible').count()) throw new Error(type + ' stopped at ' + await page.innerText('#app h2'));
+    }
+    await page.waitForSelector('#v');
+    return answers;
+  } finally { await page.close(); }
 }
