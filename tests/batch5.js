@@ -39,9 +39,9 @@ checks["2B4"] = async page => {
     const inc = (await loadYear(YEAR, 'EI')).find(i => i.data.recordable === 'no');
     const counts = [];
     for (const [name, state, list] of [
-      ['update', { u: { status: 'away', effective: today(), date: today(), by: 'Demo owner' } }, 'updates'],
-      ['logReview', { r: { decision: 'yes', by: 'Demo owner' } }, 'logReviews'],
-      ['voidReport', { r: { by: 'Demo owner', why: 'Duplicate entry' } }, 'voids']
+      ['update', { u: { status: 'away', effective: today(), date: today(), by: 'Sarah Smith' } }, 'updates'],
+      ['logReview', { r: { decision: 'yes', by: 'Sarah Smith' } }, 'logReviews'],
+      ['voidReport', { r: { by: 'Sarah Smith', why: 'Duplicate entry' } }, 'voids']
     ]) {
       VIEW = { name, arg: inc.caseNo, ...state };
       await SCREENS[name]();
@@ -140,7 +140,7 @@ checks["2M2"] = async page => {
       if (name === logName(YEAR, 'PD')) throw new Error('locked');
       return original(dir, name, data);
     };
-    DRAFT = { mode: 'new', type: 'PD', step: wizOf('PD').indexOf('sign'), data: { ...source.data, caDue: today(), propDesc: 'Synthetic new item' }, files: [], sign: { name: 'Sample owner', cert: true } };
+    DRAFT = { mode: 'new', type: 'PD', step: wizOf('PD').indexOf('sign'), data: { ...source.data, caDue: today(), propDesc: 'Synthetic new item' }, files: [], sign: { name: 'Sarah Smith', cert: true } };
     await SCREENS.wizard(); await document.querySelector('#nx').onclick(); await RENDERING;
     const warning = app().textContent, stale = await readText(td, logName(YEAR, 'PD'));
     writeFile = original; await enterRoot(ROOT, 'folder'); await RENDERING;
@@ -155,7 +155,7 @@ checks["2M3"] = async page => {
   const actual = await page.evaluate(async () => {
     const source = (await loadYear(YEAR, 'PD'))[0];
     const files = ['a','b','c'].map(n => ({file: new File([n], n+'.png', {type:'image/png'})}));
-    DRAFT = { mode:'new', type:'PD', step:wizOf('PD').indexOf('sign'), data: {...source.data, caDue: today()}, files, sign:{name:'Sample owner',cert:true} };
+    DRAFT = { mode:'new', type:'PD', step:wizOf('PD').indexOf('sign'), data: {...source.data, caDue: today()}, files, sign:{name:'Sarah Smith',cert:true} };
     VIEW.name = 'wizard'; const original = writeFile, writes = [];
     writeFile = async (dir, name, content) => {
       if (name.endsWith('.png')) {
@@ -180,13 +180,13 @@ checks["2M4"] = async page => {
     await enterRoot(root,'folder'); await RENDERING;
     const warning = app().textContent;
     const backups = []; for await (const [name] of root.entries()) if (name !== 'settings.json') backups.push(await readText(root,name));
-    $('#b_name').value = 'Sample shop'; $('#acc').checked = true;
+    $('#b_name').value = 'Acme Corporation (made up)'; $('#acc').checked = true;
     window.confirm = () => false; await $('#save').onclick(); const kept = await readText(root,'settings.json');
     window.confirm = () => true; await $('#save').onclick(); await RENDERING;
     return [warning, backups, kept, JSON.parse(await readText(root,'settings.json')).business.name];
   });
   require('assert').match(result[0], /settings file is damaged/i);
-  require('assert').deepStrictEqual(result.slice(1), [['{"business":'], '{"business":', 'Sample shop']);
+  require('assert').deepStrictEqual(result.slice(1), [['{"business":'], '{"business":', 'Acme Corporation (made up)']);
 };
 
 checks["2M5"] = async page => {
@@ -209,7 +209,7 @@ checks["2M6"] = async page => {
   await page.click('#demo'); await page.waitForSelector('#new');
   const result = await page.evaluate(async () => {
     const inc = (await loadYear(YEAR, 'EI'))[0], errors = [];
-    VIEW = {name:'update',arg:inc.caseNo,u:{status:'full',by:'Sample owner',date:today(),effective:'2066-05-05'}};
+    VIEW = {name:'update',arg:inc.caseNo,u:{status:'full',by:'Sarah Smith',date:today(),effective:'2066-05-05'}};
     await SCREENS.update(); await $('#s').onclick(); await RENDERING;
     errors.push(!!$('#us') && $('#toast').textContent.includes('future'));
     for (const [field,value] of [['deathDate','2000-01-01'],['dob','2099-05-05']]) {
@@ -220,7 +220,7 @@ checks["2M6"] = async page => {
     }
     for (const dob of ['2020-01-01','1905-01-01']) {
       let prompts = 0; window.confirm = () => { prompts++; return true; };
-      DRAFT = {mode:'new',type:'EI',step:wizOf('EI').indexOf('sign'),data:{...inc.data,dob},files:[],sign:{name:'Sample owner',cert:true}};
+      DRAFT = {mode:'new',type:'EI',step:wizOf('EI').indexOf('sign'),data:{...inc.data,dob},files:[],sign:{name:'Sarah Smith',cert:true}};
       VIEW = {name:'wizard'}; await SCREENS.wizard(); await $('#nx').onclick(); await RENDERING;
       errors.push(prompts === 1 && VIEW.name === 'done');
     }
@@ -271,7 +271,7 @@ checks["m5"] = async page => {
   const result = await page.evaluate(async () => {
     const source = (await loadYear(YEAR,'PD'))[0], before = (await loadYear(YEAR,'PD')).length;
     const original = writeFile;
-    DRAFT={mode:'new',type:'PD',step:wizOf('PD').indexOf('sign'),dirty:true,data:{...source.data,caDue:today()},files:[],sign:{name:'Sample owner',cert:true}};
+    DRAFT={mode:'new',type:'PD',step:wizOf('PD').indexOf('sign'),dirty:true,data:{...source.data,caDue:today()},files:[],sign:{name:'Sarah Smith',cert:true}};
     VIEW={name:'wizard'}; await writeDraft(); await SCREENS.wizard();
     writeFile = async (dir,name,data)=>{ if(name.endsWith('Incident Report.html')) throw Error('interrupted report'); return original(dir,name,data); };
     await $('#nx').onclick(); await RENDERING;
@@ -314,9 +314,9 @@ checks['legacy-departure'] = async page => {
   for (const [kind, lang] of [['away', 'en'], ['restricted', 'es']]) {
     const no = await page.evaluate(async lang => {
       LANG = lang; YEAR = 2026; ROOT = new MemDir('Synthetic records'); MODE = 'folder';
-      SETTINGS = {business: {name: 'Sample shop'}, locations: []};
+      SETTINGS = {business: {name: 'Acme Corporation (made up)'}, locations: []};
       const inc = {type:'EI', year:YEAR, lang, data:{injuryDate:'2026-01-05', recordable:'yes', category:'injury'},
-        updates:[{status:'left_related', effective:'2026-01-06', date:'2026-01-06', estDays:30, by:'Sample owner'}]};
+        updates:[{status:'left_related', effective:'2026-01-06', date:'2026-01-06', estDays:30, by:'Sarah Smith'}]};
       await saveIncident(inc); go('home'); await RENDERING; return inc.caseNo;
     }, lang);
     const row = page.locator('tr').filter({has:page.locator('[data-open="'+no+'"]')});

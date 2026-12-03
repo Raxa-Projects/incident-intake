@@ -88,7 +88,7 @@ checks['2M11'] = async page => {
     await page.fill('#ue','2025-02-01');
     assert.match(await page.innerText('#updateAlerts'),lang === 'en' ? /more than 30 days/ : /más de 30 días/);
     await page.check('[data-f="uEyeLoss"][value=yes]'); await page.evaluate(() => RENDERING);
-    await page.fill('#ub','Sample owner');
+    await page.fill('#ub','Sarah Smith');
     await page.click('#s'); await page.waitForSelector('#u');
     const values = await page.evaluate(async id => {
       const inc = await findCase(id), u = inc.updates.at(-1);

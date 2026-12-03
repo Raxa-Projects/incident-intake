@@ -30,12 +30,12 @@ checks['2M14'] = async page => {
   assert.match(await page.innerText('#carrierTodo'), /Pendiente/);
   await page.locator('details').filter({has:page.locator('#carrierForm')}).locator('summary').click();
   await page.fill('#f_carrierDate', sample.data.dateReported);
-  await page.fill('#f_claimNo', 'EX-000001');
+  await page.fill('#f_claimNo', 'CLM-000004');
   await page.fill('#f_carrierBy', 'John Smith');
   await page.click('#carrierForm button');
   await page.waitForSelector('#carrierTodo', {state:'detached'});
   const record = await page.evaluate(id => findCase(id), sample.caseNo);
-  assert.equal(record.data.claimNo, 'EX-000001');
+  assert.equal(record.data.claimNo, 'CLM-000004');
   assert.equal(record.data.carrierDate, sample.data.dateReported);
   assert.equal(record.amendments.at(-1).by, 'John Smith');
   assert.equal(record.amendments.at(-1).reason, 'Se agregaron los datos del reporte a la aseguradora');
@@ -308,6 +308,19 @@ checks['m18'] = async page => {
     await show(page,'form',{kind:'300'});assert.equal(await page.innerText('#scroll300'),scroll);
     assert.ok(!(await page.innerText('.formdoc')).includes(label));
   }
+};
+
+checks['m19'] = async page => {
+  const samples = await page.evaluate(async () => {
+    const [v]=await loadYear(YEAR,'VA');
+    return [SETTINGS.business.name,v.data.driverName,v.data.otherParties[0].insurer,v.data.otherParties[0].policy,v.data.claimNo,v.data.whatHappened,v.data.factors];
+  });
+  assert.deepEqual(samples.slice(0,5),['Acme Corporation (made up)','Tom Smith','Example Mutual (made up)','EX-000001','CLM-000001']);
+  assert.doesNotMatch(samples.slice(5).join(' '), /following too closely|did not stop in time/);
+  const book=fs.readFileSync(path.join(root,'samples','2026 Vehicle Accident Log (made up data).xlsx')).toString('utf8');
+  for (const value of samples.slice(0,6)) assert.ok(book.includes(value),value);
+  await page.evaluate(async () => {await startDraft('EI');DRAFT.step=wizOf('EI').indexOf('outcome');await render();});
+  assert.equal(await page.inputValue('#f_category'),'');
 };
 
 module.exports = async function batch7(browser, ok, port) {
