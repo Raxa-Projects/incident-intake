@@ -323,6 +323,20 @@ checks['m19'] = async page => {
   assert.equal(await page.inputValue('#f_category'),'');
 };
 
+checks['m23'] = async page => {
+  const sample = await example(page);
+  for(const [lang,rootCause,ppe,establishment,voidGloss] of [
+    ['en','the underlying reason it happened','protective gear such as gloves','one physical location','cancel the record'],
+    ['es','la razón de fondo','equipo de protección como guantes','un lugar físico','cancelar el registro']]) {
+    await language(page,lang);
+    await show(page,'logs'); assert.ok((await page.locator('#app').textContent()).includes(establishment));
+    await show(page,'incident',sample.caseNo); assert.ok((await page.locator('#app').textContent()).includes(voidGloss));
+    await page.evaluate(async () => {await startDraft('EI');DRAFT.step=wizOf('EI').indexOf('investigation');await render();});
+    const notes=await page.locator('#app [role="note"]').allTextContents();
+    for(const gloss of [rootCause,ppe]) assert.ok(notes.some(note=>note.includes(gloss)));
+  }
+};
+
 module.exports = async function batch7(browser, ok, port) {
   for (const [id, check] of Object.entries(checks)) {
     const page = await browser.newPage();
