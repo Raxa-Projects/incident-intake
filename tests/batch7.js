@@ -189,6 +189,24 @@ checks['m4'] = async page => {
   assert.equal(result[0],result[1]); assert.ok(!result[2].includes(result[0])); assert.ok(result[3].includes(result[0]));
 };
 
+checks['m6'] = async page => {
+  await page.evaluate(async () => {
+    await startDraft('EI'); await RENDERING;
+    const getFile=ROOT.getFileHandle.bind(ROOT);
+    ROOT.getFileHandle = (name,opts) => name === 'draft.json' && opts?.create ? Promise.reject(Error('Disconnected')) : getFile(name,opts);
+    window.restoreFolder=()=>{ROOT.getFileHandle=getFile;};
+  });
+  await page.fill('#f_area','Carousel loading gate');
+  await page.waitForSelector('#draftWriteFailed:visible');
+  await language(page,'es');
+  assert.match(await page.innerText('#draftWriteFailed'), /No cierre esta pestaña/);
+  await page.click('#homeLink'); await page.waitForSelector('#dCont');
+  await page.evaluate(() => window.restoreFolder()); await page.click('#dCont');
+  await page.waitForSelector('#f_area'); assert.equal(await page.inputValue('#f_area'),'Carousel loading gate');
+  await page.waitForFunction(async () => (await readDraft(true))?.data.area==='Carousel loading gate');
+  assert.ok(await page.locator('#draftWriteFailed').isHidden());
+};
+
 module.exports = async function batch7(browser, ok) {
   for (const [id, check] of Object.entries(checks)) {
     const page = await browser.newPage();

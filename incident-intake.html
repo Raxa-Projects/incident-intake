@@ -247,6 +247,7 @@ const UI = {
   freshCorrection: ['Start a fresh correction', 'Iniciar una corrección nueva'],
   duplicateCases: ['These folders have the same case number. Only the most recently saved copy is counted.', 'Estas carpetas tienen el mismo número de caso. Solo se cuenta la copia guardada más recientemente.'],
   unreadOne: ['case could not be read', 'caso no se pudo leer'], unreadMany: ['cases could not be read', 'casos no se pudieron leer'],
+  draftWriteFailed: ["Your answers could not be saved to the records folder. Don't close this tab. Reconnect the folder to keep them.", 'No se pudieron guardar sus respuestas en la carpeta de registros. No cierre esta pestaña. Vuelva a conectar la carpeta para conservarlas.'],
   draftP: ['Attached files were not kept. Add them again before you submit.', 'No se conservaron los archivos adjuntos. Agréguelos de nuevo antes de guardar el informe.'],
   draftDropQ: ['Discard the unfinished report? This cannot be undone.', '¿Descartar el informe sin terminar? Esto no se puede deshacer.'],
   draftReplace: ['You have an unfinished report. Starting a new one discards it. Continue?', 'Tiene un informe sin terminar. Iniciar uno nuevo lo descarta. ¿Continuar?'],
@@ -855,12 +856,23 @@ async function loadSettings() {
 async function saveSettings() { await writeFile(ROOT, 'settings.json', JSON.stringify(SETTINGS, null, 2)); }
 /* An unfinished report is kept as draft.json in the records folder, so a reload or a closed tab does not lose it. Attached files are not kept. */
 let DRAFT_T = 0, DRAFT_W = Promise.resolve();
+const failedDrafts = new Map();
 function writeDraft() { const W = DRAFT; clearTimeout(DRAFT_T); if (!W || !ROOT || !W.dirty) return DRAFT_W;
   const body = { savedAt: nowStamp(), submissionId: W.submissionId, submissionYear: W.submissionYear, mode: W.mode, type: W.type, step: W.step, linkTo: W.linkTo || '', caseNo: W.inc ? W.inc.caseNo : '', baseline: W.baseline, data: W.data, sign: { name: W.sign.name, title: W.sign.title, phone: W.sign.phone, by: W.sign.by, why: W.sign.why } };
-  return DRAFT_W = DRAFT_W.then(() => writeFile(ROOT, 'draft.json', JSON.stringify(body, null, 2))).catch(e => console.warn(e)); }
+  const root = ROOT, contents = JSON.stringify(body, null, 2);
+  return DRAFT_W = DRAFT_W.then(async () => {
+    try {
+      await writeFile(root, 'draft.json', contents);
+      failedDrafts.delete(root);
+    } catch {
+      failedDrafts.set(root, {draft:W, snapshot:body});
+    }
+    if (ROOT === root && DRAFT === W && $('#draftWriteFailed')) $('#draftWriteFailed').hidden = !failedDrafts.has(root);
+  });
+}
 function queueDraft() { clearTimeout(DRAFT_T); DRAFT_T = setTimeout(writeDraft, 700); }
-async function readDraft() { try { const o = JSON.parse(await readText(ROOT, 'draft.json')); return o && TYPES[o.type] && o.data ? o : null; } catch { return null; } }
-async function dropDraft() { clearTimeout(DRAFT_T); await DRAFT_W; try { await ROOT.removeEntry('draft.json'); } catch { } }
+async function readDraft(diskOnly = false) { if (!diskOnly && failedDrafts.has(ROOT)) return failedDrafts.get(ROOT).snapshot; try { const o = JSON.parse(await readText(ROOT, 'draft.json')); return o && TYPES[o.type] && o.data ? o : null; } catch { return null; } }
+async function dropDraft() { clearTimeout(DRAFT_T); await DRAFT_W; failedDrafts.delete(ROOT); try { await ROOT.removeEntry('draft.json'); } catch { } }
 async function leaveDraft() { const W = DRAFT; if (!W) return false; const kept = !!W.dirty; if (kept) await writeDraft(); DRAFT = null; return kept; }   // leaving the form without submitting
 
 async function listYears() { const ys = new Set([new Date().getFullYear()]); for await (const [n, h] of ROOT.entries()) if (h.kind === 'directory' && /^\d{4}$/.test(n)) ys.add(+n); return [...ys].sort((a, b) => b - a); }
@@ -1431,7 +1443,15 @@ function beginCorrection(inc) {
 function correctionChanged(draft, current) {
   return !draft.baseline || JSON.stringify(draft.baseline) !== JSON.stringify(current);
 }
-async function resumeDraft(o) { let inc = null; if (o.mode === 'amend') { inc = await findCase(o.caseNo); if (correctionChanged(o, inc)) return go('correctionConflict', { draft: o, current: inc }); }
+async function resumeDraft(o) {
+  const pending = failedDrafts.get(ROOT);
+  if (pending && pending.snapshot === o) {
+    DRAFT = pending.draft;
+    go('wizard');
+    await writeDraft();
+    return;
+  }
+  let inc = null; if (o.mode === 'amend') { inc = await findCase(o.caseNo); if (correctionChanged(o, inc)) return go('correctionConflict', { draft: o, current: inc }); }
   DRAFT = { mode: inc ? 'amend' : 'new', type: o.type, step: Math.max(0, Math.min(+o.step || 0, wizOf(o.type).length - 1)), linkTo: o.linkTo || undefined, inc, baseline: o.baseline, submissionId: o.submissionId, submissionYear: o.submissionYear, data: o.data, files: [], sign: o.sign || {}, dirty: true }; go('wizard'); }
 function draftNoteHtml(o) { return `<div class="note warn" id="draftNote"><b>${esc(t('draftT'))}:</b> ${esc(L(TYPES[o.type].t))}${o.caseNo ? ' · ' + esc(o.caseNo) + ' · ' + esc(t('amend')) : ''} · ${esc(t('draftSaved'))} ${esc(stampText(o.savedAt))}<div class="small">${esc(t('draftP'))}</div><div class="row" style="margin-top:8px"><button class="primary" id="dCont">${esc(t('draftCont'))}</button><button id="dDrop">${esc(t('draftDrop'))}</button></div></div>`; }
 function bindDraftNote(o) { if (!$('#dCont')) return; $('#dCont').onclick = () => resumeDraft(o); $('#dDrop').onclick = async () => { if (confirm(t('draftDropQ'))) { await dropDraft(); render(); } }; }
@@ -1573,6 +1593,15 @@ const SCREENS = {
   },
   /* ---------- home ---------- */
   async home() {
+    const pending = failedDrafts.get(ROOT);
+    if (pending) {
+      app().innerHTML = `<div class="card"><h2>${esc(t('home'))}</h2><div class="note bad" role="alert">${esc(t('draftWriteFailed'))}</div><button id="dCont">${esc(t('draftCont'))}</button></div>`;
+      $('#dCont').onclick = async () => {
+        if (ROOT.requestPermission) { try { await ROOT.requestPermission({mode:'readwrite'}); } catch {} }
+        await resumeDraft(pending.snapshot);
+      };
+      return;
+    }
     const years = await listYears(), cy = new Date().getFullYear(); for (const y of [YEAR, cy - 1, cy - 2, cy - 3, cy - 4, cy - 5]) if (!years.includes(y)) years.push(y);
     const issues = {}, list = await loadYear(YEAR, undefined, issues), td = today(), dr = await readDraft();
     app().innerHTML = `<div class="card"><div class="row"><h2 style="margin:0">${esc(SETTINGS.business.name)}</h2><span class="sp" style="flex:1"></span><label>${esc(t('year'))} <select id="yr" style="width:auto">${years.sort((a, b) => b - a).map(y => `<option${y === YEAR ? ' selected' : ''}>${y}</option>`).join('')}</select></label></div>
@@ -1621,7 +1650,7 @@ const SCREENS = {
       if (sid === 'treatment') body += bannersHtml(d);
     }
     app().innerHTML = `<div class="card"><div class="row small mute" style="margin-bottom:6px"><span>${esc(L(TYPES[W.type].t))}${amend ? ' · ' + esc(W.inc.caseNo) + ' · ' + esc(t('amend')) : ''}</span><span style="flex:1"></span><span>${esc(t('stepOf'))} ${W.step + 1} ${esc(t('of'))} ${WIZ.length}</span></div><div class="steps">${WIZ.map((_, i) => `<i class="${i <= W.step ? 'on' : ''}"></i>`).join('')}</div>${body}
-      ${Object.keys(errs).length ? `<div class="err" role="alert">${esc(t('fixErrs'))}</div>` : ''}${W.saveErr ? `<div class="note bad" id="saveErr" role="alert"><b>${esc(t('saveErrT'))}</b> ${esc(t('saveErrP'))}<div class="small mute">${esc(W.saveErr)}</div></div>` : ''}<div class="row" style="margin-top:16px"><button id="bk">${esc(W.step ? t('back') : t('cancel'))}</button><span style="flex:1"></span><button class="primary" id="nx">${esc(sid === 'sign' ? (amend ? t('saveAmend') : t('submit')) : t('next'))}</button></div></div>`;
+      ${Object.keys(errs).length ? `<div class="err" role="alert">${esc(t('fixErrs'))}</div>` : ''}<div class="note bad" role="alert" id="draftWriteFailed"${failedDrafts.has(ROOT) ? '' : ' hidden'}>${esc(t('draftWriteFailed'))}</div>${W.saveErr ? `<div class="note bad" id="saveErr" role="alert"><b>${esc(t('saveErrT'))}</b> ${esc(t('saveErrP'))}<div class="small mute">${esc(W.saveErr)}</div></div>` : ''}<div class="row" style="margin-top:16px"><button id="bk">${esc(W.step ? t('back') : t('cancel'))}</button><span style="flex:1"></span><button class="primary" id="nx">${esc(sid === 'sign' ? (amend ? t('saveAmend') : t('submit')) : t('next'))}</button></div></div>`;
     bindInputs(app(), d, () => { W.errs = null; const a = document.activeElement && document.activeElement.id; render().then(() => { if (a && document.getElementById(a)) document.getElementById(a).focus(); }); });
     app().querySelectorAll('[data-add]').forEach(b => b.onclick = () => { (d[b.dataset.add] = d[b.dataset.add] || []).push({}); W.dirty = true; queueDraft(); render(); });
     app().querySelectorAll('[data-del]').forEach(b => b.onclick = () => { d[b.dataset.del].splice(+b.dataset.i, 1); W.dirty = true; queueDraft(); render(); });
@@ -1629,7 +1658,7 @@ const SCREENS = {
     if ($('#sCert')) $('#sCert').onchange = e => { W.sign.cert = e.target.checked; };
     if (sid === 'files') $('#fi').onchange = e => { for (const f of e.target.files) W.files.push({ file: f }); render(); };
     $('#bk').onclick = async () => { W.errs = null; W.saveErr = ''; if (W.step) { W.step--; queueDraft(); render(); window.scrollTo(0, 0); return; }
-      const kept = await leaveDraft(); go(amend ? 'incident' : 'home', amend ? W.inc.caseNo : undefined); if (kept) toast(t('draftKept'), 7000); };
+      const kept = await leaveDraft(); go(amend ? 'incident' : 'home', amend ? W.inc.caseNo : undefined); if (kept && !failedDrafts.has(ROOT)) toast(t('draftKept'), 7000); };
     $('#nx').onclick = async () => {
       const e = {}; W.saveErr = '';
       if (STEPS[W.step]) { for (const f of STEPS[W.step].fields) { if (f.showIf && !f.showIf(d)) continue; if (f.req && !String(d[f.id] ?? '').trim()) e[f.id] = t('required'); else if (f.type === 'date') { const message = dateError(f.id, d[f.id], d.injuryDate); if (message) e[f.id] = message; } }
@@ -1680,7 +1709,8 @@ const SCREENS = {
       W.submissionId ||= crypto.randomUUID();
       W.submissionYear ||= year;
       W.dirty = true; await writeDraft();
-      const checkpoint = await readDraft();
+      const checkpoint = await readDraft(true);
+      if (failedDrafts.has(ROOT)) throw Error(t('draftWriteFailed'));
       if (checkpoint?.submissionId !== W.submissionId) throw Error(t('saveErrT'));
       const existing = (await loadYear(W.submissionYear, W.type)).find(i => i.submissionId === W.submissionId);
       if (existing && existing.year !== year) throw Error(t('yearLocked'));
@@ -2012,7 +2042,7 @@ window.addEventListener('beforeprint', () => {
 });
 window.addEventListener('afterprint', () => document.querySelector('.incidentPrint > table')?.remove());
 window.addEventListener('beforeunload', e => { if ((VIEW.name === 'wizard' && DRAFT && DRAFT.dirty) || VIEW.dirty) { writeDraft(); e.preventDefault(); e.returnValue = ''; } });
-$('#homeLink').onclick = async () => { if (VIEW.dirty && !confirm(t('leaveQ'))) return; const kept = VIEW.name === 'wizard' && await leaveDraft(); go(ROOT && SETTINGS ? 'home' : 'welcome'); if (kept) toast(t('draftKept'), 7000); };
+$('#homeLink').onclick = async () => { if (VIEW.dirty && !confirm(t('leaveQ'))) return; const kept = VIEW.name === 'wizard' && await leaveDraft(); go(ROOT && SETTINGS ? 'home' : 'welcome'); if (kept && !failedDrafts.has(ROOT)) toast(t('draftKept'), 7000); };
 (async function start() {
   LANG = store.get('ii_lang') === 'es' ? 'es' : 'en';
   if (location.hash === '#test-opfs') { ROOT = await (await navigator.storage.getDirectory()).getDirectoryHandle('test-' + Date.now(), { create: true }); MODE = 'folder'; await loadSettings(); setBadge(); return go('setup'); }   // automated test hook
