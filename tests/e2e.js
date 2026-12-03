@@ -13,9 +13,11 @@ const DUMP = async () => { const out = {}; async function walk(dir, p) { for awa
   const srv = http.createServer((q, r) => { r.setHeader('content-type', 'text/html'); r.end(fs.readFileSync(FILE)); }).listen(0);
   const port = srv.address().port, browser = await chromium.launch();
   const errors = [];
+  const fixtureDate = new Date(2026, 6, 15, 12);
 
   // ---- Part 1: demo, opened as a local file ----
   let page = await browser.newPage({ acceptDownloads: true }); page.on('pageerror', e => errors.push(String(e))); page.on('console', m => m.type() === 'error' && errors.push(m.text())); page.on('dialog', d => d.accept());
+  await page.clock.setFixedTime(fixtureDate);
   await page.goto('file://' + FILE);
   const disc = await page.innerText('#disc');
   ok(disc.includes('Not legal advice.') && disc.includes('federal OSHA') && disc.includes('some states have different or additional requirements') && disc.includes('not for sale') && disc.includes('you may run into bugs'), 'welcome screen shows the full disclaimer');
@@ -71,10 +73,10 @@ const DUMP = async () => { const out = {}; async function walk(dir, p) { for awa
   await page.click('#b'); await page.click('#f300a'); await page.waitForSelector('.formdoc');
   await page.screenshot({ path: path.join(OUT, 'form300a.png'), fullPage: true });
   ok((await page.innerText('#openEst')).includes('-EI-002') && !(await page.innerText('#openEst')).includes('-EI-001'), '300A screen lists the open case that has no expected return date');
-  await page.click('#homeLink'); await page.waitForSelector('#yr'); await page.selectOption('#yr', String(new Date().getFullYear() - 3)); await page.waitForFunction(() => !document.querySelector('[data-open]'));
+  await page.click('#homeLink'); await page.waitForSelector('#yr'); await page.selectOption('#yr', String(fixtureDate.getFullYear() - 3)); await page.waitForFunction(() => !document.querySelector('[data-open]'));
   await page.click('#logs'); await page.click('#f300a'); await page.waitForSelector('.formdoc');
-  ok((await page.innerText('.formdoc')).includes(String(new Date().getFullYear() - 3)) && await page.locator('#openEst').count() === 0, 'a 300A can be opened for a past year with no incidents');
-  await page.click('#homeLink'); await page.waitForSelector('#yr'); await page.selectOption('#yr', String(new Date().getFullYear())); await page.waitForSelector('[data-open]');
+  ok((await page.innerText('.formdoc')).includes(String(fixtureDate.getFullYear() - 3)) && await page.locator('#openEst').count() === 0, 'a 300A can be opened for a past year with no incidents');
+  await page.click('#homeLink'); await page.waitForSelector('#yr'); await page.selectOption('#yr', String(fixtureDate.getFullYear())); await page.waitForSelector('[data-open]');
   await page.click('#about'); await page.waitForSelector('table');
   ok(await page.locator('details.src').count() === 4 && await page.locator('details.src[open]').count() === 0 && (await page.innerText('details.src summary >> nth=0')).includes('70'), 'the About screen folds the field tables away, one block per incident type');
   fs.writeFileSync(path.join(OUT, 'sources.md'), await page.evaluate(() => sourcesMarkdown()));
@@ -82,6 +84,7 @@ const DUMP = async () => { const out = {}; async function walk(dir, p) { for awa
 
   // ---- Part 2: full Spanish report saved to a real folder handle ----
   page = await browser.newPage({ viewport: { width: 1100, height: 900 } }); page.on('pageerror', e => errors.push(String(e))); page.on('console', m => m.type() === 'error' && errors.push(m.text())); page.on('dialog', d => d.accept());
+  await page.clock.install({time:fixtureDate});
   await page.addInitScript(() => {
     window.showDirectoryPicker = async () => (await navigator.storage.getDirectory()).getDirectoryHandle('test-records', {create:true});
   });
@@ -102,7 +105,7 @@ const DUMP = async () => { const out = {}; async function walk(dir, p) { for awa
   await page.click('[data-lang="es"]'); await page.waitForFunction(() => document.querySelector('#new') && document.querySelector('#new').innerText.includes('Nuevo'), null, { timeout: 3000 }).catch(() => {});
   ok((await page.innerText('#new')).includes('Nuevo incidente'), 'language switch shows Spanish');
   await page.click('#new'); await page.click('[data-type="EI"]');
-  const d = new Date(), iso = n => { const x = new Date(d); x.setDate(x.getDate() + n); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; };
+  const d = fixtureDate, iso = n => { const x = new Date(d); x.setDate(x.getDate() + n); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; };
   const inj = iso(-10) < `${d.getFullYear()}-01-01` ? `${d.getFullYear()}-01-01` : iso(-10);
   const fill = async o => { for (const [k, v] of Object.entries(o)) { const el = page.locator(`[data-f="${k}"]`).first(); const tag = await el.evaluate(e => e.tagName + ':' + (e.type || ''));
     if (tag.startsWith('SELECT')) await el.selectOption(v); else if (tag.endsWith(':radio')) await page.check(`[data-f="${k}"][value="${v}"]`); else if (tag.endsWith(':checkbox')) await el.check(); else await el.fill(v); } };
@@ -475,7 +478,7 @@ const DUMP = async () => { const out = {}; async function walk(dir, p) { for awa
   await page.click('#h'); await page.waitForSelector('#new');
 
   // ---- Part 7: the clock moves forward five days; opening the folder brings open cases up to date ----
-  await page.clock.setFixedTime(new Date(Date.now() + 5 * 864e5));
+  await page.clock.setFixedTime(new Date(fixtureDate.getTime() + 5 * 864e5));
   const fut = await page.evaluate(() => today()), nOpen = await page.evaluate(() => refreshOpenLogs());
   const dump7 = await page.evaluate(DUMP), n7 = Object.keys(dump7).sort(), y7 = inj.slice(0, 4);
   const log7 = txt(dump7[n7.find(n => n.startsWith(y7) && /\/\d{4} Employee Injury Log\.xlsx$/.test(n))]), rep7 = dump7[n7.find(n => n.includes(`${y7}-EI-001`) && n.endsWith('Incident Report.html'))];
@@ -483,6 +486,7 @@ const DUMP = async () => { const out = {}; async function walk(dir, p) { for awa
 
   // ---- Part 9: the demo says plainly that nothing is saved, and has a way out ----
   page = await browser.newPage({ viewport: { width: 1100, height: 900 } }); page.on('pageerror', e => errors.push(String(e))); page.on('console', m => m.type() === 'error' && errors.push(m.text())); page.on('dialog', d => d.accept());
+  await page.clock.install({time:fixtureDate});
   await page.goto(`http://localhost:${port}/`); await page.waitForSelector('#demo'); await page.click('[data-lang="en"]'); await page.click('#demo'); await page.waitForSelector('#demoNote');
   ok((await page.innerText('#demoNote')).includes('Nothing here is saved') && await page.locator('#leaveDemo').count() === 1, 'the demo home screen says nothing is saved and offers a way out');
   await page.click('#new'); await page.waitForSelector('[data-type]'); await page.click('[data-type="EI"]'); await page.waitForSelector('[data-f="reporterName"]');

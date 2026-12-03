@@ -260,6 +260,20 @@ checks['m9'] = async (page, port) => {
   }
 };
 
+checks['m13'] = async page => {
+  for (const date of ['2026-01-05','2026-07-15']) {
+    await page.clock.setFixedTime(new Date(date+'T12:00:00'));
+    await page.reload(); await page.click('#demo'); await page.waitForSelector('#new');
+    assert.equal(await page.locator('[data-open]').count(),7);
+    const counts=await page.evaluate(async () => {
+      const cases=await loadYear(YEAR,'EI');
+      return cases.map(i=>[countDays(i).away,countDays(i).restr,i.year===Number(i.data.injuryDate.slice(0,4))]);
+    });
+    assert.deepEqual(counts[0],[7,14,true]); assert.deepEqual(counts[1],[0,12,true]);
+    assert.ok(counts.every(c=>c[2]));
+  }
+};
+
 module.exports = async function batch7(browser, ok, port) {
   for (const [id, check] of Object.entries(checks)) {
     const page = await browser.newPage();
