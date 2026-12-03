@@ -233,6 +233,15 @@ checks['m7'] = async page => {
   assert.ok(result[0]>7); assert.deepEqual(result.slice(1),[true,32767,true]);
 };
 
+checks['m8'] = async page => {
+  const source = fs.readFileSync(path.join(root,'incident-intake.html'),'utf8');
+  assert.doesNotMatch(source, /test-opfs|automated test hook/);
+  await page.goto(pathToFileURL(path.join(root,'incident-intake.html')).href+'#test-opfs');
+  await page.reload();
+  await page.waitForSelector('#demo');
+  assert.equal(await page.evaluate(()=>ROOT),null);
+};
+
 module.exports = async function batch7(browser, ok) {
   for (const [id, check] of Object.entries(checks)) {
     const page = await browser.newPage();

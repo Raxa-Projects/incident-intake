@@ -2059,7 +2059,6 @@ window.addEventListener('beforeunload', e => { if ((VIEW.name === 'wizard' && DR
 $('#homeLink').onclick = async () => { if (VIEW.dirty && !confirm(t('leaveQ'))) return; const kept = VIEW.name === 'wizard' && await leaveDraft(); go(ROOT && SETTINGS ? 'home' : 'welcome'); if (kept && !failedDrafts.has(ROOT)) toast(t('draftKept'), 7000); };
 (async function start() {
   LANG = store.get('ii_lang') === 'es' ? 'es' : 'en';
-  if (location.hash === '#test-opfs') { ROOT = await (await navigator.storage.getDirectory()).getDirectoryHandle('test-' + Date.now(), { create: true }); MODE = 'folder'; await loadSettings(); setBadge(); return go('setup'); }   // automated test hook
   const h = 'showDirectoryPicker' in window ? await kvGet('root') : null;
   if (h) { try { if (await h.queryPermission({ mode: 'readwrite' }) === 'granted') { ROOT = h; MODE = 'folder'; await loadSettings(); setBadge(); await refreshOpenLogs(); return go(SETTINGS ? 'home' : 'setup'); } PENDING = h; } catch { } }
   render();

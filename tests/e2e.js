@@ -82,7 +82,12 @@ const DUMP = async () => { const out = {}; async function walk(dir, p) { for awa
 
   // ---- Part 2: full Spanish report saved to a real folder handle ----
   page = await browser.newPage({ viewport: { width: 1100, height: 900 } }); page.on('pageerror', e => errors.push(String(e))); page.on('console', m => m.type() === 'error' && errors.push(m.text())); page.on('dialog', d => d.accept());
-  await page.goto(`http://localhost:${port}/#test-opfs`);
+  await page.addInitScript(() => {
+    window.showDirectoryPicker = async () => (await navigator.storage.getDirectory()).getDirectoryHandle('test-records', {create:true});
+  });
+  await page.goto(`http://localhost:${port}/`);
+  await page.waitForSelector('#demo');
+  await page.click('#pick');
   await page.waitForSelector('#b_name');
   await page.fill('#b_name', 'Acme Corporation (made up)'); await page.fill('#b_city', 'Anytown'); await page.fill('#b_state', 'XX');
   ok((await page.innerText('#disc')).includes('Not legal advice.'), 'setup screen shows the disclaimer above the accept box');
