@@ -187,6 +187,8 @@ The employee injury Excel workbook includes the OSHA 300 log.
 | Injury or illness category | OSHA (public) | Form 300 column M (1) to (6) |
 | Keep the employee's name off the OSHA log? (OSHA calls this a privacy concern case) | OSHA (public) | 29 CFR 1904.29(b)(6) to (b)(8) |
 | Record this case on the OSHA log? | OSHA (public) | 29 CFR 1904.4(a), 1904.7(a), 1904.8(a); the owner makes the decision |
+| Who made this decision? | General industry practice, proposed during the AI assisted build |  |
+| Why isn't it going on the OSHA log? | General industry practice, proposed during the AI assisted build |  |
 
 #### What caused it, the fix, and workers' comp
 
