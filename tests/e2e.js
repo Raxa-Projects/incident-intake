@@ -342,7 +342,7 @@ const DUMP = async () => { const out = {}; async function walk(dir, p) { for awa
   await page.click('#nx'); await page.check('#sCert'); await page.click('#nx'); await page.waitForSelector('#v');
   const tpNo = `${inj.slice(0, 4)}-TP-001`, doneTp = await page.innerText('#app');
   ok(doneTp.includes(tpNo), 'non-employee case number assigned: ' + tpNo);
-  ok(doneTp.includes('promise to pay bills') && !doneTp.includes('claim paperwork'), 'next steps warn against discussing fault, and leave out the employee step');
+  ok(doneTp.includes('what help was offered') && !doneTp.includes('claim paperwork'), 'next steps document the help offered, and leave out the employee step');
   ok(await page.locator('#lk').count() === 0, 'no linked employee report offered on a non-employee injury');
   const dump4 = await page.evaluate(async () => { const out = {}; async function walk(dir, p) { for await (const [n, h] of dir.entries()) { if (h.kind === 'directory') await walk(h, p + n + '/'); else { const f = await h.getFile(); out[p + n] = n.endsWith('.xlsx') ? Array.from(new Uint8Array(await f.arrayBuffer())) : n.endsWith('.json') || n.endsWith('.html') ? await f.text() : f.size; } } } await walk(ROOT, ''); return out; });
   const n4 = Object.keys(dump4).sort(); console.log(n4.filter(n => n.includes('Non-Employee')).join('\n'));

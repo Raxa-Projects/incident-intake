@@ -10,6 +10,8 @@ module.exports = async function batch8b(browser, ok) {
     const notes = await page.evaluate(() => UI.smallEmployer);
     for (const note of notes) assert.match(note, /29 CFR 1904.39/);
     ok(true, 'L1 small employer guidance cites the severe reporting rule in both languages');
+    assert.match(await page.evaluate(() => UI.n5[1]), /ayuda que se ofreció/);
+    ok(true, 'L2 next steps document the assistance offered');
   } finally {
     await page.close();
   }
