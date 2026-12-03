@@ -242,7 +242,7 @@ const UI = {
   freshCorrection: ['Start a fresh correction', 'Iniciar una corrección nueva'],
   duplicateCases: ['These folders have the same case number. Only the most recently saved copy is counted.', 'Estas carpetas tienen el mismo número de caso. Solo se cuenta la copia guardada más recientemente.'],
   unreadOne: ['case could not be read', 'caso no se pudo leer'], unreadMany: ['cases could not be read', 'casos no se pudieron leer'],
-  draftP: ['Attached files were not kept. Add them again before you submit.', 'No se conservaron los archivos adjuntos. Agréguelos de nuevo antes de enviar.'],
+  draftP: ['Attached files were not kept. Add them again before you submit.', 'No se conservaron los archivos adjuntos. Agréguelos de nuevo antes de guardar el informe.'],
   draftDropQ: ['Discard the unfinished report? This cannot be undone.', '¿Descartar el informe sin terminar? Esto no se puede deshacer.'],
   draftReplace: ['You have an unfinished report. Starting a new one discards it. Continue?', 'Tiene un informe sin terminar. Iniciar uno nuevo lo descarta. ¿Continuar?'],
   draftKept: ['Your unfinished report is kept. You can continue it from the home screen.', 'Su informe sin terminar se conserva. Puede continuarlo desde la pantalla de inicio.'],
@@ -258,7 +258,7 @@ const UI = {
   voidLogNote: ['The update is voided. This case is still on the OSHA log. If the voided update was the only reason it was there, use "Correct or change" to fix the answer and say why.', 'La actualización fue anulada. Este caso sigue en el registro de OSHA. Si la actualización anulada era la única razón para estar allí, use "Corregir o cambiar" para corregir la respuesta y explique por qué.'],
   voidR: ['Void report', 'Anular informe'], voidRT: ['Void this report', 'Anular este informe'], voidRDo: ['Void this report', 'Anular este informe'], voidRCopy: ['Void it and start a corrected copy', 'Anularlo e iniciar una copia corregida'],
   voidRP: ['Use this for a test report, a duplicate, or a report filed under the wrong year. A voided report is left out of every log and OSHA form, and its case number is not used again. Nothing is deleted: the report, its files, and this decision stay in the folder. You can restore it later.', 'Use esto para un informe de prueba, un duplicado o un informe registrado en el año equivocado. Un informe anulado no se incluye en ningún registro ni formulario de OSHA, y su número de caso no se vuelve a usar. No se borra nada: el informe, sus archivos y esta decisión permanecen en la carpeta. Puede restaurarlo después.'],
-  voidRCopyP: ['A corrected copy starts with the same answers. Fix what was wrong, such as the date, and submit it. The two reports are linked. Case updates are not copied, so add them again on the new report.', 'Una copia corregida empieza con las mismas respuestas. Corrija lo que estaba mal, como la fecha, y envíela. Los dos informes quedan vinculados. Las actualizaciones del caso no se copian; agréguelas de nuevo en el informe nuevo.'],
+  voidRCopyP: ['A corrected copy starts with the same answers. Fix what was wrong, such as the date, and submit it. The two reports are linked. Case updates are not copied, so add them again on the new report.', 'Una copia corregida empieza con las mismas respuestas. Corrija lo que estaba mal, como la fecha, y guárdela. Los dos informes quedan vinculados. Las actualizaciones del caso no se copian; agréguelas de nuevo en el informe nuevo.'],
   voidBanner: ['This report was voided', 'Este informe fue anulado'], voidOut: ['It is left out of the logs and OSHA forms. Nothing was deleted.', 'No se incluye en los registros ni en los formularios de OSHA. No se borró nada.'],
   restore: ['Restore report', 'Restaurar informe'], restoreT: ['Restore this report', 'Restaurar este informe'], restoreP: ['A restored report goes back into the logs and OSHA forms.', 'Un informe restaurado vuelve a los registros y a los formularios de OSHA.'],
   exempt: ['Do I even need OSHA logs? If the whole company had 10 or fewer employees at all times last calendar year, you do not have to keep OSHA injury and illness records, unless OSHA or the Bureau of Labor Statistics tells you in writing to keep them. Some low hazard industries are partly exempt too (29 CFR 1904.2, Appendix A to Subpart B). Every employer still has to report a death within 8 hours, and an in-patient hospitalization, an amputation, or the loss of an eye within 24 hours. State rules can be stricter.', '¿Necesito los registros de OSHA? Si toda la empresa tuvo 10 empleados o menos en todo momento durante el año calendario pasado, no tiene que llevar los registros de lesiones y enfermedades de OSHA, a menos que OSHA o la Oficina de Estadísticas Laborales le indique por escrito que los lleve. Algunas industrias de bajo riesgo también están parcialmente exentas (29 CFR 1904.2, Apéndice A de la Subparte B). Todo empleador aún debe reportar una muerte dentro de 8 horas, y una hospitalización como paciente internado, una amputación o la pérdida de un ojo dentro de 24 horas. Las reglas estatales pueden ser más estrictas.'],
@@ -462,7 +462,7 @@ const HV = {
   vin: ['The 17 character vehicle ID, on the registration, insurance card, or driver\'s door jamb.', 'El número de identificación del vehículo de 17 caracteres, en el registro, la tarjeta de seguro o el marco de la puerta del conductor.'],
   other: ['Add one entry for each other driver, pedestrian, cyclist, passenger, or owner of property that was hit.', 'Agregue una entrada por cada otro conductor, peatón, ciclista, pasajero o dueño de propiedad golpeada.'],
   ins: ['Copy it from the other driver\'s insurance card, or take a photo of the card.', 'Cópielo de la tarjeta de seguro del otro conductor, o tome una foto de la tarjeta.'],
-  empInj: ['If yes, you\'ll be asked to start a linked employee injury report after you submit this one. That form holds the OSHA questions.', 'Si responde sí, se le pedirá iniciar un informe vinculado de lesión de empleado después de enviar este. Ese formulario contiene las preguntas de OSHA.'],
+  empInj: ['If yes, you\'ll be asked to start a linked employee injury report after you submit this one. That form holds the OSHA questions.', 'Si responde sí, se le pedirá iniciar un informe vinculado de lesión de empleado después de guardar este informe. Ese formulario contiene las preguntas de OSHA.'],
   police: ['The report or incident number the officer gives you. You\'ll need it for the insurance claim.', 'El número de reporte o incidente que le da el oficial. Lo necesitará para el reclamo del seguro.'],
 };
 const STEPS_VA = [
@@ -697,7 +697,7 @@ const vehText = d => [d.vehYear, d.vehMake, d.vehModel].filter(Boolean).join(' '
 /* One entry per incident type. Adding a type means adding a form above and an entry here. */
 const TYPES = {
   EI: { dir: 'Employee Injury', t: UI.tEI, steps: STEPS_EI, dateField: 'injuryDate', defaults: { category: 'injury' }, who: d => d.empName, label: d => d.privacy === 'yes' ? 'Privacy Case' : (lastFirst(d.empName) || 'Employee') },
-  VA: { dir: 'Vehicle Accident', t: UI.tVA, steps: STEPS_VA, dateField: 'incidentDate', defaults: {}, filesHint: UI.filesVA, who: d => [d.driverName, d.vehUnit ? 'Unit ' + d.vehUnit : vehText(d)].filter(Boolean).join(' · '), label: d => d.vehUnit ? 'Unit ' + d.vehUnit : (d.vehPlate || lastFirst(d.driverName) || 'Vehicle') },
+  VA: { dir: 'Vehicle Accident', t: UI.tVA, steps: STEPS_VA, dateField: 'incidentDate', defaults: {}, filesHint: UI.filesVA, who: d => [d.driverName, d.vehUnit ? L(['Unit ','Unidad ']) + d.vehUnit : vehText(d)].filter(Boolean).join(' · '), label: d => d.vehUnit ? 'Unit ' + d.vehUnit : (d.vehPlate || lastFirst(d.driverName) || 'Vehicle') },
   PD: { dir: 'Property Damage', t: UI.tPD, steps: STEPS_PD, dateField: 'incidentDate', defaults: {}, filesHint: UI.filesPD, who: d => [optLabel(PTYPE, d.propType, LANG), optLabel(PCAUSE, d.cause, LANG)].filter(Boolean).join(' · '), label: d => PCAUSE_SHORT[d.cause] || PTYPE_SHORT[d.propType] || 'Property' },
   TP: { dir: 'Non-Employee Injury', t: UI.tTP, steps: STEPS_TP, dateField: 'incidentDate', defaults: {}, filesHint: UI.filesTP, who: d => [d.personName, optLabel(PWHY, d.personType, LANG)].filter(Boolean).join(' · '), label: d => lastFirst(d.personName) || 'Visitor' },
 };
@@ -711,41 +711,94 @@ const typeOfCase = caseNo => caseNo.split('-')[1];
 /* Rules built into the tool, each with its public source. */
 const OSHA = 'https://www.osha.gov/laws-regs/regulations/standardnumber/1904/';
 const RULES = [
-  ['A case is suggested as recordable when it is work related and results in death, days away from work, restricted work or job transfer, medical treatment beyond first aid, loss of consciousness, or a significant diagnosed injury or illness. Case updates that show one of those outcomes count too. The owner picks the answer; the tool never fills it in.', '29 CFR 1904.4(a); 1904.5(a); 1904.7(a)', OSHA + '1904.7'],
-  ['An amputation, the loss of an eye, or an in-patient admission for care or treatment is suggested as recordable, because none of them is on OSHA\'s complete first aid list.', '29 CFR 1904.7(b)(5)(ii) and (iii)', OSHA + '1904.7'],
-  ['A work-related needlestick or cut from a sharp object contaminated with another person\'s blood or other potentially infectious material is suggested as recordable, as an Injury and a privacy case.', '29 CFR 1904.8(a); 1904.29(b)(7)', OSHA + '1904.8'],
-  ['The suggestion does not check the special criteria for medical removal, hearing loss, or tuberculosis. The tool says so next to the suggestion.', '29 CFR 1904.4(a); 1904.9 to 1904.11', OSHA + '1904.4'],
-  ['When a case update shows days away from work, a job transfer or restriction, or a death on a case that is not on the log, the tool asks whether to add it and keeps the answer, the name, and the reason.', '29 CFR 1904.33(b)(1); 1904.7(b)(1)', OSHA + '1904.33'],
-  ['Day counts use calendar days and start the day after the injury. Weekends and holidays count. The help note says a transfer or restriction that covers only the day of the injury does not count.', '29 CFR 1904.7(b)(3)(i) and (iv); 1904.7(b)(4)(iii)', OSHA + '1904.7'],
-  ['No days are counted from the date of death on. A count that runs past today, because a return date is in the future, is marked as an estimate.', 'Build choice; see 29 CFR 1904.7(b)(3)', OSHA + '1904.7'],
-  ['Days away plus days of job transfer or restriction stop at 180 total.', '29 CFR 1904.7(b)(3)(vii)', OSHA + '1904.7'],
-  ['Counting stops when the employee leaves for a reason unrelated to the injury. If they leave because of the injury, the tool requires an estimate of the remaining days.', '29 CFR 1904.7(b)(3)(viii)', OSHA + '1904.7'],
-  ['A case is recorded only in the year of injury. Open cases at year end use an estimate that is corrected later. The 300A screen lists open cases that have no expected return date.', '29 CFR 1904.7(b)(3)(ix)', OSHA + '1904.7'],
-  ['Restricted days are counted the same way as days away. A permanent job modification stops the count, with at least one day counted.', '29 CFR 1904.7(b)(4)(xi)', OSHA + '1904.7'],
-  ['The first aid help note carries OSHA\'s complete first aid list and the common examples of medical treatment.', '29 CFR 1904.7(b)(5)(i) to (v)', OSHA + '1904.7'],
-  ['One box is marked per case in columns G to J, for the most serious outcome.', 'OSHA Form 300 instructions', 'https://www.osha.gov/recordkeeping/forms'],
-  ['Equivalent forms are allowed if they have the same information, are as readable, and use the same instructions. Records may be kept on a computer.', '29 CFR 1904.29(a), (b)(4), (b)(5)', OSHA + '1904.29'],
-  ['Recordable cases are entered on the 300 and the 301 within 7 calendar days of learning that a recordable case occurred. The tool states the deadline. It does not track it.', '29 CFR 1904.29(b)(3)', OSHA + '1904.29'],
-  ['Privacy concern cases show "Privacy case" instead of the name on the 300, and a separate confidential list is kept. When a case becomes a privacy case, its folder is renamed so the folder name no longer shows the employee.', '29 CFR 1904.29(b)(6) to (b)(9)', OSHA + '1904.29'],
-  ['The 301 data is saved as its own file, apart from the yearly log, because it holds names, home addresses, and birth dates. The file notes that an authorized employee representative gets only the part of a 301 about the case.', '29 CFR 1904.35(b)(2)(v)', OSHA + '1904.35'],
-  ['Day counts on open cases are refreshed when the records folder is opened. Each log and form says the date its counts run through.', '29 CFR 1904.7(b)(3); 1904.33(b)(1)', OSHA + '1904.7'],
-  ['On cases with a vehicle cause, the banner notes that a motor vehicle accident on a public street or highway outside a construction work zone, or an event on a commercial or public transportation system, does not have to be reported but is still recorded.', '29 CFR 1904.39(b)(3) and (b)(4)', OSHA + '1904.39'],
-  ['Severe event banner: a death within 8 hours; a formal in-patient admission for care or treatment, an amputation, or the loss of an eye within 24 hours, counted from the event or from when the employer or its agent learns of it. Phone 1-800-321-OSHA (6742), the Area Office, or osha.gov. A message, fax, or email does not count.', '29 CFR 1904.39(a), (b)(1), (b)(6) to (b)(11)', OSHA + '1904.39'],
-  ['The severe event banner stays up when the answer to work related is No or Not sure, with a note that work relatedness is presumed for events in the work environment and that a heart attack at work is still reported.', '29 CFR 1904.5(a); 1904.39(b)(5)', OSHA + '1904.39'],
-  ['Year end summary: totals of the 300, establishment and employment information, executive certification, posting February 1 to April 30. An equivalent summary carries the employee access and penalty statements. A help note lists who may certify. The year list always offers the last five years, so a summary can be opened for a year with no cases.', '29 CFR 1904.32; 1904.33(a)', OSHA + '1904.32'],
-  ['Records are kept 5 years after the year they cover and updated when a case changes. Changes to a saved report keep a history.', '29 CFR 1904.33', OSHA + '1904.33'],
-  ['A case update or a whole report entered by mistake can be voided with a name and a reason. The original entry stays in the history, lined out. A voided report is left out of the logs and OSHA forms, and can be restored.', '29 CFR 1904.33(b)(1)', OSHA + '1904.33'],
-  ['Setup asks for the most employees the whole company had at any one time last calendar year. With 10 or fewer, the Logs screen says OSHA records are not required for the year unless OSHA or the Bureau of Labor Statistics asks in writing, and that a death, an in-patient hospitalization, an amputation, or the loss of an eye is still reported. With more than 10, it points to the low hazard industry list.', '29 CFR 1904.1(a), (b)(1), (b)(2); 1904.2(a)', OSHA + '1904.1'],
-  ['When more than one location is listed, the tool notes that OSHA wants a separate 300 log for each establishment expected to operate for a year or longer, and suggests one records folder per establishment.', '29 CFR 1904.30(a)', OSHA + '1904.30'],
-  ['The help note on the employee name says owners of a sole proprietorship, partners, and self-employed people are not employees for recordkeeping.', '29 CFR 1904.31(a), (b)(1)', OSHA + '1904.31'],
-  ['The non-employee injury form sends you to the employee injury form for a temp or contract worker you supervise day to day, because those cases go on your own log.', '29 CFR 1904.31(a), (b)(2), (b)(3)', OSHA + '1904.31'],
-  ['Form field names and numbering for the 300, 300A, and 301.', 'OSHA Forms for Recording Work-Related Injuries and Illnesses', 'https://www.osha.gov/sites/default/files/OSHA-RK-Forms-Package.pdf'],
+  ['A case is suggested as recordable when it is work related and results in death, days away from work, restricted work or job transfer, medical treatment beyond first aid, loss of consciousness, or a significant diagnosed injury or illness. Case updates that show one of those outcomes count too. The owner picks the answer; the tool never fills it in.', '29 CFR 1904.4(a); 1904.5(a); 1904.7(a)', OSHA + '1904.7', "Se sugiere registrar un caso relacionado con el trabajo si causa la muerte, días fuera del trabajo, restricción o transferencia, tratamiento médico más allá de primeros auxilios, pérdida del conocimiento o una lesión o enfermedad significativa diagnosticada. También cuentan las actualizaciones con esos resultados. El dueño elige la respuesta."],
+  ['An amputation, the loss of an eye, or an in-patient admission for care or treatment is suggested as recordable, because none of them is on OSHA\'s complete first aid list.', '29 CFR 1904.7(b)(5)(ii) and (iii)', OSHA + '1904.7', "Se sugiere registrar una amputación, la pérdida de un ojo o una hospitalización para recibir atención o tratamiento porque no están en la lista completa de primeros auxilios de OSHA."],
+  ['A work-related needlestick or cut from a sharp object contaminated with another person\'s blood or other potentially infectious material is suggested as recordable, as an Injury and a privacy case.', '29 CFR 1904.8(a); 1904.29(b)(7)', OSHA + '1904.8', "Se sugiere registrar un pinchazo o corte laboral con un objeto filoso contaminado con sangre u otro material potencialmente infeccioso de otra persona como lesión y caso de privacidad."],
+  ['The suggestion does not check the special criteria for medical removal, hearing loss, or tuberculosis. The tool says so next to the suggestion.', '29 CFR 1904.4(a); 1904.9 to 1904.11', OSHA + '1904.4', "La sugerencia no evalúa los criterios especiales de retiro médico, pérdida de audición o tuberculosis. La herramienta lo indica junto a la sugerencia."],
+  ['When a case update shows days away from work, a job transfer or restriction, or a death on a case that is not on the log, the tool asks whether to add it and keeps the answer, the name, and the reason.', '29 CFR 1904.33(b)(1); 1904.7(b)(1)', OSHA + '1904.33', "Si una actualización muestra días fuera del trabajo, transferencia, restricción o muerte y el caso está fuera del registro, la herramienta pregunta si debe agregarse y guarda la respuesta, el nombre y el motivo."],
+  ['Day counts use calendar days and start the day after the injury. Weekends and holidays count. The help note says a transfer or restriction that covers only the day of the injury does not count.', '29 CFR 1904.7(b)(3)(i) and (iv); 1904.7(b)(4)(iii)', OSHA + '1904.7', "Se cuentan los días calendario a partir del día después de la lesión, incluidos fines de semana y feriados. Una transferencia o restricción solo el día de la lesión no cuenta."],
+  ['No days are counted from the date of death on. A count that runs past today, because a return date is in the future, is marked as an estimate.', 'Build choice; see 29 CFR 1904.7(b)(3)', OSHA + '1904.7', "Los días dejan de contarse desde la fecha del fallecimiento. Un conteo que llega a una fecha futura de regreso se marca como estimación."],
+  ['Days away plus days of job transfer or restriction stop at 180 total.', '29 CFR 1904.7(b)(3)(vii)', OSHA + '1904.7', "Los días fuera del trabajo y los de transferencia o restricción se limitan a 180 en total."],
+  ['Counting stops when the employee leaves for a reason unrelated to the injury. If they leave because of the injury, the tool requires an estimate of the remaining days.', '29 CFR 1904.7(b)(3)(viii)', OSHA + '1904.7', "El conteo termina si el empleado deja el empleo por un motivo ajeno a la lesión. Si se va debido a la lesión, se pide una estimación de los días restantes."],
+  ['A case is recorded only in the year of injury. Open cases at year end use an estimate that is corrected later. The 300A screen lists open cases that have no expected return date.', '29 CFR 1904.7(b)(3)(ix)', OSHA + '1904.7', "El caso se registra solo en el año de la lesión. Para los casos abiertos al cierre del año se usa una estimación que se corrige después. El 300A muestra los casos abiertos sin fecha de regreso prevista."],
+  ['Restricted days are counted the same way as days away. A permanent job modification stops the count, with at least one day counted.', '29 CFR 1904.7(b)(4)(xi)', OSHA + '1904.7', "Los días con restricciones se cuentan igual que los días fuera del trabajo. Una modificación permanente detiene el conteo, con al menos un día de restricción."],
+  ['The first aid help note carries OSHA\'s complete first aid list and the common examples of medical treatment.', '29 CFR 1904.7(b)(5)(i) to (v)', OSHA + '1904.7', "La ayuda de primeros auxilios incluye la lista completa de OSHA y ejemplos comunes de tratamiento médico."],
+  ['One box is marked per case in columns G to J, for the most serious outcome.', 'OSHA Form 300 instructions', 'https://www.osha.gov/recordkeeping/forms', "Se marca una sola casilla entre las columnas G y J por caso, según el resultado más grave."],
+  ['Equivalent forms are allowed if they have the same information, are as readable, and use the same instructions. Records may be kept on a computer.', '29 CFR 1904.29(a), (b)(4), (b)(5)', OSHA + '1904.29', "Se permiten formularios equivalentes que contengan la misma información, sean igual de legibles y sigan las mismas instrucciones. Los registros pueden mantenerse en una computadora."],
+  ['Recordable cases are entered on the 300 and the 301 within 7 calendar days of learning that a recordable case occurred. The tool states the deadline. It does not track it.', '29 CFR 1904.29(b)(3)', OSHA + '1904.29', "Los casos registrables se anotan en el 300 y el 301 dentro de los 7 días calendario siguientes a conocer el caso. La herramienta indica el plazo."],
+  ['Privacy concern cases show "Privacy case" instead of the name on the 300, and a separate confidential list is kept. When a case becomes a privacy case, its folder is renamed so the folder name no longer shows the employee.', '29 CFR 1904.29(b)(6) to (b)(9)', OSHA + '1904.29', "En el 300 aparece «Privacy case» en lugar del nombre y se conserva una lista confidencial por separado. Si cambia a caso de privacidad, se cambia el nombre de la carpeta para que no muestre el del empleado."],
+  ['The 301 data is saved as its own file, apart from the yearly log, because it holds names, home addresses, and birth dates. The file notes that an authorized employee representative gets only the part of a 301 about the case.', '29 CFR 1904.35(b)(2)(v)', OSHA + '1904.35', "Los datos del 301 se guardan en un archivo separado del registro anual porque contienen nombres, domicilios y fechas de nacimiento. El archivo indica que un representante autorizado de los empleados recibe solo la parte del 301 sobre el caso."],
+  ['Day counts on open cases are refreshed when the records folder is opened. Each log and form says the date its counts run through.', '29 CFR 1904.7(b)(3); 1904.33(b)(1)', OSHA + '1904.7', "Al abrir la carpeta de registros se actualiza el conteo de los casos abiertos. Cada registro y formulario indica hasta qué fecha se contaron los días."],
+  ['On cases with a vehicle cause, the banner notes that a motor vehicle accident on a public street or highway outside a construction work zone, or an event on a commercial or public transportation system, does not have to be reported but is still recorded.', '29 CFR 1904.39(b)(3) and (b)(4)', OSHA + '1904.39', "Para causas vehiculares se indica la excepción para accidentes en vías públicas fuera de zonas de construcción o en sistemas de transporte público o comercial. El caso sigue anotándose si es registrable."],
+  ['Severe event banner: a death within 8 hours; a formal in-patient admission for care or treatment, an amputation, or the loss of an eye within 24 hours, counted from the event or from when the employer or its agent learns of it. Phone 1-800-321-OSHA (6742), the Area Office, or osha.gov. A message, fax, or email does not count.', '29 CFR 1904.39(a), (b)(1), (b)(6) to (b)(11)', OSHA + '1904.39', "El aviso de sucesos graves indica 8 horas para una muerte y 24 horas para una hospitalización formal por atención o tratamiento, una amputación o la pérdida de un ojo. Se cuenta desde el suceso o desde que el empleador o su agente se entera. Llame al 1-800-321-OSHA (6742), a la oficina de área o use osha.gov. Un mensaje, fax o correo electrónico no cuenta."],
+  ['The severe event banner stays up when the answer to work related is No or Not sure, with a note that work relatedness is presumed for events in the work environment and that a heart attack at work is still reported.', '29 CFR 1904.5(a); 1904.39(b)(5)', OSHA + '1904.39', "El aviso permanece aunque se responda No o No estoy seguro sobre la relación con el trabajo. Se explica la presunción para sucesos en el entorno laboral y el reporte de un ataque cardíaco en el trabajo."],
+  ['Year end summary: totals of the 300, establishment and employment information, executive certification, posting February 1 to April 30. An equivalent summary carries the employee access and penalty statements. A help note lists who may certify. The year list always offers the last five years, so a summary can be opened for a year with no cases.', '29 CFR 1904.32; 1904.33(a)', OSHA + '1904.32', "El resumen anual incluye los totales del 300, datos del establecimiento y del empleo, certificación del ejecutivo y publicación del 1 de febrero al 30 de abril. Un resumen equivalente incluye las declaraciones de acceso y sanciones. La ayuda indica quién puede certificar. Se ofrecen los últimos cinco años aun si no hubo casos."],
+  ['Records are kept 5 years after the year they cover and updated when a case changes. Changes to a saved report keep a history.', '29 CFR 1904.33', OSHA + '1904.33', "Conserve estos registros durante 5 años después de terminar el año. Actualice los casos cuando cambien. Se guarda el historial de cambios."],
+  ['A case update or a whole report entered by mistake can be voided with a name and a reason. The original entry stays in the history, lined out. A voided report is left out of the logs and OSHA forms, and can be restored.', '29 CFR 1904.33(b)(1)', OSHA + '1904.33', "Puede anular una actualización o un informe ingresado por error indicando el nombre y el motivo. La entrada original queda tachada en el historial. Un informe anulado se excluye de los registros y formularios OSHA y puede restaurarse."],
+  ['Setup asks for the most employees the whole company had at any one time last calendar year. With 10 or fewer, the Logs screen says OSHA records are not required for the year unless OSHA or the Bureau of Labor Statistics asks in writing, and that a death, an in-patient hospitalization, an amputation, or the loss of an eye is still reported. With more than 10, it points to the low hazard industry list.', '29 CFR 1904.1(a), (b)(1), (b)(2); 1904.2(a)', OSHA + '1904.1', "En la configuración se pide el máximo de empleados que tuvo toda la empresa a la vez el año calendario anterior. Con 10 o menos, la pantalla Registros explica la exención salvo solicitud escrita de OSHA o de la Oficina de Estadísticas Laborales y los sucesos graves que deben reportarse. Con más de 10, remite a la lista de industrias de bajo riesgo."],
+  ['When more than one location is listed, the tool notes that OSHA wants a separate 300 log for each establishment expected to operate for a year or longer, and suggests one records folder per establishment.', '29 CFR 1904.30(a)', OSHA + '1904.30', "Con varias ubicaciones se explica que OSHA pide un 300 separado para cada establecimiento que se prevé que opere un año o más y se sugiere una carpeta por establecimiento."],
+  ['The help note on the employee name says owners of a sole proprietorship, partners, and self-employed people are not employees for recordkeeping.', '29 CFR 1904.31(a), (b)(1)', OSHA + '1904.31', "La ayuda del nombre del empleado indica que los propietarios únicos, socios y trabajadores por cuenta propia no se cuentan como empleados para estos registros."],
+  ['The non-employee injury form sends you to the employee injury form for a temp or contract worker you supervise day to day, because those cases go on your own log.', '29 CFR 1904.31(a), (b)(2), (b)(3)', OSHA + '1904.31', "El formulario de lesiones de terceros remite al de lesiones de empleados para un trabajador temporal o contratado que usted supervisa día a día, ya que el caso va en su propio registro."],
+  ['Form field names and numbering for the 300, 300A, and 301.', 'OSHA Forms for Recording Work-Related Injuries and Illnesses', 'https://www.osha.gov/sites/default/files/OSHA-RK-Forms-Package.pdf', "Nombres y numeración de los campos de los formularios 300, 300A y 301."],
 ];
+const SOURCE_ES = {
+  "Auto filled to today": "Se completa con la fecha de hoy",
+  "Form 301, \"Completed by\"": "Formulario 301, «Completado por»",
+  "Free text, or a dropdown if locations are listed in setup": "Texto libre o lista desplegable si hay ubicaciones configuradas",
+  "Form 300 column E": "Formulario 300 columna E",
+  "Form 300 column B; Form 301 item 1; who counts as an employee is from 29 CFR 1904.31(a), (b)(1), (b)(2)": "Formulario 300 columna B; Formulario 301 punto 1; la definición de empleado proviene de 29 CFR 1904.31(a), (b)(1), (b)(2)",
+  "Form 300 column C": "Formulario 300 columna C",
+  "Form 301 item 2": "Formulario 301 punto 2",
+  "Form 301 item 3": "Formulario 301 punto 3",
+  "Form 301 item 4": "Formulario 301 punto 4",
+  "Form 301 item 5": "Formulario 301 punto 5",
+  "Form 300 column D; Form 301 item 11": "Formulario 300 columna D; Formulario 301 punto 11",
+  "Form 301 item 12": "Formulario 301 punto 12",
+  "Form 301 item 13": "Formulario 301 punto 13",
+  "Form 301 item 14": "Formulario 301 punto 14",
+  "Form 301 item 15": "Formulario 301 punto 15",
+  "Form 301 item 16; Form 300 column F": "Formulario 301 punto 16; Formulario 300 columna F",
+  "Also feeds Form 300 column F": "También se usa en Formulario 300 columna F",
+  "Form 301 item 17; Form 300 column F": "Formulario 301 punto 17; Formulario 300 columna F",
+  "List wording is general practice. Optional, since OSHA does not ask for it": "La redacción sigue la práctica general. Es opcional porque OSHA no lo pide",
+  "First aid list and medical treatment examples from 29 CFR 1904.7(b)(5)(i) to (v)": "Lista de primeros auxilios y ejemplos de tratamiento médico de 29 CFR 1904.7(b)(5)(i) a (v)",
+  "Form 301 item 6": "Formulario 301 punto 6",
+  "Form 301 item 7": "Formulario 301 punto 7",
+  "Form 301 item 8": "Formulario 301 punto 8",
+  "Form 301 item 9": "Formulario 301 punto 9",
+  "29 CFR 1904.39(a)(2), (b)(9) and (b)(10)": "29 CFR 1904.39(a)(2), (b)(9) y (b)(10)",
+  "29 CFR 1904.5(a) and (b)(2)": "29 CFR 1904.5(a) y (b)(2)",
+  "Form 300 column G; 29 CFR 1904.7(a)": "Formulario 300 columna G; 29 CFR 1904.7(a)",
+  "Form 301 item 18": "Formulario 301 punto 18",
+  "Form 300 columns H and K; 29 CFR 1904.7(b)(3)": "Formulario 300 columnas H y K; 29 CFR 1904.7(b)(3)",
+  "Needed to count days under 29 CFR 1904.7(b)(3)": "Necesario para contar los días según 29 CFR 1904.7(b)(3)",
+  "Form 300 columns I and L; 29 CFR 1904.7(b)(4)": "Formulario 300 columnas I y L; 29 CFR 1904.7(b)(4)",
+  "Needed to count days under 29 CFR 1904.7(b)(4)(xi)": "Necesario para contar los días según 29 CFR 1904.7(b)(4)(xi)",
+  "29 CFR 1904.39(a)(2) and (b)(11)": "29 CFR 1904.39(a)(2) y (b)(11)",
+  "Form 300 column M (1) to (6)": "Formulario 300 columna M (1) a (6)",
+  "29 CFR 1904.29(b)(6) to (b)(8)": "29 CFR 1904.29(b)(6) a (b)(8)",
+  "29 CFR 1904.4(a), 1904.7(a), 1904.8(a); the owner makes the decision": "29 CFR 1904.4(a), 1904.7(a), 1904.8(a); el dueño toma la decisión",
+  "The same three insurance questions as the other forms": "Las mismas tres preguntas de seguro de los otros formularios",
+  "The author asked that every report capture the actual date": "El autor pidió que cada informe registrara la fecha real",
+  "Leads to a linked employee injury report": "Lleva a un informe vinculado de lesión de empleado",
+  "Asked only when the exact date or time is not known": "Se pregunta solo si se desconoce la fecha u hora exacta",
+  "Help note based on 29 CFR 1904.31(a), (b)(2) and (b)(3)": "Nota de ayuda basada en 29 CFR 1904.31(a), (b)(2) y (b)(3)",
+  "29 CFR 1904.7(b)(5)(ii) and (iii)": "29 CFR 1904.7(b)(5)(ii) y (iii)",
+  "29 CFR 1904.4(a); 1904.9 to 1904.11": "29 CFR 1904.4(a); 1904.9 a 1904.11",
+  "29 CFR 1904.7(b)(3)(i) and (iv); 1904.7(b)(4)(iii)": "29 CFR 1904.7(b)(3)(i) y (iv); 1904.7(b)(4)(iii)",
+  "Build choice; see 29 CFR 1904.7(b)(3)": "Decisión de diseño. Véase 29 CFR 1904.7(b)(3)",
+  "29 CFR 1904.7(b)(5)(i) to (v)": "29 CFR 1904.7(b)(5)(i) a (v)",
+  "OSHA Form 300 instructions": "Instrucciones del formulario 300 de OSHA",
+  "29 CFR 1904.29(b)(6) to (b)(9)": "29 CFR 1904.29(b)(6) a (b)(9)",
+  "29 CFR 1904.39(b)(3) and (b)(4)": "29 CFR 1904.39(b)(3) y (b)(4)",
+  "29 CFR 1904.39(a), (b)(1), (b)(6) to (b)(11)": "29 CFR 1904.39(a), (b)(1), (b)(6) a (b)(11)",
+  "OSHA Forms for Recording Work-Related Injuries and Illnesses": "Formularios de OSHA para registrar lesiones y enfermedades laborales"
+};
 const SRC_KIND = { O: 'OSHA (public)', R: 'General industry practice, requested by the author', P: 'General industry practice, proposed during the AI assisted build' };
 const SRC_KIND_ES = { O: 'OSHA (fuente pública)', R: 'Práctica general de la industria, solicitada por el autor', P: 'Práctica general de la industria, propuesta durante el desarrollo con IA' };
 const srcText = (f, lang = LANG) => {
   const [k, c] = f.src.split('|');
-  return (lang === 'es' ? SRC_KIND_ES : SRC_KIND)[k] + (c ? '. ' + c : '');
+  return (lang === 'es' ? SRC_KIND_ES : SRC_KIND)[k] + (c ? '. ' + (lang === 'es' ? SOURCE_ES[c] || c : c) : '');
 };
 const GUIDANCE_SOURCES = [
   ...['n1EI', 'n1', 'n2', 'n3', 'n4', 'n5', 'filesVA', 'filesPD', 'filesTP'].map(key => ({ key })),
@@ -834,7 +887,7 @@ async function loadYear(year, type, issues = {}) {   // every type when no type 
 /* Answers to questions that are no longer on screen (for example a date of death after "Did the employee die?" went back to No) are dropped, so they can't print. */
 function pruneHidden(type, d) {
   for (let pass = 0; pass < 6; pass++) { let changed = false;
-    for (const f of fieldsOf(type)) if (f.showIf && !f.showIf(d) && d[f.id] !== undefined) { delete d[f.id]; changed = true; }
+    for (const f of fieldsOf(type)) if (f.showIf && !f.showIf(d) && d[f.id] !== undefined) { delete d[f.id]; if (d.fieldLang) delete d.fieldLang[f.id]; changed = true; }
     if (!changed) break; }
   return d;
 }
@@ -875,7 +928,7 @@ async function saveIncident(inc, newFiles = [], quiet) {
   const copy = { ...inc }; delete copy.folder; copy.folderName = inc.folder;
   await writeFile(dir, `${inc.caseNo} data.json`, JSON.stringify(copy, null, 2));
   await writeFile(dir, `${inc.caseNo} Incident Report.html`, reportDoc(inc, 'en'));
-  if (inc.lang === 'es') await writeFile(dir, `${inc.caseNo} Informe de incidente.html`, reportDoc(inc, 'es'));
+  if (spanishAnswers(inc)) await writeFile(dir, `${inc.caseNo} Informe de incidente.html`, reportDoc(inc, 'es'));
   return rebuildLog(inc.year, inc.type, quiet);
 }
 const logName = (y, type = 'EI') => `${y} ${TYPES[type].dir} Log.xlsx`;
@@ -908,7 +961,7 @@ async function refreshOpenLogs() {
   if (!ROOT || !SETTINGS) return 0; let n = 0;
   for (const y of await listYears()) { const list = await loadYear(y, 'EI'), open = list.filter(i => !isVoid(i) && countDays(i).open);
     try { const td = open.length && await typeDir('EI', y, false);
-      for (const inc of open) { const dir = await td.getDirectoryHandle(inc.folder); await writeFile(dir, `${inc.caseNo} Incident Report.html`, reportDoc(inc, 'en')); if (inc.lang === 'es') await writeFile(dir, `${inc.caseNo} Informe de incidente.html`, reportDoc(inc, 'es')); n++; }
+      for (const inc of open) { const dir = await td.getDirectoryHandle(inc.folder); await writeFile(dir, `${inc.caseNo} Incident Report.html`, reportDoc(inc, 'en')); if (spanishAnswers(inc)) await writeFile(dir, `${inc.caseNo} Informe de incidente.html`, reportDoc(inc, 'es')); n++; }
     } catch (e) { console.warn(e); }
     for (const type of Object.keys(TYPES)) {
       const issues = {}, records = await loadYear(y, type, issues);
@@ -1014,9 +1067,45 @@ function needsLogReview(inc) {
   const r = lastLogReview(inc);
   return liveUps(inc).some(u => LOGSTAT.includes(u.status) && (!r || stampMs(u.at) > stampMs(r.at)));
 }
+const FORM301_ES = {
+  "1) Full name": "1) Nombre completo",
+  "2) Street, city, state, ZIP": "2) Calle, ciudad, estado y código postal",
+  "3) Date of birth": "3) Fecha de nacimiento",
+  "4) Date hired": "4) Fecha de contratación",
+  "5) Male / Female": "5) Masculino / Femenino",
+  "6) Physician or other health care professional": "6) Médico u otro profesional de salud",
+  "7) Facility street, city, state, ZIP": "7) Calle, ciudad, estado y código postal del centro",
+  "8) Emergency room": "8) Sala de emergencias",
+  "9) Hospitalized overnight": "9) Hospitalización durante la noche",
+  "11) Date of injury or illness": "11) Fecha de la lesión o enfermedad",
+  "12) Time employee began work": "12) Hora a la que empezó a trabajar",
+  "13) Time of event": "13) Hora del incidente",
+  "14) What the employee was doing": "14) Qué hacía el empleado",
+  "15) What happened": "15) Qué pasó",
+  "16) Injury or illness": "16) Lesión o enfermedad",
+  "18) Date of death": "18) Fecha de fallecimiento",
+  "Completed by": "Completado por",
+  "Title": "Cargo",
+  "Phone": "Teléfono",
+  "2) Street": "2) Calle",
+  "City, State, ZIP": "Ciudad, estado y código postal",
+  "6) Name of physician or other health care professional": "6) Nombre del médico u otro profesional de salud",
+  "7) If treatment was given away from the worksite, where was it given? Facility": "7) Si recibió tratamiento fuera del lugar de trabajo, ¿en qué centro lo recibió?",
+  "Street": "Calle",
+  "8) Was employee treated in an emergency room?": "8) ¿Recibió atención en una sala de emergencias?",
+  "9) Was employee hospitalized overnight as an in-patient?": "9) ¿Fue hospitalizado durante la noche?",
+  "10) Case number from the Log": "10) Número de caso en el registro",
+  "14) What was the employee doing just before the incident occurred?": "14) ¿Qué hacía el empleado justo antes del incidente?",
+  "15) What happened?": "15) ¿Qué pasó?",
+  "16) What was the injury or illness?": "16) ¿Cuál fue la lesión o enfermedad?",
+  "17) What object or substance directly harmed the employee?": "17) ¿Qué objeto o sustancia lesionó directamente al empleado?",
+  "18) If the employee died, when did death occur? Date of death": "18) Si el empleado falleció, ¿cuándo ocurrió? Fecha de fallecimiento",
+  "Date": "Fecha"
+};
+const label301 = label => LANG === 'es' ? FORM301_ES[label] || label : label;
 function missing301(inc) {   // Form 301 items left blank
   const d = inc.data, s = inc.signature || {}, m = [];
-  const need = (ok, label) => { if (!ok) m.push(label); };
+  const need = (ok, label) => { if (!ok) m.push(label301(label)); };
   need(d.empName, '1) Full name'); need(d.empStreet && d.empCity && d.empState && d.empZip, '2) Street, city, state, ZIP'); need(d.dob, '3) Date of birth'); need(d.hireDate, '4) Date hired'); need(d.sex, '5) Male / Female');
   if (d.treatment && d.treatment !== 'none') need(d.physician, '6) Physician or other health care professional');
   if (d.facility) need(d.facStreet && d.facCity, '7) Facility street, city, state, ZIP');
@@ -1032,6 +1121,7 @@ function classify(inc, c = countDays(inc)) { // most serious outcome, one of G H
   if (c.restr > 0 || c.pendingDays === 'restricted') return 'I';
   return 'J';
 }
+const CLASS_ES = { G: 'Muerte', H: 'Días fuera del trabajo', I: 'Transferencia o restricción de trabajo', J: 'Otro caso registrable', '': 'Fuera del registro de OSHA' };
 const CLASS_LABEL = { G: 'Death', H: 'Days away from work', I: 'Job transfer or restriction', J: 'Other recordable case', '': 'Not on OSHA log' };
 const en = (inc, id) => (inc.translations && inc.translations[id]) || inc.data[id] || '';   // English if a translation exists
 function colF(inc) { const d = inc.data; const side = d.side && d.side !== 'na' ? optLabel(SIDE, d.side, 'en').toLowerCase() + ' ' : ''; const obj = en(inc, 'object');
@@ -1126,7 +1216,7 @@ function buildWorkbook(year, list) {
   // Sheet 1: every case
   const s1 = [[NOTE], ['Case no.', 'On OSHA log', 'Date reported', 'Date of injury', 'Employee', 'Job title', 'Location', 'Where it happened', 'Injury or illness', 'Body part', 'Side', 'Type of injury', 'Cause', 'Object or substance', 'Treatment', 'Emergency room', 'In-patient', 'Work related', 'OSHA classification', 'Days away from work', 'Days of job transfer or restriction', 'Count includes estimate', 'Current work status', 'Last update', 'Corrective action', 'Corrective action due', 'Corrective action done', 'Reported to workers\' comp carrier', 'Date reported to carrier', 'Claim number', 'Reported by', 'Entered in', 'Machine translated', 'Amendments', 'Folder', 'Who made this decision?', "Why isn't it going on the OSHA log?"]];
   for (const inc of list) { const d = inc.data, c = countDays(inc);
-    s1.push([inc.caseNo, yn(d.recordable), d.dateReported, d.injuryDate, logNameOf(inc), d.jobTitle, d.location, d.area, en(inc, 'injuryDesc'), optLabel(BODY, d.bodyPart, 'en'), optLabel(SIDE, d.side, 'en'), optLabel(NATURE, d.nature, 'en'), optLabel(CAUSE, d.cause, 'en'), en(inc, 'object'), optLabel(TREAT, d.treatment, 'en'), yn(d.er), yn(d.inpatient), yn(d.workRelated), CLASS_LABEL[classify(inc, c)], c.away, c.restr, c.est ? 'Yes' : 'No', optLabel(WSTATUS, c.current, 'en'), c.lastUpdate, en(inc, 'corrective'), d.caDue, d.caDone, yn(d.reportedCarrier), d.carrierDate, d.claimNo, d.reporterName, inc.lang === 'es' ? 'Spanish' : 'English', inc.translations ? 'Yes' : 'No', (inc.amendments || []).length, d.privacy === 'yes' && !inc.folder.endsWith('Privacy Case') ? 'Privacy case' : inc.folder, d.logDecisionBy, d.logDecisionWhy]); }
+    s1.push([inc.caseNo, yn(d.recordable), d.dateReported, d.injuryDate, logNameOf(inc), d.jobTitle, d.location, d.area, en(inc, 'injuryDesc'), optLabel(BODY, d.bodyPart, 'en'), optLabel(SIDE, d.side, 'en'), optLabel(NATURE, d.nature, 'en'), optLabel(CAUSE, d.cause, 'en'), en(inc, 'object'), optLabel(TREAT, d.treatment, 'en'), yn(d.er), yn(d.inpatient), yn(d.workRelated), CLASS_LABEL[classify(inc, c)], c.away, c.restr, c.est ? 'Yes' : 'No', optLabel(WSTATUS, c.current, 'en'), c.lastUpdate, en(inc, 'corrective'), d.caDue, d.caDone, yn(d.reportedCarrier), d.carrierDate, d.claimNo, d.reporterName, spanishAnswers(inc) ? 'Spanish' : 'English', inc.translations ? 'Yes' : 'No', (inc.amendments || []).length, d.privacy === 'yes' && !inc.folder.endsWith('Privacy Case') ? 'Privacy case' : inc.folder, d.logDecisionBy, d.logDecisionWhy]); }
   const T = totals(list);
   const ye = (SETTINGS && SETTINGS.yearEnd && SETTINGS.yearEnd[year]) || {};
   const s3 = [["Equivalent to OSHA's Form 300A: Summary of Work-Related Injuries and Illnesses"], [`Year: ${year}`], ['Item', 'Value'],
@@ -1161,7 +1251,7 @@ function buildWorkbookVA(year, list) {
   const s1 = [[NOTE], ['Case no.', 'Date reported', 'Date of accident', 'Time', 'Where it happened', 'Business location', 'Our driver', 'Driver is an employee', 'On company business', 'Whose vehicle', 'Vehicle', 'License plate', 'VIN', 'Unit', 'Drivable', 'Towed to', 'Weather', 'Road conditions', 'Light', 'What happened', 'Damage to our vehicle', 'Other parties', 'Anyone injured', 'Employee injured', 'Police called', 'Police agency', 'Police report no.', 'Tickets issued', 'Reported to insurance', 'Date reported to insurance', 'Claim number', 'Corrective action', 'Corrective action due', 'Corrective action done', 'Reported by', 'Entered in', 'Machine translated', 'Linked reports', 'Amendments', 'Folder']];
   const s2 = [['Case no.', 'No.', 'Who they are', 'Full name', 'Phone', 'Address', "Driver's license", 'Vehicle', 'License plate', 'Insurance company', 'Policy number', 'Their damage or injury, as observed']];
   for (const inc of list) { const d = inc.data, ps = d.otherInvolved === 'yes' ? (d.otherParties || []).filter(p => Object.values(p).some(Boolean)) : [];
-    s1.push([inc.caseNo, d.dateReported, d.incidentDate, d.timeUnknown ? 'Cannot be determined' : d.incidentTime, d.accidentPlace, d.location, d.driverName, yn(d.driverIsEmployee), yn(d.onBusiness), optLabel(VOWNER, d.vehOwner, 'en'), vehText(d), d.vehPlate, d.vehVin, d.vehUnit, yn(d.drivable), d.towedTo, optLabel(WEATHER, d.weather, 'en'), optLabel(ROAD, d.road, 'en'), optLabel(LIGHT, d.light, 'en'), en(inc, 'whatHappened'), en(inc, 'vehDamage'), ps.length, yn(d.anyoneInjured), yn(d.empInjured), yn(d.policeCalled), d.policeAgency, d.policeReport, yn(d.citations), yn(d.reportedCarrier), d.carrierDate, d.claimNo, en(inc, 'corrective'), d.caDue, d.caDone, d.reporterName, inc.lang === 'es' ? 'Spanish' : 'English', inc.translations ? 'Yes' : 'No', (inc.linked || []).join(', '), (inc.amendments || []).length, inc.folder]);
+    s1.push([inc.caseNo, d.dateReported, d.incidentDate, d.timeUnknown ? 'Cannot be determined' : d.incidentTime, d.accidentPlace, d.location, d.driverName, yn(d.driverIsEmployee), yn(d.onBusiness), optLabel(VOWNER, d.vehOwner, 'en'), vehText(d), d.vehPlate, d.vehVin, d.vehUnit, yn(d.drivable), d.towedTo, optLabel(WEATHER, d.weather, 'en'), optLabel(ROAD, d.road, 'en'), optLabel(LIGHT, d.light, 'en'), en(inc, 'whatHappened'), en(inc, 'vehDamage'), ps.length, yn(d.anyoneInjured), yn(d.empInjured), yn(d.policeCalled), d.policeAgency, d.policeReport, yn(d.citations), yn(d.reportedCarrier), d.carrierDate, d.claimNo, en(inc, 'corrective'), d.caDue, d.caDone, d.reporterName, spanishAnswers(inc) ? 'Spanish' : 'English', inc.translations ? 'Yes' : 'No', (inc.linked || []).join(', '), (inc.amendments || []).length, inc.folder]);
     ps.forEach((p, i) => s2.push([inc.caseNo, i + 1, optLabel(PROLE, p.role, 'en'), p.name, p.phone, p.address, p.license, p.vehicle, p.plate, p.insurer, p.policy, p.damage])); }
   return xlsx([
     { name: 'Incident Log', rows: s1, head: [1], bold: [0], widths: [14, 12, 12, 9, 30, 18, 20, 10, 10, 18, 20, 14, 20, 8, 9, 22, 12, 16, 16, 44, 30, 8, 9, 9, 9, 20, 16, 9, 10, 12, 16, 30, 12, 12, 18, 10, 10, 16, 10, 34] },
@@ -1172,14 +1262,14 @@ function buildWorkbookPD(year, list) {
   const NOTE = 'This file is rebuilt by Incident Intake every time a report changes. Do not type in it; changes here are overwritten. Make changes in the tool.';
   const rows = [[NOTE], ['Case no.', 'Date reported', 'Date it happened', 'Exact date known', 'Time', 'Business location', 'Exact spot', 'Kind of property', 'What was damaged or lost', 'Who owns it', 'Owner contact', 'Cause', 'Forced entry', 'What happened', 'Found by', 'Date found', 'Time found', 'Last known to be fine', 'How bad', 'Rough cost estimate', 'Out of service', 'Out of service detail', 'Business stopped or slowed', 'Emergency steps', 'Repair or cleanup company', 'Anyone injured', 'Employee injured', 'Police called', 'Police agency', 'Police report no.', 'Fire department called', 'Fire department', 'Fire report no.', 'Camera footage', 'Reported to insurance', 'Date reported to insurance', 'Claim number', 'Corrective action', 'Corrective action due', 'Corrective action done', 'Reported by', 'Entered in', 'Machine translated', 'Linked reports', 'Amendments', 'Folder']];
   for (const inc of list) { const d = inc.data;
-    rows.push([inc.caseNo, d.dateReported, d.incidentDate, d.dateEstimated ? 'No' : 'Yes', d.timeUnknown ? 'Cannot be determined' : d.incidentTime, d.location, d.area, optLabel(PTYPE, d.propType, 'en'), en(inc, 'propDesc'), optLabel(POWN, d.ownership, 'en'), d.ownerInfo, optLabel(PCAUSE, d.cause, 'en'), yn(d.forcedEntry), en(inc, 'whatHappened'), d.foundBy, d.foundDate, d.foundTime, d.lastGood, en(inc, 'extent'), d.estimate, yn(d.outOfService), d.outDetail, yn(d.businessSlowed), en(inc, 'emergencySteps'), d.vendorCalled === 'yes' ? (d.vendorInfo || 'Yes') : yn(d.vendorCalled), yn(d.anyoneInjured), yn(d.empInjured), yn(d.policeCalled), d.policeAgency, d.policeReport, yn(d.fireCalled), d.fireAgency, d.fireReport, yn(d.cameras), yn(d.reportedCarrier), d.carrierDate, d.claimNo, en(inc, 'corrective'), d.caDue, d.caDone, d.reporterName, inc.lang === 'es' ? 'Spanish' : 'English', inc.translations ? 'Yes' : 'No', (inc.linked || []).join(', '), (inc.amendments || []).length, inc.folder]); }
+    rows.push([inc.caseNo, d.dateReported, d.incidentDate, d.dateEstimated ? 'No' : 'Yes', d.timeUnknown ? 'Cannot be determined' : d.incidentTime, d.location, d.area, optLabel(PTYPE, d.propType, 'en'), en(inc, 'propDesc'), optLabel(POWN, d.ownership, 'en'), d.ownerInfo, optLabel(PCAUSE, d.cause, 'en'), yn(d.forcedEntry), en(inc, 'whatHappened'), d.foundBy, d.foundDate, d.foundTime, d.lastGood, en(inc, 'extent'), d.estimate, yn(d.outOfService), d.outDetail, yn(d.businessSlowed), en(inc, 'emergencySteps'), d.vendorCalled === 'yes' ? (d.vendorInfo || 'Yes') : yn(d.vendorCalled), yn(d.anyoneInjured), yn(d.empInjured), yn(d.policeCalled), d.policeAgency, d.policeReport, yn(d.fireCalled), d.fireAgency, d.fireReport, yn(d.cameras), yn(d.reportedCarrier), d.carrierDate, d.claimNo, en(inc, 'corrective'), d.caDue, d.caDone, d.reporterName, spanishAnswers(inc) ? 'Spanish' : 'English', inc.translations ? 'Yes' : 'No', (inc.linked || []).join(', '), (inc.amendments || []).length, inc.folder]); }
   return xlsx([{ name: 'Incident Log', rows, head: [1], bold: [0], widths: [14, 12, 12, 9, 9, 18, 20, 20, 40, 20, 24, 16, 9, 44, 18, 12, 9, 26, 40, 12, 9, 24, 10, 36, 26, 9, 9, 9, 20, 16, 9, 20, 16, 9, 10, 12, 16, 30, 12, 12, 18, 10, 10, 16, 10, 34] }]);
 }
 function buildWorkbookTP(year, list) {
   const NOTE = 'This file is rebuilt by Incident Intake every time a report changes. Do not type in it; changes here are overwritten. Make changes in the tool.';
   const rows = [[NOTE], ['Case no.', 'Date reported', 'Date it happened', 'Time', 'Business location', 'Exact spot', 'Injured person', 'Why they were here', 'Their company', 'Phone', 'Address', 'What they were doing', 'What happened', 'In their own words', 'Floor or ground', 'Floor, ground, or hazard detail', 'Outdoors', 'Weather', 'Lighting', 'Warning signs or cones', 'Footwear, as observed', 'What they said hurts', 'Injury seen', 'Body part', 'Side', 'First aid offered', 'First aid given', 'Ambulance or 911 called', 'Turned down medical help', 'Where they went afterward', 'Witnesses', 'Photos of the spot taken', 'Camera footage', 'Footage saved', 'Reported to insurance', 'Date reported to insurance', 'Claim number', 'Corrective action', 'Corrective action due', 'Corrective action done', 'Reported by', 'Entered in', 'Machine translated', 'Linked reports', 'Amendments', 'Folder']];
   for (const inc of list) { const d = inc.data;
-    rows.push([inc.caseNo, d.dateReported, d.incidentDate, d.timeUnknown ? 'Cannot be determined' : d.incidentTime, d.location, d.area, d.personName, d.personType === 'other' && d.personTypeOther ? 'Other: ' + d.personTypeOther : optLabel(PWHY, d.personType, 'en'), d.personCompany, d.personPhone, d.personAddress, en(inc, 'activity'), en(inc, 'whatHappened'), en(inc, 'theirWords'), optLabel(SURFACE, d.surface, 'en'), d.surfaceDetail, yn(d.outdoors), d.outdoors === 'yes' ? optLabel(WEATHER, d.weather, 'en') : '', optLabel(LIT, d.lighting, 'en'), optLabel(WARN, d.warnings, 'en'), d.footwear, en(inc, 'complaint'), en(inc, 'visibleInjury'), optLabel(BODY, d.bodyPart, 'en'), optLabel(SIDE, d.side, 'en'), yn(d.firstAidOffered), d.firstAidDetail, yn(d.ambulance), yn(d.declined), d.takenWhere, d.witnesses, yn(d.photosTaken), yn(d.cameras), d.cameras === 'yes' ? yn(d.videoSaved) : '', yn(d.reportedCarrier), d.carrierDate, d.claimNo, en(inc, 'corrective'), d.caDue, d.caDone, d.reporterName, inc.lang === 'es' ? 'Spanish' : 'English', inc.translations ? 'Yes' : 'No', (inc.linked || []).join(', '), (inc.amendments || []).length, inc.folder]); }
+    rows.push([inc.caseNo, d.dateReported, d.incidentDate, d.timeUnknown ? 'Cannot be determined' : d.incidentTime, d.location, d.area, d.personName, d.personType === 'other' && d.personTypeOther ? 'Other: ' + d.personTypeOther : optLabel(PWHY, d.personType, 'en'), d.personCompany, d.personPhone, d.personAddress, en(inc, 'activity'), en(inc, 'whatHappened'), en(inc, 'theirWords'), optLabel(SURFACE, d.surface, 'en'), d.surfaceDetail, yn(d.outdoors), d.outdoors === 'yes' ? optLabel(WEATHER, d.weather, 'en') : '', optLabel(LIT, d.lighting, 'en'), optLabel(WARN, d.warnings, 'en'), d.footwear, en(inc, 'complaint'), en(inc, 'visibleInjury'), optLabel(BODY, d.bodyPart, 'en'), optLabel(SIDE, d.side, 'en'), yn(d.firstAidOffered), d.firstAidDetail, yn(d.ambulance), yn(d.declined), d.takenWhere, d.witnesses, yn(d.photosTaken), yn(d.cameras), d.cameras === 'yes' ? yn(d.videoSaved) : '', yn(d.reportedCarrier), d.carrierDate, d.claimNo, en(inc, 'corrective'), d.caDue, d.caDone, d.reporterName, spanishAnswers(inc) ? 'Spanish' : 'English', inc.translations ? 'Yes' : 'No', (inc.linked || []).join(', '), (inc.amendments || []).length, inc.folder]); }
   return xlsx([{ name: 'Incident Log', rows, head: [1], bold: [0], widths: [14, 12, 12, 9, 18, 22, 22, 24, 20, 14, 30, 36, 44, 40, 22, 30, 9, 12, 12, 20, 20, 30, 30, 16, 12, 9, 28, 10, 10, 28, 30, 10, 9, 9, 10, 12, 16, 30, 12, 12, 18, 10, 10, 16, 10, 34] }]);
 }
 function buildPrivacyList(year, list) {
@@ -1193,16 +1283,24 @@ function buildPrivacyList(year, list) {
    ===================================================================== */
 function valueText(f, inc, lang) {
   const v = inc.data[f.id]; if (v === undefined || v === '' || v === null || v === false) return '';
-  if (f.type === 'group') return v.map((it, i) => `${i + 1}) ` + f.sub.map(sf => { const x = valueText(sf, { data: it }, lang); return x ? `${L(sf.l, lang)}: ${x}` : ''; }).filter(Boolean).join('; ')).filter(x => x.length > 3).join('\n');
+  if (f.type === 'group') return v.map((it, i) => `${i + 1}) ` + f.sub.map(sf => { const x = valueText(sf, { data: it }, lang); return x ? `${L(sf.l, lang)}: ${x}${it.fieldLang?.[sf.id] === 'es' ? ' (' + L(UI.enteredEs, lang) + ')' : ''}` : ''; }).filter(Boolean).join('; ')).filter(x => x.length > 3).join('\n');
   if (f.type === 'yn' || f.type === 'ynu') return optLabel(f.opts || YNU, v, lang);
   if (f.type === 'select') return optLabel(f.opts, v, lang);
   if (f.type === 'check') return L(UI.yes, lang);
   return String(v);
 }
+function answerLanguage(inc, data, field) {
+  return data.fieldLang?.[field] || (inc.data.fieldLang ? 'en' : inc.lang);
+}
+function spanishAnswers(inc) {
+  if (!inc.data.fieldLang) return inc.lang === 'es';
+  return [inc.data, ...(inc.data.otherParties || [])].some(data =>
+    Object.entries(data.fieldLang || {}).some(([key, lang]) => lang === 'es' && data[key]));
+}
 function summaryHtml(inc, lang = LANG) {
   let h = '';
   for (const s of stepsOf(inc.type || 'EI')) { const rows = s.fields.filter(f => !f.showIf || f.showIf(inc.data)).map(f => { const v = valueText(f, inc, lang); if (!v) return ''; const tr = inc.translations && inc.translations[f.id];
-    return `<dt>${esc(L(f.l, lang))}</dt><dd>${esc(v)}${tr ? `<div class="mute small">${esc(L(UI.mt, lang))}: ${esc(tr)}</div>` : ''}</dd>`; }).join('');
+    return `<dt>${esc(L(f.l, lang))}</dt><dd>${esc(v)}${answerLanguage(inc, inc.data, f.id) === 'es' && (f.free || f.type === 'text' || f.type === 'long') ? ' <small>' + esc(L(UI.enteredEs, lang)) + '</small>' : ''}${tr ? `<div class="mute small">${esc(L(UI.mt, lang))}: ${esc(tr)}</div>` : ''}</dd>`; }).join('');
     if (rows) h += `<h3>${esc(L(s.t, lang))}</h3><dl class="kv">${rows}</dl>`; }
   return h;
 }
@@ -1210,7 +1308,7 @@ function estimateDaysText(days, lang = LANG) {
   return Number(days) === 1 ? L(UI.estOneDay, lang) : L(UI.estDayCount, lang).replace('{n}', String(Number(days)));
 }
 function countsHtml(inc, lang = LANG, c = countDays(inc)) {
-  return `<dl class="kv"><dt>${esc(L(UI.status, lang))}</dt><dd>${esc(optLabel(WSTATUS, c.current, lang))}${c.pendingDays ? ` · ${esc(L(UI.daysPending, lang))}` : ''}</dd><dt>${esc(L(WSTATUS[0].slice(1), lang))}</dt><dd>${c.away}</dd><dt>${esc(L(WSTATUS[1].slice(1), lang))}</dt><dd>${c.restr}${c.capped ? ' · ' + esc(L(UI.capped, lang)) : ''}${c.est ? ' · ' + esc(L(UI.incEst, lang)) : ''}</dd><dt>${esc(L(UI.osha, lang))}</dt><dd>${esc(lang === 'es' && inc.data.recordable !== 'yes' ? L(UI.notOnLog, lang) : CLASS_LABEL[classify(inc, c)])}</dd>${c.open ? `<dt>${esc(L(UI.through, lang))}</dt><dd data-through>${esc(today())}</dd>` : ''}</dl>`; }
+  return `<dl class="kv"><dt>${esc(L(UI.status, lang))}</dt><dd>${esc(optLabel(WSTATUS, c.current, lang))}${c.pendingDays ? ` · ${esc(L(UI.daysPending, lang))}` : ''}</dd><dt>${esc(L(WSTATUS[0].slice(1), lang))}</dt><dd>${c.away}</dd><dt>${esc(L(WSTATUS[1].slice(1), lang))}</dt><dd>${c.restr}${c.capped ? ' · ' + esc(L(UI.capped, lang)) : ''}${c.est ? ' · ' + esc(L(UI.incEst, lang)) : ''}</dd><dt>${esc(L(UI.osha, lang))}</dt><dd>${esc((lang === 'es' ? CLASS_ES : CLASS_LABEL)[classify(inc, c)])}</dd>${c.open ? `<dt>${esc(L(UI.through, lang))}</dt><dd data-through>${esc(today())}</dd>` : ''}</dl>`; }
 function historyHtml(inc, lang = LANG, live) {   // live: the incident screen, where an update can be voided
   const ups = inc.type === 'EI' ? timeline(inc, true) : [], canVoid = live && !isVoid(inc), vd = e => e.void ? ' style="text-decoration:line-through;color:#5b6875"' : ''; let h = inc.type === 'EI' ? `<h3>${esc(L(UI.updates, lang))}</h3>` : '';
   if ((inc.linked || []).length) h += `<p><b>${esc(L(UI.linked, lang))}:</b> ${inc.linked.map(c => `<span data-link="${esc(c)}">${esc(c)}</span>`).join(', ')}</p>`;
@@ -1224,7 +1322,7 @@ function historyHtml(inc, lang = LANG, live) {   // live: the incident screen, w
 }
 function reportDoc(inc, lang) {
   const biz = (SETTINGS && SETTINGS.business) || {};
-  return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><title>${esc(inc.caseNo)}</title><style>body{font:14px/1.45 system-ui,Segoe UI,Arial,sans-serif;max-width:800px;margin:24px auto;padding:0 16px;color:#1c2733}h1{font-size:20px}h3{font-size:15px;margin:18px 0 6px;border-bottom:1px solid #d5dbe1;padding-bottom:3px}.kv{display:grid;grid-template-columns:34% 1fr;gap:4px 12px}.kv dt{color:#5b6875}.kv dd{margin:0;white-space:pre-wrap}table{border-collapse:collapse;width:100%}th,td{border:1px solid #d5dbe1;padding:5px 7px;text-align:left;vertical-align:top}.mute{color:#5b6875}.small{font-size:12.5px}</style></head><body><h1>${esc(L(TYPES[inc.type].t, lang))} · ${esc(inc.caseNo)}</h1><p class="mute">${esc(biz.name || '')}${inc.lang === 'es' ? ' · ' + esc(L(UI.enteredEs, lang)) : ''}</p>${voidBannerHtml(inc, lang)}${inc.type === 'EI' ? countsHtml(inc, lang) : ''}${summaryHtml(inc, lang)}${historyHtml(inc, lang)}<p class="mute small">Incident Intake ${VERSION}. ${esc(L(UI.repFoot, lang))}</p></body></html>`;
+  return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><title>${esc(inc.caseNo)}</title><style>body{font:14px/1.45 system-ui,Segoe UI,Arial,sans-serif;max-width:800px;margin:24px auto;padding:0 16px;color:#1c2733}h1{font-size:20px}h3{font-size:15px;margin:18px 0 6px;border-bottom:1px solid #d5dbe1;padding-bottom:3px}.kv{display:grid;grid-template-columns:34% 1fr;gap:4px 12px}.kv dt{color:#5b6875}.kv dd{margin:0;white-space:pre-wrap}table{border-collapse:collapse;width:100%}th,td{border:1px solid #d5dbe1;padding:5px 7px;text-align:left;vertical-align:top}.mute{color:#5b6875}.small{font-size:12.5px}</style></head><body><h1>${esc(L(TYPES[inc.type].t, lang))} · ${esc(inc.caseNo)}</h1><p class="mute">${esc(biz.name || '')}${spanishAnswers(inc) ? ' · ' + esc(L(UI.enteredEs, lang)) : ''}</p>${voidBannerHtml(inc, lang)}${inc.type === 'EI' ? countsHtml(inc, lang) : ''}${summaryHtml(inc, lang)}${historyHtml(inc, lang)}<p class="mute small">Incident Intake ${VERSION}. ${esc(L(UI.repFoot, lang))}</p></body></html>`;
 }
 
 /* =====================================================================
@@ -1254,11 +1352,11 @@ function form300A(year, list) {
   <p class="small mute">Not legal advice. Made with Incident Intake and laid out to match OSHA's form. 29 CFR 1904.29(b)(4) and 1904.32(b)(2)(iii) allow an equivalent form. OSHA has not reviewed or approved this tool, so check every entry against your own records. These are federal rules; your state may differ. Day counts are through ${today()}.</p></div>`;
 }
 function form301(inc) {
-  const d = inc.data, s = inc.signature || {}, r = (a, b) => `<tr><td style="width:46%">${a}</td><td>${esc(b || '')}</td></tr>`;
+  const d = inc.data, s = inc.signature || {}, r = (a, b) => `<tr><td style="width:46%">${esc(label301(a))}</td><td>${esc(b || '')}</td></tr>`;
   return `<div class="formdoc"><h2>Equivalent to OSHA's Form 301: Injury and Illness Incident Report</h2><p class="small"><b>Attention:</b> This form contains information relating to employee health and must be used in a manner that protects the confidentiality of employees to the extent possible while the information is being used for occupational safety and health purposes.</p>
-  <h3>Information about the employee</h3><table>${r('1) Full name', d.empName)}${r('2) Street', d.empStreet)}${r('City, State, ZIP', [d.empCity, d.empState, d.empZip].filter(Boolean).join(', '))}${r('3) Date of birth', d.dob)}${r('4) Date hired', d.hireDate)}${r('5) Male / Female', optLabel(SEX, d.sex, 'en'))}</table>
-  <h3>Information about the physician or other health care professional</h3><table>${r('6) Name of physician or other health care professional', d.physician)}${r('7) If treatment was given away from the worksite, where was it given? Facility', d.facility)}${r('Street', d.facStreet)}${r('City, State, ZIP', d.facCity)}${r('8) Was employee treated in an emergency room?', yn(d.er))}${r('9) Was employee hospitalized overnight as an in-patient?', yn(d.inpatient))}</table>
-  <h3>Information about the case</h3><table>${r('10) Case number from the Log', inc.caseNo)}${r('11) Date of injury or illness', d.injuryDate)}${r('12) Time employee began work', d.timeBegan)}${r('13) Time of event', d.timeUnknown ? 'Time cannot be determined' : d.timeEvent)}${r('14) What was the employee doing just before the incident occurred?', en(inc, 'activityBefore'))}${r('15) What happened?', en(inc, 'whatHappened'))}${r('16) What was the injury or illness?', en(inc, 'injuryDesc') + '; ' + optLabel(BODY, d.bodyPart, 'en').toLowerCase())}${r('17) What object or substance directly harmed the employee?', en(inc, 'object'))}${r('18) If the employee died, when did death occur? Date of death', d.deathDate)}</table>
+  <h3>${esc(L(["Information about the employee","Información sobre el empleado"]))}</h3><table>${r('1) Full name', d.empName)}${r('2) Street', d.empStreet)}${r('City, State, ZIP', [d.empCity, d.empState, d.empZip].filter(Boolean).join(', '))}${r('3) Date of birth', d.dob)}${r('4) Date hired', d.hireDate)}${r('5) Male / Female', optLabel(SEX, d.sex))}</table>
+  <h3>${esc(L(["Information about the physician or other health care professional","Información sobre el médico u otro profesional de salud"]))}</h3><table>${r('6) Name of physician or other health care professional', d.physician)}${r('7) If treatment was given away from the worksite, where was it given? Facility', d.facility)}${r('Street', d.facStreet)}${r('City, State, ZIP', d.facCity)}${r('8) Was employee treated in an emergency room?', optLabel([...YN, UNKNOWN], d.er))}${r('9) Was employee hospitalized overnight as an in-patient?', optLabel(YN, d.inpatient))}</table>
+  <h3>${esc(L(["Information about the case","Información sobre el caso"]))}</h3><table>${r('10) Case number from the Log', inc.caseNo)}${r('11) Date of injury or illness', d.injuryDate)}${r('12) Time employee began work', d.timeBegan)}${r('13) Time of event', d.timeUnknown ? L(['Time cannot be determined','No se puede determinar la hora']) : d.timeEvent)}${r('14) What was the employee doing just before the incident occurred?', (LANG === 'es' ? d.activityBefore || '' : en(inc, 'activityBefore')))}${r('15) What happened?', (LANG === 'es' ? d.whatHappened || '' : en(inc, 'whatHappened')))}${r('16) What was the injury or illness?', (LANG === 'es' ? d.injuryDesc || '' : en(inc, 'injuryDesc')) + '; ' + optLabel(BODY, d.bodyPart).toLowerCase())}${r('17) What object or substance directly harmed the employee?', (LANG === 'es' ? d.object || '' : en(inc, 'object')))}${r('18) If the employee died, when did death occur? Date of death', d.deathDate)}</table>
   <table>${r('Completed by', s.name)}${r('Title', s.title)}${r('Phone', s.phone)}${r('Date', (s.at || '').slice(0, 10))}</table>
   <p class="small mute">Within 7 calendar days after you receive information that a recordable work-related injury or illness has occurred, you must fill out this form or an equivalent. Keep it on file for 5 years following the year to which it pertains. Not legal advice. Made with Incident Intake and laid out to match OSHA's form. 29 CFR 1904.29(b)(4) allows an equivalent form. OSHA has not reviewed or approved this tool, so check every entry against your own records. These are federal rules; your state may differ.${inc.translations ? ' Items 14 to 17 show a machine translation; the original Spanish is in the incident folder.' : ''}</p></div>`;
 }
@@ -1284,6 +1382,13 @@ async function pickFolder() { try { const h = await window.showDirectoryPicker({
 function leaveDemo() { if ('showDirectoryPicker' in window) return pickFolder(); ROOT = null; MODE = ''; SETTINGS = null; DRAFT = null; setBadge(); go('welcome'); }
 function beginCorrection(inc) {
   DRAFT = { mode: 'amend', type: inc.type, step: 0, inc, baseline: structuredClone(inc), data: structuredClone(inc.data), files: [], sign: {} };
+  if (!DRAFT.data.fieldLang) {
+    DRAFT.data.fieldLang = {};
+    for (const f of fieldsOf(inc.type)) {
+      if (DRAFT.data[f.id] && (f.free || ['text','loc','long'].includes(f.type))) DRAFT.data.fieldLang[f.id] = inc.lang || 'en';
+      if (f.sub) for (const row of DRAFT.data[f.id] || []) row.fieldLang = Object.fromEntries(f.sub.filter(sf => row[sf.id] && ['text','long'].includes(sf.type)).map(sf => [sf.id,inc.lang || 'en']));
+    }
+  }
   go('wizard');
 }
 function correctionChanged(draft, current) {
@@ -1314,7 +1419,7 @@ function flagRequired(control, message = t('required')) {
   target.scrollIntoView({block:'center'});
   toast(message);
 }
-function helpHtml(h) { return h ? `<span class="help"><button type="button" aria-label="Help">?</button><span role="note">${rich(h)}</span></span>` : ''; }
+function helpHtml(h) { return h ? `<span class="help"><button type="button" aria-label="${esc(L(['Help','Ayuda']))}">?</button><span role="note">${rich(h)}</span></span>` : ''; }
 function inputHtml(f, d, errs = {}, g) {
   if (f.type === 'group') { const arr = d[f.id] && d[f.id].length ? d[f.id] : (d[f.id] = [{}]);
     return `<div class="full"><p class="mute small">${esc(L(f.help))}</p>${arr.map((it, i) => `<fieldset class="grp"><legend>${esc(L(f.l))} ${i + 1}</legend><div class="grid">${f.sub.map(sf => inputHtml(sf, it, {}, { name: f.id, i })).join('')}</div>${arr.length > 1 ? `<p style="margin:8px 0 0"><button type="button" class="link" data-del="${f.id}" data-i="${i}">${esc(t('remove'))}</button></p>` : ''}</fieldset>`).join('')}<button type="button" data-add="${f.id}">＋ ${esc(L(f.addL))}</button></div>`; }
@@ -1329,7 +1434,8 @@ function inputHtml(f, d, errs = {}, g) {
 }
 function bindInputs(root, d, rerender) {
   root.querySelectorAll('[data-f]').forEach(el => { const k = el.dataset.f;
-    const h = () => { const tgt = el.dataset.g ? d[el.dataset.g][+el.dataset.i] : d; tgt[k] = el.type === 'checkbox' ? el.checked : el.value; if (el.dataset.re) rerender(); };
+    const h = () => { const tgt = el.dataset.g ? d[el.dataset.g][+el.dataset.i] : d; tgt[k] = el.type === 'checkbox' ? el.checked : el.value; if (DRAFT && d === DRAFT.data && (el.type === 'text' || el.tagName === 'TEXTAREA')) { (tgt.fieldLang ||= {})[k] = LANG; }
+      if (el.dataset.re) rerender(); };
     el.addEventListener(el.dataset.re ? 'change' : 'input', h); });
 }
 // Private-sector State Plans, https://www.osha.gov/stateplans (read 2026-12-02).
@@ -1373,7 +1479,7 @@ function logReviewHtml(inc) { return needsLogReview(inc) ? `<div class="note bad
 
 const lastLocation = () => { const ls = (SETTINGS && SETTINGS.locations) || []; return ls.length === 1 ? ls[0] : ls.length ? '' : (store.get('ii_location') || ''); };   // one listed location, or the last one typed
 function startLinkedEI(src) { const d = src.data; startDraft('EI', { location: d.location, area: d.accidentPlace || d.area, injuryDate: d.incidentDate, timeEvent: d.incidentTime, timeUnknown: d.timeUnknown, empName: d.driverIsEmployee === 'yes' ? d.driverName : '', whatHappened: d.whatHappened, ...(src.type === 'VA' ? { cause: 'vehicle' } : {}) }, src.caseNo); }
-async function startDraft(type, extra = {}, linkTo) { if (await readDraft() && !confirm(t('draftReplace'))) return; await dropDraft(); DRAFT = { mode: 'new', type, step: 0, linkTo, data: { dateReported: today(), reporterName: store.get('ii_reporter') || '', reporterTitle: store.get('ii_reporterTitle') || '', reporterPhone: store.get('ii_reporterPhone') || '', location: lastLocation(), ...TYPES[type].defaults, ...extra }, files: [], sign: {} }; go('wizard'); }
+async function startDraft(type, extra = {}, linkTo) { if (await readDraft() && !confirm(t('draftReplace'))) return; await dropDraft(); DRAFT = { mode: 'new', type, step: 0, linkTo, data: { fieldLang: {}, dateReported: today(), reporterName: store.get('ii_reporter') || '', reporterTitle: store.get('ii_reporterTitle') || '', reporterPhone: store.get('ii_reporterPhone') || '', location: lastLocation(), ...TYPES[type].defaults, ...extra }, files: [], sign: {} }; go('wizard'); }
 const SCREENS = {
   async correctionConflict() {
     const { draft, current } = VIEW.arg, original = draft.baseline;
@@ -1460,7 +1566,7 @@ const SCREENS = {
     let body = '';
     if (sid === 'files') body = `<h2>${esc(t('filesT'))}</h2><p>${esc(t('filesP'))}</p>${TYPES[W.type].filesHint ? `<div class="note">${esc(L(TYPES[W.type].filesHint))}</div>` : ''}<input type="file" id="fi" multiple><ul id="fl">${W.files.map(f => `<li>${esc(f.file.name)}</li>`).join('')}</ul>`;
     else if (sid === 'sign') {
-      const fake = { type: W.type, data: d, updates: W.inc ? W.inc.updates : [], createdAt: nowStamp() };
+      const fake = { type: W.type, data: d, lang: W.inc?.lang || LANG, updates: W.inc ? W.inc.updates : [], createdAt: nowStamp() };
       const fy = !amend && d[DF] && !badDate(d[DF]) ? +d[DF].slice(0, 4) : 0;
       body = `<h2>${esc(amend ? t('amend') : t('reviewT'))}</h2>${sizeNote}${bannersHtml(d)}${d.recordable === 'yes' ? `<div class="note">${esc(logInstruction('seven', caseYear))}</div>` : ''}${fy && fy !== new Date().getFullYear() ? `<div class="note warn" id="fileYear">${esc(t('fileYear'))} <b>${fy}</b>. ${esc(t('checkYear'))}</div>` : ''}<div class="card" style="background:#fafbfc">${summaryHtml(fake)}</div>` +
         (amend ? `<div class="grid"><div><label class="f" for="aBy">${esc(t('amendBy'))} *</label><input type="text" id="aBy" value="${esc(W.sign.by || '')}"></div><div class="full"><label class="f" for="aWhy">${esc(t('amendWhy'))} *</label><textarea id="aWhy">${esc(W.sign.why || '')}</textarea></div></div>`
@@ -1564,11 +1670,11 @@ const SCREENS = {
     const pending = counts?.departure && !counts.departureKind ? counts.departure : null;
     const vd = isVoid(inc), hasTr = 'Translator' in self, ei = inc.type === 'EI', needEI = !vd && inc.type !== 'EI' && inc.data.empInjured === 'yes' && !(inc.linked || []).length;
     app().innerHTML = `<div class="card"><div class="row noprint"><button id="h">← ${esc(t('home'))}</button><span style="flex:1"></span>${vd ? `<button id="p">${esc(t('printRep'))}</button><button id="rs">${esc(t('restore'))}</button>` : `${ei ? `<button class="primary" id="u">${esc(t('addUpd'))}</button>` : ''}<button id="a">${esc(t('amend'))}</button><label class="btn">${esc(t('addFiles'))}<input type="file" id="af" multiple hidden></label><button id="p">${esc(t('printRep'))}</button>${ei ? `<button id="p301">${esc(t('p301'))}</button>` : ''}<button id="vr">${esc(t('voidR'))}</button>`}</div>
-      <p class="mute small" style="margin:14px 0 0">${esc(L(TYPES[inc.type].t))}</p><h2>${esc(inc.caseNo)} · ${esc(TYPES[inc.type].who(inc.data))} ${inc.data.privacy === 'yes' ? `<span class="badge">${esc(t('privacyCase'))}</span>` : ''} ${inc.lang === 'es' ? `<span class="badge warn">${esc(t('enteredEs'))}</span>` : ''}</h2>
+      <p class="mute small" style="margin:14px 0 0">${esc(L(TYPES[inc.type].t))}</p><h2>${esc(inc.caseNo)} · ${esc(TYPES[inc.type].who(inc.data))} ${inc.data.privacy === 'yes' ? `<span class="badge">${esc(t('privacyCase'))}</span>` : ''} ${spanishAnswers(inc) ? `<span class="badge warn">${esc(t('enteredEs'))}</span>` : ''}</h2>
       ${vd ? '' : carrierPanel(inc)}${unknownFlag(inc.data)}${decisionFlag(inc.data)}${voidBannerHtml(inc)}${VIEW.note ? `<div class="note warn noprint" id="vNote">${esc(VIEW.note)}</div>` : ''}${vd ? '' : bannersHtml(inc.data)}${logReviewHtml(inc)}${pending ? `<div class="note warn" id="departureReview"><b>${esc(estimateDaysText(pending.estDays))}</b> · ${esc(pending.effective)}<p>${esc(t('estUncounted'))}</p>
         <label class="f" for="departureKind">${esc(t('uEstKind'))}</label><select id="departureKind"><option value="">${esc(t('choose'))}</option>${['away','restricted'].map(kind => `<option value="${kind}">${esc(optLabel(WSTATUS, kind))}</option>`).join('')}</select>
         <button id="saveDepartureKind" disabled>${esc(t('save'))}</button></div>` : ''}${counts ? countsHtml(inc, LANG, counts) : ''}${needEI ? `<div class="note warn noprint"><p>${esc(t('linkedP'))}</p><button class="primary" id="lk">${esc(t('startLinked'))}</button></div>` : ''}
-      ${inc.lang === 'es' && !inc.translations && !vd ? `<div class="note noprint">${hasTr ? `<button id="tr">${esc(t('translate'))}</button>` : esc(t('noTr'))}</div>` : ''}
+      ${spanishAnswers(inc) && !inc.translations && !vd ? `<div class="note noprint">${hasTr ? `<button id="tr">${esc(t('translate'))}</button>` : esc(t('noTr'))}</div>` : ''}
       ${summaryHtml(inc)}${historyHtml(inc, LANG, true)}<p class="mute small printonly" id="printFoot">Incident Intake ${VERSION}. ${esc(t('repFoot'))}</p></div>`;
     $('#h').onclick = () => go('home'); $('#p').onclick = () => window.print();
     app().querySelectorAll('[data-link]').forEach(el => { el.style.cssText = 'color:var(--brand);text-decoration:underline;cursor:pointer'; el.onclick = () => go('incident', el.dataset.link); });
@@ -1623,7 +1729,7 @@ const SCREENS = {
     if ($('#lr')) $('#lr').onclick = () => go('logReview', inc.caseNo);
     $('#a').onclick = async () => { if (await readDraft() && !confirm(t('draftReplace'))) return; await dropDraft(); beginCorrection(inc); };
     $('#af').onchange = guarded(async e => { await saveIncident(inc, [...e.target.files].map(file => ({ file }))); render(); });
-    if ($('#tr')) $('#tr').onclick = async () => { try { $('#tr').disabled = true; const tr = await self.Translator.create({ sourceLanguage: 'es', targetLanguage: 'en' }); const out = {}; for (const k of freeOf(inc.type)) if (inc.data[k]) out[k] = await tr.translate(inc.data[k]); inc.translations = out; inc.translatedAt = nowStamp(); await saveIncident(inc); toast(t('trDone')); render(); } catch (err) { console.warn(err); toast(t('noTr'), 8000); } };
+    if ($('#tr')) $('#tr').onclick = async () => { try { $('#tr').disabled = true; const tr = await self.Translator.create({ sourceLanguage: 'es', targetLanguage: 'en' }); const out = {}; for (const k of freeOf(inc.type)) if (inc.data[k] && answerLanguage(inc, inc.data, k) === 'es') out[k] = await tr.translate(inc.data[k]); inc.translations = out; inc.translatedAt = nowStamp(); await saveIncident(inc); toast(t('trDone')); render(); } catch (err) { console.warn(err); toast(t('noTr'), 8000); } };
   },
   /* ---------- case update ---------- */
   async update() {
@@ -1722,7 +1828,7 @@ const SCREENS = {
     app().innerHTML = `<div class="card"><div class="row"><button id="h">← ${esc(t('home'))}</button><h2 style="margin:0">${esc(t('logs'))} · ${YEAR}</h2></div>${statePlanHtml()}${exemptHtml(YEAR)}${(SETTINGS.locations || []).length > 1 ? `<div class="note small" id="multiLoc">${esc(t('multiLoc'))}</div>` : ''}
       <table style="margin-top:14px"><tr><th>${esc(t('log'))}</th><th></th></tr>${Object.keys(TYPES).map(ty => `<tr><td>${esc(L(TYPES[ty].t))}<div class="mute small">${esc(YEAR + ' / ' + TYPES[ty].dir + ' / ' + logName(YEAR, ty))}</div></td><td><button data-dl="${ty}">${esc(t('download'))}</button>${ty === 'EI' ? ` <button id="only300">${esc(t('only300'))}</button>` : ''}</td></tr>`).join('')}</table><p class="small mute">${esc(t('rbP'))} <button class="link" id="rbAll">${esc(t('rbAll'))}</button></p>
       <h3>${esc(t('oshaForms'))}</h3><div class="row"><button id="f300">${esc(t('v300'))}</button><button id="f300a">${esc(t('v300a'))}</button></div>
-      <h3>${esc(t('p301'))}</h3>${recs.length ? `<ul>${recs.map(i => `<li><button class="link" data-301="${esc(i.caseNo)}">${esc(i.caseNo)} · ${esc(logNameOf(i))}</button></li>`).join('')}</ul><p><button id="dl301">${esc(t('dl301'))}</button></p>` : `<p class="mute">${esc(t('none'))}</p>`}<div class="note warn small" id="filesNote">${esc(t('filesNote'))}</div><section id="recordAccess"><h3>${esc(t('accessTitle'))}</h3>${['access1','access2','access3','access4','access5'].map(k => `<p class="small">${rich(UI[k])}</p>`).join('')}</section></div>
+      <h3>${esc(t('p301'))}</h3>${recs.length ? `<ul>${recs.map(i => `<li><button class="link" data-301="${esc(i.caseNo)}">${esc(i.caseNo)} · ${esc(i.data.privacy === 'yes' ? t('privacyCase') : logNameOf(i))}</button></li>`).join('')}</ul><p><button id="dl301">${esc(t('dl301'))}</button></p>` : `<p class="mute">${esc(t('none'))}</p>`}<div class="note warn small" id="filesNote">${esc(t('filesNote'))}</div><section id="recordAccess"><h3>${esc(t('accessTitle'))}</h3>${['access1','access2','access3','access4','access5'].map(k => `<p class="small">${rich(UI[k])}</p>`).join('')}</section></div>
       <div class="card"><h3 style="margin-top:0">${esc(t('yeT'))}</h3><div class="grid">${inp('avgEmp', t('avgEmp'), 'number')}${inp('hours', t('hours'), 'number')}${inp('exec', t('exec'), 'text', UI.execH)}${inp('execTitle', t('execTitle'))}${inp('execPhone', t('execPhone'))}</div><div class="note small" id="yeNote">${t('yeNote').split('\n').map(line => `<p>${rich(line)}</p>`).join('')}</div><button class="primary" id="ys">${esc(t('save'))}</button></div>`;
     $('#h').onclick = () => go('home'); $('#rbAll').onclick = async () => { const ks = Object.keys(TYPES); for (const ty of ks) if (!await rebuildLog(YEAR, ty, ty !== ks[ks.length - 1])) break; };
     app().querySelectorAll('[data-dl]').forEach(b => b.onclick = async () => { const ty = b.dataset.dl, a = document.createElement('a'); a.href = URL.createObjectURL(buildLog(YEAR, ty, await loadYear(YEAR, ty))); a.download = dlName(logName(YEAR, ty)); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); });
@@ -1750,7 +1856,7 @@ const SCREENS = {
   /* ---------- about and sources ---------- */
   async about() {
     app().innerHTML = `<div class="card"><div class="row noprint"><button id="h">← ${esc(t('back'))}</button></div><h2 style="margin-top:12px">${esc(t('srcT'))}</h2><p>${esc(t('srcP'))}</p><p class="small mute">Incident Intake ${VERSION} · MIT License</p>
-      <h3>${esc(t('rule'))}</h3><table><tr><th>${esc(t('rule'))}</th><th>${esc(t('source'))}</th></tr>${RULES.map(r => `<tr><td>${esc(r[0])}</td><td><a href="${esc(r[2])}" target="_blank" rel="noopener">${esc(r[1])}</a></td></tr>`).join('')}${GUIDANCE_SOURCES.map(s => `<tr><td>${esc(t(s.key))}</td><td>${s.url ? `<a href="${s.url}" target="_blank" rel="noopener">${esc(s.rule)}</a>` : esc(srcText({src:'P|'}))}</td></tr>`).join('')}</table>
+      <h3>${esc(t('rule'))}</h3><table><tr><th>${esc(t('rule'))}</th><th>${esc(t('source'))}</th></tr>${RULES.map(r => `<tr><td>${esc(LANG === 'es' ? r[3] : r[0])}</td><td><a href="${esc(r[2])}" target="_blank" rel="noopener">${esc(LANG === 'es' ? SOURCE_ES[r[1]] || r[1] : r[1])}</a></td></tr>`).join('')}${GUIDANCE_SOURCES.map(s => `<tr><td>${esc(t(s.key))}</td><td>${s.url ? `<a href="${s.url}" target="_blank" rel="noopener">${esc(s.rule)}</a>` : esc(srcText({src:'P|'}))}</td></tr>`).join('')}</table>
       ${Object.values(TYPES).map(T => `<details class="src"><summary>${esc(L(T.t))}: ${T.steps.flatMap(srcFields).length} ${esc(t('showFields'))}</summary>` + T.steps.map(s => `<h3>${esc(L(s.t))}</h3><table><tr><th>${esc(t('field'))}</th><th>${esc(t('source'))}</th></tr>${srcFields(s).map(f => `<tr><td>${esc(L(f.l))}</td><td>${esc(srcText(f))}</td></tr>`).join('')}</table>`).join('') + '</details>').join('')}
       <h3>${esc(t('disclaimerT'))}</h3><div id="disc">${disclaimerHtml()}</div></div>`;
     $('#h').onclick = () => go(ROOT && SETTINGS ? 'home' : 'welcome');

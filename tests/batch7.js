@@ -100,6 +100,33 @@ checks['2M17'] = async page => {
   for (const form of forms) assert.doesNotMatch(form, /light duty|trabajo liviano/i);
 };
 
+checks['2M18'] = async page => {
+  const sample = await example(page);
+  await language(page,'es');
+  const leftovers = /Who made this decision|New work status|First aid only|Full name|Days away from work|Emergency room|The tool never|A case is suggested|Information about the employee|antes de enviar/;
+  await show(page,'about');
+  assert.doesNotMatch(await page.innerText('#app'),leftovers);
+  await show(page,'home'); assert.doesNotMatch(await page.innerText('#app'),leftovers);
+  await page.evaluate(async data => {
+    await startDraft('EI'); Object.assign(DRAFT.data, data); await render();
+  },sample.data);
+  for (let step = 0; step < await page.evaluate(() => wizOf('EI').length - 1); step++) {
+    if (await page.locator('#f_whatHappened').count()) await page.fill('#f_whatHappened','Se cortó la mano con el pestillo.');
+    assert.doesNotMatch(await page.innerText('#app'),leftovers);
+    await page.click('#nx'); await page.evaluate(() => RENDERING);
+  }
+  await language(page,'en'); await page.check('#sCert'); await page.click('#nx'); await page.click('#v'); await page.waitForSelector('#a');
+  const id = await page.evaluate(() => VIEW.arg);
+  const stored = await page.evaluate(async id => {const i=await findCase(id);return [i.data.fieldLang.whatHappened,spanishAnswers(i),answerLanguage({lang:'es',data:{}},{},'whatHappened')];},id);
+  assert.deepEqual(stored,['es',true,'es']);
+  assert.match(await page.innerText('#app'),/Entered in Spanish/);
+  await language(page,'es');
+  for (const [name,arg] of [['incident',id],['form',{kind:'301',caseNo:id}],['logs'],['home']]) {
+    await show(page,name,arg);
+    assert.doesNotMatch(await page.innerText('#app'),leftovers);
+  }
+};
+
 module.exports = async function batch7(browser, ok) {
   for (const [id, check] of Object.entries(checks)) {
     const page = await browser.newPage();
