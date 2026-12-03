@@ -207,6 +207,32 @@ checks['m6'] = async page => {
   assert.ok(await page.locator('#draftWriteFailed').isHidden());
 };
 
+checks['m7'] = async page => {
+  await show(page,'setup');
+  for (const n of ['-3','2.5']) { await page.fill('#peak',n); await page.click('#save'); assert.ok(await page.locator('#peakError').isVisible()); }
+  await page.fill('#peak','0'); await page.fill('#locs',' Main park\nmain PARK '); await page.click('#save'); assert.ok(await page.locator('#locsRequired').isVisible());
+  await show(page,'logs');
+  for (const field of ['avgEmp','hours']) {
+    for (const n of ['-3','2.5']) { await page.fill('#y_'+field,n); await page.click('#ys'); assert.equal(await page.evaluate(()=>document.activeElement.id),'y_'+field); }
+    await page.fill('#y_'+field,'0');
+  }
+  const result = await page.evaluate(async () => {
+    const workbooks = [];
+    for (const type of Object.keys(TYPES)) workbooks.push(await buildLog(YEAR,type,await loadYear(YEAR,type)).text());
+    const employees = await loadYear(YEAR,'EI');
+    workbooks.push(await build301Data(YEAR,employees).text(),await buildPrivacyList(YEAR,employees).text());
+    const sheets=workbooks.flatMap(book=>[...book.matchAll(/<worksheet\b[\s\S]*?<\/worksheet>/g)].map(m=>new DOMParser().parseFromString(m[0],'text/xml')));
+    const widths=sheets.every(doc=>{
+      const cells=[...doc.querySelectorAll('c')];
+      const last=Math.max(...cells.map(c=>[...c.getAttribute('r').match(/^[A-Z]+/)[0]].reduce((n,ch)=>n*26+ch.charCodeAt(0)-64,0)));
+      return doc.querySelectorAll('col').length >= last && !doc.querySelector('parsererror');
+    });
+    const text='x'.repeat(33000);
+    return [sheets.length,widths,excelText(text).length,excelText(text).endsWith('[cut, see the case file]')];
+  });
+  assert.ok(result[0]>7); assert.deepEqual(result.slice(1),[true,32767,true]);
+};
+
 module.exports = async function batch7(browser, ok) {
   for (const [id, check] of Object.entries(checks)) {
     const page = await browser.newPage();

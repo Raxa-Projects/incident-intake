@@ -270,6 +270,7 @@ const UI = {
   exempt: ['Do I even need OSHA logs? If the whole company had 10 or fewer employees at all times last calendar year, you do not have to keep OSHA injury and illness records, unless OSHA or the Bureau of Labor Statistics tells you in writing to keep them. Some low hazard industries are partly exempt too (29 CFR 1904.2, Appendix A to Subpart B). Every employer still has to report a death within 8 hours, and an in-patient hospitalization, an amputation, or the loss of an eye within 24 hours. State rules can be stricter.', '¿Necesito los registros de OSHA? Si toda la empresa tuvo 10 empleados o menos en todo momento durante el año calendario pasado, no tiene que llevar los registros de lesiones y enfermedades de OSHA, a menos que OSHA o la Oficina de Estadísticas Laborales le indique por escrito que los lleve. Algunas industrias de bajo riesgo también están parcialmente exentas (29 CFR 1904.2, Apéndice A de la Subparte B). Todo empleador aún debe reportar una muerte dentro de 8 horas, y una hospitalización como paciente internado, una amputación o la pérdida de un ojo dentro de 24 horas. Las reglas estatales pueden ser más estrictas.'],
   peakEmp: ['Most employees the whole company had at any one time in {p}', 'Mayor número de empleados que tuvo toda la empresa en un mismo momento en {p}'],
   peakH: ["Enter the most employees your whole company had at any one time last calendar year, across every location. Count full-time, part-time and seasonal employees. Self-employed owners are not counted (29 CFR 1904.31). If you use workers from a staffing agency, the rule text does not say how they count toward the 10, so check {osha} before you rely on this note. Leave it blank if you are not sure. It only drives the note about whether OSHA logs are required.","Ingrese el mayor número de empleados que tuvo toda la empresa en un mismo momento durante el año calendario pasado, en todas las ubicaciones. Cuente a los empleados de tiempo completo, de tiempo parcial y de temporada. No se cuenta a los propietarios que trabajan por cuenta propia (29 CFR 1904.31). Si usa trabajadores de una agencia de personal, la norma no especifica cómo contarlos para el límite de 10. Consulte {osha} antes de basarse en esta nota. Déjelo en blanco si no está seguro. Este número solo determina la nota sobre si se requieren registros de OSHA."],
+  duplicateLocation: ['Use a different name for each location.', 'Use un nombre distinto para cada ubicación.'],
   peakError: ["Enter a whole number, 0 or more.", "Ingrese un número entero de 0 o más."],
   exSmall: ['OSHA logs for {y}: you entered {n} as the most employees the whole company had at any one time in {p}. Based on the number you entered, with 10 or fewer at all times, OSHA does not require the 300, 300A, and 301 for {y}, unless OSHA or the Bureau of Labor Statistics tells you in writing to keep them. You still have to report a death within 8 hours, and an in-patient hospitalization, an amputation, or the loss of an eye within 24 hours (1-800-321-OSHA). State rules can be stricter. This tool keeps the log either way.', 'Registros de OSHA para {y}: usted indicó {n} como el mayor número de empleados que tuvo toda la empresa en un mismo momento en {p}. Según el número que ingresó, con 10 o menos en todo momento, OSHA no exige el 300, el 300A ni el 301 para {y}, a menos que OSHA o la Oficina de Estadísticas Laborales le indique por escrito que los lleve. Aún debe reportar una muerte dentro de 8 horas, y una hospitalización como paciente internado, una amputación o la pérdida de un ojo dentro de 24 horas (1-800-321-OSHA). Las reglas estatales pueden ser más estrictas. Esta herramienta lleva el registro de todos modos.'],
   exBig: ['OSHA logs for {y}: you entered {n} as the most employees the whole company had at any one time in {p}. With more than 10 at any time, you keep the 300, 300A, and 301 for {y}, unless your establishment is in one of the low hazard industries OSHA lists as partly exempt (29 CFR 1904.2, Appendix A to Subpart B). NAICS is the 6 digit code the government uses to classify a type of business. Look yours up at {naics}, then check it against {industryList}. State rules can be stricter.', 'Registros de OSHA para {y}: usted indicó {n} como el mayor número de empleados que tuvo toda la empresa en un mismo momento en {p}. Con más de 10 en algún momento, debe llevar el 300, el 300A y el 301 para {y}, a menos que su establecimiento esté en una de las industrias de bajo riesgo que OSHA lista como parcialmente exentas (29 CFR 1904.2, Apéndice A de la Subparte B). NAICS es el código de 6 dígitos que usa el gobierno para clasificar un tipo de negocio. Busque su código en {naics} y luego compárelo con {industryList}. Las reglas estatales pueden ser más estrictas.'],
@@ -991,6 +992,9 @@ async function refreshOpenLogs() {
 /* =====================================================================
    6. OSHA logic: day counting, classification, suggestions
    ===================================================================== */
+function invalidCount(input) {
+  return input.validity.badInput || (input.value !== '' && (!Number.isSafeInteger(Number(input.value)) || Number(input.value) < 0));
+}
 function dateError(id, value, injury, plannedStatus = false) {
   if (!value) return '';
   if (badDate(value)) return t('badDate');
@@ -1172,6 +1176,11 @@ const colLetter = i => { let s = ''; i++; while (i) { s = String.fromCharCode(65
 /* sheets: [{name, rows:[[cell]], widths:[n], head:[rowIndex]}]  cell = string | number | null */
 const XFOOT = 'Not legal advice. Made with Incident Intake, a free, open source tool based on federal OSHA rules. Some states have different or additional requirements. Check every entry before you rely on this file or hand it over.';
 const XSAMPLE = 'SAMPLE. Made up data, not a real record.';
+function excelText(value) {
+  const text = String(value), suffix = '[cut, see the case file]';
+  if (text.length <= 32767) return text;
+  return text.slice(0, 32767 - suffix.length).replace(/[\uD800-\uDBFF]$/, '') + suffix;
+}
 function xlsx(sheets) {
   sheets = [...sheets, ...XTRA].map(s => { const demo = MODE === 'demo', up = demo ? 1 : 0;   // every sheet ends with the footer line; demo sheets also start with SAMPLE
     return { ...s, rows: [...(demo ? [[XSAMPLE]] : []), ...s.rows, [], [(demo ? XSAMPLE + ' ' : '') + XFOOT]], head: (s.head || []).map(i => i + up), bold: [...(demo ? [0] : []), ...(s.bold || []).map(i => i + up), s.rows.length + up + 1] }; });
@@ -1184,10 +1193,12 @@ function xlsx(sheets) {
     { name: 'xl/styles.xml', data: X + '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE3F1F5"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs></styleSheet>' },
   ];
   sheets.forEach((s, si) => {
-    const cols = s.widths ? '<cols>' + s.widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('') + '</cols>' : '';
+    const count = s.rows.reduce((max, row) => Math.max(max, row.length), 0);
+    const widths = Array.from({ length:count }, (_,i) => s.widths?.[i] ?? 18);
+    const cols = '<cols>' + widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('') + '</cols>';
     const rows = s.rows.map((r, ri) => { const st = (s.head || []).includes(ri) ? 1 : (s.bold || []).includes(ri) ? 2 : 0;
       return `<row r="${ri + 1}">` + r.map((v, ci) => { if (v === null || v === undefined || v === '') return ''; const ref = colLetter(ci) + (ri + 1);
-        return typeof v === 'number' ? `<c r="${ref}" s="${st}"><v>${v}</v></c>` : `<c r="${ref}" s="${st}" t="inlineStr"><is><t xml:space="preserve">${xesc(v)}</t></is></c>`; }).join('') + '</row>'; }).join('');
+        return typeof v === 'number' ? `<c r="${ref}" s="${st}"><v>${v}</v></c>` : `<c r="${ref}" s="${st}" t="inlineStr"><is><t xml:space="preserve">${xesc(excelText(v))}</t></is></c>`; }).join('') + '</row>'; }).join('');
     files.push({ name: `xl/worksheets/sheet${si + 1}.xml`, data: X + `<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">${cols}<sheetData>${rows}</sheetData></worksheet>` });
   });
   return zip(files);
@@ -1585,9 +1596,11 @@ const SCREENS = {
       if (!$('#acc').checked) return flagRequired($('#acc'));
       if (settingsDamage && (!settingsDamage.backup || !confirm(t('replaceSettings')))) return;
       const peak = $('#peak'), pk = peak.value.trim(), peakEmp = { ...(s.peakEmp || {}) };
-      if (peak.validity.badInput || (pk && (!Number.isSafeInteger(+pk) || +pk < 0))) { $('#peakError').hidden = false; peak.focus(); return; }
+      if (invalidCount(peak)) { $('#peakError').hidden = false; peak.focus(); return; }
       if (!pk) delete peakEmp[LY]; else peakEmp[LY] = +pk;
-      const next = { ...s, business: nb, locations: $('#locs').value.split('\n').map(x => x.trim()).filter(Boolean), peakEmp, acceptedAt: s.acceptedAt || nowStamp() }, old = SETTINGS;
+      const locations = $('#locs').value.split('\n').map(x => x.trim()).filter(Boolean);
+      if (new Set(locations.map(x => x.toLowerCase())).size !== locations.length) return flagRequired($('#locs'), t('duplicateLocation'));
+      const next = { ...s, business: nb, locations, peakEmp, acceptedAt: s.acceptedAt || nowStamp() }, old = SETTINGS;
       SETTINGS = next; try { await saveSettings(); settingsDamage = null; } catch (e) { SETTINGS = old; throw e; } go('home'); });
     if ($('#cancel')) $('#cancel').onclick = () => go('home');
   },
@@ -1898,7 +1911,7 @@ const SCREENS = {
   async logs() {
     const list = (await loadYear(YEAR, 'EI')).filter(i => !isVoid(i)), YK = ['avgEmp', 'hours', 'exec', 'execTitle', 'execPhone'], recs = list.filter(i => i.data.recordable === 'yes');
     if (!VIEW.f || VIEW.fy !== YEAR) { VIEW.f = { ...((SETTINGS.yearEnd && SETTINGS.yearEnd[YEAR]) || {}) }; VIEW.fy = YEAR; } const ye = VIEW.f;   // what is typed survives a language switch
-    const inp = (k, lab, type = 'text', help) => `<div><label class="f" for="y_${k}">${esc(lab)}${helpHtml(help)}</label><input type="${type}" id="y_${k}" value="${esc(ye[k] ?? '')}"></div>`;
+    const inp = (k, lab, type = 'text', help) => `<div><label class="f" for="y_${k}">${esc(lab)}${helpHtml(help)}</label><input type="${type}" id="y_${k}"${type === 'number' ? ' min="0" step="1"' : ''} value="${esc(ye[k] ?? '')}"></div>`;
     app().innerHTML = `<div class="card"><div class="row"><button id="h">← ${esc(t('home'))}</button><h2 style="margin:0">${esc(t('logs'))} · ${YEAR}</h2></div>${statePlanHtml()}${exemptHtml(YEAR)}${(SETTINGS.locations || []).length > 1 ? `<div class="note small" id="multiLoc">${esc(t('multiLoc'))}</div>` : ''}
       <table style="margin-top:14px"><tr><th>${esc(t('log'))}</th><th></th></tr>${Object.keys(TYPES).map(ty => `<tr><td>${esc(L(TYPES[ty].t))}<div class="mute small">${esc(YEAR + ' / ' + TYPES[ty].dir + ' / ' + logName(YEAR, ty))}</div></td><td><button data-dl="${ty}">${esc(t('download'))}</button>${ty === 'EI' ? ` <button id="only300">${esc(t('only300'))}</button>` : ''}</td></tr>`).join('')}</table><p class="small mute">${esc(t('rbP'))} <button class="link" id="rbAll">${esc(t('rbAll'))}</button></p>
       <h3>${esc(t('oshaForms'))}</h3><div class="row"><button id="f300">${esc(t('v300'))}</button><button id="f300a">${esc(t('v300a'))}</button></div>
@@ -1915,7 +1928,8 @@ const SCREENS = {
     $('#f300').onclick = () => go('form', { kind: '300' }); $('#f300a').onclick = () => go('form', { kind: '300A' });
     app().querySelectorAll('[data-301]').forEach(b => b.onclick = () => go('form', { kind: '301', caseNo: b.dataset['301'] }));
     for (const k of YK) $('#y_' + k).oninput = e => { ye[k] = e.target.value; };
-    $('#ys').onclick = guarded(async () => { SETTINGS.yearEnd = SETTINGS.yearEnd || {}; const o = {}; for (const k of YK) o[k] = $('#y_' + k).value.trim(); SETTINGS.yearEnd[YEAR] = o; await saveSettings(); VIEW.dirty = false; await rebuildLog(YEAR, 'EI'); });
+    $('#ys').onclick = guarded(async () => { for (const id of ['y_avgEmp','y_hours']) { const input = document.getElementById(id); if (invalidCount(input)) return flagRequired(input, t('peakError')); }
+      SETTINGS.yearEnd = SETTINGS.yearEnd || {}; const o = {}; for (const k of YK) o[k] = $('#y_' + k).value.trim(); SETTINGS.yearEnd[YEAR] = o; await saveSettings(); VIEW.dirty = false; await rebuildLog(YEAR, 'EI'); });
   },
   /* ---------- OSHA equivalent form view ---------- */
   async form() {
