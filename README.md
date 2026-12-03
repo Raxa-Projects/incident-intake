@@ -170,7 +170,7 @@ Setup asks for the most employees your whole company had at any one time last ca
 | 10 or fewer employees at all times last calendar year | Not required, unless OSHA or the Bureau of Labor Statistics tells you in writing to keep them (29 CFR 1904.1) |
 | More than 10 at any time | Required, unless your establishment is in a low hazard industry OSHA lists as partly exempt (29 CFR 1904.2, Appendix A to Subpart B). The tool does not check that list |
 
-Every employer, at any size, still has to report a work-related death to OSHA within 8 hours, and an in-patient hospitalization, an amputation or the loss of an eye within 24 hours (29 CFR 1904.39). State plans can be stricter. The tool keeps the incident record and the log either way.
+OSHA requires employers of every size to report a work-related death within 8 hours, and an in-patient hospitalization, an amputation or the loss of an eye within 24 hours (29 CFR 1904.39). State plans can be stricter. The tool keeps the incident record and the log either way.
 
 ## Incident types
 

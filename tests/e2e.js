@@ -519,6 +519,7 @@ const DUMP = async () => { const out = {}; async function walk(dir, p) { for awa
   await require('./batch7')(browser, ok, port);
   await require('./batch7b')(browser, ok);
   await require('./batch8')(browser, ok);
+  await require('./batch8b')(browser, ok);
   await browser.close(); srv.close();
   console.log(fails ? `\n${fails} FAILED` : '\nALL PASSED'); process.exit(fails ? 1 : 0);
 })();
