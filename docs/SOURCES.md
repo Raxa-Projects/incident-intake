@@ -201,7 +201,7 @@ The employee injury Excel workbook includes the OSHA 300 log.
 | Equipment or tool involved | General industry practice, proposed during the AI assisted build |  |
 | Contributing unsafe condition or act | General industry practice, proposed during the AI assisted build |  |
 | Root cause | General industry practice, proposed during the AI assisted build |  |
-| Employee's own statement (optional) | General industry practice, proposed during the AI assisted build |  |
+| Employee's own statement | General industry practice, proposed during the AI assisted build |  |
 | Corrective action to prevent recurrence | General industry practice, requested by the author |  |
 | Person responsible | General industry practice, proposed during the AI assisted build |  |
 | Due date | General industry practice, proposed during the AI assisted build |  |

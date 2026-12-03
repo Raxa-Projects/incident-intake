@@ -123,7 +123,7 @@ const UI = {
   setup: ["Initial setup","Configuración inicial del establecimiento"],
   bizName: ['Business name', 'Nombre del negocio'], street: ['Street', 'Calle'], city: ['City', 'Ciudad'], state: ['State', 'Estado'], zip: ['ZIP', 'Código postal'],
   industry: ['Industry description', 'Descripción de la industria'], naics: ['NAICS code, if known', 'Código NAICS, si lo conoce'],
-  locations: ['Locations (optional, one per line)', 'Ubicaciones (opcional, una por línea)'],
+  locations: ["Locations (one per line)","Ubicaciones (una por línea)"],
   locationsH: ['If you list locations here, the form shows a dropdown. Leave blank to type the location each time.', 'Si escribe ubicaciones aquí, el formulario muestra una lista. Déjelo en blanco para escribir la ubicación cada vez.'],
   disclaimerT: ['Please read', 'Por favor lea'],
   disclaimer: [
@@ -145,6 +145,7 @@ const UI = {
   daysAgo: ['days ago', 'días atrás'], onLog: ['On log', 'En el registro'], notOnLog: ['Not on log', 'No está en el registro'], privacyCase: ['Privacy case', 'Caso de privacidad'],
   typeT: ['What kind of incident?', '¿Qué tipo de incidente?'],
   tEI: ['Employee injury or illness', 'Lesión o enfermedad de un empleado'], tVA: ['Vehicle accident', 'Accidente de vehículo'], tPD: ['Property damage or loss', 'Daño o pérdida de propiedad'], tTP: ['Non-employee injury (customer, visitor, vendor)', 'Lesión de alguien que no es empleado (cliente, visitante, proveedor)'],
+  additionalDetails: ['Additional details', 'Detalles adicionales'],
   stepOf: ['Step', 'Paso'], of: ['of', 'de'], required: ['Required', 'Obligatorio'], fixErrs: ['Please fill in the required fields.', 'Complete los campos obligatorios.'],
   yes: ['Yes', 'Sí'], no: ['No', 'No'], unsure: ['Not sure', 'No estoy seguro'], choose: ['Choose…', 'Elija…'],
   filesT: ['Photos and files', 'Fotos y archivos'], filesP: ['Add photos of the area, equipment, or injury paperwork. They are copied into this incident\'s folder.', 'Agregue fotos del área, del equipo o documentos de la lesión. Se copian en la carpeta de este incidente.'],
@@ -203,8 +204,8 @@ const UI = {
   estimateChanged: ['The case changed. Review the current estimate before saving.', 'El caso cambió. Revise la estimación actual antes de guardar.'],
   uEstKind: ["Category of estimated days","Categoría de los días estimados"],
   needsUpdate: ['Needs an update', 'Necesita una actualización'],
-  uExp: ['Expected return or change date (estimate, optional)', 'Fecha esperada de regreso o cambio (estimado, opcional)'], uRestr: ['Restriction details', 'Detalles de la restricción'], uEst: ['Estimated remaining days (enter 0 if none)', 'Días restantes estimados (escriba 0 si no hay)'], uEstReq: ['Enter the estimated remaining days. When an employee leaves because of the injury, OSHA asks for an estimate of the total days.', 'Escriba los días restantes estimados. Cuando un empleado se va a causa de la lesión, OSHA pide un estimado del total de días.'],
-  uFile: ['Doctor\'s note or other file (optional)', 'Nota del médico u otro archivo (opcional)'], uNotes: ['Notes', 'Notas'], uBy: ['Updated by', 'Actualizado por'],
+  uExp: ["Estimated return or change date","Fecha estimada de regreso o cambio"], uRestr: ['Restriction details', 'Detalles de la restricción'], uEst: ['Estimated remaining days (enter 0 if none)', 'Días restantes estimados (escriba 0 si no hay)'], uEstReq: ['Enter the estimated remaining days. When an employee leaves because of the injury, OSHA asks for an estimate of the total days.', 'Escriba los días restantes estimados. Cuando un empleado se va a causa de la lesión, OSHA pide un estimado del total de días.'],
+  uFile: ["Physician’s note or other file","Nota médica u otro archivo"], uNotes: ['Notes', 'Notas'], uBy: ['Updated by', 'Actualizado por'],
   capped: ['180 day cap reached', 'Se alcanzó el límite de 180 días'], incEst: ['includes an estimate', 'incluye un estimado'],
   enteredEs: ['Entered in Spanish', 'Ingresado en español'], translate: ['Translate typed answers to English', 'Traducir respuestas escritas al inglés'],
   noTr: ['Your browser\'s built-in translator isn\'t available here. The original Spanish text is kept for a person to translate.', 'El traductor integrado de su navegador no está disponible aquí. El texto original en español se conserva para que una persona lo traduzca.'],
@@ -464,7 +465,7 @@ const STEPS_EI = [
     { id: 'equipment', type: 'text', l: ['Equipment or tool involved', 'Equipo o herramienta involucrada'], src: 'P|' },
     { id: 'unsafe', type: 'long', free: 1, l: ["Contributing unsafe condition or act","Condición o acto inseguro que contribuyó al incidente"], src: 'P|' },
     { id: 'rootCause', type: 'long', free: 1, l: ["Root cause","Causa raíz"], help: GLOSS.rootCause, src: 'P|' },
-    { id: 'empStatement', type: 'long', free: 1, l: ['Employee\'s own statement (optional)', 'Declaración del empleado (opcional)'], src: 'P|' },
+    { id: 'empStatement', type: 'long', free: 1, l: ["Employee's own statement","Declaración del empleado"], src: 'P|' },
     { id: 'corrective', type: 'long', free: 1, l: ["Corrective action to prevent recurrence","Acción correctiva para evitar que se repita el incidente"], src: 'R|' },
     { id: 'caOwner', type: 'text', l: ["Person responsible","Persona responsable"], src: 'P|' },
     { id: 'caDue', type: 'date', l: ['Due date', 'Fecha límite'], src: 'P|' },
@@ -1381,11 +1382,24 @@ function spanishAnswers(inc) {
     Object.entries(data.fieldLang || {}).some(([key, lang]) => lang === 'es' && data[key]));
 }
 function summaryHtml(inc, lang = LANG, historicalText = {}) {
-  let h = '';
-  for (const s of stepsOf(inc.type || 'EI')) { const rows = s.fields.filter(f => !f.showIf || f.showIf(inc.data)).map(f => { const v = historicalText[f.id] ?? valueText(f, inc, lang); if (!v) return ''; const tr = inc.translations && inc.translations[f.id];
-    return `<dt>${esc(L(f.l, lang))}</dt><dd>${esc(v)}${answerLanguage(inc, inc.data, f.id) === 'es' && (f.free || f.type === 'text' || f.type === 'long') ? ' <small>' + esc(L(UI.enteredEs, lang)) + '</small>' : ''}${tr ? `<div class="mute small">${esc(L(UI.mt, lang))}: ${esc(tr)}</div>` : ''}</dd>`; }).join('');
-    if (rows) h += `<h3>${esc(L(s.t, lang))}</h3><dl class="kv">${rows}</dl>`; }
-  return h;
+  const sections = [], additional = [];
+  const section = (title, rows) => `<h3>${esc(title)}</h3><dl class="kv">${rows.join('')}</dl>`;
+  for (const step of stepsOf(inc.type || 'EI')) {
+    const rows = [];
+    for (const field of step.fields) {
+      if (field.showIf && !field.showIf(inc.data)) continue;
+      const value = historicalText[field.id] ?? valueText(field, inc, lang);
+      const answered = String(value).trim() !== '';
+      if (!answered && !field.req) continue;
+      const spanish = answered && answerLanguage(inc, inc.data, field.id) === 'es' && (field.free || field.type === 'text' || field.type === 'long');
+      const translation = answered && inc.translations?.[field.id];
+      const target = field.req || field.src.startsWith('O|') ? rows : additional;
+      target.push(`<dt>${esc(L(field.l, lang))}</dt><dd>${answered ? esc(value) : '—'}${spanish ? ' <small>' + esc(L(UI.enteredEs, lang)) + '</small>' : ''}${translation ? `<div class="mute small">${esc(L(UI.mt, lang))}: ${esc(translation)}</div>` : ''}</dd>`);
+    }
+    if (rows.length) sections.push(section(L(step.t, lang), rows));
+  }
+  if (additional.length) sections.push(section(L(UI.additionalDetails, lang), additional));
+  return sections.join('');
 }
 function estimateDaysText(days, lang = LANG) {
   return Number(days) === 1 ? L(UI.estOneDay, lang) : L(UI.estDayCount, lang).replace('{n}', String(Number(days)));
@@ -1702,17 +1716,18 @@ const SCREENS = {
     const W = DRAFT, d = W.data, WIZ = wizOf(W.type), STEPS = stepsOf(W.type), DF = TYPES[W.type].dateField, sid = WIZ[W.step], errs = W.errs || {}, amend = W.mode === 'amend';
     const caseYear = Number((d[DF] || today()).slice(0, 4));
     const sizeNote = W.type === 'EI' && smallEmployer(caseYear) ? '<div class="note" id="smallEmployer">' + esc(t('smallEmployer')) + '</div>' : '';
+    const requiredHint = '<p class="small mute">* ' + esc(t('required')) + '</p>';
     let body = '';
-    if (sid === 'files') body = `<h2>${esc(t('filesT'))}</h2><p>${esc(t('filesP'))}</p>${TYPES[W.type].filesHint ? `<div class="note">${esc(L(TYPES[W.type].filesHint))}</div>` : ''}<input type="file" id="fi" multiple><ul id="fl">${W.files.map(f => `<li>${esc(f.file.name)}</li>`).join('')}</ul>`;
+    if (sid === 'files') body = `<h2>${esc(t('filesT'))}</h2>${requiredHint}<p>${esc(t('filesP'))}</p>${TYPES[W.type].filesHint ? `<div class="note">${esc(L(TYPES[W.type].filesHint))}</div>` : ''}<input type="file" id="fi" multiple><ul id="fl">${W.files.map(f => `<li>${esc(f.file.name)}</li>`).join('')}</ul>`;
     else if (sid === 'sign') {
       const fake = { type: W.type, data: d, lang: W.inc?.lang || LANG, updates: W.inc ? W.inc.updates : [], createdAt: nowStamp() };
       const fy = !amend && d[DF] && !badDate(d[DF]) ? +d[DF].slice(0, 4) : 0;
-      body = `<h2>${esc(amend ? t('amend') : t('reviewT'))}</h2>${sizeNote}${bannersHtml(d)}${d.recordable === 'yes' ? `<div class="note">${esc(logInstruction('seven', caseYear))}</div>` : ''}${fy && fy !== new Date().getFullYear() ? `<div class="note warn" id="fileYear">${esc(t('fileYear'))} <b>${fy}</b>. ${esc(t('checkYear'))}</div>` : ''}<div class="card" style="background:#fafbfc">${summaryHtml(fake)}</div>` +
+      body = `<h2>${esc(amend ? t('amend') : t('reviewT'))}</h2>${requiredHint}${sizeNote}${bannersHtml(d)}${d.recordable === 'yes' ? `<div class="note">${esc(logInstruction('seven', caseYear))}</div>` : ''}${fy && fy !== new Date().getFullYear() ? `<div class="note warn" id="fileYear">${esc(t('fileYear'))} <b>${fy}</b>. ${esc(t('checkYear'))}</div>` : ''}<div class="card" style="background:#fafbfc">${summaryHtml(fake)}</div>` +
         (amend ? `<div class="grid"><div><label class="f" for="aBy">${esc(t('amendBy'))} *</label><input type="text" id="aBy" value="${esc(W.sign.by || '')}"></div><div class="full"><label class="f" for="aWhy">${esc(t('amendWhy'))} *</label><textarea id="aWhy">${esc(W.sign.why || '')}</textarea></div></div>`
           : `<div class="grid"><div class="full"><label class="f" for="sName">${esc(t('signName'))} *</label><input type="text" id="sName" value="${esc(W.sign.name ?? d.reporterName ?? '')}"></div><div><label class="f" for="sTitle">${esc(t('signTitle'))}</label><input type="text" id="sTitle" value="${esc(W.sign.title ?? d.reporterTitle ?? '')}"></div><div><label class="f" for="sPhone">${esc(t('signPhone'))}</label><input type="text" id="sPhone" value="${esc(W.sign.phone ?? d.reporterPhone ?? '')}"></div>
           <div class="full"><label><input type="checkbox" id="sCert"${W.sign.cert ? ' checked' : ''}> ${esc(t('certify'))} <span class="req">*</span></label></div></div>`);
     } else {
-      const s = STEPS[W.step], ei = W.type === 'EI', inStep = sid === 'treatment' || sid === 'outcome'; body = `<h2>${esc(L(s.t))}</h2>${sid === 'outcome' ? sizeNote : ''}`;
+      const s = STEPS[W.step], ei = W.type === 'EI', inStep = sid === 'treatment' || sid === 'outcome'; body = `<h2>${esc(L(s.t))}</h2>${requiredHint}${sid === 'outcome' ? sizeNote : ''}`;
       if (ei && W.step === 0 && !amend) body += `<div class="note warn" id="sevFirst">${esc(t('sevFirst'))}</div>`;
       if (ei && !inStep) body += bannersHtml(d);   // on the two steps that set it off, the banner shows below the answers instead
       if (sid === 'outcome') { const sg = suggestion(d, W.inc), sev = severe(d).length, ready = ['workRelated', 'death', 'daysAway', 'restricted', 'loc', 'significant', 'amputation', 'eyeLoss', 'sharps'].every(k => d[k]) && d.treatment;
