@@ -151,6 +151,9 @@ const UI = {
   submit: ['Sign and submit', 'Firmar y guardar'],
   amendBy: ['Changed by (full name)', 'Cambiado por (nombre completo)'], amendWhy: ['Reason for the change', 'Motivo del cambio'], saveAmend: ['Save changes', 'Guardar cambios'],
   sugT: ['Suggestion', 'Sugerencia'],
+  todo: ['To do', 'Pendiente'],
+  carrierForm: ['Add carrier report date and claim number', 'Agregar la fecha del reporte a la aseguradora y el número de reclamo'],
+  carrierAdded: ['Added carrier report details', 'Se agregaron los datos del reporte a la aseguradora'],
   keptOff: ['Kept off the log against the suggestion', 'Se dejó fuera del registro pese a la sugerencia'],
   sugYes: ['Based on your answers, this looks recordable on the OSHA log. You make the final call below.', 'Según sus respuestas, esto parece registrable en el registro de OSHA. Usted toma la decisión final abajo.'],
   sugNo: ['Based on your answers, this does not look recordable. It will still be saved in your incident log. You make the final call below.', 'Según sus respuestas, esto no parece registrable. De todos modos se guardará en su registro de incidentes. Usted toma la decisión final abajo.'],
@@ -176,7 +179,7 @@ const UI = {
   seven: ['OSHA gives you 7 calendar days from the day you learn of a recordable case to enter it on the 300 log and the 301 report. Saving adds this case to this tool\'s log. Afterwards, open the log and the 301 and check that every entry is right and complete.', 'OSHA le da 7 días calendario desde el día en que se entera de un caso registrable para anotarlo en el registro 300 y el informe 301. Al guardar, este caso se agrega al registro de esta herramienta. Después abra el registro y el 301 y revise que cada dato esté correcto y completo.'],
   doneT: ['Saved', 'Guardado'], doneP: ['The incident folder was created and the yearly log was updated.', 'Se creó la carpeta del incidente y se actualizó el registro anual.'],
   nextT: ['Next steps', 'Próximos pasos'],
-  n1EI: ['Report this injury to your workers\' compensation insurance carrier or agent now. Then use "Correct or change" to add the date and the claim number to this report. States and policies set their own deadlines, and this tool does not track them.', 'Reporte esta lesión ahora a su aseguradora de compensación de trabajadores o a su agente. Luego use "Corregir o cambiar" para agregar la fecha y el número de reclamo a este informe. Los estados y las pólizas fijan sus propios plazos, y esta herramienta no les da seguimiento.'],
+  n1EI: ['Report this injury to your workers\' compensation insurance carrier or agent now. Then open the case to add the report date and claim number. States and policies set their own deadlines, and this tool does not track them.', 'Reporte esta lesión ahora a su aseguradora de compensación de trabajadores o a su agente. Luego abra el caso para agregar la fecha del reporte y el número de reclamo. Los estados y las pólizas fijan sus propios plazos, y esta herramienta no les da seguimiento.'],
   n1: ['Tell your insurance carrier or agent.', 'Avise a su aseguradora o agente.'], n2: ['Give the employee any claim paperwork your state requires.', 'Entregue al empleado los documentos de reclamo que su estado exija.'], n3: ['Save any video of the incident before it is recorded over.', 'Guarde cualquier video del incidente antes de que se sobrescriba.'], n4: ['Add a case update whenever the work status changes.', 'Agregue una actualización del caso cada vez que cambie el estado laboral.'],
   viewInc: ['View this incident', 'Ver este incidente'],
   addUpd: ['Add case update', 'Agregar actualización del caso'], amend: ['Correct or change', 'Corregir o cambiar'], addFiles: ['Add files', 'Agregar archivos'], printRep: ['Print report', 'Imprimir informe'], p301: ['OSHA 301 equivalent', 'Equivalente a OSHA 301'],
@@ -964,6 +967,18 @@ const tlOutcome = inc => liveUps(inc).some(u => LOGSTAT.includes(u.status));
 /* An open case with no expected return date still to come: nothing to estimate the year end total from, 29 CFR 1904.7(b)(3)(ix). */
 const openNoEst = inc => { const c = countDays(inc); return c.open && !c.est; };
 function againstSuggestion(d) { return d.recordable === 'no' && suggestion(d) === 'yes'; }
+function nextStepsHtml(inc) {
+  const keys = inc.type === 'EI' ? [...(inc.data.carrierDate ? [] : ['n1EI']), 'n2', 'n3', 'n4'] : inc.type === 'TP' ? ['n1', 'n5', 'n3'] : ['n1', 'n3'];
+  return '<ul>' + keys.map(key => '<li>' + esc(t(key)) + '</li>').join('') + '</ul>';
+}
+function carrierPanel(inc) {
+  const fields = fieldsOf(inc.type);
+  return `<div class="noprint">${inc.data.carrierDate ? '' : '<section class="note warn" id="carrierTodo"><b>' + esc(t('todo')) + '</b>' + nextStepsHtml(inc) + '</section>'}
+    <details><summary>${esc(t('carrierForm'))}</summary><form id="carrierForm"><div class="grid">
+    ${['carrierDate','claimNo'].map(key => inputHtml({ ...fields.find(f => f.id === key), req: key === 'carrierDate' }, inc.data)).join('')}
+    ${inputHtml({ id: 'carrierBy', type: 'text', l: UI.amendBy, req: true }, {})}</div><button>${esc(t('save'))}</button></form></details></div>`;
+}
+function todoFlag(d) { return d.carrierDate ? '' : ' <span class="badge warn">' + esc(t('todo')) + '</span>'; }
 function decisionFlag(d) { return d.recordable === 'no' && d.logDecisionBy && d.logDecisionWhy ? '<span class="badge warn">' + esc(t('keptOff')) + '</span>' : ''; }
 function suggestion(d, inc) {   // inc is passed when the case already has case updates
   if (d.workRelated === 'unsure') return 'unsure';
@@ -1384,8 +1399,8 @@ const SCREENS = {
       <div class="card"><h3 style="margin-top:0">${esc(t('incidents'))} ${YEAR}</h3>${list.length ? `<div style="overflow:auto"><table><tr><th>${esc(t('caseNo'))}</th><th>${esc(t('type'))}</th><th>${esc(t('date'))}</th><th>${esc(t('who'))}</th><th>${esc(t('status'))}</th><th>${esc(t('lastUpd'))}</th><th>${esc(t('osha'))}</th></tr>
       ${list.map(i => { const T = TYPES[i.type];
         if (isVoid(i)) { const v = i.voids[i.voids.length - 1]; return `<tr class="mute"><td><button class="link" data-open="${esc(i.caseNo)}">${esc(i.caseNo)}</button></td><td>${esc(L(T.t))}</td><td>${esc(i.data[T.dateField])}</td><td>${esc(T.who(i.data))}</td><td colspan="3"><span class="badge bad" data-voidrow="${esc(i.caseNo)}">${esc(t('voided'))}</span> ${esc(v.at.slice(0, 10))} · ${esc(v.by)}</td></tr>`; }
-        if (i.type !== 'EI') return `<tr><td><button class="link" data-open="${esc(i.caseNo)}">${esc(i.caseNo)}</button></td><td>${esc(L(T.t))}</td><td>${esc(i.data[T.dateField])}</td><td>${esc(T.who(i.data))}</td><td></td><td>${esc((i.amendments || []).reduce((m, a) => a.at.slice(0, 10) > m ? a.at.slice(0, 10) : m, (i.createdAt || '').slice(0, 10)))}</td><td></td></tr>`;
-        const c = countDays(i), ago = dayNum(td) - dayNum(c.lastUpdate || td); return `<tr><td><button class="link" data-open="${esc(i.caseNo)}">${esc(i.caseNo)}</button></td><td>${esc(L(T.t))}</td><td>${esc(i.data.injuryDate)}</td><td>${esc(i.data.empName)}${i.data.privacy === 'yes' ? ` <span class="badge">${esc(t('privacyCase'))}</span>` : ''}</td><td>${c.open ? `<span class="badge warn">${esc(optLabel(WSTATUS, c.current))}</span>` : esc(optLabel(WSTATUS, c.current))}${c.pendingDays ? `<div class="small">${esc(t('daysPending'))}</div>` : ''}${c.departure ? `<div class="small">${esc(estimateDaysText(c.departure.estDays))} · ${c.departureKind ? esc(optLabel(WSTATUS, c.departureKind)) : `<button class="link" data-estimate-case="${esc(i.caseNo)}">${esc(t('classifyEstimate'))}</button>`}</div>` : ''}${c.overdue ? `<span class="badge bad">${esc(t('needsUpdate'))}</span>` : ''}${c.away || c.restr ? `<div class="small mute">${esc(t('daysA'))} <b data-away>${c.away}</b> · ${esc(t('daysR'))} <b data-restr>${c.restr}</b></div>` : ''}</td><td>${c.open ? `${ago} ${esc(t('daysAgo'))}` : esc(c.lastUpdate)}</td><td>${decisionFlag(i.data)}${i.data.recordable === 'yes' ? `<span class="badge ok">${esc(t('onLog'))}</span>` : needsLogReview(i) ? `<span class="badge bad" data-check="${esc(i.caseNo)}">${esc(t('checkLog'))}</span>` : `<span class="mute">${esc(t('notOnLog'))}</span>`}</td></tr>`; }).join('')}</table></div>` : `<p class="mute">${esc(t('none'))}</p>`}</div>`;
+        if (i.type !== 'EI') return `<tr><td><button class="link" data-open="${esc(i.caseNo)}">${esc(i.caseNo)}</button>${todoFlag(i.data)}</td><td>${esc(L(T.t))}</td><td>${esc(i.data[T.dateField])}</td><td>${esc(T.who(i.data))}</td><td></td><td>${esc((i.amendments || []).reduce((m, a) => a.at.slice(0, 10) > m ? a.at.slice(0, 10) : m, (i.createdAt || '').slice(0, 10)))}</td><td></td></tr>`;
+        const c = countDays(i), ago = dayNum(td) - dayNum(c.lastUpdate || td); return `<tr><td><button class="link" data-open="${esc(i.caseNo)}">${esc(i.caseNo)}</button>${todoFlag(i.data)}</td><td>${esc(L(T.t))}</td><td>${esc(i.data.injuryDate)}</td><td>${esc(i.data.empName)}${i.data.privacy === 'yes' ? ` <span class="badge">${esc(t('privacyCase'))}</span>` : ''}</td><td>${c.open ? `<span class="badge warn">${esc(optLabel(WSTATUS, c.current))}</span>` : esc(optLabel(WSTATUS, c.current))}${c.pendingDays ? `<div class="small">${esc(t('daysPending'))}</div>` : ''}${c.departure ? `<div class="small">${esc(estimateDaysText(c.departure.estDays))} · ${c.departureKind ? esc(optLabel(WSTATUS, c.departureKind)) : `<button class="link" data-estimate-case="${esc(i.caseNo)}">${esc(t('classifyEstimate'))}</button>`}</div>` : ''}${c.overdue ? `<span class="badge bad">${esc(t('needsUpdate'))}</span>` : ''}${c.away || c.restr ? `<div class="small mute">${esc(t('daysA'))} <b data-away>${c.away}</b> · ${esc(t('daysR'))} <b data-restr>${c.restr}</b></div>` : ''}</td><td>${c.open ? `${ago} ${esc(t('daysAgo'))}` : esc(c.lastUpdate)}</td><td>${decisionFlag(i.data)}${i.data.recordable === 'yes' ? `<span class="badge ok">${esc(t('onLog'))}</span>` : needsLogReview(i) ? `<span class="badge bad" data-check="${esc(i.caseNo)}">${esc(t('checkLog'))}</span>` : `<span class="mute">${esc(t('notOnLog'))}</span>`}</td></tr>`; }).join('')}</table></div>` : `<p class="mute">${esc(t('none'))}</p>`}</div>`;
     app().querySelectorAll('[data-estimate-case]').forEach(b => b.onclick = () => go('incident', b.dataset.estimateCase));
     $('#yr').onchange = e => { YEAR = +e.target.value; render(); };
     $('#new').onclick = () => go('type'); $('#logs').onclick = () => go('logs'); $('#set').onclick = () => go('setup'); $('#about').onclick = () => go('about');
@@ -1492,7 +1507,7 @@ const SCREENS = {
   /* ---------- after submit ---------- */
   async done() {
     const inc = await findCase(VIEW.arg), d = inc.data, needEI = inc.type !== 'EI' && d.empInjured === 'yes' && !(inc.linked || []).length;
-    app().innerHTML = `<div class="card">${MODE === 'demo' ? `<h2 id="doneDemoT">${esc(t('doneTDemo'))} · ${esc(inc.caseNo)}</h2><div class="note warn" id="doneDemo">${esc(t('doneDemo'))}<div style="margin-top:8px"><button id="leaveDemo">${esc(t('leaveDemo'))}</button></div></div>` : `<h2>✓ ${esc(t('doneT'))} · ${esc(inc.caseNo)}</h2>${VIEW.logUpdated === false ? `<div class="note bad" role="alert">${esc(t('logNotUpdated'))}</div>` : `<p>${esc(t('doneP'))}</p>`}<p class="mute small">${esc(inc.year + ' / ' + TYPES[inc.type].dir + ' / ' + inc.folder)}</p>`}${bannersHtml(d)}${needEI ? `<div class="note warn"><p>${esc(t('linkedP'))}</p><button class="primary" id="lk">${esc(t('startLinked'))}</button></div>` : ''}<h3>${esc(t('nextT'))}</h3><ul>${(inc.type === 'EI' ? [...(d.reportedCarrier === 'yes' ? [] : ['n1EI']), 'n2', 'n3', 'n4'] : inc.type === 'TP' ? ['n1', 'n5', 'n3'] : ['n1', 'n3']).map(k => `<li>${esc(t(k))}</li>`).join('')}</ul><div class="row"><button class="primary" id="v">${esc(t('viewInc'))}</button><button id="h">${esc(t('home'))}</button></div></div>`;
+    app().innerHTML = `<div class="card">${MODE === 'demo' ? `<h2 id="doneDemoT">${esc(t('doneTDemo'))} · ${esc(inc.caseNo)}</h2><div class="note warn" id="doneDemo">${esc(t('doneDemo'))}<div style="margin-top:8px"><button id="leaveDemo">${esc(t('leaveDemo'))}</button></div></div>` : `<h2>✓ ${esc(t('doneT'))} · ${esc(inc.caseNo)}</h2>${VIEW.logUpdated === false ? `<div class="note bad" role="alert">${esc(t('logNotUpdated'))}</div>` : `<p>${esc(t('doneP'))}</p>`}<p class="mute small">${esc(inc.year + ' / ' + TYPES[inc.type].dir + ' / ' + inc.folder)}</p>`}${bannersHtml(d)}${needEI ? `<div class="note warn"><p>${esc(t('linkedP'))}</p><button class="primary" id="lk">${esc(t('startLinked'))}</button></div>` : ''}<h3>${esc(t('nextT'))}</h3>${nextStepsHtml(inc)}<div class="row"><button class="primary" id="v">${esc(t('viewInc'))}</button><button id="h">${esc(t('home'))}</button></div></div>`;
     $('#v').onclick = () => go('incident', inc.caseNo); $('#h').onclick = () => go('home');
     if ($('#lk')) $('#lk').onclick = () => startLinkedEI(inc); if ($('#leaveDemo')) $('#leaveDemo').onclick = leaveDemo;
   },
@@ -1504,7 +1519,7 @@ const SCREENS = {
     const vd = isVoid(inc), hasTr = 'Translator' in self, ei = inc.type === 'EI', needEI = !vd && inc.type !== 'EI' && inc.data.empInjured === 'yes' && !(inc.linked || []).length;
     app().innerHTML = `<div class="card"><div class="row noprint"><button id="h">← ${esc(t('home'))}</button><span style="flex:1"></span>${vd ? `<button id="p">${esc(t('printRep'))}</button><button id="rs">${esc(t('restore'))}</button>` : `${ei ? `<button class="primary" id="u">${esc(t('addUpd'))}</button>` : ''}<button id="a">${esc(t('amend'))}</button><label class="btn">${esc(t('addFiles'))}<input type="file" id="af" multiple hidden></label><button id="p">${esc(t('printRep'))}</button>${ei ? `<button id="p301">${esc(t('p301'))}</button>` : ''}<button id="vr">${esc(t('voidR'))}</button>`}</div>
       <p class="mute small" style="margin:14px 0 0">${esc(L(TYPES[inc.type].t))}</p><h2>${esc(inc.caseNo)} · ${esc(TYPES[inc.type].who(inc.data))} ${inc.data.privacy === 'yes' ? `<span class="badge">${esc(t('privacyCase'))}</span>` : ''} ${inc.lang === 'es' ? `<span class="badge warn">${esc(t('enteredEs'))}</span>` : ''}</h2>
-      ${decisionFlag(inc.data)}${voidBannerHtml(inc)}${VIEW.note ? `<div class="note warn noprint" id="vNote">${esc(VIEW.note)}</div>` : ''}${vd ? '' : bannersHtml(inc.data)}${logReviewHtml(inc)}${pending ? `<div class="note warn" id="departureReview"><b>${esc(estimateDaysText(pending.estDays))}</b> · ${esc(pending.effective)}<p>${esc(t('estUncounted'))}</p>
+      ${vd ? '' : carrierPanel(inc)}${decisionFlag(inc.data)}${voidBannerHtml(inc)}${VIEW.note ? `<div class="note warn noprint" id="vNote">${esc(VIEW.note)}</div>` : ''}${vd ? '' : bannersHtml(inc.data)}${logReviewHtml(inc)}${pending ? `<div class="note warn" id="departureReview"><b>${esc(estimateDaysText(pending.estDays))}</b> · ${esc(pending.effective)}<p>${esc(t('estUncounted'))}</p>
         <label class="f" for="departureKind">${esc(t('uEstKind'))}</label><select id="departureKind"><option value="">${esc(t('choose'))}</option>${['away','restricted'].map(kind => `<option value="${kind}">${esc(optLabel(WSTATUS, kind))}</option>`).join('')}</select>
         <button id="saveDepartureKind" disabled>${esc(t('save'))}</button></div>` : ''}${counts ? countsHtml(inc, LANG, counts) : ''}${needEI ? `<div class="note warn noprint"><p>${esc(t('linkedP'))}</p><button class="primary" id="lk">${esc(t('startLinked'))}</button></div>` : ''}
       ${inc.lang === 'es' && !inc.translations && !vd ? `<div class="note noprint">${hasTr ? `<button id="tr">${esc(t('translate'))}</button>` : esc(t('noTr'))}</div>` : ''}
@@ -1512,6 +1527,32 @@ const SCREENS = {
     $('#h').onclick = () => go('home'); $('#p').onclick = () => window.print();
     app().querySelectorAll('[data-link]').forEach(el => { el.style.cssText = 'color:var(--brand);text-decoration:underline;cursor:pointer'; el.onclick = () => go('incident', el.dataset.link); });
     if (vd) { $('#rs').onclick = () => go('voidReport', inc.caseNo); return; }
+    $('#carrierForm').onsubmit = event => {
+      event.preventDefault();
+      saveCarrier();
+    };
+    const saveCarrier = guardCaseSave(async () => {
+      const date = $('#f_carrierDate').value, claim = $('#f_claimNo').value.trim(), by = $('#f_carrierBy').value.trim();
+      if (!date || !by) return toast(t('required'));
+      const invalid = dateError('carrierDate', date, inc.data.injuryDate);
+      if (invalid) return toast(invalid);
+      const current = await findCase(inc.caseNo);
+      if (!current || isVoid(current) || ['carrierDate','claimNo','reportedCarrier'].some(key => current.data[key] !== inc.data[key])) return go('incident', inc.caseNo, { note: t('estimateChanged') });
+      const changes = [];
+      for (const [field, to] of Object.entries({ reportedCarrier: 'yes', carrierDate: date, claimNo: claim })) {
+        const spec = fieldsOf(current.type).find(f => f.id === field);
+        const from = valueText(spec, current, 'en');
+        current.data[field] = to;
+        const value = valueText(spec, current, 'en');
+        if (from !== value) changes.push({ field, from, to: value });
+      }
+      if (changes.length) {
+        (current.amendments ||= []).push({ at: nowStamp(), by, reason: t('carrierAdded'), changes });
+        const rebuilt = await saveIncident(current);
+        return go('incident', current.caseNo, rebuilt ? {} : { note: t('logNotUpdated') });
+      }
+      go('incident', current.caseNo);
+    });
     if (pending) {
       const choice = $('#departureKind'), save = $('#saveDepartureKind'), index = inc.updates.indexOf(pending);
       choice.onchange = () => { save.disabled = !choice.value; };

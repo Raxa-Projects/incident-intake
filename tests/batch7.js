@@ -18,6 +18,31 @@ async function example(page, type = 'EI') {
   return page.evaluate(async type => (await loadYear(YEAR, type))[0], type);
 }
 
+checks['2M14'] = async page => {
+  const sample = await example(page);
+  await page.evaluate(async id => { const i = await findCase(id); delete i.data.carrierDate; await saveIncident(i); }, sample.caseNo);
+  await show(page, 'home');
+  const row = page.locator('tr').filter({ has:page.locator('[data-open="'+sample.caseNo+'"]') });
+  assert.match(await row.innerText(), /To do/);
+  await show(page, 'incident', sample.caseNo);
+  assert.ok(await page.locator('#carrierTodo').isVisible());
+  await language(page, 'es');
+  assert.match(await page.innerText('#carrierTodo'), /Pendiente/);
+  await page.locator('details').filter({has:page.locator('#carrierForm')}).locator('summary').click();
+  await page.fill('#f_carrierDate', sample.data.dateReported);
+  await page.fill('#f_claimNo', 'EX-000001');
+  await page.fill('#f_carrierBy', 'John Smith');
+  await page.click('#carrierForm button');
+  await page.waitForSelector('#carrierTodo', {state:'detached'});
+  const record = await page.evaluate(id => findCase(id), sample.caseNo);
+  assert.equal(record.data.claimNo, 'EX-000001');
+  assert.equal(record.data.carrierDate, sample.data.dateReported);
+  assert.equal(record.amendments.at(-1).by, 'John Smith');
+  assert.equal(record.amendments.at(-1).reason, 'Se agregaron los datos del reporte a la aseguradora');
+  await show(page, 'home');
+  assert.doesNotMatch(await row.innerText(), /Pendiente/);
+};
+
 module.exports = async function batch7(browser, ok) {
   for (const [id, check] of Object.entries(checks)) {
     const page = await browser.newPage();

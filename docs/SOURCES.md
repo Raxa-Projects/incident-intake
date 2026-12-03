@@ -92,7 +92,7 @@ The employee injury Excel workbook includes the OSHA 300 log.
 
 | Guidance | Source |
 |---|---|
-| Report this injury to your workers' compensation insurance carrier or agent now. Then use "Correct or change" to add the date and the claim number to this report. States and policies set their own deadlines, and this tool does not track them. | General industry practice, proposed during the AI assisted build |
+| Report this injury to your workers' compensation insurance carrier or agent now. Then open the case to add the report date and claim number. States and policies set their own deadlines, and this tool does not track them. | General industry practice, proposed during the AI assisted build |
 | Tell your insurance carrier or agent. | General industry practice, proposed during the AI assisted build |
 | Give the employee any claim paperwork your state requires. | General industry practice, proposed during the AI assisted build |
 | Save any video of the incident before it is recorded over. | General industry practice, proposed during the AI assisted build |
