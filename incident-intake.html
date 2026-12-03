@@ -391,6 +391,18 @@ const H = {
   wc: ['Your workers\' comp insurance company. Workers\' compensation is separate from OSHA. This tool does not file a claim or tell your carrier anything.', 'Su aseguradora de compensación de trabajadores. La compensación de trabajadores es aparte de OSHA. Esta herramienta no presenta un reclamo ni le avisa nada a su aseguradora.'],
   loc: ['Any loss of consciousness counts, no matter how short.', 'Cualquier pérdida de conocimiento cuenta, sin importar lo breve que sea.'],
 };
+const admissionFields = ['er', 'inpatient', 'inpatientCare'];
+const clinicFields = ['physician', 'facility', 'facStreet', 'facCity', ...admissionFields];
+const seenAtClinic = d => d.clinicVisit === 'yes' || d.clinicVisit === 'unknown';
+function applyClinicVisit(d) {
+  if (d.clinicVisit === 'no') {
+    for (const key of admissionFields) d[key] = 'no';
+    d.admissionAnswersFromGate = true;
+  } else if (d.admissionAnswersFromGate) {
+    for (const key of admissionFields) delete d[key];
+    delete d.admissionAnswersFromGate;
+  }
+}
 const STEPS_EI = [
   { id: 'basics', t: ["Incident details","Detalles del incidente"], fields: [
     { id: 'dateReported', type: 'date', l: ['Date reported', 'Fecha del reporte'], req: 1, src: 'R|Auto filled to today' },
@@ -429,10 +441,11 @@ const STEPS_EI = [
   ] },
   { id: 'treatment', t: ['Treatment', 'Tratamiento'], fields: [
     { id: 'treatment', type: 'select', opts: TREAT, l: ['Treatment received', 'Tratamiento recibido'], help: H.firstaid, req: 1, src: 'R|First aid list and medical treatment examples from 29 CFR 1904.7(b)(5)(i) to (v)' },
-    { id: 'physician', type: 'text', l: ['Name of physician or other health care professional', 'Nombre del médico u otro profesional de salud'], showIf: d => d.treatment === 'medical' || d.treatment === 'firstaid', src: 'O|Form 301 item 6' },
-    { id: 'facility', type: 'text', l: ['If treated away from the worksite, facility name', 'Si fue atendido fuera del lugar de trabajo, nombre del centro'], showIf: d => d.treatment === 'medical' || d.treatment === 'firstaid', src: 'O|Form 301 item 7' },
-    { id: 'facStreet', type: 'text', l: ['Facility street', 'Calle del centro'], showIf: d => !!d.facility, src: 'O|Form 301 item 7' },
-    { id: 'facCity', type: 'text', l: ['Facility city, state, ZIP', 'Ciudad, estado y código postal del centro'], showIf: d => !!d.facility, src: 'O|Form 301 item 7' },
+    { id: 'clinicVisit', type: 'yn', opts: [...YN, UNKNOWN], l: ['Was the employee seen at a clinic, urgent care, or hospital?', '¿Se atendió al empleado en una clínica, un centro de atención urgente o un hospital?'], req: 1, src: 'P|' },
+    { id: 'physician', type: 'text', l: ['Name of physician or other health care professional', 'Nombre del médico u otro profesional de salud'], showIf: d => seenAtClinic(d) || d.treatment === 'medical' || (!d.clinicVisit && d.treatment === 'firstaid'), src: 'O|Form 301 item 6' },
+    { id: 'facility', type: 'text', l: ['If treated away from the worksite, facility name', 'Si fue atendido fuera del lugar de trabajo, nombre del centro'], showIf: d => seenAtClinic(d) || (!d.clinicVisit && ['firstaid', 'medical'].includes(d.treatment)), src: 'O|Form 301 item 7' },
+    { id: 'facStreet', type: 'text', l: ['Facility street', 'Calle del centro'], showIf: d => seenAtClinic(d) || (!d.clinicVisit && !!d.facility), src: 'O|Form 301 item 7' },
+    { id: 'facCity', type: 'text', l: ['Facility city, state, ZIP', 'Ciudad, estado y código postal del centro'], showIf: d => seenAtClinic(d) || (!d.clinicVisit && !!d.facility), src: 'O|Form 301 item 7' },
     { id: 'er', type: 'yn', opts: [...YN, UNKNOWN], help: ['This question is about a hospital emergency room. For urgent care or a walk-in clinic, answer No and enter the clinic\'s name under the facility question.', 'Esta pregunta se refiere a una sala de emergencias de un hospital. Para un centro de atención urgente o una clínica sin cita, responda No y escriba el nombre de la clínica en la pregunta sobre el establecimiento médico.'], l: ['Was the employee treated in an emergency room?', '¿El empleado fue atendido en una sala de emergencias?'], req: 1, src: 'O|Form 301 item 8' },
     { id: 'inpatient', type: 'yn', l: ['Was the employee hospitalized overnight as an in-patient?', '¿El empleado fue hospitalizado durante la noche como paciente internado?'], help: H.inpatient, req: 1, src: 'O|Form 301 item 9' },
     { id: 'inpatientCare', type: 'yn', full: 1, l: ['Was the employee formally admitted to a hospital or clinic for care or treatment, for any length of time?', '¿El empleado fue admitido formalmente en un hospital o clínica para atención o tratamiento, por cualquier duración?'], help: H.inpCare, req: 1, src: 'O|29 CFR 1904.39(a)(2), (b)(9) and (b)(10)' },
@@ -1185,7 +1198,7 @@ function missing301(inc) {   // Form 301 items left blank
   const d = inc.data, s = inc.signature || {}, m = [];
   const need = (ok, label) => { if (!ok) m.push(label301(label)); };
   need(d.empName, '1) Full name'); need(d.empStreet && d.empCity && d.empState && d.empZip, '2) Street, city, state, ZIP'); need(d.dob, '3) Date of birth'); need(d.hireDate, '4) Date hired'); need(d.sex, '5) Male / Female');
-  if (d.treatment && d.treatment !== 'none') need(d.physician, '6) Physician or other health care professional');
+  if (d.treatment && d.treatment !== 'none' && (d.clinicVisit !== 'no' || d.treatment === 'medical')) need(d.physician, '6) Physician or other health care professional');
   if (d.facility) need(d.facStreet && d.facCity, '7) Facility street, city, state, ZIP');
   need(d.er, '8) Emergency room'); need(d.inpatient, '9) Hospitalized overnight'); need(d.injuryDate, '11) Date of injury or illness'); need(d.timeBegan, '12) Time employee began work'); need(d.timeUnknown || d.timeEvent, '13) Time of event');
   need(d.activityBefore, '14) What the employee was doing'); need(d.whatHappened, '15) What happened'); need(d.injuryDesc, '16) Injury or illness'); if (d.death === 'yes') need(d.deathDate, '18) Date of death');
@@ -1391,7 +1404,7 @@ function summaryHtml(inc, lang = LANG, historicalText = {}) {
       if (!field.legacy && field.showIf && !field.showIf(inc.data)) continue;
       const value = historicalText[field.id] ?? valueText(field, inc, lang);
       const answered = String(value).trim() !== '';
-      if (!answered && !field.req) continue;
+      if (!answered && (!field.req || field.id === 'clinicVisit')) continue;
       const spanish = answered && answerLanguage(inc, inc.data, field.id) === 'es' && (field.free || field.type === 'text' || field.type === 'long');
       const translation = answered && inc.translations?.[field.id];
       const target = field.req || field.src.startsWith('O|') ? rows : additional;
@@ -1568,14 +1581,12 @@ function inputHtml(f, d, errs = {}, g) {
   else if (f.type === 'yn' || f.type === 'ynu') c = `<div class="opts" id="${id}" role="radiogroup">${(f.opts || (f.type === 'yn' ? YN : YNU)).map(o => `<label><input type="radio" name="${id}" ${da} data-re="1" value="${o[0]}"${o[0] === v ? ' checked' : ''}> ${esc(o[LANG === 'es' ? 2 : 1])}</label>`).join('')}</div>`;
   else if (f.type === 'check') return `<div><label class="f" style="font-weight:400"><input type="checkbox" id="${id}" ${da} data-re="1"${v ? ' checked' : ''}> ${esc(L(f.l))}</label></div>`;
   else c = `<input type="${f.type === 'loc' ? 'text' : f.type}" id="${id}" ${da} value="${esc(v)}" placeholder="${esc(L(f.ph))}"${f.type === 'date' ? ' min="1900-01-01" max="2100-12-31"' : ''}>`;
-  return `<div${['facStreet','facCity'].includes(f.id) && !d.facility ? ' hidden' : ''} class="${f.type === 'long' || f.suggest || f.full ? 'full' : ''}">${lab}${c}${errs[f.id] ? `<div class="err">${esc(errs[f.id])}</div>` : ''}</div>`;
+  return `<div class="${f.type === 'long' || f.suggest || f.full ? 'full' : ''}">${lab}${c}${errs[f.id] ? `<div class="err">${esc(errs[f.id])}</div>` : ''}</div>`;
 }
 function bindInputs(root, d, rerender) {
   root.querySelectorAll('[data-f]').forEach(el => { const k = el.dataset.f;
     const h = () => { const tgt = el.dataset.g ? d[el.dataset.g][+el.dataset.i] : d; tgt[k] = el.type === 'checkbox' ? el.checked : el.value; if (DRAFT && d === DRAFT.data && (el.type === 'text' || el.tagName === 'TEXTAREA')) { (tgt.fieldLang ||= {})[k] = LANG; }
-      if (k === 'facility') {
-        for (const address of root.querySelectorAll('[data-f="facStreet"],[data-f="facCity"]')) address.parentElement.hidden = !el.value;
-      }
+      if (k === 'clinicVisit') applyClinicVisit(d);
       if (el.dataset.re) rerender(); };
     el.addEventListener(el.dataset.re ? 'change' : 'input', h); });
 }
@@ -1718,6 +1729,12 @@ const SCREENS = {
     const caseYear = Number((d[DF] || today()).slice(0, 4));
     const sizeNote = W.type === 'EI' && smallEmployer(caseYear) ? '<div class="note" id="smallEmployer">' + esc(t('smallEmployer')) + '</div>' : '';
     const requiredHint = '<p class="small mute">* ' + esc(t('required')) + '</p>';
+    const stepFields = step => step.fields.filter(f => {
+      if (!wizardField(f, amend) || (f.showIf && !f.showIf(d))) return false;
+      if (!clinicFields.includes(f.id) || seenAtClinic(d)) return true;
+      if (d.clinicVisit === 'no') return f.id === 'physician' && d.treatment === 'medical';
+      return amend && !W.inc.data.clinicVisit;
+    }).map(f => f.id === 'clinicVisit' && amend && !W.inc.data.clinicVisit ? { ...f, req: false } : f);
     let body = '';
     if (sid === 'files') body = `<h2>${esc(t('filesT'))}</h2>${requiredHint}<p>${esc(t('filesP'))}</p>${TYPES[W.type].filesHint ? `<div class="note">${esc(L(TYPES[W.type].filesHint))}</div>` : ''}<input type="file" id="fi" multiple><ul id="fl">${W.files.map(f => `<li>${esc(f.file.name)}</li>`).join('')}</ul>`;
     else if (sid === 'sign') {
@@ -1734,7 +1751,7 @@ const SCREENS = {
       if (sid === 'outcome') { const sg = suggestion(d, W.inc), sev = severe(d).length, ready = ['workRelated', 'death', 'daysAway', 'restricted', 'loc', 'significant', 'amputation', 'eyeLoss', 'sharps'].every(k => d[k]) && d.treatment;
         const key = sg === 'unknown' ? 'sugUnknown' : sg === 'yes' ? 'sugYes' : sg === 'unsure' ? 'sugUnsure' : sev ? 'sugSevNo' : 'sugNo';
         W.sug = ready ? `<div class="note ${sg === 'no' && !sev ? 'ok' : sg === 'unsure' ? '' : 'warn'}" id="sug" data-sug="${sg}"><b>${esc(t('sugT'))}:</b> ${esc(t(key))}${helpHtml(GLOSS.recordable)}${W.inc && tlOutcome(W.inc) ? ' ' + esc(t('sugTimeline')) : ''}${d.sharps === 'yes' ? `<div style="margin-top:6px">${esc(t('sugSharps'))}</div>` : ''}<div class="small" style="margin-top:6px">${esc(t('sugScope'))}</div></div>` : ''; }
-      body += `<div class="grid">${s.fields.filter(f => wizardField(f, amend) && (!f.showIf || f.showIf(d) || (['facStreet','facCity'].includes(f.id) && ['firstaid','medical'].includes(d.treatment)))).map(f => (f.suggest ? `<div class="full">${bannersHtml(d)}${W.sug || ''}</div>` : '') + inputHtml(f, d, errs)).join('')}</div>`;
+      body += `<div class="grid">${stepFields(s).map(f => (f.suggest ? `<div class="full">${bannersHtml(d)}${W.sug || ''}</div>` : '') + inputHtml(f, d, errs)).join('')}</div>`;
       if (sid === 'treatment') body += bannersHtml(d);
     }
     app().innerHTML = `<div class="card"><div class="row small mute" style="margin-bottom:6px"><span>${esc(L(TYPES[W.type].t))}${amend ? ' · ' + esc(W.inc.caseNo) + ' · ' + esc(t('amend')) : ''}</span><span style="flex:1"></span><span>${esc(t('stepOf'))} ${W.step + 1} ${esc(t('of'))} ${WIZ.length}</span></div><div class="steps">${WIZ.map((_, i) => `<i class="${i <= W.step ? 'on' : ''}"></i>`).join('')}</div>${body}
@@ -1749,7 +1766,7 @@ const SCREENS = {
       const kept = await leaveDraft(); go(amend ? 'incident' : 'home', amend ? W.inc.caseNo : undefined); if (kept && !failedDrafts.has(ROOT)) toast(t('draftKept'), 7000); };
     $('#nx').onclick = async () => {
       const e = {}; W.saveErr = '';
-      if (STEPS[W.step]) { for (const f of STEPS[W.step].fields) { if (!wizardField(f, amend) || (f.showIf && !f.showIf(d))) continue; if (f.req && !String(d[f.id] ?? '').trim()) e[f.id] = t('required'); else if (f.type === 'date') { const message = dateError(f.id, d[f.id], d.injuryDate); if (message) e[f.id] = message; } }
+      if (STEPS[W.step]) { for (const f of stepFields(STEPS[W.step])) { if (f.req && !String(d[f.id] ?? '').trim()) e[f.id] = t('required'); else if (f.type === 'date') { const message = dateError(f.id, d[f.id], d.injuryDate); if (message) e[f.id] = message; } }
         const hasDF = STEPS[W.step].fields.some(f => f.id === DF);
         if (hasDF && d.dob && d.injuryDate && d.dob > d.injuryDate) e[DF] = t('birthAfter');
         if (amend && hasDF && d[DF] && !e[DF] && +d[DF].slice(0, 4) !== W.inc.year) e[DF] = t('yearLocked'); }

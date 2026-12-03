@@ -29,6 +29,28 @@ module.exports = async function batch8(browser, ok) {
       empStatement: 'Sample statement', caDone: '2026-10-10' };
     await checkLegacy(page, 'EI', oldEmployee);
     ok(true, 'E2 saved employee answers survive corrections and appear in Additional details on screen and in print');
+    await page.evaluate(async () => {
+      await startDraft('EI'); DRAFT.step = wizOf('EI').indexOf('treatment'); await render();
+    });
+    assert.equal(await page.locator('[data-f="clinicVisit"]:checked').count(), 0);
+    await page.selectOption('#f_treatment', 'firstaid');
+    for (const answer of ['yes', 'unknown']) {
+      await page.check('[data-f="clinicVisit"][value="' + answer + '"]');
+      for (const id of ['physician', 'facility', 'facStreet', 'facCity', 'er', 'inpatient', 'inpatientCare'])
+        assert.ok(await page.locator('#f_' + id).isVisible(), id);
+    }
+    await page.check('[data-f="inpatientCare"][value="yes"]');
+    assert.ok(await page.locator('[data-sev="sev24"]').isVisible());
+    await page.check('[data-f="clinicVisit"][value="no"]');
+    assert.equal(await page.locator('[data-sev]').count(), 0);
+    assert.equal(await page.locator('#f_physician').count(), 0);
+    assert.deepEqual(await page.evaluate(() => {
+      const d = pruneHidden('EI', structuredClone(DRAFT.data));
+      return [d.er, d.inpatient, d.inpatientCare, d.admissionAnswersFromGate];
+    }), ['no', 'no', 'no', true]);
+    await page.selectOption('#f_treatment', 'medical'); assert.ok(await page.locator('#f_physician').isVisible());
+    await page.check('[data-f="clinicVisit"][value="yes"]'); assert.equal(await page.locator('#f_er :checked').count(), 0);
+    ok(true, 'E3 clinic gate retains OSHA answers, on-site physician and admission banner');
   } finally { await page.close(); }
 };
 

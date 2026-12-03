@@ -78,7 +78,7 @@ const DUMP = async () => { const out = {}; async function walk(dir, p) { for awa
   ok((await page.innerText('.formdoc')).includes(String(fixtureDate.getFullYear() - 3)) && await page.locator('#openEst').count() === 0, 'a 300A can be opened for a past year with no incidents');
   await page.click('#homeLink'); await page.waitForSelector('#yr'); await page.selectOption('#yr', String(fixtureDate.getFullYear())); await page.waitForSelector('[data-open]');
   await page.click('#about'); await page.waitForSelector('table');
-  ok(await page.locator('details.src').count() === 4 && await page.locator('details.src[open]').count() === 0 && (await page.innerText('details.src summary >> nth=0')).includes('70'), 'the About screen folds the field tables away, one block per incident type');
+  ok(await page.locator('details.src').count() === 4 && await page.locator('details.src[open]').count() === 0 && (await page.innerText('details.src summary >> nth=0')).includes(String(await page.locator('details.src').first().locator('tr:has(td)').count())), 'the About screen folds the field tables away, one block per incident type');
   fs.writeFileSync(path.join(OUT, 'sources.md'), await page.evaluate(() => sourcesMarkdown()));
   await page.close();
 
@@ -116,7 +116,7 @@ const DUMP = async () => { const out = {}; async function walk(dir, p) { for awa
   await fill({ injuryDate: inj, timeBegan: '07:00', timeEvent: '09:30', activityBefore: 'Ayudando a los visitantes a bajar del carrusel.', whatHappened: 'Se resbaló al bajar de la plataforma del carrusel y cayó sobre la muñeca.', injuryDesc: 'Fractura', bodyPart: 'wrist', side: 'right', object: 'piso de la plataforma' }); await page.click('#nx');
   const faNote = await page.locator('#app').innerHTML();
   ok(faNote.includes('La lista de primeros auxilios de OSHA es completa') && faNote.includes('Protectores para dedos') && faNote.includes('Tomar líquidos por estrés de calor') && faNote.includes('puntos, grapas'), 'first aid help note carries the full OSHA list and medical treatment examples');
-  await fill({ treatment: 'medical' }); await fill({ physician: 'Dr. A. Example', facility: 'Anytown Urgent Care (made up)', er: 'yes', inpatient: 'no', inpatientCare: 'no' });
+  await fill({ treatment: 'medical', clinicVisit: 'yes' }); await fill({ physician: 'Dr. A. Example', facility: 'Anytown Urgent Care (made up)', er: 'yes', inpatient: 'no', inpatientCare: 'no' });
   ok(await page.locator('[data-sev]').count() === 0, 'no OSHA call banner without an admission for care');
   await fill({ inpatientCare: 'yes' });
   ok((await page.getAttribute('[data-sev]', 'data-sev')) === 'sev24' && (await page.innerText('[data-sev]')).includes('fax o correo electrónico no cuenta'), 'admission for care of any length shows the 24 hour banner on the treatment step, with the voicemail warning');
@@ -244,7 +244,7 @@ const DUMP = async () => { const out = {}; async function walk(dir, p) { for awa
   await fill({ jobTitle: 'Shuttle driver' }); await page.click('#nx');
   ok(await page.inputValue('[data-f="injuryDate"]') === inj, 'linked report copies the date');
   await fill({ timeBegan: '07:00', activityBefore: 'Driving the guest shuttle van.', injuryDesc: 'Neck strain', bodyPart: 'neck' }); await page.click('#nx');
-  await fill({ treatment: 'medical', er: 'no', inpatient: 'no', inpatientCare: 'no' }); await page.click('#nx');
+  await fill({ treatment: 'medical', clinicVisit: 'no' }); await page.click('#nx');
   await fill({ workRelated: 'yes', death: 'no', daysAway: 'no', restricted: 'no', loc: 'no', significant: 'no', amputation: 'no', eyeLoss: 'no', sharps: 'no', category: 'injury', privacy: 'no', recordable: 'yes' }); await page.click('#nx'); await page.click('#nx'); await page.click('#nx');
   await page.check('#sCert'); await page.click('#nx'); await page.waitForSelector('#v');
   const dump2 = await page.evaluate(async () => { const out = {}; async function walk(dir, p) { for await (const [n, h] of dir.entries()) { if (h.kind === 'directory') await walk(h, p + n + '/'); else { const f = await h.getFile(); out[p + n] = n.endsWith('.xlsx') ? Array.from(new Uint8Array(await f.arrayBuffer())) : n.endsWith('.json') ? await f.text() : f.size; } } } await walk(ROOT, ''); return out; });
@@ -362,7 +362,7 @@ const DUMP = async () => { const out = {}; async function walk(dir, p) { for awa
   await fill({ location: 'Front gate', area: 'Turnstile 1' }); await page.click('#nx');
   await fill({ empName: 'Jane Roe', jobTitle: 'Greeter' }); await page.click('#nx');
   await fill({ injuryDate: inj, activityBefore: 'Handing out park maps.', whatHappened: 'Twisted the left ankle stepping off the curb.', injuryDesc: 'Sprain', bodyPart: 'ankle' }); await page.click('#nx');
-  await fill({ treatment: 'firstaid', er: 'no', inpatient: 'no', inpatientCare: 'no' }); await page.click('#nx');
+  await fill({ treatment: 'firstaid', clinicVisit: 'no' }); await page.click('#nx');
   await fill({ workRelated: 'yes', death: 'no', daysAway: 'no', restricted: 'no', loc: 'no', significant: 'no', amputation: 'no', eyeLoss: 'no', sharps: 'no', category: 'injury', privacy: 'no' });
   ok((await page.getAttribute('#sug', 'data-sug')) === 'no' && (await page.locator('#sug').getAttribute('class')).includes('ok'), 'first aid only case is suggested as not recordable');
   await fill({ recordable: 'no' }); await page.click('#nx'); await page.click('#nx'); await page.click('#nx');
@@ -421,7 +421,7 @@ const DUMP = async () => { const out = {}; async function walk(dir, p) { for awa
   await page.click('#new'); await page.waitForSelector('#draftWarn'); await page.click('#dCont2'); await page.waitForSelector('[data-f="injuryDate"]');
   ok(await page.inputValue('[data-f="whatHappened"]') === 'Rolled the right ankle on the curb.', 'Continue opens the form on the same step with the answers in place');
   await fill({ injuryDate: inj }); await page.click('#nx');
-  await fill({ treatment: 'firstaid', er: 'no', inpatient: 'no', inpatientCare: 'no' }); await page.click('#nx');
+  await fill({ treatment: 'firstaid', clinicVisit: 'no' }); await page.click('#nx');
   await fill({ workRelated: 'yes', death: 'no', daysAway: 'no', restricted: 'no', loc: 'no', significant: 'no', amputation: 'no', eyeLoss: 'no', sharps: 'no', category: 'injury', privacy: 'no' });
   await fill({ recordable: 'no' }); await page.click('#nx'); await page.click('#nx'); await page.click('#nx'); await page.waitForSelector('#sName');
   await page.fill('#sName', 'Mary Smith'); await page.check('#sCert');
@@ -494,7 +494,7 @@ const DUMP = async () => { const out = {}; async function walk(dir, p) { for awa
   await fill({ location: 'Front gate', area: 'Turnstile 1' }); await page.click('#nx');
   await fill({ empName: 'John Smith', jobTitle: 'Greeter' }); await page.click('#nx');
   await fill({ injuryDate: iso(0), activityBefore: 'Handing out park maps.', whatHappened: 'Rolled the right ankle on the curb.', injuryDesc: 'Sprain', bodyPart: 'ankle' }); await page.click('#nx');
-  await fill({ treatment: 'firstaid', er: 'no', inpatient: 'no', inpatientCare: 'no' }); await page.click('#nx');
+  await fill({ treatment: 'firstaid', clinicVisit: 'no' }); await page.click('#nx');
   await fill({ workRelated: 'yes', death: 'no', daysAway: 'no', restricted: 'no', loc: 'no', significant: 'no', amputation: 'no', eyeLoss: 'no', sharps: 'no', category: 'injury', privacy: 'no' });
   await fill({ recordable: 'no' }); await page.click('#nx'); await page.click('#nx'); await page.click('#nx'); await page.waitForSelector('#sName');
   await page.fill('#sName', 'Sarah Smith'); await page.check('#sCert'); await page.click('#nx'); await page.waitForSelector('#doneDemo');

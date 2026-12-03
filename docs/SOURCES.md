@@ -159,6 +159,7 @@ The employee injury Excel workbook includes the OSHA 300 log.
 | Field | Source type | Citation or note |
 |---|---|---|
 | Treatment received | General industry practice, requested by the author | First aid list and medical treatment examples from 29 CFR 1904.7(b)(5)(i) to (v) |
+| Was the employee seen at a clinic, urgent care, or hospital? | General industry practice, proposed during the AI assisted build |  |
 | Name of physician or other health care professional | OSHA (public) | Form 301 item 6 |
 | If treated away from the worksite, facility name | OSHA (public) | Form 301 item 7 |
 | Facility street | OSHA (public) | Form 301 item 7 |

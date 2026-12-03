@@ -109,7 +109,7 @@ checks['2M18'] = async page => {
   await show(page,'home'); assert.doesNotMatch(await page.innerText('#app'),leftovers);
   await page.evaluate(async data => {
     await startDraft('EI'); Object.assign(DRAFT.data, data); await render();
-  },sample.data);
+  }, { ...sample.data, clinicVisit: 'yes' });
   for (let step = 0; step < await page.evaluate(() => wizOf('EI').length - 1); step++) {
     if (await page.locator('#f_whatHappened').count()) await page.fill('#f_whatHappened','Se cortó la mano con el pestillo.');
     assert.doesNotMatch(await page.innerText('#app'),leftovers);
@@ -277,10 +277,12 @@ checks['m13'] = async page => {
 checks['m14'] = async page => {
   await page.evaluate(async () => {await startDraft('EI'); DRAFT.step=wizOf('EI').indexOf('treatment'); DRAFT.data.treatment='medical'; await render();});
   assert.ok(await page.locator('#f_facStreet').isHidden());
+  await page.check('[data-f="clinicVisit"][value="yes"]');
   await page.locator('#f_facility').pressSequentially('A');
   assert.ok(await page.locator('#f_facStreet').isVisible()); assert.ok(await page.locator('#f_facCity').isVisible());
   assert.equal(await page.evaluate(()=>document.activeElement.id),'f_facility');
-  await page.fill('#f_facility',''); assert.ok(await page.locator('#f_facStreet').isHidden());
+  await page.fill('#f_facility',''); assert.ok(await page.locator('#f_facStreet').isVisible());
+  await page.check('[data-f="clinicVisit"][value="no"]'); assert.ok(await page.locator('#f_facStreet').isHidden());
 };
 
 checks['m15'] = async () => {
