@@ -97,6 +97,15 @@ module.exports = async function batch8(browser, ok) {
     });
     assert.deepEqual(property, ['yes','unsure','Example Repairs, 555-0123','Sample fire department, FD-0100']);
     ok(true, 'P1 older interruptions, vendors and emergency service details remain readable');
+    await checkLegacy(page, 'TP', { activity: 'Carrying a sample box', surfaceDetail: 'Sample wet tile',
+      outdoors: 'no', side: 'left', factors: 'Sample visitor factor', caOwner: 'Sample owner', caDue: '2026-09-01', caDone: '2026-09-03' });
+    const site = await page.evaluate(async () => {
+      const inc = (await loadYear(YEAR,'TP'))[0]; inc.data.outdoors = 'no'; delete inc.data.weather;
+      return [reportDoc(inc,'en').includes('Indoors'), reportDoc(inc,'es').includes('En interiores'),
+        (await buildWorkbookTP(YEAR,[inc]).text()).includes('Indoors'), siteWeather({outdoors:'yes',weather:'rain'})];
+    });
+    assert.deepEqual(site, [true,true,true,'rain']);
+    ok(true, 'T1 visitor reports retain former answers and distinguish indoor from outdoor weather');
   } finally { await page.close(); }
 };
 

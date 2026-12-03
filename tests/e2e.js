@@ -326,11 +326,11 @@ const DUMP = async () => { const out = {}; async function walk(dir, p) { for awa
   await fill({ personName: 'Jane Q. Public', personType: 'vendor' });
   ok(await page.locator('[data-f="personCompany"]').count() > 0 && await page.locator('[data-f="personTypeOther"]').count() === 0, 'vendor shows the company question only');
   await fill({ personCompany: 'Example Vending (made up)', personPhone: '555-0133', personAddress: 'declined' }); await page.click('#nx');
-  await fill({ incidentDate: inj, incidentTime: '11:05', activity: 'Carrying a box of snacks to the food court.', whatHappened: 'The vendor stepped off the curb at the front gate and rolled the left ankle.', theirWords: 'I did not see the curb.' }); await page.click('#nx');
-  await fill({ surface: 'stairs', lighting: 'good', surfaceDetail: 'Painted curb, dry.', outdoors: 'yes' });
-  ok(await page.locator('[data-f="weather"]').count() > 0, 'outdoors shows the weather question');
+  await fill({ incidentDate: inj, incidentTime: '11:05', whatHappened: 'While carrying a box of snacks to the food court, the vendor stepped off the curb at the front gate and rolled the left ankle.', theirWords: 'I did not see the curb.' }); await page.click('#nx');
+  await fill({ surface: 'stairs', lighting: 'good' });
+  ok(await page.locator('[data-f="weather"]').count() > 0, 'site conditions include weather');
   await fill({ weather: 'clear', warnings: 'na', footwear: 'Sneakers' }); await page.click('#nx');
-  await fill({ complaint: 'Left ankle', visibleInjury: 'Limping. No swelling seen.', bodyPart: 'ankle', side: 'left', firstAidOffered: 'yes', ambulance: 'no', declined: 'yes' }); await fill({ firstAidDetail: 'Cold pack, by Sarah Smith', takenWhere: 'Left on their own.' }); await page.click('#nx');
+  await fill({ complaint: 'Left ankle', visibleInjury: 'Limping. No swelling seen.', bodyPart: 'ankle', firstAidOffered: 'yes', ambulance: 'no', declined: 'yes' }); await fill({ firstAidDetail: 'Cold pack, by Sarah Smith', takenWhere: 'Left on their own.' }); await page.click('#nx');
   await fill({ witnesses: 'Richard Roe 555-0199', photosTaken: 'yes', cameras: 'yes' });
   ok(await page.locator('[data-f="videoSaved"]').count() > 0, 'camera footage shows the saved copy question');
   await fill({ videoSaved: 'no' }); await page.click('#nx');

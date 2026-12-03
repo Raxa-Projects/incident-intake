@@ -433,7 +433,7 @@ The employee injury Excel workbook includes the OSHA 300 log.
 | Lighting conditions | General industry practice, proposed during the AI assisted build |  |
 | Describe the walking surface or hazard | General industry practice, proposed during the AI assisted build |  |
 | Did the incident occur outdoors? | General industry practice, proposed during the AI assisted build |  |
-| Weather | General industry practice, proposed during the AI assisted build |  |
+| Weather or indoors | General industry practice, proposed during the AI assisted build |  |
 | Were warning signs or cones in place? | General industry practice, proposed during the AI assisted build |  |
 | Footwear, as observed | General industry practice, proposed during the AI assisted build |  |
 
@@ -522,11 +522,11 @@ The employee injury Excel workbook includes the OSHA 300 log.
 | Property damage or loss | Is video footage available? | Save a copy now. Many camera systems record over old footage within days. | General industry practice, proposed during the AI assisted build |
 | Non-employee injury (customer, visitor, vendor) | Reason for visit | If the person is your employee, use the employee injury form. The same goes for a temp or contract worker you supervise day to day. OSHA puts their injuries on your log. | General industry practice, proposed during the AI assisted build. Help note based on 29 CFR 1904.31(a), (b)(2) and (b)(3) |
 | Non-employee injury (customer, visitor, vendor) | Phone | Ask politely. If the person declines to provide contact information, record “declined.” | General industry practice, proposed during the AI assisted build |
-| Non-employee injury (customer, visitor, vendor) | Describe what happened. | Write what happened, in order. Facts only. Don't guess at the cause, don't say who was at fault, and don't promise to pay medical bills. | General industry practice, requested by the author |
+| Non-employee injury (customer, visitor, vendor) | Describe what happened. | Write what happened, in order. Facts only. Don't guess at the cause, don't say who was at fault, and don't promise to pay medical bills. Include what the person was doing just before. Describe any hazard on the walking surface. | General industry practice, requested by the author |
 | Non-employee injury (customer, visitor, vendor) | The person's account of what happened, in their own words | Write what they said as closely as you can, and only if they offered it. Don't press them for a statement. | General industry practice, proposed during the AI assisted build |
 | Non-employee injury (customer, visitor, vendor) | Were warning signs or cones in place? | A wet floor sign, cones, caution tape, or a barrier that was already in place when it happened. | General industry practice, proposed during the AI assisted build |
 | Non-employee injury (customer, visitor, vendor) | Footwear, as observed | Only what you saw. Examples: sandals, work boots, high heels. Don't ask them to explain it. | General industry practice, proposed during the AI assisted build |
-| Non-employee injury (customer, visitor, vendor) | Visible injury, as observed | Only what you could see, such as swelling, a cut, or limping. Don't diagnose. | General industry practice, proposed during the AI assisted build |
+| Non-employee injury (customer, visitor, vendor) | Visible injury, as observed | Only what you could see, such as swelling, a cut, or limping. Don't diagnose. Include the side of the body. | General industry practice, proposed during the AI assisted build |
 | Non-employee injury (customer, visitor, vendor) | Did the person decline medical treatment? | If they say they are fine and don't want help, write that down. An injury can show up later, and this records that help was offered. | General industry practice, proposed during the AI assisted build |
 | Non-employee injury (customer, visitor, vendor) | Was the scene photographed as found? | Take them before anything is cleaned up or moved, if it is safe. | General industry practice, proposed during the AI assisted build |
 | Non-employee injury (customer, visitor, vendor) | Is video footage available? | Save a copy now. Many camera systems record over old footage within days. | General industry practice, proposed during the AI assisted build |

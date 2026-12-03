@@ -674,6 +674,8 @@ const STEPS_PD = [
    report (who reported it, the actual date, where, what happened, corrective action). P = common premises
    incident report questions proposed during the build and approved by the author in the design brief.
    The help note on "Why were they here?" is based on 29 CFR 1904.31. ---- */
+const SITE_WEATHER = [['indoors', 'Indoors', 'En interiores'], ...WEATHER];
+function siteWeather(d) { return d.outdoors === 'no' && !d.siteWeatherUpdated ? 'indoors' : d.weather; }
 const HT = {
   who: ['If the person is your employee, use the employee injury form. The same goes for a temp or contract worker you supervise day to day. OSHA puts their injuries on your log.', 'Si la persona es su empleado, use el formulario de lesión de empleado. Lo mismo aplica para un trabajador temporal o por contrato que usted supervisa día a día. OSHA pone sus lesiones en el registro de usted.'],
   contact: ["Ask politely. If the person declines to provide contact information, record “declined.”","Solicite los datos de contacto con cortesía. Si la persona prefiere no proporcionarlos, anote «se negó»."],
@@ -706,24 +708,24 @@ const STEPS_TP = [
     { id: 'incidentDate', type: 'date', l: ["Date of incident","Fecha del incidente"], req: 1, src: 'R|The author asked that every report capture the actual date' },
     { id: 'incidentTime', type: 'time', l: ["Time of incident","Hora del incidente"], showIf: d => !d.timeUnknown, src: 'P|' },
     { id: 'timeUnknown', type: 'check', l: ['Time cannot be determined', 'No se puede determinar la hora'], src: 'P|' },
-    { id: 'activity', type: 'long', free: 1, l: ["What was the person doing immediately before the incident?","¿Qué hacía la persona inmediatamente antes del incidente?"], src: 'P|' },
-    { id: 'whatHappened', type: 'long', free: 1, l: ["Describe what happened.","Describa lo ocurrido."], help: HT.facts, req: 1, src: 'R|' },
+    { id: 'activity', legacy: true, type: 'long', free: 1, l: ["What was the person doing immediately before the incident?","¿Qué hacía la persona inmediatamente antes del incidente?"], src: 'P|' },
+    { id: 'whatHappened', type: 'long', free: 1, l: ["Describe what happened.","Describa lo ocurrido."], help: HT.facts.map((v, i) => v + ' ' + ['Include what the person was doing just before. Describe any hazard on the walking surface.', 'Indique qué hacía la persona justo antes. Describa cualquier peligro en la superficie de tránsito peatonal.'][i]), req: 1, src: 'R|' },
     { id: 'theirWords', type: 'long', free: 1, l: ["The person's account of what happened, in their own words","Relato de lo ocurrido en palabras de la persona"], help: HT.words, src: 'P|' },
   ] },
   { id: 'conditions', t: ["Site conditions","Condiciones del lugar del incidente"], fields: [
     { id: 'surface', type: 'select', opts: SURFACE, l: ["Walking surface","Superficie de tránsito peatonal"], src: 'P|' },
     { id: 'lighting', type: 'select', opts: LIT, l: ["Lighting conditions","Condiciones de iluminación"], src: 'P|' },
-    { id: 'surfaceDetail', type: 'text', l: ["Describe the walking surface or hazard","Describa la superficie de tránsito peatonal o el peligro"], full: 1, src: 'P|' },
-    { id: 'outdoors', type: 'yn', l: ["Did the incident occur outdoors?","¿Ocurrió el incidente al aire libre?"], src: 'P|' },
-    { id: 'weather', type: 'select', opts: WEATHER, l: ['Weather', 'Clima'], showIf: d => d.outdoors === 'yes', src: 'P|' },
+    { id: 'surfaceDetail', legacy: true, type: 'text', l: ["Describe the walking surface or hazard","Describa la superficie de tránsito peatonal o el peligro"], full: 1, src: 'P|' },
+    { id: 'outdoors', legacy: true, type: 'yn', l: ["Did the incident occur outdoors?","¿Ocurrió el incidente al aire libre?"], src: 'P|' },
+    { id: 'weather', type: 'select', opts: SITE_WEATHER, read: siteWeather, l: ['Weather or indoors', 'Clima o lugar interior'], src: 'P|' },
     { id: 'warnings', type: 'select', opts: WARN, l: ['Were warning signs or cones in place?', '¿Había letreros o conos de advertencia?'], help: HT.warn, src: 'P|' },
     { id: 'footwear', type: 'text', l: ['Footwear, as observed', 'Calzado, según lo observado'], help: HT.footwear, src: 'P|' },
   ] },
   { id: 'injury', t: ["Injury and response","Lesión y atención prestada"], fields: [
     { id: 'complaint', type: 'long', free: 1, l: ["Pain or injury reported by the person","Dolor o lesión que refirió la persona"], src: 'P|' },
-    { id: 'visibleInjury', type: 'long', free: 1, l: ["Visible injury, as observed","Lesión visible, según lo observado"], help: HT.saw, src: 'P|' },
+    { id: 'visibleInjury', type: 'long', free: 1, l: ["Visible injury, as observed","Lesión visible, según lo observado"], help: HT.saw.map((v, i) => v + ' ' + ['Include the side of the body.', 'Indique el lado del cuerpo.'][i]), src: 'P|' },
     { id: 'bodyPart', type: 'select', opts: BODY, l: ['Body part', 'Parte del cuerpo'], src: 'P|' },
-    { id: 'side', type: 'select', opts: SIDE, l: ['Side of body', 'Lado del cuerpo'], src: 'P|' },
+    { id: 'side', legacy: true, type: 'select', opts: SIDE, l: ['Side of body', 'Lado del cuerpo'], src: 'P|' },
     { id: 'firstAidOffered', type: 'yn', l: ['Was first aid offered?', '¿Se ofrecieron primeros auxilios?'], req: 1, src: 'P|' },
     { id: 'firstAidDetail', type: 'text', l: ['What first aid was given, and by whom?', '¿Qué primeros auxilios se dieron y quién los dio?'], showIf: d => d.firstAidOffered === 'yes', src: 'P|' },
     { id: 'ambulance', type: 'yn', l: ['Was an ambulance or 911 called?', '¿Se llamó a una ambulancia o al 911?'], req: 1, src: 'P|' },
@@ -740,11 +742,11 @@ const STEPS_TP = [
     { id: 'reportedCarrier', type: 'yn', l: ["Reported to the insurance carrier or agent?","¿Se notificó a la aseguradora o al agente de seguros?"], src: 'P|' },
     { id: 'carrierDate', type: 'date', l: ['Date reported to insurance', 'Fecha del reporte al seguro'], showIf: d => d.reportedCarrier === 'yes', src: 'P|' },
     { id: 'claimNo', type: 'text', l: ['Claim number', 'Número de reclamo'], showIf: d => d.reportedCarrier === 'yes', src: 'P|' },
-    { id: 'factors', type: 'long', free: 1, l: ['What contributed to the incident?', '¿Qué contribuyó al incidente?'], src: 'P|' },
+    { id: 'factors', legacy: true, type: 'long', free: 1, l: ['What contributed to the incident?', '¿Qué contribuyó al incidente?'], src: 'P|' },
     { id: 'corrective', type: 'long', free: 1, l: ["Corrective action to prevent recurrence","Acción correctiva para evitar que se repita el incidente"], src: 'R|' },
-    { id: 'caOwner', type: 'text', l: ["Person responsible","Persona responsable"], src: 'P|' },
-    { id: 'caDue', type: 'date', l: ['Due date', 'Fecha límite'], src: 'P|' },
-    { id: 'caDone', type: 'date', l: ['Date completed', 'Fecha de finalización'], src: 'P|' },
+    { id: 'caOwner', legacy: true, type: 'text', l: ["Person responsible","Persona responsable"], src: 'P|' },
+    { id: 'caDue', legacy: true, type: 'date', l: ['Due date', 'Fecha límite'], src: 'P|' },
+    { id: 'caDone', legacy: true, type: 'date', l: ['Date completed', 'Fecha de finalización'], src: 'P|' },
   ] },
 ];
 const lastFirst = name => { const p = String(name || '').trim().split(/\s+/); return `${p[p.length - 1] || ''} ${(p.length > 1 ? p[0] : '').charAt(0)}`.trim(); };
@@ -1385,10 +1387,10 @@ function buildWorkbookPD(year, list) {
 }
 function buildWorkbookTP(year, list) {
   const NOTE = [SETTINGS?.business?.name, 'This file is rebuilt by Incident Intake every time a report changes. Do not type in it; changes here are overwritten. Make changes in the tool.'].filter(Boolean).join('\n');
-  const rows = [[NOTE], ['Case no.', 'Date reported', 'Date it happened', 'Time', 'Business location', 'Exact spot', 'Injured person', 'Why they were here', 'Their company', 'Phone', 'Address', 'What they were doing', 'What happened', 'In their own words', 'Floor or ground', 'Floor, ground, or hazard detail', 'Outdoors', 'Weather', 'Lighting', 'Warning signs or cones', 'Footwear, as observed', 'What they said hurts', 'Injury seen', 'Body part', 'Side', 'First aid offered', 'First aid given', 'Ambulance or 911 called', 'Turned down medical help', 'Where they went afterward', 'Witnesses', 'Photos of the spot taken', 'Camera footage', 'Footage saved', 'Reported to insurance', 'Date reported to insurance', 'Claim number', 'Corrective action', 'Corrective action due', 'Corrective action done', 'Reported by', 'Entered in', 'Machine translated', 'Linked reports', 'Amendments', 'Folder']];
+  const rows = [[NOTE], ['Case no.', 'Date reported', 'Date it happened', 'Time', 'Business location', 'Exact spot', 'Injured person', 'Why they were here', 'Their company', 'Phone', 'Address', 'What happened', 'In their own words', 'Floor or ground', 'Weather or indoors', 'Lighting', 'Warning signs or cones', 'Footwear, as observed', 'What they said hurts', 'Injury seen', 'Body part', 'First aid offered', 'First aid given', 'Ambulance or 911 called', 'Turned down medical help', 'Where they went afterward', 'Witnesses', 'Photos of the spot taken', 'Camera footage', 'Footage saved', 'Reported to insurance', 'Date reported to insurance', 'Claim number', 'Corrective action', 'Reported by', 'Entered in', 'Machine translated', 'Linked reports', 'Amendments', 'Folder']];
   for (const inc of list) { const d = inc.data;
-    rows.push([inc.caseNo, d.dateReported, d.incidentDate, d.timeUnknown ? 'Cannot be determined' : d.incidentTime, d.location, d.area, d.personName, d.personType === 'other' && d.personTypeOther ? 'Other: ' + d.personTypeOther : optLabel(PWHY, d.personType, 'en'), d.personCompany, d.personPhone, d.personAddress, en(inc, 'activity'), en(inc, 'whatHappened'), en(inc, 'theirWords'), optLabel(SURFACE, d.surface, 'en'), d.surfaceDetail, yn(d.outdoors), d.outdoors === 'yes' ? optLabel(WEATHER, d.weather, 'en') : '', optLabel(LIT, d.lighting, 'en'), optLabel(WARN, d.warnings, 'en'), d.footwear, en(inc, 'complaint'), en(inc, 'visibleInjury'), optLabel(BODY, d.bodyPart, 'en'), optLabel(SIDE, d.side, 'en'), yn(d.firstAidOffered), d.firstAidDetail, yn(d.ambulance), yn(d.declined), d.takenWhere, d.witnesses, yn(d.photosTaken), yn(d.cameras), d.cameras === 'yes' ? yn(d.videoSaved) : '', yn(d.reportedCarrier), d.carrierDate, d.claimNo, en(inc, 'corrective'), d.caDue, d.caDone, d.reporterName, spanishAnswers(inc) ? 'Spanish' : 'English', inc.translations ? 'Yes' : 'No', (inc.linked || []).join(', '), (inc.amendments || []).length, inc.folder]); }
-  return xlsx([{ name: 'Incident Log', rows, head: [1], bold: [0], widths: [14, 12, 12, 9, 18, 22, 22, 24, 20, 14, 30, 36, 44, 40, 22, 30, 9, 12, 12, 20, 20, 30, 30, 16, 12, 9, 28, 10, 10, 28, 30, 10, 9, 9, 10, 12, 16, 30, 12, 12, 18, 10, 10, 16, 10, 34] }]);
+    rows.push([inc.caseNo, d.dateReported, d.incidentDate, d.timeUnknown ? 'Cannot be determined' : d.incidentTime, d.location, d.area, d.personName, d.personType === 'other' && d.personTypeOther ? 'Other: ' + d.personTypeOther : optLabel(PWHY, d.personType, 'en'), d.personCompany, d.personPhone, d.personAddress, en(inc, 'whatHappened'), en(inc, 'theirWords'), optLabel(SURFACE, d.surface, 'en'), optLabel(SITE_WEATHER, siteWeather(d), 'en'), optLabel(LIT, d.lighting, 'en'), optLabel(WARN, d.warnings, 'en'), d.footwear, en(inc, 'complaint'), en(inc, 'visibleInjury'), optLabel(BODY, d.bodyPart, 'en'), yn(d.firstAidOffered), d.firstAidDetail, yn(d.ambulance), yn(d.declined), d.takenWhere, d.witnesses, yn(d.photosTaken), yn(d.cameras), d.cameras === 'yes' ? yn(d.videoSaved) : '', yn(d.reportedCarrier), d.carrierDate, d.claimNo, en(inc, 'corrective'), d.reporterName, spanishAnswers(inc) ? 'Spanish' : 'English', inc.translations ? 'Yes' : 'No', (inc.linked || []).join(', '), (inc.amendments || []).length, inc.folder]); }
+  return xlsx([{ name: 'Incident Log', rows, head: [1], bold: [0], widths: [14, 12, 12, 9, 18, 22, 22, 24, 20, 14, 30, 44, 40, 22, 12, 12, 20, 20, 30, 30, 16, 9, 28, 10, 10, 28, 30, 10, 9, 9, 10, 12, 16, 30, 18, 10, 10, 16, 10, 34] }]);
 }
 function buildPrivacyList(year, list) {
   const rows = [[`Confidential list of privacy concern cases, ${year}. Keep separate from the OSHA 300 Log. 29 CFR 1904.29(b)(6).`], ['Case no.', "Employee's name"]];
@@ -1400,7 +1402,7 @@ function buildPrivacyList(year, list) {
    8. Printable incident report (also saved into the incident folder)
    ===================================================================== */
 function valueText(f, inc, lang) {
-  const v = inc.data[f.id]; if (v === undefined || v === '' || v === null || v === false) return '';
+  const v = f.read ? f.read(inc.data) : inc.data[f.id]; if (v === undefined || v === '' || v === null || v === false) return '';
   if (f.type === 'group') return v.map((it, i) => `${i + 1}) ` + f.sub.map(sf => { const x = valueText(sf, { data: it }, lang); return x ? `${L(sf.l, lang)}: ${x}${it.fieldLang?.[sf.id] === 'es' ? ' (' + L(UI.enteredEs, lang) + ')' : ''}` : ''; }).filter(Boolean).join('; ')).filter(x => x.length > 3).join('\n');
   if (f.type === 'yn' || f.type === 'ynu') return optLabel(f.opts || YNU, v, lang);
   if (f.type === 'select') return optLabel(f.opts, v, lang);
@@ -1617,7 +1619,7 @@ function changeOutcomes(d, key, checked) {
 function inputHtml(f, d, errs = {}, g) {
   if (f.type === 'group') { const arr = d[f.id] && d[f.id].length ? d[f.id] : (d[f.id] = [{}]);
     return `<div class="full"><p class="mute small">${esc(L(f.help))}</p>${arr.map((it, i) => `<fieldset class="grp"><legend>${esc(L(f.l))} ${i + 1}</legend><div class="grid">${f.sub.filter(sf => !sf.legacy).map(sf => inputHtml(sf, it, {}, { name: f.id, i })).join('')}</div>${arr.length > 1 ? `<p style="margin:8px 0 0"><button type="button" class="link" data-del="${f.id}" data-i="${i}">${esc(t('remove'))}</button></p>` : ''}</fieldset>`).join('')}<button type="button" data-add="${f.id}">＋ ${esc(L(f.addL))}</button></div>`; }
-  const v = d[f.id] ?? f.fallback?.(d, LANG) ?? '', id = 'f_' + (g ? g.name + g.i + '_' : '') + f.id, da = `data-f="${f.id}"` + (g ? ` data-g="${g.name}" data-i="${g.i}"` : ''), lab = `<label class="f" for="${id}">${esc(L(f.l))}${f.req ? ' <span class="req" title="' + esc(t('required')) + '">*</span>' : ''}${helpHtml(f.help)}</label>`;
+  const v = (f.read ? f.read(d) : d[f.id]) ?? f.fallback?.(d, LANG) ?? '', id = 'f_' + (g ? g.name + g.i + '_' : '') + f.id, da = `data-f="${f.id}"` + (g ? ` data-g="${g.name}" data-i="${g.i}"` : ''), lab = `<label class="f" for="${id}">${esc(L(f.l))}${f.req ? ' <span class="req" title="' + esc(t('required')) + '">*</span>' : ''}${helpHtml(f.help)}</label>`;
   let c;
   if (f.type === 'long') c = `<textarea id="${id}" ${da} placeholder="${esc(L(f.ph))}">${esc(v)}</textarea>`;
   else if (f.type === 'select' || (f.type === 'loc' && SETTINGS && SETTINGS.locations && SETTINGS.locations.length)) { const opts = f.type === 'loc' ? SETTINGS.locations.map(x => [x, x, x]) : f.opts; c = `<select id="${id}" ${da} data-re="1"><option value="">${esc(t('choose'))}</option>${opts.map(o => `<option value="${esc(o[0])}"${o[0] === v ? ' selected' : ''}>${esc(o[LANG === 'es' ? 2 : 1])}</option>`).join('')}</select>`; }
@@ -1630,6 +1632,7 @@ function bindInputs(root, d, rerender) {
   root.querySelectorAll('[data-f]').forEach(el => { const k = el.dataset.f;
     const h = () => { const tgt = el.dataset.g ? d[el.dataset.g][+el.dataset.i] : d; tgt[k] = el.type === 'checkbox' ? el.checked : el.value; if (DRAFT && d === DRAFT.data && (el.type === 'text' || el.tagName === 'TEXTAREA')) { (tgt.fieldLang ||= {})[k] = LANG; }
       if (k === 'clinicVisit') applyClinicVisit(d);
+      if (k === 'weather' && d.outdoors !== undefined) d.siteWeatherUpdated = true;
       if (el.dataset.re) rerender(); };
     el.addEventListener(el.dataset.re ? 'change' : 'input', h); });
 }
