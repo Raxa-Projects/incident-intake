@@ -292,6 +292,14 @@ checks['m15'] = async () => {
   for(const label of ['SAMPLE','Acme Corporation (made up)','John Smith','Confidential','As first reported on']) assert.ok(report.includes(label),label);
 };
 
+checks['m17'] = async page => {
+  await show(page,'about');
+  const prefix=await page.evaluate(()=>'Incident Intake '+VERSION+', '+RELEASE_DATE+'. ');
+  for(const [lang,credit] of [['en','Made by RaxaRisk, LLC.'],['es','Creado por RaxaRisk, LLC.']]) {
+    await language(page,lang); assert.equal(await page.innerText('#aboutVersion'),prefix+credit);
+  }
+};
+
 module.exports = async function batch7(browser, ok, port) {
   for (const [id, check] of Object.entries(checks)) {
     const page = await browser.newPage();

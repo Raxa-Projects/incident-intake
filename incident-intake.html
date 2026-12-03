@@ -89,6 +89,7 @@ fieldset.grp{border:1px solid var(--line);border-radius:8px;margin:0 0 12px;padd
    1. Small helpers
    ===================================================================== */
 const VERSION = '0.4.5';
+const RELEASE_DATE = '2026-12-02';
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const pad = n => String(n).padStart(2, '0');
@@ -157,6 +158,7 @@ const UI = {
   asOf: ['As of','Al día de hoy,'],
   firstReported: ['As first reported on','Según el informe inicial del'],
   browserRemembers: ["This browser remembers the last reporter's name and location on this computer, to save typing.",'Este navegador recuerda en esta computadora el nombre y la ubicación de la última persona que hizo un reporte para ahorrar tiempo al escribir.'],
+  madeBy: ['Made by RaxaRisk, LLC.', 'Creado por RaxaRisk, LLC.'],
   todo: ['To do', 'Pendiente'],
   carrierForm: ['Add carrier report date and claim number', 'Agregar la fecha del reporte a la aseguradora y el número de reclamo'],
   carrierAdded: ['Added carrier report details', 'Se agregaron los datos del reporte a la aseguradora'],
@@ -1987,7 +1989,7 @@ const SCREENS = {
   },
   /* ---------- about and sources ---------- */
   async about() {
-    app().innerHTML = `<div class="card"><div class="row noprint"><button id="h">← ${esc(t('back'))}</button></div><h2 style="margin-top:12px">${esc(t('srcT'))}</h2><p>${esc(t('srcP'))}</p><p class="small mute">Incident Intake ${VERSION} · MIT License</p>
+    app().innerHTML = `<div class="card"><div class="row noprint"><button id="h">← ${esc(t('back'))}</button></div><h2 style="margin-top:12px">${esc(t('srcT'))}</h2><p id="aboutVersion">Incident Intake ${esc(VERSION)}, ${esc(RELEASE_DATE)}. ${esc(t('madeBy'))}</p><p>${esc(t('srcP'))}</p><p class="small mute">Incident Intake ${VERSION} · MIT License</p>
       <h3>${esc(t('rule'))}</h3><table><tr><th>${esc(t('rule'))}</th><th>${esc(t('source'))}</th></tr>${RULES.map(r => `<tr><td>${esc(LANG === 'es' ? r[3] : r[0])}</td><td><a href="${esc(r[2])}" target="_blank" rel="noopener">${esc(LANG === 'es' ? SOURCE_ES[r[1]] || r[1] : r[1])}</a></td></tr>`).join('')}${GUIDANCE_SOURCES.map(s => `<tr><td>${esc(t(s.key))}</td><td>${s.url ? `<a href="${s.url}" target="_blank" rel="noopener">${esc(s.rule)}</a>` : esc(srcText({src:'P|'}))}</td></tr>`).join('')}</table>
       ${Object.values(TYPES).map(T => `<details class="src"><summary>${esc(L(T.t))}: ${T.steps.flatMap(srcFields).length} ${esc(t('showFields'))}</summary>` + T.steps.map(s => `<h3>${esc(L(s.t))}</h3><table><tr><th>${esc(t('field'))}</th><th>${esc(t('source'))}</th></tr>${srcFields(s).map(f => `<tr><td>${esc(L(f.l))}</td><td>${esc(srcText(f))}</td></tr>`).join('')}</table>`).join('') + '</details>').join('')}
       <h3>${esc(t('disclaimerT'))}</h3><div id="disc">${disclaimerHtml()}</div></div>`;
