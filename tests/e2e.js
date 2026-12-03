@@ -296,11 +296,11 @@ const DUMP = async () => { const out = {}; async function walk(dir, p) { for awa
   // property damage with an injured employee leads into a linked injury report; also check the Spanish wording renders
   await page.click('#homeLink'); await page.waitForSelector('#new');
   await page.click('#new'); await page.click('[data-type="PD"]'); await page.waitForSelector('[data-f="location"]');
-  await page.click('[data-lang="es"]'); await page.waitForFunction(() => document.body.innerText.includes('Lugar exacto'));
+  await page.click('[data-lang="es"]'); await page.waitForFunction(() => document.body.innerText.includes('Ubicación exacta'));
   await fill({ location: 'Main park', area: 'Gift shop' }); await page.click('#nx');
   const esStep = await page.innerText('#app');
-  ok(esStep.includes('Qué se dañó o se perdió') && esStep.includes('¿De quién es?') && !esStep.includes('undefined'), 'property form renders in Spanish');
-  await page.click('[data-lang="en"]'); await page.waitForFunction(() => document.body.innerText.includes('Who owns it?'));
+  ok(esStep.includes('Bienes dañados o perdidos') && esStep.includes('Titularidad del bien') && !esStep.includes('undefined'), 'property form renders in Spanish');
+  await page.click('[data-lang="en"]'); await page.waitForFunction(() => document.body.innerText.includes('Property ownership'));
   await fill({ propType: 'building', ownership: 'owned', propDesc: 'Shelving unit collapsed.' }); await page.click('#nx');
   await fill({ incidentDate: inj, incidentTime: '10:15', cause: 'equipment', whatHappened: 'A shelving unit collapsed while it was being loaded.' }); await page.click('#nx');
   await page.click('#nx');
@@ -316,10 +316,10 @@ const DUMP = async () => { const out = {}; async function walk(dir, p) { for awa
   await page.click('[data-type="TP"]'); await page.waitForSelector('[data-f="location"]');
   await fill({ location: 'Front gate' }); await page.click('#nx'); ok(await page.locator('.err').count() > 0, 'non-employee form requires the exact spot');
   await fill({ area: 'By the ticket booth' }); await page.click('#nx');
-  await page.click('[data-lang="es"]'); await page.waitForFunction(() => document.body.innerText.includes('La persona lesionada'));
+  await page.click('[data-lang="es"]'); await page.waitForFunction(() => document.body.innerText.includes('Información de la persona lesionada'));
   const esTp = await page.innerText('#app');
-  ok(esTp.includes('¿Por qué estaba aquí?') && !esTp.includes('undefined'), 'non-employee form renders in Spanish');
-  await page.click('[data-lang="en"]'); await page.waitForFunction(() => document.body.innerText.includes('Why were they here?'));
+  ok(esTp.includes('Motivo de la visita') && !esTp.includes('undefined'), 'non-employee form renders in Spanish');
+  await page.click('[data-lang="en"]'); await page.waitForFunction(() => document.body.innerText.includes('Reason for visit'));
   ok((await page.content()).includes('supervise day to day'), 'help note points supervised temp and contract workers to the employee form');
   await page.click('#nx'); ok(await page.locator('.err').count() > 0, 'non-employee form enforces required fields');
   await fill({ personName: 'Jane Q. Public', personType: 'vendor' });
@@ -513,6 +513,7 @@ const DUMP = async () => { const out = {}; async function walk(dir, p) { for awa
   await require('./batch5')(browser, ok);
   await require('./batch6')(browser, ok);
   await require('./batch7')(browser, ok, port);
+  await require('./batch7b')(browser, ok);
   await browser.close(); srv.close();
   console.log(fails ? `\n${fails} FAILED` : '\nALL PASSED'); process.exit(fails ? 1 : 0);
 })();

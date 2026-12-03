@@ -103,7 +103,7 @@ checks['2M17'] = async page => {
 checks['2M18'] = async page => {
   const sample = await example(page);
   await language(page,'es');
-  const leftovers = /Who made this decision|New work status|First aid only|Full name|Days away from work|Emergency room|The tool never|A case is suggested|Information about the employee|antes de enviar/;
+  const leftovers = /Person who made the decision|New work status|First aid only|Full name|Days away from work|Emergency room|The tool never|A case is suggested|Information about the employee|antes de enviar/;
   await show(page,'about');
   assert.doesNotMatch(await page.innerText('#app'),leftovers);
   await show(page,'home'); assert.doesNotMatch(await page.innerText('#app'),leftovers);
@@ -380,7 +380,7 @@ checks['2M13'] = async page => {
   }, sample.data);
   await page.click('#nx');
   assert.deepEqual(await page.evaluate(() => Object.keys(DRAFT.errs).sort()), ['logDecisionBy','logDecisionWhy']);
-  for (const [lang, label] of [['es','¿Quién tomó esta decisión?'], ['en','Who made this decision?']]) {
+  for (const [lang, label] of [['es','Persona que tomó la decisión'], ['en','Person who made the decision']]) {
     await language(page, lang);
     assert.equal(await page.getByLabel(label, { exact: false }).count(), 1);
   }

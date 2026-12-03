@@ -110,7 +110,7 @@ The employee injury Excel workbook includes the OSHA 300 log.
 
 ### Employee injury or illness form
 
-#### The basics
+#### Incident details
 
 | Field | Source type | Citation or note |
 |---|---|---|
@@ -119,9 +119,9 @@ The employee injury Excel workbook includes the OSHA 300 log.
 | Reporter's title | General industry practice, proposed during the AI assisted build |  |
 | Reporter's phone | General industry practice, proposed during the AI assisted build |  |
 | Location | General industry practice, requested by the author | Free text, or a dropdown if locations are listed in setup |
-| Where exactly did it happen? | OSHA (public) | Form 300 column E |
+| Exact location | OSHA (public) | Form 300 column E |
 
-#### The employee
+#### Employee information
 
 | Field | Source type | Citation or note |
 |---|---|---|
@@ -136,7 +136,7 @@ The employee injury Excel workbook includes the OSHA 300 log.
 | Sex | OSHA (public) | Form 301 item 5 |
 | Supervisor | General industry practice, proposed during the AI assisted build |  |
 
-#### What happened
+#### Incident description
 
 | Field | Source type | Citation or note |
 |---|---|---|
@@ -167,52 +167,52 @@ The employee injury Excel workbook includes the OSHA 300 log.
 | Was the employee hospitalized overnight as an in-patient? | OSHA (public) | Form 301 item 9 |
 | Was the employee formally admitted to a hospital or clinic for care or treatment, for any length of time? | OSHA (public) | 29 CFR 1904.39(a)(2), (b)(9) and (b)(10) |
 
-#### Outcome and OSHA questions
+#### Outcome and OSHA recordkeeping
 
 | Field | Source type | Citation or note |
 |---|---|---|
-| Is it work related? | OSHA (public) | 29 CFR 1904.5(a) and (b)(2) |
-| Did the employee die? | OSHA (public) | Form 300 column G; 29 CFR 1904.7(a) |
+| Is the injury or illness work-related? | OSHA (public) | 29 CFR 1904.5(a) and (b)(2) |
+| Did the injury or illness result in the employee's death? | OSHA (public) | Form 300 column G; 29 CFR 1904.7(a) |
 | Date of death | OSHA (public) | Form 301 item 18 |
-| Did a doctor or other licensed health care professional recommend days away from work, or did you as the employer require them? | OSHA (public) | Form 300 columns H and K; 29 CFR 1904.7(b)(3) |
+| Did a physician or other licensed health care professional recommend days away from work, or did the employer require them? | OSHA (public) | Form 300 columns H and K; 29 CFR 1904.7(b)(3) |
 | First day away from work | General industry practice, requested by the author | Needed to count days under 29 CFR 1904.7(b)(3) |
-| Did a doctor or other licensed health care professional recommend a job transfer or restriction, or did you as the employer require it? | OSHA (public) | Form 300 columns I and L; 29 CFR 1904.7(b)(4) |
+| Did a physician or other licensed health care professional recommend a job transfer or restriction, or did the employer require it? | OSHA (public) | Form 300 columns I and L; 29 CFR 1904.7(b)(4) |
 | First day of transfer or restriction | General industry practice, requested by the author | Needed to count days under 29 CFR 1904.7(b)(4)(xi) |
 | Restriction details | General industry practice, proposed during the AI assisted build |  |
-| Loss of consciousness? | OSHA (public) | 29 CFR 1904.7(b)(6) |
-| Significant injury or illness diagnosed by a doctor? | OSHA (public) | 29 CFR 1904.7(b)(7) |
-| Amputation? | OSHA (public) | 29 CFR 1904.39(a)(2) and (b)(11) |
-| Loss of an eye? | OSHA (public) | 29 CFR 1904.39(a)(2) |
+| Did the employee lose consciousness? | OSHA (public) | 29 CFR 1904.7(b)(6) |
+| Did a physician or other licensed health care professional diagnose a significant injury or illness? | OSHA (public) | 29 CFR 1904.7(b)(7) |
+| Did the injury result in an amputation? | OSHA (public) | 29 CFR 1904.39(a)(2) and (b)(11) |
+| Did the injury result in the loss of an eye? | OSHA (public) | 29 CFR 1904.39(a)(2) |
 | Needlestick or cut from a sharp object contaminated with another person's blood or other potentially infectious material? | OSHA (public) | 29 CFR 1904.8(a) |
 | Injury or illness category | OSHA (public) | Form 300 column M (1) to (6) |
-| Keep the employee's name off the OSHA log? (OSHA calls this a privacy concern case) | OSHA (public) | 29 CFR 1904.29(b)(6) to (b)(8) |
-| Record this case on the OSHA log? | OSHA (public) | 29 CFR 1904.4(a), 1904.7(a), 1904.8(a); the owner makes the decision |
-| Who made this decision? | General industry practice, proposed during the AI assisted build |  |
-| Why isn't it going on the OSHA log? | General industry practice, proposed during the AI assisted build |  |
+| Is this a privacy concern case? (The employee's name is kept off the OSHA 300 log.) | OSHA (public) | 29 CFR 1904.29(b)(6) to (b)(8) |
+| Record this case on the OSHA 300 log? | OSHA (public) | 29 CFR 1904.4(a), 1904.7(a), 1904.8(a); the owner makes the decision |
+| Person who made the decision | General industry practice, proposed during the AI assisted build |  |
+| Reason for excluding the case from the OSHA 300 log | General industry practice, proposed during the AI assisted build |  |
 
-#### What caused it, the fix, and workers' comp
+#### Investigation, corrective action and workers' compensation
 
 | Field | Source type | Citation or note |
 |---|---|---|
-| Was protective gear (PPE) required for the task? | General industry practice, requested by the author |  |
-| Was it being worn? | General industry practice, requested by the author |  |
-| Which protective gear? | General industry practice, requested by the author |  |
-| Was the employee trained on the task? | General industry practice, proposed during the AI assisted build |  |
+| Was personal protective equipment (PPE) required for the task? | General industry practice, requested by the author |  |
+| Was the required PPE being worn? | General industry practice, requested by the author |  |
+| Type of personal protective equipment | General industry practice, requested by the author |  |
+| Had the employee been trained on this task? | General industry practice, proposed during the AI assisted build |  |
 | Equipment or tool involved | General industry practice, proposed during the AI assisted build |  |
-| Unsafe condition or action that contributed | General industry practice, proposed during the AI assisted build |  |
-| Root cause, in your own words | General industry practice, proposed during the AI assisted build |  |
+| Contributing unsafe condition or act | General industry practice, proposed during the AI assisted build |  |
+| Root cause | General industry practice, proposed during the AI assisted build |  |
 | Employee's own statement (optional) | General industry practice, proposed during the AI assisted build |  |
-| What will be done so it does not happen again? (corrective action) | General industry practice, requested by the author |  |
-| Who will do it? | General industry practice, proposed during the AI assisted build |  |
+| Corrective action to prevent recurrence | General industry practice, requested by the author |  |
+| Person responsible | General industry practice, proposed during the AI assisted build |  |
 | Due date | General industry practice, proposed during the AI assisted build |  |
 | Date completed | General industry practice, proposed during the AI assisted build |  |
-| Reported to your workers' compensation carrier or agent? | General industry practice, proposed during the AI assisted build | The same three insurance questions as the other forms |
+| Reported to the workers' compensation carrier or agent? | General industry practice, proposed during the AI assisted build | The same three insurance questions as the other forms |
 | Date reported to the carrier | General industry practice, proposed during the AI assisted build |  |
 | Claim number | General industry practice, proposed during the AI assisted build |  |
 
 ### Vehicle accident form
 
-#### The basics
+#### Incident details
 
 | Field | Source type | Citation or note |
 |---|---|---|
@@ -220,23 +220,23 @@ The employee injury Excel workbook includes the OSHA 300 log.
 | Reported by (full name) | General industry practice, requested by the author |  |
 | Reporter's title | General industry practice, proposed during the AI assisted build |  |
 | Reporter's phone | General industry practice, proposed during the AI assisted build |  |
-| Business location the vehicle works from | General industry practice, requested by the author | Free text, or a dropdown if locations are listed in setup |
+| Business location where the vehicle is based | General industry practice, requested by the author | Free text, or a dropdown if locations are listed in setup |
 
-#### The accident
+#### Accident details
 
 | Field | Source type | Citation or note |
 |---|---|---|
 | Date of accident | General industry practice, requested by the author | The author asked that every report capture the actual date |
 | Time of accident | General industry practice, proposed during the AI assisted build |  |
 | Time cannot be determined | General industry practice, proposed during the AI assisted build |  |
-| Where did it happen? | General industry practice, proposed during the AI assisted build |  |
+| Accident location | General industry practice, proposed during the AI assisted build |  |
 | Weather | General industry practice, proposed during the AI assisted build |  |
 | Road conditions | General industry practice, proposed during the AI assisted build |  |
-| Light | General industry practice, proposed during the AI assisted build |  |
-| Our vehicle's direction of travel | General industry practice, proposed during the AI assisted build |  |
-| What happened? | General industry practice, requested by the author |  |
+| Lighting conditions | General industry practice, proposed during the AI assisted build |  |
+| Direction of travel of the company vehicle | General industry practice, proposed during the AI assisted build |  |
+| Describe what happened. | General industry practice, requested by the author |  |
 
-#### Our driver and vehicle
+#### Driver and vehicle information
 
 | Field | Source type | Citation or note |
 |---|---|---|
@@ -244,18 +244,18 @@ The employee injury Excel workbook includes the OSHA 300 log.
 | Is the driver an employee? | General industry practice, proposed during the AI assisted build |  |
 | Driver's license number | General industry practice, requested by the author |  |
 | License state | General industry practice, requested by the author |  |
-| On company business at the time? | General industry practice, proposed during the AI assisted build |  |
-| Whose vehicle? | General industry practice, requested by the author |  |
+| Was the driver on company business at the time? | General industry practice, proposed during the AI assisted build |  |
+| Vehicle ownership | General industry practice, requested by the author |  |
 | Vehicle year | General industry practice, requested by the author |  |
 | Make | General industry practice, requested by the author |  |
 | Model | General industry practice, requested by the author |  |
 | License plate and state | General industry practice, requested by the author |  |
 | VIN | General industry practice, requested by the author |  |
 | Unit or fleet number, if any | General industry practice, proposed during the AI assisted build |  |
-| Damage to our vehicle | General industry practice, requested by the author |  |
-| Is our vehicle drivable? | General industry practice, proposed during the AI assisted build |  |
+| Damage to the company vehicle | General industry practice, requested by the author |  |
+| Is the company vehicle drivable? | General industry practice, proposed during the AI assisted build |  |
 | Towed to (shop or yard, and phone) | General industry practice, proposed during the AI assisted build |  |
-| Passengers in our vehicle (name and phone, one per line) | General industry practice, proposed during the AI assisted build |  |
+| Company vehicle passengers (name and phone, one per line) | General industry practice, proposed during the AI assisted build |  |
 
 #### Other people, vehicles, or property
 
@@ -263,7 +263,7 @@ The employee injury Excel workbook includes the OSHA 300 log.
 |---|---|---|
 | Was another vehicle, person, or someone else's property involved? | General industry practice, requested by the author |  |
 | Other party | General industry practice, requested by the author |  |
-| Other party: Who are they? | General industry practice, proposed during the AI assisted build |  |
+| Other party: Role in the incident | General industry practice, proposed during the AI assisted build |  |
 | Other party: Full name | General industry practice, requested by the author |  |
 | Other party: Phone | General industry practice, requested by the author |  |
 | Other party: Address | General industry practice, proposed during the AI assisted build |  |
@@ -272,7 +272,7 @@ The employee injury Excel workbook includes the OSHA 300 log.
 | Other party: License plate and state | General industry practice, requested by the author |  |
 | Other party: Insurance company | General industry practice, requested by the author |  |
 | Other party: Policy number | General industry practice, requested by the author |  |
-| Other party: Their damage or injury, as observed | General industry practice, proposed during the AI assisted build |  |
+| Other party: Damage or injury, as observed | General industry practice, proposed during the AI assisted build |  |
 
 #### Injuries, police, and witnesses
 
@@ -280,31 +280,31 @@ The employee injury Excel workbook includes the OSHA 300 log.
 |---|---|---|
 | Was anyone injured? | General industry practice, proposed during the AI assisted build |  |
 | Who was injured, how, and where were they taken? | General industry practice, proposed during the AI assisted build |  |
-| Was one of your employees injured? | General industry practice, proposed during the AI assisted build | Leads to a linked employee injury report |
+| Was a company employee injured? | General industry practice, proposed during the AI assisted build | Leads to a linked employee injury report |
 | Were police called? | General industry practice, requested by the author |  |
 | Police agency | General industry practice, requested by the author |  |
 | Police report number | General industry practice, requested by the author |  |
 | Officer name and badge number | General industry practice, proposed during the AI assisted build |  |
-| Were any tickets issued? | General industry practice, proposed during the AI assisted build |  |
-| Ticket issued to whom, and for what? | General industry practice, proposed during the AI assisted build |  |
+| Were any citations issued? | General industry practice, proposed during the AI assisted build |  |
+| Citation issued to whom, and for what violation? | General industry practice, proposed during the AI assisted build |  |
 | Witnesses (name and phone, one per line) | General industry practice, proposed during the AI assisted build |  |
 
-#### Insurance and follow up
+#### Insurance and follow-up
 
 | Field | Source type | Citation or note |
 |---|---|---|
-| Reported to your insurance carrier or agent? | General industry practice, proposed during the AI assisted build |  |
+| Reported to the insurance carrier or agent? | General industry practice, proposed during the AI assisted build |  |
 | Date reported to insurance | General industry practice, proposed during the AI assisted build |  |
 | Claim number | General industry practice, proposed during the AI assisted build |  |
 | What contributed to the accident? | General industry practice, proposed during the AI assisted build |  |
-| What will be done so it does not happen again? (corrective action) | General industry practice, requested by the author |  |
-| Who will do it? | General industry practice, proposed during the AI assisted build |  |
+| Corrective action to prevent recurrence | General industry practice, requested by the author |  |
+| Person responsible | General industry practice, proposed during the AI assisted build |  |
 | Due date | General industry practice, proposed during the AI assisted build |  |
 | Date completed | General industry practice, proposed during the AI assisted build |  |
 
 ### Property damage or loss form
 
-#### The basics
+#### Incident details
 
 | Field | Source type | Citation or note |
 |---|---|---|
@@ -313,44 +313,44 @@ The employee injury Excel workbook includes the OSHA 300 log.
 | Reporter's title | General industry practice, proposed during the AI assisted build |  |
 | Reporter's phone | General industry practice, proposed during the AI assisted build |  |
 | Business location | General industry practice, requested by the author | Free text, or a dropdown if locations are listed in setup |
-| Exact spot | General industry practice, proposed during the AI assisted build |  |
+| Exact location | General industry practice, proposed during the AI assisted build |  |
 
-#### What was damaged or lost
+#### Property damaged or lost
 
 | Field | Source type | Citation or note |
 |---|---|---|
 | What kind of property? | General industry practice, proposed during the AI assisted build |  |
-| Who owns it? | General industry practice, proposed during the AI assisted build |  |
+| Property ownership | General industry practice, proposed during the AI assisted build |  |
 | Owner's or leasing company's name and phone | General industry practice, proposed during the AI assisted build |  |
 | Describe what was damaged or lost | General industry practice, proposed during the AI assisted build |  |
 
-#### What happened and when
+#### Incident description
 
 | Field | Source type | Citation or note |
 |---|---|---|
-| Date it happened | General industry practice, requested by the author | The author asked that every report capture the actual date |
+| Date of incident | General industry practice, requested by the author | The author asked that every report capture the actual date |
 | The exact date is not known | General industry practice, proposed during the AI assisted build |  |
-| Time it happened | General industry practice, proposed during the AI assisted build |  |
+| Time of incident | General industry practice, proposed during the AI assisted build |  |
 | Time cannot be determined | General industry practice, proposed during the AI assisted build |  |
 | Cause | General industry practice, proposed during the AI assisted build |  |
-| Any sign of forced entry? | General industry practice, proposed during the AI assisted build |  |
-| What happened? | General industry practice, requested by the author |  |
-| Who found it? | General industry practice, proposed during the AI assisted build |  |
+| Were there signs of forced entry? | General industry practice, proposed during the AI assisted build |  |
+| Describe what happened. | General industry practice, requested by the author |  |
+| Person who discovered the damage or loss | General industry practice, proposed during the AI assisted build |  |
 | Date found | General industry practice, proposed during the AI assisted build |  |
 | Time found | General industry practice, proposed during the AI assisted build |  |
-| When was it last known to be fine? | General industry practice, proposed during the AI assisted build | Asked only when the exact date or time is not known |
+| When was the property last seen intact or in place? | General industry practice, proposed during the AI assisted build | Asked only when the exact date or time is not known |
 
-#### How bad it is and what was done
+#### Extent of loss and response
 
 | Field | Source type | Citation or note |
 |---|---|---|
-| How bad is the damage or loss? | General industry practice, proposed during the AI assisted build |  |
-| Rough cost estimate | General industry practice, proposed during the AI assisted build |  |
-| Is anything out of service? | General industry practice, proposed during the AI assisted build |  |
+| Extent of damage or loss | General industry practice, proposed during the AI assisted build |  |
+| Estimated cost | General industry practice, proposed during the AI assisted build |  |
+| Is any equipment or area out of service? | General industry practice, proposed during the AI assisted build |  |
 | What is out of service, and until when? | General industry practice, proposed during the AI assisted build |  |
-| Did it stop or slow down the business? | General industry practice, proposed during the AI assisted build |  |
+| Did it interrupt business operations? | General industry practice, proposed during the AI assisted build |  |
 | Emergency steps taken | General industry practice, proposed during the AI assisted build |  |
-| Was a repair or cleanup company called? | General industry practice, proposed during the AI assisted build |  |
+| Was a repair or remediation vendor contacted? | General industry practice, proposed during the AI assisted build |  |
 | Company name and phone | General industry practice, proposed during the AI assisted build |  |
 
 #### Injuries, police, fire, and witnesses
@@ -359,32 +359,32 @@ The employee injury Excel workbook includes the OSHA 300 log.
 |---|---|---|
 | Was anyone injured? | General industry practice, proposed during the AI assisted build |  |
 | Who was injured, how, and where were they taken? | General industry practice, proposed during the AI assisted build |  |
-| Was one of your employees injured? | General industry practice, proposed during the AI assisted build | Leads to a linked employee injury report |
+| Was a company employee injured? | General industry practice, proposed during the AI assisted build | Leads to a linked employee injury report |
 | Were police called? | General industry practice, proposed during the AI assisted build |  |
 | Police agency | General industry practice, proposed during the AI assisted build |  |
 | Police report number | General industry practice, proposed during the AI assisted build |  |
 | Was the fire department called? | General industry practice, proposed during the AI assisted build |  |
 | Fire department | General industry practice, proposed during the AI assisted build |  |
 | Fire report or incident number | General industry practice, proposed during the AI assisted build |  |
-| Is there camera footage? | General industry practice, proposed during the AI assisted build |  |
+| Is video footage available? | General industry practice, proposed during the AI assisted build |  |
 | Witnesses (name and phone, one per line) | General industry practice, proposed during the AI assisted build |  |
 
-#### Insurance and follow up
+#### Insurance and follow-up
 
 | Field | Source type | Citation or note |
 |---|---|---|
-| Reported to your insurance carrier or agent? | General industry practice, proposed during the AI assisted build |  |
+| Reported to the insurance carrier or agent? | General industry practice, proposed during the AI assisted build |  |
 | Date reported to insurance | General industry practice, proposed during the AI assisted build |  |
 | Claim number | General industry practice, proposed during the AI assisted build |  |
 | What contributed to the damage or loss? | General industry practice, proposed during the AI assisted build |  |
-| What will be done so it does not happen again? (corrective action) | General industry practice, requested by the author |  |
-| Who will do it? | General industry practice, proposed during the AI assisted build |  |
+| Corrective action to prevent recurrence | General industry practice, requested by the author |  |
+| Person responsible | General industry practice, proposed during the AI assisted build |  |
 | Due date | General industry practice, proposed during the AI assisted build |  |
 | Date completed | General industry practice, proposed during the AI assisted build |  |
 
 ### Non-employee injury (customer, visitor, vendor) form
 
-#### The basics
+#### Incident details
 
 | Field | Source type | Citation or note |
 |---|---|---|
@@ -393,75 +393,75 @@ The employee injury Excel workbook includes the OSHA 300 log.
 | Reporter's title | General industry practice, proposed during the AI assisted build |  |
 | Reporter's phone | General industry practice, proposed during the AI assisted build |  |
 | Business location | General industry practice, requested by the author | Free text, or a dropdown if locations are listed in setup |
-| Exact spot | General industry practice, proposed during the AI assisted build |  |
+| Exact location | General industry practice, proposed during the AI assisted build |  |
 
-#### The injured person
+#### Injured person information
 
 | Field | Source type | Citation or note |
 |---|---|---|
 | Injured person's full name | General industry practice, proposed during the AI assisted build |  |
-| Why were they here? | General industry practice, proposed during the AI assisted build | Help note based on 29 CFR 1904.31(a), (b)(2) and (b)(3) |
-| Describe why they were here | General industry practice, proposed during the AI assisted build |  |
-| Their company | General industry practice, proposed during the AI assisted build |  |
+| Reason for visit | General industry practice, proposed during the AI assisted build | Help note based on 29 CFR 1904.31(a), (b)(2) and (b)(3) |
+| Reason for being on the premises | General industry practice, proposed during the AI assisted build |  |
+| Company name | General industry practice, proposed during the AI assisted build |  |
 | Phone | General industry practice, proposed during the AI assisted build |  |
 | Address | General industry practice, proposed during the AI assisted build |  |
 
-#### What happened
+#### Incident description
 
 | Field | Source type | Citation or note |
 |---|---|---|
-| Date it happened | General industry practice, requested by the author | The author asked that every report capture the actual date |
-| Time it happened | General industry practice, proposed during the AI assisted build |  |
+| Date of incident | General industry practice, requested by the author | The author asked that every report capture the actual date |
+| Time of incident | General industry practice, proposed during the AI assisted build |  |
 | Time cannot be determined | General industry practice, proposed during the AI assisted build |  |
-| What was the person doing just before? | General industry practice, proposed during the AI assisted build |  |
-| What happened? | General industry practice, requested by the author |  |
-| What the person said happened, in their own words | General industry practice, proposed during the AI assisted build |  |
+| What was the person doing immediately before the incident? | General industry practice, proposed during the AI assisted build |  |
+| Describe what happened. | General industry practice, requested by the author |  |
+| The person's account of what happened, in their own words | General industry practice, proposed during the AI assisted build |  |
 
-#### Conditions at the spot
+#### Site conditions
 
 | Field | Source type | Citation or note |
 |---|---|---|
-| Floor or ground | General industry practice, proposed during the AI assisted build |  |
-| Lighting | General industry practice, proposed during the AI assisted build |  |
-| Describe the floor, ground, or hazard | General industry practice, proposed during the AI assisted build |  |
-| Did it happen outdoors? | General industry practice, proposed during the AI assisted build |  |
+| Walking surface | General industry practice, proposed during the AI assisted build |  |
+| Lighting conditions | General industry practice, proposed during the AI assisted build |  |
+| Describe the walking surface or hazard | General industry practice, proposed during the AI assisted build |  |
+| Did the incident occur outdoors? | General industry practice, proposed during the AI assisted build |  |
 | Weather | General industry practice, proposed during the AI assisted build |  |
 | Were warning signs or cones in place? | General industry practice, proposed during the AI assisted build |  |
 | Footwear, as observed | General industry practice, proposed during the AI assisted build |  |
 
-#### The injury and what was done
+#### Injury and response
 
 | Field | Source type | Citation or note |
 |---|---|---|
-| What did the person say hurts? | General industry practice, proposed during the AI assisted build |  |
-| Injury you could see | General industry practice, proposed during the AI assisted build |  |
+| Pain or injury reported by the person | General industry practice, proposed during the AI assisted build |  |
+| Visible injury, as observed | General industry practice, proposed during the AI assisted build |  |
 | Body part | General industry practice, proposed during the AI assisted build |  |
 | Side of body | General industry practice, proposed during the AI assisted build |  |
 | Was first aid offered? | General industry practice, proposed during the AI assisted build |  |
 | What first aid was given, and by whom? | General industry practice, proposed during the AI assisted build |  |
 | Was an ambulance or 911 called? | General industry practice, proposed during the AI assisted build |  |
-| Did the person turn down medical help? | General industry practice, proposed during the AI assisted build |  |
-| Where did the person go afterward? | General industry practice, proposed during the AI assisted build |  |
+| Did the person decline medical treatment? | General industry practice, proposed during the AI assisted build |  |
+| Where did the person go after the incident? | General industry practice, proposed during the AI assisted build |  |
 
 #### Witnesses and evidence
 
 | Field | Source type | Citation or note |
 |---|---|---|
 | Witnesses (name and phone, one per line) | General industry practice, proposed during the AI assisted build |  |
-| Were photos taken of the spot as it was found? | General industry practice, proposed during the AI assisted build |  |
-| Is there camera footage? | General industry practice, proposed during the AI assisted build |  |
+| Was the scene photographed as found? | General industry practice, proposed during the AI assisted build |  |
+| Is video footage available? | General industry practice, proposed during the AI assisted build |  |
 | Has a copy of the footage been saved? | General industry practice, proposed during the AI assisted build |  |
 
-#### Insurance and follow up
+#### Insurance and follow-up
 
 | Field | Source type | Citation or note |
 |---|---|---|
-| Reported to your insurance carrier or agent? | General industry practice, proposed during the AI assisted build |  |
+| Reported to the insurance carrier or agent? | General industry practice, proposed during the AI assisted build |  |
 | Date reported to insurance | General industry practice, proposed during the AI assisted build |  |
 | Claim number | General industry practice, proposed during the AI assisted build |  |
 | What contributed to the incident? | General industry practice, proposed during the AI assisted build |  |
-| What will be done so it does not happen again? (corrective action) | General industry practice, requested by the author |  |
-| Who will do it? | General industry practice, proposed during the AI assisted build |  |
+| Corrective action to prevent recurrence | General industry practice, requested by the author |  |
+| Person responsible | General industry practice, proposed during the AI assisted build |  |
 | Due date | General industry practice, proposed during the AI assisted build |  |
 | Date completed | General industry practice, proposed during the AI assisted build |  |
 
@@ -477,48 +477,48 @@ The employee injury Excel workbook includes the OSHA 300 log.
 | Employee injury or illness | Time employee began work | Start of that day's shift. OSHA's Form 301 asks for it. | Form 301 item 12 |
 | Employee injury or illness | What was the employee doing just before the incident? | Describe what happened without names, phone numbers, or Social Security numbers in this box. | Form 301 item 14 |
 | Employee injury or illness | What happened? How did the injury occur? | Describe what happened without names, phone numbers, or Social Security numbers in this box. | Form 301 item 15 |
-| Employee injury or illness | What object or substance directly harmed the employee? | The thing that directly did the harm. Examples: knife, wet floor, ladder, cleaning solvent. Leave blank if it does not apply. | Form 301 item 17; Form 300 column F |
+| Employee injury or illness | What object or substance directly harmed the employee? | Identify the object or substance that directly caused harm, such as a knife, wet floor, ladder or cleaning solvent. Leave blank if this does not apply. | Form 301 item 17; Form 300 column F |
 | Employee injury or illness | Treatment received | Medical treatment includes stitches, staples, prescription medicine (or a non-prescription one at prescription strength), rigid splints or other devices that hold a body part still, physical therapy, and chiropractic care.<br>OSHA's first aid list is complete. Anything not on it is medical treatment.<br>First aid is only:<br>• Non-prescription medicine at non-prescription strength<br>• Tetanus shots (other shots, such as hepatitis B or rabies, are medical treatment)<br>• Cleaning, flushing, or soaking a wound on the surface of the skin<br>• Bandages, gauze pads, butterfly bandages, or Steri-Strips<br>• Hot or cold therapy<br>• Elastic bandages, wraps, or non-rigid back belts<br>• A temporary splint, sling, neck collar, or back board used only to move the injured person<br>• Drilling a fingernail or toenail to relieve pressure, or draining a blister<br>• Eye patches<br>• Removing something from the eye with only irrigation or a cotton swab<br>• Removing a splinter or other material from anywhere else with irrigation, tweezers, or a cotton swab<br>• Finger guards<br>• Massage<br>• Drinking fluids for heat stress<br>It counts even if the employee does not follow the recommended treatment. It does not matter who gives the care. A visit only for observation, counseling, or tests such as X-rays is not medical treatment. | General industry practice, requested by the author. First aid list and medical treatment examples from 29 CFR 1904.7(b)(5)(i) to (v) |
 | Employee injury or illness | Was the employee treated in an emergency room? | This question is about a hospital emergency room. For urgent care or a walk-in clinic, answer No and enter the clinic's name under the facility question. | Form 301 item 8 |
 | Employee injury or illness | Was the employee hospitalized overnight as an in-patient? | Formally admitted to the hospital, not just seen and sent home. OSHA's Form 301 asks this. It means formally admitted and kept overnight. An emergency room visit with same day release is not in-patient. | Form 301 item 9 |
 | Employee injury or illness | Was the employee formally admitted to a hospital or clinic for care or treatment, for any length of time? | OSHA's 24 hour reporting rule covers a formal admission to the in-patient service of a hospital or clinic for care or treatment, even for less than a night. Admission only for observation or diagnostic testing does not count. An emergency room visit with no admission does not count. | 29 CFR 1904.39(a)(2), (b)(9) and (b)(10) |
-| Employee injury or illness | Is it work related? | OSHA presumes it is work related when an event or exposure in the work environment caused or contributed to it, or significantly made worse a condition the employee already had ([29 CFR 1904.5](https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.5)(a)). The exceptions are narrow, and most apply only when the cause is solely outside work. Examples: symptoms that show up at work but come solely from something outside work; an injury that comes solely from eating or drinking for personal use, from personal grooming, from self medication for a non-work condition, or from a personal task outside assigned work hours; a car accident in the company parking lot or access road while commuting; the common cold or flu; and a mental illness, unless the employee gives you a licensed health care professional's opinion that it is work related ([29 CFR 1904.5](https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.5)(b)(2)). When unsure, pick "Not sure" and read OSHA's rule at [osha.gov/recordkeeping](https://www.osha.gov/recordkeeping) before you decide. | 29 CFR 1904.5(a) and (b)(2) |
-| Employee injury or illness | Did a doctor or other licensed health care professional recommend days away from work, or did you as the employer require them? | Count the recommended or required days even if the employee worked anyway. Include weekends and holidays. Exclude the day of injury. The tool counts days from your case updates. | Form 300 columns H and K; 29 CFR 1904.7(b)(3) |
-| Employee injury or illness | Did a doctor or other licensed health care professional recommend a job transfer or restriction, or did you as the employer require it? | Count the recommended or required transfer or restriction even if the employee performed their usual duties anyway. A transfer or restriction that covers only the day of the injury does not count. | Form 300 columns I and L; 29 CFR 1904.7(b)(4) |
-| Employee injury or illness | Loss of consciousness? | Any loss of consciousness counts, no matter how short. | 29 CFR 1904.7(b)(6) |
-| Employee injury or illness | Significant injury or illness diagnosed by a doctor? | Cancer, a chronic irreversible disease, a fractured or cracked bone, or a punctured eardrum, diagnosed by a doctor or other licensed health care professional. | 29 CFR 1904.7(b)(7) |
-| Employee injury or illness | Amputation? | Loss of all or part of a limb or other external body part, including a fingertip, with or without bone loss, and a part that was cut off and reattached, and a medical amputation because the part could not be saved. Not an amputation: skin torn away, a scalping, a severed ear, or a broken or chipped tooth. The removal of an eye is not an amputation either; answer the loss of an eye question for that. | 29 CFR 1904.39(a)(2) and (b)(11) |
+| Employee injury or illness | Is the injury or illness work-related? | OSHA presumes it is work related when an event or exposure in the work environment caused or contributed to it, or significantly made worse a condition the employee already had ([29 CFR 1904.5](https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.5)(a)). The exceptions are narrow, and most apply only when the cause is solely outside work. Examples: symptoms that show up at work but come solely from something outside work; an injury that comes solely from eating or drinking for personal use, from personal grooming, from self medication for a non-work condition, or from a personal task outside assigned work hours; a car accident in the company parking lot or access road while commuting; the common cold or flu; and a mental illness, unless the employee gives you a licensed health care professional's opinion that it is work related ([29 CFR 1904.5](https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.5)(b)(2)). When unsure, pick "Not sure" and read OSHA's rule at [osha.gov/recordkeeping](https://www.osha.gov/recordkeeping) before you decide. | 29 CFR 1904.5(a) and (b)(2) |
+| Employee injury or illness | Did a physician or other licensed health care professional recommend days away from work, or did the employer require them? | Count the recommended or required days even if the employee worked anyway. Include weekends and holidays. Exclude the day of injury. The tool counts days from your case updates. | Form 300 columns H and K; 29 CFR 1904.7(b)(3) |
+| Employee injury or illness | Did a physician or other licensed health care professional recommend a job transfer or restriction, or did the employer require it? | Count the recommended or required transfer or restriction even if the employee performed their usual duties anyway. A transfer or restriction that covers only the day of the injury does not count. | Form 300 columns I and L; 29 CFR 1904.7(b)(4) |
+| Employee injury or illness | Did the employee lose consciousness? | Any loss of consciousness counts, no matter how short. | 29 CFR 1904.7(b)(6) |
+| Employee injury or illness | Did a physician or other licensed health care professional diagnose a significant injury or illness? | Cancer, a chronic irreversible disease, a fractured or cracked bone, or a punctured eardrum, diagnosed by a doctor or other licensed health care professional. | 29 CFR 1904.7(b)(7) |
+| Employee injury or illness | Did the injury result in an amputation? | Loss of all or part of a limb or other external body part, including a fingertip, with or without bone loss, and a part that was cut off and reattached, and a medical amputation because the part could not be saved. Not an amputation: skin torn away, a scalping, a severed ear, or a broken or chipped tooth. The removal of an eye is not an amputation either; answer the loss of an eye question for that. | 29 CFR 1904.39(a)(2) and (b)(11) |
 | Employee injury or illness | Needlestick or cut from a sharp object contaminated with another person's blood or other potentially infectious material? | A needle, lancet, scalpel, broken glass, or other sharp object that had another person's blood or other potentially infectious material on it. A clean needle or a cut from a clean tool is not this. | 29 CFR 1904.8(a) |
 | Employee injury or illness | Injury or illness category | Most cases are "Injury". Pick an illness category for things like a rash from chemicals, breathing problems from fumes, or work related hearing loss. | Form 300 column M (1) to (6) |
-| Employee injury or illness | Keep the employee's name off the OSHA log? (OSHA calls this a privacy concern case) | A case where the employee's name stays off the log. Only these: injury to an intimate body part or the reproductive system, sexual assault, mental illness, HIV, hepatitis, tuberculosis, a needlestick or cut from a sharp object contaminated with another person's blood, or another illness where the employee asks to keep their name off the log. The name stays off the OSHA 300. | 29 CFR 1904.29(b)(6) to (b)(8) |
-| Employee injury or illness | Record this case on the OSHA log? | Goes on the OSHA 300 log. The tool's suggestion comes from your answers and any case updates. Nothing is picked for you. You make the final call. When unsure, check OSHA's recordkeeping pages at osha.gov/recordkeeping or call your OSHA Area Office. A safety professional can also help. | 29 CFR 1904.4(a), 1904.7(a), 1904.8(a); the owner makes the decision |
-| Employee injury or illness | Was protective gear (PPE) required for the task? | protective gear such as gloves, safety glasses or a hard hat | General industry practice, requested by the author |
-| Employee injury or illness | Root cause, in your own words | the underlying reason it happened | General industry practice, proposed during the AI assisted build |
-| Employee injury or illness | Reported to your workers' compensation carrier or agent? | Your workers' comp insurance company. Workers' compensation is separate from OSHA. This tool does not file a claim or tell your carrier anything. | General industry practice, proposed during the AI assisted build. The same three insurance questions as the other forms |
-| Vehicle accident | What happened? | Write what happened, in order. Facts only. Don't guess, and don't say who was at fault. | General industry practice, requested by the author |
-| Vehicle accident | On company business at the time? | Was the driver doing something for the business at the time, such as a bank run or a supply pickup? Commuting usually does not count. | General industry practice, proposed during the AI assisted build |
+| Employee injury or illness | Is this a privacy concern case? (The employee's name is kept off the OSHA 300 log.) | A case where the employee's name stays off the log. Only these: injury to an intimate body part or the reproductive system, sexual assault, mental illness, HIV, hepatitis, tuberculosis, a needlestick or cut from a sharp object contaminated with another person's blood, or another illness where the employee asks to keep their name off the log. The name stays off the OSHA 300. | 29 CFR 1904.29(b)(6) to (b)(8) |
+| Employee injury or illness | Record this case on the OSHA 300 log? | Goes on the OSHA 300 log. The tool's suggestion comes from your answers and any case updates. Nothing is picked for you. You make the final call. When unsure, check OSHA's recordkeeping pages at osha.gov/recordkeeping or call your OSHA Area Office. A safety professional can also help. | 29 CFR 1904.4(a), 1904.7(a), 1904.8(a); the owner makes the decision |
+| Employee injury or illness | Was personal protective equipment (PPE) required for the task? | protective gear such as gloves, safety glasses or a hard hat | General industry practice, requested by the author |
+| Employee injury or illness | Root cause | the underlying reason it happened | General industry practice, proposed during the AI assisted build |
+| Employee injury or illness | Reported to the workers' compensation carrier or agent? | Your workers' comp insurance company. Workers' compensation is separate from OSHA. This tool does not file a claim or tell your carrier anything. | General industry practice, proposed during the AI assisted build. The same three insurance questions as the other forms |
+| Vehicle accident | Describe what happened. | Write what happened, in order. Facts only. Don't guess, and don't say who was at fault. | General industry practice, requested by the author |
+| Vehicle accident | Was the driver on company business at the time? | Was the driver doing something for the business at the time, such as a bank run or a supply pickup? Commuting usually does not count. | General industry practice, proposed during the AI assisted build |
 | Vehicle accident | VIN | The 17 character vehicle ID, on the registration, insurance card, or driver's door jamb. | General industry practice, requested by the author |
 | Vehicle accident | Other party | Add one entry for each other driver, pedestrian, cyclist, passenger, or owner of property that was hit. | General industry practice, requested by the author |
 | Vehicle accident | Other party: Insurance company | Copy it from the other driver's insurance card, or take a photo of the card. | General industry practice, requested by the author |
-| Vehicle accident | Was one of your employees injured? | If yes, you'll be asked to start a linked employee injury report after you submit this one. That form holds the OSHA questions. | General industry practice, proposed during the AI assisted build. Leads to a linked employee injury report |
+| Vehicle accident | Was a company employee injured? | If yes, you'll be asked to start a linked employee injury report after you submit this one. That form holds the OSHA questions. | General industry practice, proposed during the AI assisted build. Leads to a linked employee injury report |
 | Vehicle accident | Police report number | The report or incident number the officer gives you. You'll need it for the insurance claim. | General industry practice, requested by the author |
 | Property damage or loss | What kind of property? | Pick "Vehicle (parked)" only if the vehicle was parked. If it was being driven, use the vehicle accident form. | General industry practice, proposed during the AI assisted build |
 | Property damage or loss | Owner's or leasing company's name and phone | Record the owner's name and phone. Stick to facts, and don't promise to pay for it. | General industry practice, proposed during the AI assisted build |
-| Property damage or loss | Date it happened | If you don't know when it happened, enter the date it was found and check "The exact date is not known". | General industry practice, requested by the author. The author asked that every report capture the actual date |
-| Property damage or loss | What happened? | Write what happened, in order. Facts only. Don't guess at the cause or at who is to blame. | General industry practice, requested by the author |
-| Property damage or loss | When was it last known to be fine? | The last time someone saw it undamaged or in its place. This helps narrow down when it happened. | General industry practice, proposed during the AI assisted build. Asked only when the exact date or time is not known |
-| Property damage or loss | Rough cost estimate | A rough number is fine. Leave it blank if you have no idea. | General industry practice, proposed during the AI assisted build |
+| Property damage or loss | Date of incident | If you don't know when it happened, enter the date it was found and check "The exact date is not known". | General industry practice, requested by the author. The author asked that every report capture the actual date |
+| Property damage or loss | Describe what happened. | Write what happened, in order. Facts only. Don't guess at the cause or at who is to blame. | General industry practice, requested by the author |
+| Property damage or loss | When was the property last seen intact or in place? | The last time someone saw it undamaged or in its place. This helps narrow down when it happened. | General industry practice, proposed during the AI assisted build. Asked only when the exact date or time is not known |
+| Property damage or loss | Estimated cost | Enter an approximate cost. Leave blank if the cost is unknown. | General industry practice, proposed during the AI assisted build |
 | Property damage or loss | Emergency steps taken | Do what is reasonable and safe to stop more damage, such as shutting off water or covering a broken window. Keep receipts. Keep damaged items until your insurance company has seen them or says you can throw them away. | General industry practice, proposed during the AI assisted build |
-| Property damage or loss | Was one of your employees injured? | If yes, you'll be asked to start a linked employee injury report after you submit this one. That form holds the OSHA questions. | General industry practice, proposed during the AI assisted build. Leads to a linked employee injury report |
+| Property damage or loss | Was a company employee injured? | If yes, you'll be asked to start a linked employee injury report after you submit this one. That form holds the OSHA questions. | General industry practice, proposed during the AI assisted build. Leads to a linked employee injury report |
 | Property damage or loss | Police report number | The report or incident number the officer gives you. You'll need it for the insurance claim. | General industry practice, proposed during the AI assisted build |
-| Property damage or loss | Is there camera footage? | Save a copy now. Many camera systems record over old footage within days. | General industry practice, proposed during the AI assisted build |
-| Non-employee injury (customer, visitor, vendor) | Why were they here? | If the person is your employee, use the employee injury form. The same goes for a temp or contract worker you supervise day to day. OSHA puts their injuries on your log. | General industry practice, proposed during the AI assisted build. Help note based on 29 CFR 1904.31(a), (b)(2) and (b)(3) |
-| Non-employee injury (customer, visitor, vendor) | Phone | Ask politely. If they would rather not give it, write "declined" and move on. | General industry practice, proposed during the AI assisted build |
-| Non-employee injury (customer, visitor, vendor) | What happened? | Write what happened, in order. Facts only. Don't guess at the cause, don't say who was at fault, and don't promise to pay medical bills. | General industry practice, requested by the author |
-| Non-employee injury (customer, visitor, vendor) | What the person said happened, in their own words | Write what they said as closely as you can, and only if they offered it. Don't press them for a statement. | General industry practice, proposed during the AI assisted build |
+| Property damage or loss | Is video footage available? | Save a copy now. Many camera systems record over old footage within days. | General industry practice, proposed during the AI assisted build |
+| Non-employee injury (customer, visitor, vendor) | Reason for visit | If the person is your employee, use the employee injury form. The same goes for a temp or contract worker you supervise day to day. OSHA puts their injuries on your log. | General industry practice, proposed during the AI assisted build. Help note based on 29 CFR 1904.31(a), (b)(2) and (b)(3) |
+| Non-employee injury (customer, visitor, vendor) | Phone | Ask politely. If the person declines to provide contact information, record “declined.” | General industry practice, proposed during the AI assisted build |
+| Non-employee injury (customer, visitor, vendor) | Describe what happened. | Write what happened, in order. Facts only. Don't guess at the cause, don't say who was at fault, and don't promise to pay medical bills. | General industry practice, requested by the author |
+| Non-employee injury (customer, visitor, vendor) | The person's account of what happened, in their own words | Write what they said as closely as you can, and only if they offered it. Don't press them for a statement. | General industry practice, proposed during the AI assisted build |
 | Non-employee injury (customer, visitor, vendor) | Were warning signs or cones in place? | A wet floor sign, cones, caution tape, or a barrier that was already in place when it happened. | General industry practice, proposed during the AI assisted build |
 | Non-employee injury (customer, visitor, vendor) | Footwear, as observed | Only what you saw. Examples: sandals, work boots, high heels. Don't ask them to explain it. | General industry practice, proposed during the AI assisted build |
-| Non-employee injury (customer, visitor, vendor) | Injury you could see | Only what you could see, such as swelling, a cut, or limping. Don't diagnose. | General industry practice, proposed during the AI assisted build |
-| Non-employee injury (customer, visitor, vendor) | Did the person turn down medical help? | If they say they are fine and don't want help, write that down. An injury can show up later, and this records that help was offered. | General industry practice, proposed during the AI assisted build |
-| Non-employee injury (customer, visitor, vendor) | Were photos taken of the spot as it was found? | Take them before anything is cleaned up or moved, if it is safe. | General industry practice, proposed during the AI assisted build |
-| Non-employee injury (customer, visitor, vendor) | Is there camera footage? | Save a copy now. Many camera systems record over old footage within days. | General industry practice, proposed during the AI assisted build |
+| Non-employee injury (customer, visitor, vendor) | Visible injury, as observed | Only what you could see, such as swelling, a cut, or limping. Don't diagnose. | General industry practice, proposed during the AI assisted build |
+| Non-employee injury (customer, visitor, vendor) | Did the person decline medical treatment? | If they say they are fine and don't want help, write that down. An injury can show up later, and this records that help was offered. | General industry practice, proposed during the AI assisted build |
+| Non-employee injury (customer, visitor, vendor) | Was the scene photographed as found? | Take them before anything is cleaned up or moved, if it is safe. | General industry practice, proposed during the AI assisted build |
+| Non-employee injury (customer, visitor, vendor) | Is video footage available? | Save a copy now. Many camera systems record over old footage within days. | General industry practice, proposed during the AI assisted build |
