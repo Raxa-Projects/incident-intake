@@ -500,6 +500,11 @@ const HV = {
   empInj: ['If yes, you\'ll be asked to start a linked employee injury report after you submit this one. That form holds the OSHA questions.', 'Si responde sí, se le pedirá iniciar un informe vinculado de lesión de empleado después de guardar este informe. Ese formulario contiene las preguntas de OSHA.'],
   police: ['The report or incident number the officer gives you. You\'ll need it for the insurance claim.', 'El número de reporte o incidente que le da el oficial. Lo necesitará para el reclamo del seguro.'],
 };
+function vehicleDescription(d) { return [d.vehYear, d.vehMake, d.vehModel].filter(Boolean).join(' '); }
+function vehicleConditions(d, lang) {
+  return [optLabel(WEATHER, d.weather, lang), optLabel(ROAD, d.road, lang), optLabel(LIGHT, d.light, lang)].filter(Boolean).join(', ');
+}
+function policeDetails(d) { return [d.policeAgency, d.policeReport, d.officer].filter(Boolean).join(', '); }
 const STEPS_VA = [
   { id: 'basics', t: ["Incident details","Detalles del incidente"], fields: [
     { id: 'dateReported', type: 'date', l: ['Date reported', 'Fecha del reporte'], req: 1, src: 'R|Auto filled to today' },
@@ -513,11 +518,12 @@ const STEPS_VA = [
     { id: 'incidentTime', type: 'time', l: ['Time of accident', 'Hora del accidente'], showIf: d => !d.timeUnknown, src: 'P|' },
     { id: 'timeUnknown', type: 'check', l: ['Time cannot be determined', 'No se puede determinar la hora'], src: 'P|' },
     { id: 'accidentPlace', type: 'text', l: ["Accident location","Lugar del accidente"], ph: ['Street address or intersection, city, state', 'Dirección o intersección, ciudad, estado'], req: 1, full: 1, src: 'P|' },
-    { id: 'weather', type: 'select', opts: WEATHER, l: ['Weather', 'Clima'], src: 'P|' },
-    { id: 'road', type: 'select', opts: ROAD, l: ['Road conditions', 'Condiciones del camino'], src: 'P|' },
-    { id: 'light', type: 'select', opts: LIGHT, l: ["Lighting conditions","Condiciones de iluminación"], src: 'P|' },
-    { id: 'direction', type: 'text', l: ["Direction of travel of the company vehicle","Sentido de circulación del vehículo de la empresa"], ph: ['Example: north on Main Street', 'Ejemplo: hacia el norte por Main Street'], src: 'P|' },
-    { id: 'whatHappened', type: 'long', free: 1, l: ["Describe what happened.","Describa lo ocurrido."], help: HV.facts, req: 1, src: 'R|' },
+    { id: 'conditions', type: 'text', l: ['Conditions (weather, road, lighting)', 'Condiciones (clima, vía e iluminación)'], fallback: vehicleConditions, src: 'P|' },
+    { id: 'weather', legacy: true, type: 'select', opts: WEATHER, l: ['Weather', 'Clima'], src: 'P|' },
+    { id: 'road', legacy: true, type: 'select', opts: ROAD, l: ['Road conditions', 'Condiciones del camino'], src: 'P|' },
+    { id: 'light', legacy: true, type: 'select', opts: LIGHT, l: ["Lighting conditions","Condiciones de iluminación"], src: 'P|' },
+    { id: 'direction', legacy: true, type: 'text', l: ["Direction of travel of the company vehicle","Sentido de circulación del vehículo de la empresa"], ph: ['Example: north on Main Street', 'Ejemplo: hacia el norte por Main Street'], src: 'P|' },
+    { id: 'whatHappened', type: 'long', free: 1, l: ["Describe what happened.","Describa lo ocurrido."], help: HV.facts.map((v, i) => v + ' ' + ['Include each vehicle’s direction of travel.', 'Incluya el sentido de circulación de cada vehículo.'][i]), req: 1, src: 'R|' },
   ] },
   { id: 'ours', t: ["Driver and vehicle information","Información del conductor y del vehículo"], fields: [
     { id: 'driverName', type: 'text', l: ['Driver\'s full name', 'Nombre completo del conductor'], req: 1, src: 'R|' },
@@ -526,9 +532,10 @@ const STEPS_VA = [
     { id: 'driverLicenseState', type: 'text', l: ['License state', 'Estado de la licencia'], src: 'R|' },
     { id: 'onBusiness', type: 'ynu', l: ["Was the driver on company business at the time?","¿Realizaba el conductor actividades de la empresa en ese momento?"], help: HV.business, req: 1, src: 'P|' },
     { id: 'vehOwner', type: 'select', opts: VOWNER, l: ["Vehicle ownership","Propiedad del vehículo"], req: 1, src: 'R|' },
-    { id: 'vehYear', type: 'text', l: ['Vehicle year', 'Año del vehículo'], src: 'R|' },
-    { id: 'vehMake', type: 'text', l: ['Make', 'Marca'], src: 'R|' },
-    { id: 'vehModel', type: 'text', l: ['Model', 'Modelo'], src: 'R|' },
+    { id: 'vehDesc', type: 'text', l: ['Vehicle (year, make, model)', 'Vehículo (año, marca y modelo)'], fallback: vehicleDescription, src: 'R|' },
+    { id: 'vehYear', legacy: true, type: 'text', l: ['Vehicle year', 'Año del vehículo'], src: 'R|' },
+    { id: 'vehMake', legacy: true, type: 'text', l: ['Make', 'Marca'], src: 'R|' },
+    { id: 'vehModel', legacy: true, type: 'text', l: ['Model', 'Modelo'], src: 'R|' },
     { id: 'vehPlate', type: 'text', l: ['License plate and state', 'Placa y estado'], src: 'R|' },
     { id: 'vehVin', type: 'text', l: ['VIN', 'VIN'], help: HV.vin, src: 'R|' },
     { id: 'vehUnit', type: 'text', l: ['Unit or fleet number, if any', 'Número de unidad o flota, si tiene'], src: 'P|' },
@@ -543,7 +550,7 @@ const STEPS_VA = [
       { id: 'role', type: 'select', opts: PROLE, l: ["Role in the incident","Participación en el incidente"], src: 'P|' },
       { id: 'name', type: 'text', l: ['Full name', 'Nombre completo'], src: 'R|' },
       { id: 'phone', type: 'text', l: ['Phone', 'Teléfono'], src: 'R|' },
-      { id: 'address', type: 'text', l: ['Address', 'Dirección'], src: 'P|' },
+      { id: 'address', legacy: true, type: 'text', l: ['Address', 'Dirección'], src: 'P|' },
       { id: 'license', type: 'text', l: ['Driver\'s license number and state', 'Número y estado de la licencia de conducir'], src: 'P|' },
       { id: 'vehicle', type: 'text', l: ['Vehicle (year, make, model, color)', 'Vehículo (año, marca, modelo, color)'], src: 'R|' },
       { id: 'plate', type: 'text', l: ['License plate and state', 'Placa y estado'], src: 'R|' },
@@ -557,9 +564,10 @@ const STEPS_VA = [
     { id: 'injuredWho', type: 'long', free: 1, l: ['Who was injured, how, and where were they taken?', '¿Quién se lesionó, cómo y a dónde lo llevaron?'], showIf: d => d.anyoneInjured === 'yes', src: 'P|' },
     { id: 'empInjured', type: 'yn', l: ["Was a company employee injured?","¿Se lesionó algún empleado de la empresa?"], help: HV.empInj, showIf: d => d.anyoneInjured === 'yes', req: 1, src: 'P|Leads to a linked employee injury report' },
     { id: 'policeCalled', type: 'yn', l: ['Were police called?', '¿Se llamó a la policía?'], req: 1, src: 'R|' },
-    { id: 'policeAgency', type: 'text', l: ['Police agency', 'Agencia de policía'], showIf: d => d.policeCalled === 'yes', src: 'R|' },
-    { id: 'policeReport', type: 'text', l: ['Police report number', 'Número de reporte policial'], help: HV.police, showIf: d => d.policeCalled === 'yes', src: 'R|' },
-    { id: 'officer', type: 'text', l: ['Officer name and badge number', 'Nombre y número de placa del oficial'], showIf: d => d.policeCalled === 'yes', src: 'P|' },
+    { id: 'policeInfo', type: 'text', l: ['Police agency, report number and officer', 'Agencia de policía, número de informe y agente'], fallback: policeDetails, showIf: d => d.policeCalled === 'yes', src: 'R|' },
+    { id: 'policeAgency', legacy: true, type: 'text', l: ['Police agency', 'Agencia de policía'], showIf: d => d.policeCalled === 'yes', src: 'R|' },
+    { id: 'policeReport', legacy: true, type: 'text', l: ['Police report number', 'Número de reporte policial'], help: HV.police, showIf: d => d.policeCalled === 'yes', src: 'R|' },
+    { id: 'officer', legacy: true, type: 'text', l: ['Officer name and badge number', 'Nombre y número de placa del oficial'], showIf: d => d.policeCalled === 'yes', src: 'P|' },
     { id: 'citations', type: 'ynu', l: ["Were any citations issued?","¿Se emitieron citaciones de tránsito?"], showIf: d => d.policeCalled === 'yes', src: 'P|' },
     { id: 'citedWho', type: 'text', l: ["Citation issued to whom, and for what violation?","¿A quién se le emitió la citación y por qué infracción?"], showIf: d => d.citations === 'yes', src: 'P|' },
     { id: 'witnesses', type: 'long', l: ['Witnesses (name and phone, one per line)', 'Testigos (nombre y teléfono, uno por línea)'], src: 'P|' },
@@ -568,11 +576,11 @@ const STEPS_VA = [
     { id: 'reportedCarrier', type: 'yn', l: ["Reported to the insurance carrier or agent?","¿Se notificó a la aseguradora o al agente de seguros?"], src: 'P|' },
     { id: 'carrierDate', type: 'date', l: ['Date reported to insurance', 'Fecha del reporte al seguro'], showIf: d => d.reportedCarrier === 'yes', src: 'P|' },
     { id: 'claimNo', type: 'text', l: ['Claim number', 'Número de reclamo'], showIf: d => d.reportedCarrier === 'yes', src: 'P|' },
-    { id: 'factors', type: 'long', free: 1, l: ['What contributed to the accident?', '¿Qué contribuyó al accidente?'], src: 'P|' },
+    { id: 'factors', legacy: true, type: 'long', free: 1, l: ['What contributed to the accident?', '¿Qué contribuyó al accidente?'], src: 'P|' },
     { id: 'corrective', type: 'long', free: 1, l: ["Corrective action to prevent recurrence","Acción correctiva para evitar que se repita el incidente"], src: 'R|' },
-    { id: 'caOwner', type: 'text', l: ["Person responsible","Persona responsable"], src: 'P|' },
-    { id: 'caDue', type: 'date', l: ['Due date', 'Fecha límite'], src: 'P|' },
-    { id: 'caDone', type: 'date', l: ['Date completed', 'Fecha de finalización'], src: 'P|' },
+    { id: 'caOwner', legacy: true, type: 'text', l: ["Person responsible","Persona responsable"], src: 'P|' },
+    { id: 'caDue', legacy: true, type: 'date', l: ['Due date', 'Fecha límite'], src: 'P|' },
+    { id: 'caDone', legacy: true, type: 'date', l: ['Date completed', 'Fecha de finalización'], src: 'P|' },
   ] },
 ];
 /* ---- Property damage or loss form. Sources: R = asked for by the author on every report (who reported it,
@@ -728,7 +736,7 @@ const STEPS_TP = [
   ] },
 ];
 const lastFirst = name => { const p = String(name || '').trim().split(/\s+/); return `${p[p.length - 1] || ''} ${(p.length > 1 ? p[0] : '').charAt(0)}`.trim(); };
-const vehText = d => [d.vehYear, d.vehMake, d.vehModel].filter(Boolean).join(' ');
+const vehText = d => d.vehDesc ?? vehicleDescription(d);
 /* One entry per incident type. Adding a type means adding a form above and an entry here. */
 const TYPES = {
   EI: { dir: 'Employee Injury', t: UI.tEI, steps: STEPS_EI, dateField: 'injuryDate', defaults: {}, who: d => d.empName, label: d => d.privacy === 'yes' ? 'Privacy Case' : (lastFirst(d.empName) || 'Employee') },
@@ -1346,14 +1354,14 @@ function build301Data(year, list) {
 }
 function buildWorkbookVA(year, list) {
   const NOTE = [SETTINGS?.business?.name, 'This file is rebuilt by Incident Intake every time a report changes. Do not type in it; changes here are overwritten. Make changes in the tool.'].filter(Boolean).join('\n');
-  const s1 = [[NOTE], ['Case no.', 'Date reported', 'Date of accident', 'Time', 'Where it happened', 'Business location', 'Our driver', 'Driver is an employee', 'On company business', 'Whose vehicle', 'Vehicle', 'License plate', 'VIN', 'Unit', 'Drivable', 'Towed to', 'Weather', 'Road conditions', 'Light', 'What happened', 'Damage to our vehicle', 'Other parties', 'Anyone injured', 'Employee injured', 'Police called', 'Police agency', 'Police report no.', 'Tickets issued', 'Reported to insurance', 'Date reported to insurance', 'Claim number', 'Corrective action', 'Corrective action due', 'Corrective action done', 'Reported by', 'Entered in', 'Machine translated', 'Linked reports', 'Amendments', 'Folder']];
-  const s2 = [['Case no.', 'No.', 'Who they are', 'Full name', 'Phone', 'Address', "Driver's license", 'Vehicle', 'License plate', 'Insurance company', 'Policy number', 'Their damage or injury, as observed']];
+  const s1 = [[NOTE], ['Case no.', 'Date reported', 'Date of accident', 'Time', 'Where it happened', 'Business location', 'Our driver', 'Driver is an employee', 'On company business', 'Whose vehicle', 'Vehicle (year, make, model)', 'License plate', 'VIN', 'Unit', 'Drivable', 'Towed to', 'Conditions (weather, road, lighting)', 'What happened', 'Damage to our vehicle', 'Other parties', 'Anyone injured', 'Employee injured', 'Police called', 'Police agency, report number and officer', 'Tickets issued', 'Reported to insurance', 'Date reported to insurance', 'Claim number', 'Corrective action', 'Reported by', 'Entered in', 'Machine translated', 'Linked reports', 'Amendments', 'Folder']];
+  const s2 = [['Case no.', 'No.', 'Who they are', 'Full name', 'Phone', "Driver's license", 'Vehicle', 'License plate', 'Insurance company', 'Policy number', 'Their damage or injury, as observed']];
   for (const inc of list) { const d = inc.data, ps = d.otherInvolved === 'yes' ? (d.otherParties || []).filter(p => Object.values(p).some(Boolean)) : [];
-    s1.push([inc.caseNo, d.dateReported, d.incidentDate, d.timeUnknown ? 'Cannot be determined' : d.incidentTime, d.accidentPlace, d.location, d.driverName, yn(d.driverIsEmployee), yn(d.onBusiness), optLabel(VOWNER, d.vehOwner, 'en'), vehText(d), d.vehPlate, d.vehVin, d.vehUnit, yn(d.drivable), d.towedTo, optLabel(WEATHER, d.weather, 'en'), optLabel(ROAD, d.road, 'en'), optLabel(LIGHT, d.light, 'en'), en(inc, 'whatHappened'), en(inc, 'vehDamage'), ps.length, yn(d.anyoneInjured), yn(d.empInjured), yn(d.policeCalled), d.policeAgency, d.policeReport, yn(d.citations), yn(d.reportedCarrier), d.carrierDate, d.claimNo, en(inc, 'corrective'), d.caDue, d.caDone, d.reporterName, spanishAnswers(inc) ? 'Spanish' : 'English', inc.translations ? 'Yes' : 'No', (inc.linked || []).join(', '), (inc.amendments || []).length, inc.folder]);
-    ps.forEach((p, i) => s2.push([inc.caseNo, i + 1, optLabel(PROLE, p.role, 'en'), p.name, p.phone, p.address, p.license, p.vehicle, p.plate, p.insurer, p.policy, p.damage])); }
+    s1.push([inc.caseNo, d.dateReported, d.incidentDate, d.timeUnknown ? 'Cannot be determined' : d.incidentTime, d.accidentPlace, d.location, d.driverName, yn(d.driverIsEmployee), yn(d.onBusiness), optLabel(VOWNER, d.vehOwner, 'en'), vehText(d), d.vehPlate, d.vehVin, d.vehUnit, yn(d.drivable), d.towedTo, d.conditions ?? vehicleConditions(d, 'en'), en(inc, 'whatHappened'), en(inc, 'vehDamage'), ps.length, yn(d.anyoneInjured), yn(d.empInjured), yn(d.policeCalled), d.policeInfo ?? policeDetails(d), yn(d.citations), yn(d.reportedCarrier), d.carrierDate, d.claimNo, en(inc, 'corrective'), d.reporterName, spanishAnswers(inc) ? 'Spanish' : 'English', inc.translations ? 'Yes' : 'No', (inc.linked || []).join(', '), (inc.amendments || []).length, inc.folder]);
+    ps.forEach((p, i) => s2.push([inc.caseNo, i + 1, optLabel(PROLE, p.role, 'en'), p.name, p.phone, p.license, p.vehicle, p.plate, p.insurer, p.policy, p.damage])); }
   return xlsx([
-    { name: 'Incident Log', rows: s1, head: [1], bold: [0], widths: [14, 12, 12, 9, 30, 18, 20, 10, 10, 18, 20, 14, 20, 8, 9, 22, 12, 16, 16, 44, 30, 8, 9, 9, 9, 20, 16, 9, 10, 12, 16, 30, 12, 12, 18, 10, 10, 16, 10, 34] },
-    { name: 'Other Parties', rows: s2, head: [0], widths: [14, 6, 24, 22, 14, 28, 20, 24, 14, 22, 18, 40] },
+    { name: 'Incident Log', rows: s1, head: [1], bold: [0], widths: [14, 12, 12, 9, 30, 18, 20, 10, 10, 18, 20, 14, 20, 8, 9, 22, 12, 44, 30, 8, 9, 9, 9, 20, 9, 10, 12, 16, 30, 18, 10, 10, 16, 10, 34] },
+    { name: 'Other Parties', rows: s2, head: [0], widths: [14, 6, 24, 22, 14, 20, 24, 14, 22, 18, 40] },
   ]);
 }
 function buildWorkbookPD(year, list) {
@@ -1596,8 +1604,8 @@ function changeOutcomes(d, key, checked) {
 }
 function inputHtml(f, d, errs = {}, g) {
   if (f.type === 'group') { const arr = d[f.id] && d[f.id].length ? d[f.id] : (d[f.id] = [{}]);
-    return `<div class="full"><p class="mute small">${esc(L(f.help))}</p>${arr.map((it, i) => `<fieldset class="grp"><legend>${esc(L(f.l))} ${i + 1}</legend><div class="grid">${f.sub.map(sf => inputHtml(sf, it, {}, { name: f.id, i })).join('')}</div>${arr.length > 1 ? `<p style="margin:8px 0 0"><button type="button" class="link" data-del="${f.id}" data-i="${i}">${esc(t('remove'))}</button></p>` : ''}</fieldset>`).join('')}<button type="button" data-add="${f.id}">＋ ${esc(L(f.addL))}</button></div>`; }
-  const v = d[f.id] ?? '', id = 'f_' + (g ? g.name + g.i + '_' : '') + f.id, da = `data-f="${f.id}"` + (g ? ` data-g="${g.name}" data-i="${g.i}"` : ''), lab = `<label class="f" for="${id}">${esc(L(f.l))}${f.req ? ' <span class="req" title="' + esc(t('required')) + '">*</span>' : ''}${helpHtml(f.help)}</label>`;
+    return `<div class="full"><p class="mute small">${esc(L(f.help))}</p>${arr.map((it, i) => `<fieldset class="grp"><legend>${esc(L(f.l))} ${i + 1}</legend><div class="grid">${f.sub.filter(sf => !sf.legacy).map(sf => inputHtml(sf, it, {}, { name: f.id, i })).join('')}</div>${arr.length > 1 ? `<p style="margin:8px 0 0"><button type="button" class="link" data-del="${f.id}" data-i="${i}">${esc(t('remove'))}</button></p>` : ''}</fieldset>`).join('')}<button type="button" data-add="${f.id}">＋ ${esc(L(f.addL))}</button></div>`; }
+  const v = d[f.id] ?? f.fallback?.(d, LANG) ?? '', id = 'f_' + (g ? g.name + g.i + '_' : '') + f.id, da = `data-f="${f.id}"` + (g ? ` data-g="${g.name}" data-i="${g.i}"` : ''), lab = `<label class="f" for="${id}">${esc(L(f.l))}${f.req ? ' <span class="req" title="' + esc(t('required')) + '">*</span>' : ''}${helpHtml(f.help)}</label>`;
   let c;
   if (f.type === 'long') c = `<textarea id="${id}" ${da} placeholder="${esc(L(f.ph))}">${esc(v)}</textarea>`;
   else if (f.type === 'select' || (f.type === 'loc' && SETTINGS && SETTINGS.locations && SETTINGS.locations.length)) { const opts = f.type === 'loc' ? SETTINGS.locations.map(x => [x, x, x]) : f.opts; c = `<select id="${id}" ${da} data-re="1"><option value="">${esc(t('choose'))}</option>${opts.map(o => `<option value="${esc(o[0])}"${o[0] === v ? ' selected' : ''}>${esc(o[LANG === 'es' ? 2 : 1])}</option>`).join('')}</select>`; }

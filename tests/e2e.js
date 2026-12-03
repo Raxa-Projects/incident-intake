@@ -220,8 +220,8 @@ const DUMP = async () => { const out = {}; async function walk(dir, p) { for awa
   await page.click('#new'); await page.click('[data-type="VA"]'); await page.waitForSelector('[data-f="location"]');
   ok(await page.inputValue('[data-f="location"]') === 'Parque principal', 'the location typed on the last report is filled in on the next one');
   await fill({ location: 'Parking lot' }); await page.click('#nx');
-  await fill({ incidentDate: inj, incidentTime: '15:20', accidentPlace: 'Main Street and 2nd Street, Anytown', weather: 'rain', road: 'wet', light: 'day', whatHappened: 'Our shuttle van was struck from behind while stopped at a light.' }); await page.click('#nx');
-  await fill({ driverName: 'Tom Smith', driverIsEmployee: 'yes', onBusiness: 'yes', vehOwner: 'company', vehYear: '2021', vehMake: 'Example', vehModel: 'Shuttle Van', vehPlate: '0EXM000 XX', vehUnit: '3', drivable: 'no' }); await fill({ towedTo: 'Example Tow (made up), 555-0188' }); await page.click('#nx');
+  await fill({ incidentDate: inj, incidentTime: '15:20', accidentPlace: 'Main Street and 2nd Street, Anytown', conditions: 'Rain, wet road, daylight', whatHappened: 'Our shuttle van was struck from behind while stopped at a light.' }); await page.click('#nx');
+  await fill({ driverName: 'Tom Smith', driverIsEmployee: 'yes', onBusiness: 'yes', vehOwner: 'company', vehDesc: '2021 Example Shuttle Van', vehPlate: '0EXM000 XX', vehUnit: '3', drivable: 'no' }); await fill({ towedTo: 'Example Tow (made up), 555-0188' }); await page.click('#nx');
   await fill({ otherInvolved: 'yes' });
   await page.fill('#f_otherParties0_name', 'John Q. Public'); await page.selectOption('#f_otherParties0_role', 'driver'); await page.fill('#f_otherParties0_insurer', 'Example Mutual (made up)'); await page.fill('#f_otherParties0_policy', 'EX-000001');
   await page.click('[data-add="otherParties"]'); await page.waitForSelector('#f_otherParties1_name');
@@ -231,7 +231,7 @@ const DUMP = async () => { const out = {}; async function walk(dir, p) { for awa
   ok(await page.locator('fieldset.grp').count() === 2, 'a party can be removed');
   await page.screenshot({ path: path.join(OUT, 'vehicle-parties.png'), fullPage: true });
   await page.click('#nx');
-  await fill({ anyoneInjured: 'yes' }); await fill({ injuredWho: 'Our driver, neck pain, taken to urgent care.', empInjured: 'yes', policeCalled: 'yes' }); await fill({ policeAgency: 'Anytown Police (made up)', policeReport: '00-000001' }); await page.click('#nx');
+  await fill({ anyoneInjured: 'yes' }); await fill({ injuredWho: 'Our driver, neck pain, taken to urgent care.', empInjured: 'yes', policeCalled: 'yes' }); await fill({ policeInfo: 'Anytown Police (made up), 00-000001' }); await page.click('#nx');
   await fill({ reportedCarrier: 'yes' }); await fill({ claimNo: 'CLM-000001', corrective: 'None.' }); await page.click('#nx');
   ok((await page.innerText('#app')).includes('Photo checklist'), 'vehicle form shows the photo checklist');
   await page.click('#nx'); await page.check('#sCert'); await page.click('#nx'); await page.waitForSelector('#v');

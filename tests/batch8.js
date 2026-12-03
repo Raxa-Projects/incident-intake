@@ -73,6 +73,20 @@ module.exports = async function batch8(browser, ok) {
     }
     await page.click('[data-lang="en"]');
     ok(true, 'E5 optional investigation guidance and carrier questions appear in both languages');
+    await checkLegacy(page, 'VA', { weather: 'rain', road: 'wet', light: 'day', direction: 'North on Sample Street',
+      vehYear: '2020', vehMake: 'Example', vehModel: 'Van', policeAgency: 'Sample police', policeReport: 'VA-0100',
+      officer: 'Officer Example', factors: 'Sample vehicle factor', caOwner: 'Sample owner', caDue: '2026-09-01', caDone: '2026-09-03' });
+    const vehicle = await page.evaluate(async () => {
+      const inc = (await loadYear(YEAR, 'VA'))[0];
+      inc.data.otherInvolved = 'yes'; inc.data.otherParties = [{name:'Example party', address:'12 Sample Street'}];
+      await saveIncident(inc);
+      const saved = await findCase(inc.caseNo);
+      go('incident', inc.caseNo); await RENDERING;
+      return [vehText(saved.data), vehicleConditions(saved.data, 'en'), policeDetails(saved.data),
+        app().textContent.includes('12 Sample Street'), reportDoc(saved, 'en').includes('12 Sample Street')];
+    });
+    assert.deepEqual(vehicle, ['2020 Example Van','Rain, Wet, Daylight','Sample police, VA-0100, Officer Example',true,true]);
+    ok(true, 'V1 merged fields support older vehicle descriptions, conditions, police and other-party addresses');
   } finally { await page.close(); }
 };
 
