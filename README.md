@@ -4,21 +4,23 @@
 
 <p align="center">
   <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-0f5e75">
-  <img alt="Works offline" src="https://img.shields.io/badge/works-offline-0f5e75">
+  <img alt="No server, no account" src="https://img.shields.io/badge/server-none-0f5e75">
   <img alt="No outside libraries" src="https://img.shields.io/badge/outside%20libraries-none-0f5e75">
   <img alt="English and Spanish" src="https://img.shields.io/badge/languages-English%20%7C%20Espa%C3%B1ol-0f5e75">
-  <img alt="Status: early draft" src="https://img.shields.io/badge/status-early%20draft%20v0.4.6-8a5a00">
+  <img alt="Status: early draft" src="https://img.shields.io/badge/status-early%20draft%20v0.4.7-8a5a00">
 </p>
 
 Something happens at work. Somebody gets hurt, a truck gets hit, or a customer slips at the front door. Six months later the insurance company asks what day it was, and nobody remembers.
 
 Incident Intake is for the business that has no form for that. You double click one file, answer guided questions, and it files the report in a folder on your own computer. It keeps a yearly Excel log up to date and prints equivalents of OSHA Forms 300, 300A and 301.
 
+It is an early draft. It was built with an AI coding assistant and has been checked by automated tests on made up data. No person has used it for real records yet, and no lawyer or safety professional has reviewed it. The table below says what is still open.
+
 The tool sends nothing anywhere. There is no server, no account and no subscription. Where your records folder lives is up to you: a folder inside OneDrive, iCloud, Dropbox or Google Drive is copied to that service.
 
 ## Not yet checked
 
-This is an early draft. Before you trust it with real records, these are still open, and the build log tracks them:
+Before you trust it with real records, these are still open, and the build log tracks them:
 
 | Open item | Note |
 |---|---|
@@ -26,8 +28,9 @@ This is an early draft. Before you trust it with real records, these are still o
 | Opening the logs in Microsoft Excel | Opened with two other spreadsheet readers so far |
 | On-device translation button | Optional, and untested |
 | Spanish wording | Needs a fluent reviewer |
-| Outside review | Run twice. The fixes from the first run are in, and so is the first batch from the second. The rest of the second run is still open |
-| Legal review | Planned |
+| Review by people | None yet. No safety professional, attorney, or small business owner has reviewed it |
+| AI review | Run twice. Each time, five AI reviewers that had not seen the project read it as a business of about 10 employees would. The fixes from the first run are in. Two of the four fix batches from the second run are in, and two are open |
+| Legal review | Not done |
 
 <p align="center">
   <img src="assets/home.png" alt="The home screen with seven made up sample incidents, their work status, days away and days restricted" width="820">
@@ -103,9 +106,11 @@ Setup asks for the most employees your whole company had at any one time last ca
 | Your company | OSHA Forms 300, 300A and 301 |
 |---|---|
 | 10 or fewer employees at all times last calendar year | Not required, unless OSHA or the Bureau of Labor Statistics tells you in writing to keep them (29 CFR 1904.1) |
-| More than 10 at any time | Required, unless your establishment is in a low hazard industry OSHA lists as partly exempt (29 CFR 1904.2, Appendix A to Subpart B). The tool does not check that list |
+| More than 10 at any time | Required, unless your establishment is in a low hazard industry OSHA lists as partly exempt (29 CFR 1904.2, Appendix A to Subpart B). The tool says what a NAICS code is and links the lookup and OSHA's list. It does not check the list for you |
 
-Every employer, at any size, still has to report a work-related death to OSHA within 8 hours, and an in-patient hospitalization, an amputation or the loss of an eye within 24 hours (29 CFR 1904.39). State plans can be stricter. The tool keeps the incident record and the log either way.
+Every employer, at any size, still has to report a work-related death to OSHA within 8 hours, and an in-patient hospitalization, an amputation or the loss of an eye within 24 hours (29 CFR 1904.39). State plans can differ. When the State you typed in setup runs its own OSHA approved State Plan for private employers, the tool says so in bold and links to that plan. It does not know any state's rules. The tool keeps the incident record and the log either way.
+
+The answer depends on the headcount you type. Setup says who to count, in the words of 29 CFR 1904.1 and 1904.31.
 
 This section is a guide, not a decision. Before you decide whether to report or record, check with your attorney, your insurance carrier, or your claims administrator (TPA).
 
@@ -155,7 +160,7 @@ Incident Records/
 
 Reports are filed by the year the incident happened. The `data.json` files are the source of truth, and the Excel log is rebuilt from them every time something changes, so don't type in the log. Submitted reports lock. Changes go through **Correct or change**, which keeps a history of what changed, who changed it and why.
 
-The yearly employee injury log holds no home addresses or birth dates. Those sit in the 301 data file, and names of privacy cases sit in the privacy case list. Both are marked confidential and saved as their own files, so the log can be handed over on its own. A privacy case's folder is named `Privacy Case` in place of the employee's name.
+The yearly employee injury log holds no home addresses or birth dates. Those sit in the 301 data file, and names of privacy cases sit in the privacy case list. Both are marked confidential and saved as their own files. The yearly log still holds more than the 300, because the full incident log and the case updates are in it, so the Logs screen has a separate download with the 300 alone. A note there lists who can ask for which record and how fast (29 CFR 1904.35 and 1904.40). A privacy case's folder is named `Privacy Case` in place of the employee's name.
 
 A report in progress is kept in the records folder as `draft.json`, so a closed tab or a reload does not lose it. The home screen offers to continue or discard it. Attached files and the drawn signature are added again before submitting.
 
@@ -166,7 +171,8 @@ Sample files, built from the made up demo data and marked SAMPLE, are in [sample
 ## What it does not do
 
 - It does not send anything anywhere.
-- It does not report to OSHA, your insurance carrier, or anyone else.
+- It does not report to OSHA, your insurance carrier, or anyone else. That includes OSHA's electronic submission of yearly numbers (29 CFR 1904.41). The year end note says who has to submit and links to OSHA's page.
+- It does not know your state's rules. It links to your State Plan when the State you typed has one.
 - It does not file a workers' compensation claim. The employee injury form reminds you to report to your carrier and keeps the date and the claim number.
 - It does not split one records folder into a log per location. OSHA wants a separate 300 and 300A for each establishment expected to operate a year or longer (29 CFR 1904.30), so use one records folder for each.
 - It does not decide whether a case is OSHA recordable. It suggests, you decide.
@@ -179,9 +185,11 @@ Everything in this tool comes from public OSHA sources, general industry practic
 
 | File | What it shows |
 |---|---|
-| [docs/SOURCES.md](docs/SOURCES.md) | Every field, rule and help note, each with its source |
+| [docs/SOURCES.md](docs/SOURCES.md) | Every field, rule and help note, each with the kind of source it has |
 | [docs/BUILD-LOG.md](docs/BUILD-LOG.md) | A dated log of how the tool was built, including the AI assisted process |
 | [docs/FLOWCHARTS.md](docs/FLOWCHARTS.md) | The design, as diagrams |
+
+What "source" means depends on the item. The OSHA rules, and the 39 form fields that come from an OSHA form or rule, carry a citation you can look up. The other 183 fields are not OSHA fields: 51 are things the author asked the tool to capture, and 132 are common incident report questions proposed during the build. Those are labelled that way and carry no citation, because there is no single public document behind them.
 
 The same source list is inside the tool under **About and sources**. All demo, sample and test data is made up.
 

@@ -592,6 +592,63 @@ const DUMP = async () => { const out = {}; async function walk(dir, p) { for awa
   ok((await page.getAttribute('#miss301', 'data-small')) === '1' && (await page.innerText('#miss301')).includes('not required for your business'), 'with 10 or fewer employees the blank 301 items are a plain note, not a red warning');
   await page.click('#homeLink'); await page.waitForSelector('#new');
 
+  // ---- Part 6d: review batch 6. What the tool tells you ----
+  const L6 = await page.evaluate(() => {
+    const keep = SETTINGS.business.state, sp = v => { SETTINGS.business.state = v; const p = statePlan(); return p ? p.code : '-'; }, o = {};
+    o.sp = ['CA', 'california', ' N.M. ', 'Puerto Rico', 'TX', 'NY', 'constructor', ''].map(sp).join();
+    SETTINGS.business.state = 'OR'; const b1 = bannersHtml({ death: 'yes' }); o.bannerPlan = [b1.indexOf('data-stateplan="OR"') > 0 && b1.indexOf('data-stateplan') < b1.indexOf('⚠'), b1.includes('osha.gov/stateplans/or'), !b1.includes('data-sevstate'), b1.includes('data-consult')].join();
+    o.notesPlan = [exemptHtml(YEAR), smallNoteHtml(YEAR) || 'data-stateplan'].every(h => h.includes('data-stateplan="OR"'));
+    SETTINGS.business.state = 'TX'; const b2 = bannersHtml({ death: 'yes' }); o.bannerNone = [!b2.includes('data-stateplan'), b2.includes('data-sevstate'), b2.includes('href="https://www.osha.gov/stateplans"')].join();
+    SETTINGS.business.state = keep;
+    const w = H.work, n = (s, re) => (s.match(re) || []).length;
+    o.work = [n(w[0], /solely/g), n(w[1], /únicamente/g), n(w[0], /•/g), n(w[1], /•/g), w[0].includes('1904.5(b)(2)'), w[0].includes('osha.gov/recordkeeping'), /broker|carrier/.test(w[0]), helpHtml(w).includes(esc(t('consult')))].join();
+    o.amput = H.amput[0].includes('medical (surgical) amputation') && H.amput[1].includes('amputación médica');
+    o.scope = UI.sugScope.every(x => x.includes('1904.6)'));
+    o.peak = [UI.peakH[0].includes('1904.1)'), UI.peakH[0].includes('1904.31'), UI.peakH[0].includes('staffing agency'), UI.exSmall[0].includes('If that number is right'), UI.exBig[0].includes('If that number is right')].join();
+    const pk = SETTINGS.peakEmp; SETTINGS.peakEmp = { [YEAR - 1]: 25 }; const big = exemptHtml(YEAR); SETTINGS.peakEmp = pk;
+    o.naics = [big.includes('href="https://www.census.gov/naics/"'), big.includes('1904SubpartBAppA"'), big.includes('6 digit number'), !big.includes('{naics}') && !big.includes('{appA}')].join();
+    const ye = rich(UI.yeNote); o.ye = [ye.includes('href="https://www.osha.gov/injuryreporting"'), ye.includes('March 2'), ye.includes('zeros'), ye.includes('1904.41'), !ye.includes('{ita}')].join();
+    o.es = ['spLine', 'sevState', 'accessT', 'acc1', 'acc2', 'acc3', 'acc4', 'acc5', 'dl300only', 'uEvQ', 'uEvInp', 'uEvAmp', 'uEvEye', 'uEvH', 'yeNote', 'peakH', 'exBig', 'lrP'].filter(k => !UI[k] || !UI[k][1] || UI[k][1] === UI[k][0]).join();
+    const md = sourcesMarkdown(), bare = RULES.filter(r => !r[2]); o.rules = [RULES.every(r => r.length === 3 && r[0] && r[1]), bare.length, !md.includes(']()'), bare.every(r => md.includes(`| ${r[0]} | ${r[1]} |`))].join();
+    o.tags = fieldsOf('EI').filter(f => f.id === 'reporterTitle' || f.id === 'reporterPhone').map(f => f.src.slice(0, 2)).join();
+    const mk = ups => ({ type: 'EI', data: { injuryDate: '2026-03-10', workRelated: 'yes', death: 'no', daysAway: 'no', restricted: 'no', treatment: 'firstaid', loc: 'no', significant: 'no', sharps: 'no', amputation: 'no', eyeLoss: 'no', inpatientCare: 'no', recordable: 'no' }, updates: ups, createdAt: '2026-03-10T00:00:00Z' });
+    const up = x => ({ status: 'full', effective: '2026-03-20', at: '2026-03-20T10:00:00.000Z', by: 'Jane Doe', ...x });
+    const a = mk([up({ evInp: true })]), v = mk([up({ evAmp: true, void: { at: '2026-03-21T10:00:00.000Z', by: 'Jane Doe', why: 'Entered on the wrong case' } })]), z = mk([up({})]);
+    o.ev = [suggestion(a.data, a), severe(withUps(a)).join('+'), needsLogReview(a), suggestion(v.data, v), severe(withUps(v)).length, needsLogReview(v), suggestion(z.data, z), needsLogReview(z), evText(up({ evAmp: true, evEye: true }), 'en')].join('|');
+    return o; });
+  ok(L6.sp === 'CA,CA,NM,PR,-,-,-,-', `the State typed in setup is matched to the 22 State Plans that cover private employers, by code or by name (got ${L6.sp})`);
+  ok(L6.bannerPlan === 'true,true,true,true' && L6.notesPlan, `in a State Plan state the red banner and the log notes start with a bold line that links to that plan (got ${L6.bannerPlan}, ${L6.notesPlan})`);
+  ok(L6.bannerNone === 'true,true,true', `in any other state the banner keeps the general line, now with a link to OSHA's State Plans page (got ${L6.bannerNone})`);
+  ok(L6.work === '5,5,9,9,true,true,false,true', `the work related help note lists OSHA's nine exceptions with "solely" where the rule has it, points to OSHA, and still ends with the consult line (got ${L6.work})`);
+  ok(L6.amput && L6.scope, 'the amputation note includes medical amputations, and the suggestion says it does not check the new case test');
+  ok(L6.peak === 'true,true,true,true,true', `the headcount hint follows 29 CFR 1904.1 and 1904.31, and the result is stated as depending on the number typed (got ${L6.peak})`);
+  ok(L6.naics === 'true,true,true,true', `over 10 employees, the note says what a NAICS code is and links the Census lookup and OSHA's partly exempt list (got ${L6.naics})`);
+  ok(L6.ye === 'true,true,true,true,true', `the year end note covers where to post, zeros, and electronic submission with a link (got ${L6.ye})`);
+  ok(L6.es === '', `every new note has its Spanish text (missing: ${L6.es})`);
+  ok(L6.rules === 'true,3,true,true' && L6.tags === 'P|,P|', `rules without a web source are listed as plain text, and the reporter title and phone are no longer tagged as OSHA fields (got ${L6.rules} and ${L6.tags})`);
+  ok(L6.ev === 'yes|sev24|true|no|0|false|no|false|An amputation, including a surgical one; Loss of an eye', `an admission, amputation or eye loss on a case update feeds the banner, the suggestion and the log check, and a voided one does not (got ${L6.ev})`);
+  // the case update form: the question, and the banner before Save
+  const c9 = await mkCase({ recordable: 'no', treatment: 'firstaid' });
+  await page.evaluate(no => { SETTINGS.business.state = 'OR'; go('update', no); }, c9); await page.waitForSelector('#uEv');
+  const noBan = await page.locator('#uSev [data-sev]').count();
+  await page.check('#u_evAmp'); await page.waitForSelector('#uSev [data-sev="sev24"]');
+  const ban24 = await page.locator('#uSev [data-stateplan="OR"]').count(); await page.uncheck('#u_evAmp'); await page.waitForFunction(() => !document.querySelector('#uSev [data-sev]'));
+  await page.selectOption('#us', 'deceased'); await page.waitForSelector('#uSev [data-sev="sev8"]');
+  ok(noBan === 0 && ban24 === 1 && await page.evaluate(async no => (await findCase(no)).updates.length, c9) === 0, 'the case update form shows the call OSHA banner as soon as an amputation is ticked or Deceased is picked, before anything is saved');
+  await page.selectOption('#us', 'full'); await page.waitForFunction(() => !document.querySelector('#uSev [data-sev]')); await page.check('#u_evInp'); await page.waitForSelector('#uSev [data-sev]'); await page.fill('#ub', 'Jane Doe'); await page.click('#s'); await page.waitForSelector('#lrb');
+  ok((await page.getAttribute('#sug', 'data-sug')) === 'yes' && (await page.innerText('.note.bad')).includes('in-patient admission') && await page.locator('[data-sev="sev24"]').count() === 1, 'a later hospital admission on a case that is off the log opens the log check, with the banner');
+  await page.check('input[name="lrd"][value="yes"]'); await page.fill('#lrb', 'Jane Doe'); await page.click('#s'); await page.waitForSelector('#u');
+  const x6 = await page.evaluate(async y => { const td = await typeDir('EI', +y, false); return (await (await (await td.getFileHandle(logName(+y, 'EI'))).getFile()).text()); }, yr5);
+  ok((await page.innerText('[data-ev]')).includes('Admitted to a hospital') && await page.locator('[data-sev="sev24"]').count() === 1 && x6.includes('Admission, amputation, or eye loss') && x6.includes('Admitted to a hospital or clinic as an in-patient'), 'the admission shows in the case history, keeps the banner on the case, and is written to the case updates sheet');
+  // who can ask for the records, and the 300 on its own
+  await page.evaluate(y => { YEAR = +y; go('logs'); }, yr5); await page.waitForSelector('#accessNote');
+  const acc = await page.innerText('#accessNote');
+  ok(acc.includes('end of the next business day') && acc.includes('7 calendar days') && acc.includes('4 business hours') && acc.includes('first copy is free') && await page.locator('#accessNote [data-consult]').count() === 1 && await page.locator('#yeNote a[href="https://www.osha.gov/injuryreporting"]').count() === 1, 'the Logs screen says who can ask for the records and how fast');
+  const [dl6] = await Promise.all([page.waitForEvent('download'), page.click('#dl300only')]); await dl6.saveAs(path.join(OUT, 'only-300.xlsx'));
+  const only = txt(fs.readFileSync(path.join(OUT, 'only-300.xlsx')));
+  ok(dl6.suggestedFilename() === `${yr5} OSHA 300 only.xlsx` && (only.match(/xl\/worksheets\/sheet\d+\.xml<\?xml/g) || []).length === 1 && only.includes("Equivalent to OSHA's Form 300") && only.includes(c9) && !only.includes('Reported to workers') && !only.includes('Update date') && !only.includes('300A'), 'the 300 can be downloaded on its own, without the incident log, the 300A or the case updates');
+  await page.evaluate(() => { SETTINGS.business.state = 'XX'; }); await page.click('#h'); await page.waitForSelector('#new');
+
   // ---- Part 7: the clock moves forward five days; opening the folder brings open cases up to date ----
   await page.clock.setFixedTime(new Date(Date.now() + 5 * 864e5));
   const fut = await page.evaluate(() => today()), nOpen = await page.evaluate(() => refreshOpenLogs());

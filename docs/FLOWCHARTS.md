@@ -26,7 +26,7 @@ flowchart TD
 
 ## Incident types
 
-Version 0.4.6 builds all four branches.
+Version 0.4.7 builds all four branches.
 
 ```mermaid
 flowchart LR
@@ -81,12 +81,16 @@ flowchart TD
 
 ## The OSHA call banner
 
-The banner does not depend on the work related answer. It ends by saying the final call is the owner's, to call the attorney, carrier or claims administrator right away when in doubt, and that the OSHA deadline keeps running. Sources: 29 CFR 1904.5(a), 1904.39.
+The banner does not depend on the work related answer. It shows on the intake form, and on the case update form as soon as a later admission, amputation or eye loss is ticked or "Deceased" is picked. It ends by saying the final call is the owner's, to call the attorney, carrier or claims administrator right away when in doubt, and that the OSHA deadline keeps running. Sources: 29 CFR 1904.5(a), 1904.39, and OSHA's State Plans page.
 
 ```mermaid
 flowchart TD
     S{"Death, formal admission for care or treatment, amputation, or loss of an eye?"} -- No --> X["No banner"]
-    S -- Yes --> U["Red banner on every step: 8 hours for a death, 24 hours for the others, how to report, a voicemail does not count"]
+    S -- Yes --> P{"State typed in setup runs its own State Plan for private employers?"}
+    P -- Yes --> P2["Banner starts with a bold line and a link to that State Plan"]
+    P -- No --> P3["Banner carries the general line with a link to OSHA's State Plans page"]
+    P2 --> U["Red banner on every step: 8 hours for a death, 24 hours for the others, how to report, a voicemail does not count"]
+    P3 --> U
     U --> Y{"Work related answered No or Not sure?"}
     Y -- Yes --> Z["Adds: work relatedness is presumed for events at work. If it happened at work, call and ask"]
     U --> T{"Vehicle cause?"}
@@ -99,7 +103,7 @@ Source: 29 CFR 1904.33(b)(1).
 
 ```mermaid
 flowchart TD
-    A["Case update saved"] --> B{"Case off the OSHA log, and the update shows days away, restriction or transfer, or a death?"}
+    A["Case update saved"] --> B{"Case off the OSHA log, and the update shows days away, restriction or transfer, a death, an in-patient admission, an amputation, or the loss of an eye?"}
     B -- No --> C["Back to the incident"]
     B -- Yes --> D["Log check screen with the tool's suggestion"]
     D -- "Yes, with name" --> E["Case goes on the 300. A row in the change history records it"]
@@ -168,14 +172,14 @@ Sources: 29 CFR 1904.1, 1904.2 and 1904.39. Setup asks for the headcount and the
 flowchart TD
     A["Most employees the whole company had at any one time last calendar year"] --> B{"More than 10?"}
     B -- "No, 10 or fewer at all times" --> C["OSHA 300, 300A and 301 not required, unless OSHA or the Bureau of Labor Statistics asks in writing"]
-    B -- Yes --> D{"Establishment in a low hazard industry OSHA lists as partly exempt? The tool does not check this"}
+    B -- Yes --> D{"Establishment in a low hazard industry OSHA lists as partly exempt? The tool links the NAICS lookup and the list. It does not check them"}
     D -- Yes --> C
     D -- No --> E["Keep the 300, 300A and 301"]
     C --> F["Every employer: report a death within 8 hours, and an in-patient hospitalization, amputation or loss of an eye within 24 hours"]
     E --> F
 ```
 
-State plans can be stricter. A business with more than one establishment keeps a log for each one that is expected to operate a year or longer (29 CFR 1904.30), which in this tool means one records folder for each.
+State plans can differ, and the note starts with a link to the State Plan when the State typed in setup has one. The result depends on the headcount typed, and the note says so. A business with more than one establishment keeps a log for each one that is expected to operate a year or longer (29 CFR 1904.30), which in this tool means one records folder for each.
 
 ## Work status and day counting
 
@@ -211,6 +215,7 @@ flowchart LR
     O["Records folder opened"] --> T["Day counts on open cases brought up to today"]
     T --> X
     X --> P["OSHA 300 and 300A equivalents"]
+    X --> Q["A download with the 300 alone, for handing over"]
     Y["Year end: average employees, total hours"] --> P
 ```
 
