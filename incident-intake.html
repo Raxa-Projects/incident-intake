@@ -86,7 +86,7 @@ fieldset.grp{border:1px solid var(--line);border-radius:8px;margin:0 0 12px;padd
 /* =====================================================================
    1. Small helpers
    ===================================================================== */
-const VERSION = '0.4.5';
+const VERSION = '0.4.6';
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const pad = n => String(n).padStart(2, '0');
@@ -165,6 +165,38 @@ const UI = {
   sevFirst: ['A death, a hospital admission, an amputation, or the loss of an eye? OSHA has to be told fast: within 8 hours for a death, within 24 hours for the others. Call 1-800-321-OSHA (6742). Make that call before you finish this report.', '¿Una muerte, una admisión al hospital, una amputación o la pérdida de un ojo? Hay que avisar a OSHA rápido: dentro de 8 horas por una muerte, dentro de 24 horas por los demás. Llame al 1-800-321-OSHA (6742). Haga esa llamada antes de terminar este informe.'],
   sevState: ['Some states run their own OSHA plan with stricter or faster rules. Check your state.', 'Algunos estados tienen su propio plan de OSHA con reglas más estrictas o más rápidas. Verifique su estado.'],
   seven: ['OSHA gives you 7 calendar days from the day you learn of a recordable case to enter it on the 300 log and the 301 report. Saving adds this case to this tool\'s log. Afterwards, open the log and the 301 and check that every entry is right and complete.', 'OSHA le da 7 días calendario desde el día en que se entera de un caso registrable para anotarlo en el registro 300 y el informe 301. Al guardar, este caso se agrega al registro de esta herramienta. Después abra el registro y el 301 y revise que cada dato esté correcto y completo.'],
+  consult: ['This tool does not make the decision for you. Before you decide whether to report or record, check with your attorney, your insurance carrier, or your claims administrator (TPA).', 'Esta herramienta no toma la decisión por usted. Antes de decidir si reporta o registra, consulte con su abogado, su aseguradora o su administrador de reclamos (TPA).'],
+  consultFast: ['The final call is yours. If you have any doubt, call your attorney, your insurance carrier, or your claims administrator (TPA) right away. The OSHA deadline keeps running while you check.', 'La decisión final es suya. Si tiene alguna duda, llame de inmediato a su abogado, a su aseguradora o a su administrador de reclamos (TPA). El plazo de OSHA sigue corriendo mientras consulta.'],
+  smallNote: ['Based on the headcount you entered in Settings (10 or fewer employees at all times last year), OSHA does not require your business to keep the 300 log or the 301 report for {y}, unless OSHA or the Bureau of Labor Statistics tells you in writing to keep them. Answer these questions anyway. A death, an in-patient hospitalization, an amputation, or the loss of an eye must be reported to OSHA whatever your size, and your answers keep a log ready if you are ever told to keep one.', 'Según el número de empleados que indicó en Configuración (10 o menos en todo momento el año pasado), OSHA no exige que su empresa lleve el registro 300 ni el informe 301 para {y}, a menos que OSHA o la Oficina de Estadísticas Laborales le indique por escrito que los lleve. Responda estas preguntas de todos modos. Una muerte, una hospitalización como paciente internado, una amputación o la pérdida de un ojo deben reportarse a OSHA sin importar su tamaño, y sus respuestas dejan un registro listo si alguna vez le indican llevarlo.'],
+  sevenSmall: ['If you keep OSHA logs, OSHA gives 7 calendar days from the day you learn of a recordable case to enter it on the 300 log and the 301 report. Based on the headcount you entered, the logs are not required for your business for {y}, so this deadline applies only if OSHA or the Bureau of Labor Statistics has told you in writing to keep them. Saving still adds this case to this tool\'s log. Afterwards, open the log and check that every entry is right and complete.', 'Si lleva los registros de OSHA, OSHA da 7 días calendario desde el día en que se entera de un caso registrable para anotarlo en el registro 300 y el informe 301. Según el número de empleados que indicó, los registros no son obligatorios para su empresa en {y}, así que este plazo aplica solo si OSHA o la Oficina de Estadísticas Laborales le indicó por escrito que los lleve. Al guardar, este caso igual se agrega al registro de esta herramienta. Después abra el registro y revise que cada dato esté correcto y completo.'],
+  miss301Small: ['These items are blank on this form. Based on the headcount you entered, the 301 is not required for your business for this year. If you keep it anyway, or are told to keep it, fill them in with "Correct or change":', 'Estos puntos están en blanco en este formulario. Según el número de empleados que indicó, el 301 no es obligatorio para su empresa este año. Si lo lleva de todos modos, o le indican llevarlo, complételos con "Corregir o cambiar":'],
+  draftErr: ['Your answers could not be saved to the records folder just now. Don\'t close this page. Check that the folder is still there (a drive that was unplugged, or a cloud folder that went offline), then keep going.', 'Sus respuestas no se pudieron guardar en la carpeta de registros en este momento. No cierre esta página. Revise que la carpeta siga disponible (una unidad desconectada o una carpeta en la nube sin conexión) y luego continúe.'],
+  draftOld: ['This unfinished correction was started with an older version of the tool, which could not tell what has changed in the report since. It was reset to the report as it stands now. Make your changes again.', 'Esta corrección sin terminar se inició con una versión anterior de la herramienta, que no podía saber qué cambió en el informe desde entonces. Se restableció al informe como está ahora. Haga sus cambios de nuevo.'],
+  draftKeptNew: ['The report changed after you started this correction. Your other changes were carried over, but for these answers the report\'s newer answer was kept. Check them before you save:', 'El informe cambió después de que usted inició esta corrección. Sus otros cambios se conservaron, pero en estas respuestas se mantuvo la respuesta más reciente del informe. Revíselas antes de guardar:'],
+  badT: ['{n} case folder(s) could not be read.', 'No se pudieron leer {n} carpeta(s) de casos.'],
+  badP: ['They are missing from this list, from the Excel logs, and from the OSHA forms, so the totals are too low until this is fixed. Nothing was deleted. Open the folder named below inside your records folder and check the file whose name ends in "data.json", or put the folder back from a backup. Don\'t delete it.', 'Faltan en esta lista, en los registros de Excel y en los formularios de OSHA, así que los totales están incompletos hasta que esto se corrija. No se borró nada. Abra la carpeta indicada abajo dentro de su carpeta de registros y revise el archivo cuyo nombre termina en "data.json", o restaure la carpeta desde un respaldo. No la borre.'],
+  dupT: ['The same case is in more than one folder.', 'El mismo caso está en más de una carpeta.'],
+  dupP: ['Only one copy is counted. This usually comes from a copied folder or a file sync conflict. Open both, keep the right one, and move the other out of the records folder.', 'Solo se cuenta una copia. Esto suele venir de una carpeta copiada o de un conflicto de sincronización de archivos. Abra ambas, conserve la correcta y saque la otra de la carpeta de registros.'],
+  dupKept: ['counted', 'se cuenta'], dupExtra: ['not counted', 'no se cuenta'],
+  pendT: ['An Excel log is out of date.', 'Un registro de Excel está desactualizado.'],
+  pendP: ['Your reports are saved, but these files could not be rewritten, most often because one is open in Excel. Close the file, then press the button.', 'Sus informes están guardados, pero estos archivos no se pudieron reescribir, casi siempre porque alguno está abierto en Excel. Cierre el archivo y luego presione el botón.'],
+  pendGo: ['Update the logs now', 'Actualizar los registros ahora'],
+  doneLogBad: ['The incident folder was created and the report is saved. The yearly Excel log was NOT updated.', 'Se creó la carpeta del incidente y el informe quedó guardado. El registro anual de Excel NO se actualizó.'],
+  setBadT: ['The settings file in this folder could not be read.', 'No se pudo leer el archivo de configuración de esta carpeta.'],
+  setBadP: ['Your reports are not affected. Enter your business details again below, including locations and last year\'s headcount, then re-enter the year end numbers on the Logs screen. When you save, the damaged file is kept beside the new one under a name that starts with "settings (damaged".', 'Sus informes no se ven afectados. Escriba de nuevo los datos de su empresa abajo, incluidas las ubicaciones y el número de empleados del año pasado, y luego vuelva a escribir los números de fin de año en la pantalla de Registros. Al guardar, el archivo dañado se conserva junto al nuevo con un nombre que empieza con "settings (damaged".'],
+  peakBad: ['Enter the headcount as a whole number, such as 10.', 'Escriba el número de empleados como número entero, por ejemplo 10.'],
+  uEstKind: ['Are the estimated days away from work, or days of job transfer or restriction?', '¿Los días estimados son días fuera del trabajo o días de transferencia o restricción?'],
+  uEstKindReq: ['Pick whether the estimated days are days away from work or days of job transfer or restriction. The tool can\'t tell which column of the log they belong in.', 'Elija si los días estimados son días fuera del trabajo o días de transferencia o restricción. La herramienta no puede saber a qué columna del registro corresponden.'],
+  uEstShort: ['Estimated remaining days', 'Días restantes estimados'],
+  uExpBad: ['The expected date has to be after the effective date.', 'La fecha esperada debe ser posterior a la fecha efectiva.'],
+  dateFuture: ['This date can\'t be after today.', 'Esta fecha no puede ser posterior a hoy.'],
+  dateSoon: ['This date is more than a month from now. Check the year.', 'Esta fecha es más de un mes después de hoy. Revise el año.'],
+  dateBefore: ['This date can\'t be before the date of the incident', 'Esta fecha no puede ser anterior a la fecha del incidente'],
+  dateAfter: ['This date has to be before the date of the incident', 'Esta fecha debe ser anterior a la fecha del incidente'],
+  dateHire: ['The date hired can\'t be after the date of the incident', 'La fecha de contratación no puede ser posterior a la fecha del incidente'],
+  staleBadge: ['Needs an update', 'Necesita actualización'],
+  staleP: ['The expected return date has passed and no case update says what happened. The days keep counting until you add one. Add a case update: back to full duty, a new work status, or the same status with a new expected date.', 'La fecha esperada de regreso ya pasó y ninguna actualización del caso dice qué ocurrió. Los días siguen contando hasta que agregue una. Agregue una actualización del caso: regreso al trabajo completo, un nuevo estado laboral, o el mismo estado con una nueva fecha esperada.'],
+  staleCap: ['This case has reached OSHA\'s 180 day cap and still shows the employee as away from work or restricted. Add a case update when the status changes, so the record shows how the case ended.', 'Este caso alcanzó el límite de 180 días de OSHA y todavía muestra al empleado fuera del trabajo o con restricción. Agregue una actualización del caso cuando cambie el estado, para que el registro muestre cómo terminó el caso.'],
   doneT: ['Saved', 'Guardado'], doneP: ['The incident folder was created and the yearly log was updated.', 'Se creó la carpeta del incidente y se actualizó el registro anual.'],
   nextT: ['Next steps', 'Próximos pasos'],
   n1EI: ['Report this injury to your workers\' compensation insurance carrier or agent now. Then use "Correct or change" to add the date and the claim number to this report. States and policies set their own deadlines, and this tool does not track them.', 'Reporte esta lesión ahora a su aseguradora de compensación de trabajadores o a su agente. Luego use "Corregir o cambiar" para agregar la fecha y el número de reclamo a este informe. Los estados y las pólizas fijan sus propios plazos, y esta herramienta no les da seguimiento.'],
@@ -295,8 +327,8 @@ const optLabel = (opts, code, lang = LANG) => { const o = (opts || []).find(o =>
 const H = {
   firstaid: ['OSHA\'s first aid list is complete. Anything not on it is medical treatment.\nFirst aid is only:\n• Non-prescription medicine at non-prescription strength\n• Tetanus shots (other shots, such as hepatitis B or rabies, are medical treatment)\n• Cleaning, flushing, or soaking a wound on the surface of the skin\n• Bandages, gauze pads, butterfly bandages, or Steri-Strips\n• Hot or cold therapy\n• Elastic bandages, wraps, or non-rigid back belts\n• A temporary splint, sling, neck collar, or back board used only to move the injured person\n• Drilling a fingernail or toenail to relieve pressure, or draining a blister\n• Eye patches\n• Removing something from the eye with only irrigation or a cotton swab\n• Removing a splinter or other material from anywhere else with irrigation, tweezers, or a cotton swab\n• Finger guards\n• Massage\n• Drinking fluids for heat stress\nMedical treatment includes stitches, staples, prescription medicine (or a non-prescription one at prescription strength), rigid splints or other devices that hold a body part still, physical therapy, and chiropractic care. It counts even if the employee does not follow the recommended treatment. It does not matter who gives the care. A visit only for observation, counseling, or tests such as X-rays is not medical treatment.', 'La lista de primeros auxilios de OSHA es completa. Todo lo que no está en ella es tratamiento médico.\nPrimeros auxilios son solo:\n• Medicina sin receta en dosis sin receta\n• Vacuna contra el tétanos (otras vacunas, como hepatitis B o rabia, son tratamiento médico)\n• Limpiar, lavar o remojar una herida en la superficie de la piel\n• Vendas, gasas, vendajes de mariposa o Steri-Strips\n• Terapia de calor o frío\n• Vendas elásticas, envolturas o fajas no rígidas\n• Una férula, cabestrillo, collarín o tabla temporal usada solo para trasladar a la persona lesionada\n• Perforar una uña para aliviar presión, o drenar una ampolla\n• Parches para los ojos\n• Sacar algo del ojo solo con irrigación o un hisopo de algodón\n• Sacar una astilla u otro material de otra parte con irrigación, pinzas o un hisopo de algodón\n• Protectores para dedos\n• Masajes\n• Tomar líquidos por estrés de calor\nEl tratamiento médico incluye puntos, grapas, medicina con receta (o una sin receta en dosis de receta), férulas rígidas u otros aparatos que inmovilizan una parte del cuerpo, terapia física y atención quiropráctica. Cuenta aunque el empleado no siga el tratamiento recomendado. No importa quién dé la atención. Una visita solo para observación, consejería o pruebas como radiografías no es tratamiento médico.'],
   work: ['OSHA presumes it is work related when an event or exposure in the work environment caused or contributed to it, or made an old condition significantly worse. The exceptions are narrow. Examples: the common cold or flu, symptoms that show up at work but come only from something outside work, eating or drinking for personal use, personal grooming or self medication, a personal task outside assigned work hours, or a car accident in the company parking lot while commuting. When unsure, pick "Not sure" and ask your insurance carrier, broker, or a safety professional.', 'OSHA presume que está relacionado con el trabajo cuando un evento o exposición en el ambiente de trabajo lo causó o contribuyó, o empeoró de forma importante una condición previa. Las excepciones son pocas. Ejemplos: el resfriado común o la gripe, síntomas que aparecen en el trabajo pero vienen solo de algo fuera del trabajo, comer o beber para uso personal, aseo personal o automedicación, una tarea personal fuera del horario asignado, o un accidente de auto en el estacionamiento de la empresa al ir o venir del trabajo. Si tiene dudas, elija "No estoy seguro" y pregunte a su aseguradora, corredor o a un profesional de seguridad.'],
-  away: ['Calendar days the employee could not work because of the injury, weekends and holidays included. The day of the injury does not count. You don\'t enter the number; the tool counts it from your case updates.', 'Días calendario en que el empleado no pudo trabajar por la lesión, incluidos fines de semana y días festivos. El día de la lesión no cuenta. Usted no ingresa el número; la herramienta lo cuenta con sus actualizaciones del caso.'],
-  restr: ['The employee is working, but can\'t do one or more routine job duties or a full workday, or was moved to another job because of the injury. A transfer or restriction that covers only the day of the injury does not count.', 'El empleado está trabajando, pero no puede hacer una o más tareas habituales o una jornada completa, o fue cambiado a otro trabajo por la lesión. Una transferencia o restricción que solo abarca el día de la lesión no cuenta.'],
+  away: ['Answer Yes when the employee was unable to work for one or more days after the day of the injury, or when a doctor or other licensed health care professional recommended days off, even if the employee came to work anyway. OSHA counts calendar days, weekends and holidays included, and the count ends on the day the doctor says the employee can return, even if the employee stays home longer. The day of the injury does not count. You don\'t enter the number; the tool counts it from your case updates.', 'Responda Sí cuando el empleado no pudo trabajar uno o más días después del día de la lesión, o cuando un médico u otro profesional de salud con licencia recomendó días de descanso, aunque el empleado haya ido a trabajar de todos modos. OSHA cuenta días calendario, incluidos fines de semana y días festivos, y el conteo termina el día en que el médico dice que el empleado puede regresar, aunque el empleado se quede en casa más tiempo. El día de la lesión no cuenta. Usted no ingresa el número; la herramienta lo cuenta con sus actualizaciones del caso.'],
+  restr: ['Answer Yes when, because of the injury, you kept the employee from one or more routine job duties or from a full workday, or moved the employee to another job, or a doctor or other licensed health care professional recommended any of that, even if the employee did the full job anyway. A vague note such as "light duty" or "take it easy" counts as a restriction unless the doctor confirms the employee can do every routine duty and work a full shift. A transfer or restriction that covers only the day of the injury does not count.', 'Responda Sí cuando, por la lesión, usted impidió que el empleado hiciera una o más tareas habituales o una jornada completa, o lo cambió a otro trabajo, o un médico u otro profesional de salud con licencia recomendó algo de eso, aunque el empleado haya hecho el trabajo completo de todos modos. Una nota vaga como "trabajo liviano" o "tómelo con calma" cuenta como restricción, a menos que el médico confirme que el empleado puede hacer todas sus tareas habituales y trabajar un turno completo. Una transferencia o restricción que solo abarca el día de la lesión no cuenta.'],
   sig: ['Cancer, a chronic irreversible disease, a fractured or cracked bone, or a punctured eardrum, diagnosed by a doctor or other licensed health care professional.', 'Cáncer, una enfermedad crónica irreversible, un hueso fracturado o fisurado, o un tímpano perforado, diagnosticado por un médico u otro profesional de salud con licencia.'],
   privacy: ['Only these: injury to an intimate body part or the reproductive system, sexual assault, mental illness, HIV, hepatitis, tuberculosis, a needlestick or cut from a sharp object contaminated with another person\'s blood, or another illness where the employee asks to keep their name off the log. The name stays off the OSHA 300.', 'Solo estos: lesión en una parte íntima o el sistema reproductivo, agresión sexual, enfermedad mental, VIH, hepatitis, tuberculosis, un pinchazo o corte con un objeto filoso contaminado con sangre de otra persona, u otra enfermedad en la que el empleado pide que su nombre no aparezca. El nombre no aparece en el OSHA 300.'],
   category: ['Most cases are "Injury". Pick an illness category for things like a rash from chemicals, breathing problems from fumes, or work related hearing loss.', 'La mayoría de los casos son "Lesión". Elija una categoría de enfermedad para cosas como sarpullido por químicos, problemas respiratorios por vapores o pérdida de audición relacionada con el trabajo.'],
@@ -363,9 +395,9 @@ const STEPS_EI = [
     { id: 'workRelated', type: 'ynu', l: ['Is it work related?', '¿Está relacionado con el trabajo?'], help: H.work, req: 1, src: 'O|29 CFR 1904.5(a) and (b)(2)' },
     { id: 'death', type: 'yn', l: ['Did the employee die?', '¿El empleado falleció?'], req: 1, src: 'O|Form 300 column G; 29 CFR 1904.7(a)' },
     { id: 'deathDate', type: 'date', l: ['Date of death', 'Fecha de fallecimiento'], showIf: d => d.death === 'yes', req: 1, src: 'O|Form 301 item 18' },
-    { id: 'daysAway', type: 'yn', l: ['Any days away from work?', '¿Hubo días fuera del trabajo?'], help: H.away, req: 1, src: 'O|Form 300 columns H and K; 29 CFR 1904.7(b)(3)' },
+    { id: 'daysAway', type: 'yn', l: ['Any days away from work, taken or recommended by a doctor?', '¿Hubo días fuera del trabajo, tomados o recomendados por un médico?'], help: H.away, req: 1, src: 'O|Form 300 columns H and K; 29 CFR 1904.7(b)(3)' },
     { id: 'firstDayAway', type: 'date', l: ['First day away from work', 'Primer día fuera del trabajo'], showIf: d => d.daysAway === 'yes', req: 1, src: 'R|Needed to count days under 29 CFR 1904.7(b)(3)' },
-    { id: 'restricted', type: 'yn', l: ['Any job transfer or restriction?', '¿Hubo transferencia o restricción de trabajo?'], help: H.restr, req: 1, src: 'O|Form 300 columns I and L; 29 CFR 1904.7(b)(4)' },
+    { id: 'restricted', type: 'yn', l: ['Any job transfer or restriction (light duty), given or recommended by a doctor?', '¿Hubo transferencia o restricción de trabajo (trabajo liviano), dada o recomendada por un médico?'], help: H.restr, req: 1, src: 'O|Form 300 columns I and L; 29 CFR 1904.7(b)(4)' },
     { id: 'restrictStart', type: 'date', l: ['First day of transfer or restriction', 'Primer día de transferencia o restricción'], showIf: d => d.restricted === 'yes', req: 1, src: 'R|Needed to count days under 29 CFR 1904.7(b)(4)(xi)' },
     { id: 'restrictDetail', type: 'text', l: ['Restriction details', 'Detalles de la restricción'], ph: ['Example: no lifting over 20 lb', 'Ejemplo: no levantar más de 20 libras'], showIf: d => d.restricted === 'yes', src: 'P|' },
     { id: 'loc', type: 'yn', l: ['Loss of consciousness?', '¿Pérdida de conocimiento?'], help: H.loc, req: 1, src: 'O|29 CFR 1904.7(b)(6)' },
@@ -661,9 +693,10 @@ const RULES = [
   ['Day counts use calendar days and start the day after the injury. Weekends and holidays count. The help note says a transfer or restriction that covers only the day of the injury does not count.', '29 CFR 1904.7(b)(3)(i) and (iv); 1904.7(b)(4)(iii)', OSHA + '1904.7'],
   ['No days are counted from the date of death on. A count that runs past today, because a return date is in the future, is marked as an estimate.', 'Build choice; see 29 CFR 1904.7(b)(3)', OSHA + '1904.7'],
   ['Days away plus days of job transfer or restriction stop at 180 total.', '29 CFR 1904.7(b)(3)(vii)', OSHA + '1904.7'],
-  ['Counting stops when the employee leaves for a reason unrelated to the injury. If they leave because of the injury, the tool requires an estimate of the remaining days.', '29 CFR 1904.7(b)(3)(viii)', OSHA + '1904.7'],
+  ['Counting stops when the employee leaves for a reason unrelated to the injury. If they leave because of the injury, the tool requires an estimate of the remaining days and asks whether they are days away or days of restriction. One estimate is counted, from the latest such update.', '29 CFR 1904.7(b)(3)(viii)', OSHA + '1904.7'],
+  ['Days away and restrictions are recorded as a doctor or other licensed health care professional recommended them, whether or not the employee followed the recommendation. A vague restriction counts as restricted work unless the doctor clears the employee for every routine duty and a full shift. The two questions and their help notes say so.', '29 CFR 1904.7(b)(3)(ii), (b)(3)(iii), (b)(4)(i), (b)(4)(vii), (b)(4)(viii)', OSHA + '1904.7'],
   ['A case is recorded only in the year of injury. Open cases at year end use an estimate that is corrected later. The 300A screen lists open cases that have no expected return date.', '29 CFR 1904.7(b)(3)(ix)', OSHA + '1904.7'],
-  ['Restricted days are counted the same way as days away. A permanent job modification stops the count, with at least one day counted.', '29 CFR 1904.7(b)(4)(xi)', OSHA + '1904.7'],
+  ['Restricted days are counted the same way as days away. A permanent job modification stops the count, with at least one restricted day counted, also when no restricted status came before it. The box marked in columns G to J always agrees with the day counts.', '29 CFR 1904.7(b)(4)(xi)', OSHA + '1904.7'],
   ['The first aid help note carries OSHA\'s complete first aid list and the common examples of medical treatment.', '29 CFR 1904.7(b)(5)(i) to (v)', OSHA + '1904.7'],
   ['One box is marked per case in columns G to J, for the most serious outcome.', 'OSHA Form 300 instructions', 'https://www.osha.gov/recordkeeping/forms'],
   ['Equivalent forms are allowed if they have the same information, are as readable, and use the same instructions. Records may be kept on a computer.', '29 CFR 1904.29(a), (b)(4), (b)(5)', OSHA + '1904.29'],
@@ -702,19 +735,24 @@ class MemDir { constructor(n) { this.kind = 'directory'; this.name = n; this.kid
 let ROOT = null, MODE = '', SETTINGS = null;
 async function writeFile(dir, name, content) { const h = await dir.getFileHandle(name, { create: true }); const w = await h.createWritable(); await w.write(content); await w.close(); }
 async function readText(dir, name) { const h = await dir.getFileHandle(name); return (await h.getFile()).text(); }
-const safeName = s => String(s).replace(/[\\/:*?"<>|\x00-\x1f]/g, '').replace(/\s+/g, ' ').trim().slice(0, 60);
+const safeName = s => String(s).replace(/[\\/:*?"<>|\x00-\x1f]/g, '').replace(/\s+/g, ' ').trim().slice(0, 60).replace(/[. ]+$/, '');
 
 function idb() { return new Promise((res, rej) => { const r = indexedDB.open('incident-intake', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
 async function kvGet(k) { try { const db = await idb(); return await new Promise((res, rej) => { const q = db.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); } catch { return null; } }
 async function kvSet(k, v) { try { const db = await idb(); await new Promise((res, rej) => { const tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').put(v, k); tx.oncomplete = res; tx.onerror = () => rej(tx.error); }); } catch { } }
 
-async function loadSettings() { try { SETTINGS = JSON.parse(await readText(ROOT, 'settings.json')); } catch { SETTINGS = null; } }
+/* A missing settings file means a first run. One that is there but can't be read is damaged: the setup screen says so and keeps a copy before anything is written over it. */
+let SETTINGS_BAD = false;
+async function loadSettings() { SETTINGS = null; SETTINGS_BAD = false; let txt;
+  try { txt = await readText(ROOT, 'settings.json'); } catch (e) { if (!e || e.name !== 'NotFoundError') SETTINGS_BAD = true; return; }
+  try { const o = JSON.parse(txt); if (!o || typeof o !== 'object' || !o.business || typeof o.business !== 'object') throw new Error('Not a settings file'); SETTINGS = o; } catch (e) { console.warn(e); SETTINGS_BAD = true; } }
+async function keepBadSettings() { try { const txt = await readText(ROOT, 'settings.json'); await writeFile(ROOT, `settings (damaged, kept ${nowStamp().slice(0, 16).replace(/[:T]/g, '-')}).json`, txt); return true; } catch (e) { console.warn(e); return false; } }
 async function saveSettings() { await writeFile(ROOT, 'settings.json', JSON.stringify(SETTINGS, null, 2)); }
 /* An unfinished report is kept as draft.json in the records folder, so a reload or a closed tab does not lose it. Attached files and the drawn signature are not kept. */
-let DRAFT_T = 0, DRAFT_W = Promise.resolve();
+let DRAFT_T = 0, DRAFT_W = Promise.resolve(), DRAFT_ERR = false;
 function writeDraft() { const W = DRAFT; clearTimeout(DRAFT_T); if (!W || !ROOT || !W.dirty) return DRAFT_W;
-  const body = { savedAt: nowStamp(), mode: W.mode, type: W.type, step: W.step, linkTo: W.linkTo || '', caseNo: W.inc ? W.inc.caseNo : '', data: W.data, sign: { name: W.sign.name, title: W.sign.title, phone: W.sign.phone, by: W.sign.by, why: W.sign.why } };
-  return DRAFT_W = DRAFT_W.then(() => writeFile(ROOT, 'draft.json', JSON.stringify(body, null, 2))).catch(e => console.warn(e)); }
+  const body = { savedAt: nowStamp(), mode: W.mode, type: W.type, step: W.step, linkTo: W.linkTo || '', caseNo: W.inc ? W.inc.caseNo : '', data: W.data, base: W.base, saved: W.saved ? { caseNo: W.saved.caseNo, folder: W.saved.folder, year: W.saved.year, files: W.saved.files || [] } : undefined, sign: { name: W.sign.name, title: W.sign.title, phone: W.sign.phone, by: W.sign.by, why: W.sign.why } };
+  return DRAFT_W = DRAFT_W.then(() => writeFile(ROOT, 'draft.json', JSON.stringify(body, null, 2))).then(() => { DRAFT_ERR = false; }).catch(e => { console.warn(e); if (!DRAFT_ERR) toast(t('draftErr'), 12000); DRAFT_ERR = true; }); }
 function queueDraft() { clearTimeout(DRAFT_T); DRAFT_T = setTimeout(writeDraft, 700); }
 async function readDraft() { try { const o = JSON.parse(await readText(ROOT, 'draft.json')); return o && TYPES[o.type] && o.data ? o : null; } catch { return null; } }
 async function dropDraft() { clearTimeout(DRAFT_T); await DRAFT_W; try { await ROOT.removeEntry('draft.json'); } catch { } }
@@ -722,13 +760,29 @@ async function leaveDraft() { const W = DRAFT; if (!W) return false; const kept 
 
 async function listYears() { const ys = new Set([new Date().getFullYear()]); for await (const [n, h] of ROOT.entries()) if (h.kind === 'directory' && /^\d{4}$/.test(n)) ys.add(+n); return [...ys].sort((a, b) => b - a); }
 async function typeDir(type, year, create) { const y = await ROOT.getDirectoryHandle(String(year), { create }); return y.getDirectoryHandle(TYPES[type].dir, { create }); }
+/* The list comes back with three extras: bad (case folders that could not be read), dup (a second folder holding a case number that is already counted), and nums (the highest case number seen in a folder name, readable or not). */
+const CASE_DIR = /^\d{4}-[A-Z]{2}-(\d{3})(?=\s|$)/, CASE_FILE = /^\d{4}-[A-Z]{2}-\d{3} data\.json$/;
 async function loadYear(year, type) {   // every type when no type is given
-  const out = [];
+  const out = [], bad = [], dup = [], nums = {};
   for (const ty of type ? [type] : Object.keys(TYPES)) { let td; try { td = await typeDir(ty, year, false); } catch { continue; }
-    for await (const [n, h] of td.entries()) { if (h.kind !== 'directory') continue;
-      try { for await (const [fn, fh] of h.entries()) if (fn.endsWith(' data.json')) { const inc = JSON.parse(await (await fh.getFile()).text()); inc.folder = n; inc.type = inc.type || ty; pruneHidden(inc.type, inc.data); out.push(inc); } } catch (e) { console.warn('Could not read', n, e); } } }
-  return out.sort((a, b) => a.caseNo.localeCompare(b.caseNo));
+    const dirs = [], seen = new Map(); for await (const [n, h] of td.entries()) if (h.kind === 'directory') dirs.push([n, h]); dirs.sort((a, b) => a[0] < b[0] ? -1 : 1);
+    for (const [n, h] of dirs) { const m = n.match(CASE_DIR); if (m) nums[ty] = Math.max(nums[ty] || 0, +m[1]);
+      let inc = null, found = false;
+      try { for await (const [fn, fh] of h.entries()) if (CASE_FILE.test(fn)) { found = true; const o = JSON.parse(await (await fh.getFile()).text()); if (!o || typeof o.caseNo !== 'string' || !o.data || typeof o.data !== 'object') throw new Error('Not a case file'); inc = o; } } catch (e) { console.warn('Could not read', n, e); inc = null; found = true; }
+      if (!inc) { if (found || m) bad.push({ type: ty, folder: n }); continue; }
+      inc.folder = n; inc.type = inc.type || ty; pruneHidden(inc.type, inc.data);
+      const first = seen.get(inc.caseNo);
+      if (!first) { seen.set(inc.caseNo, inc); out.push(inc); continue; }
+      const swap = inc.folderName === n && first.folderName !== first.folder;   // the folder the case file names for itself is the real one
+      if (swap) { out[out.indexOf(first)] = inc; seen.set(inc.caseNo, inc); }
+      dup.push({ type: ty, caseNo: inc.caseNo, kept: swap ? n : first.folder, extra: swap ? first.folder : n }); } }
+  out.sort((a, b) => a.caseNo.localeCompare(b.caseNo)); out.bad = bad; out.dup = dup; out.nums = nums;
+  return out;
 }
+const loadWarnText = list => { const b = (list && list.bad) || [], d = (list && list.dup) || []; if (!b.length && !d.length) return '';
+  return 'WARNING. ' + (b.length ? `${b.length} case folder(s) could not be read and are NOT in this file: ${b.map(x => x.folder).join('; ')}. ` : '') + (d.length ? `A case number was found in more than one folder. Only the first folder named is counted: ${d.map(x => `${x.caseNo} (${x.kept}; ${x.extra})`).join('; ')}. ` : '') + 'Open Incident Intake to see what to do.'; };
+function loadWarnHtml(list) { const b = (list && list.bad) || [], d = (list && list.dup) || []; if (!b.length && !d.length) return '';
+  return `<div class="note bad noprint" id="loadWarn" role="alert">${b.length ? `<p style="margin-top:0"><b>${esc(t('badT').replace('{n}', b.length))}</b> ${esc(t('badP'))}</p><ul data-bad>${b.map(x => `<li>${esc(x.folder)}</li>`).join('')}</ul>` : ''}${d.length ? `<p${b.length ? '' : ' style="margin-top:0"'}><b>${esc(t('dupT'))}</b> ${esc(t('dupP'))}</p><ul data-dup>${d.map(x => `<li>${esc(x.caseNo)}: ${esc(t('dupKept'))} “${esc(x.kept)}” · ${esc(t('dupExtra'))} “${esc(x.extra)}”</li>`).join('')}</ul>` : ''}</div>`; }
 /* Answers to questions that are no longer on screen (for example a date of death after "Did the employee die?" went back to No) are dropped, so they can't print. */
 function pruneHidden(type, d) {
   for (let pass = 0; pass < 6; pass++) { let changed = false;
@@ -752,17 +806,17 @@ const findCase = async caseNo => (await loadYear(+caseNo.slice(0, 4), typeOfCase
 async function saveIncident(inc, newFiles = [], quiet) {
   if (!(inc.year >= 1900 && inc.year <= 2100)) throw new Error('Year out of range: ' + inc.year);
   const T = TYPES[inc.type], td = await typeDir(inc.type, inc.year, true);
-  if (!inc.caseNo) { const all = await loadYear(inc.year, inc.type); const n = Math.max(0, ...all.map(i => +i.caseNo.split('-')[2])) + 1; inc.caseNo = `${inc.year}-${inc.type}-${String(n).padStart(3, '0')}`; }
+  if (!inc.caseNo) { const all = await loadYear(inc.year, inc.type); const n = Math.max(0, all.nums[inc.type] || 0, ...all.map(i => +i.caseNo.split('-')[2] || 0)) + 1;   /* a number that already has a folder is never used again, even if that folder can't be read */ inc.caseNo = `${inc.year}-${inc.type}-${String(n).padStart(3, '0')}`; }
   const want = safeName(`${inc.caseNo} ${inc.data[T.dateField]} ${T.label(inc.data)}`);
   if (!inc.folder) inc.folder = want;
   else if (inc.type === 'EI' && inc.data.privacy === 'yes' && inc.folder !== want && !inc.folder.endsWith('Privacy Case')) { if (await moveFolder(td, inc.folder, want)) inc.folder = want; else toast(t('privFolder'), 14000); }
   const dir = await td.getDirectoryHandle(inc.folder, { create: true });
   inc.files = inc.files || [];
-  for (const f of newFiles) { const ext = (f.file.name.match(/\.[A-Za-z0-9]{1,8}$/) || [''])[0].toLowerCase(); const kind = f.kind || (f.file.type.startsWith('image/') ? 'photo' : 'file'); const n = inc.files.filter(x => x.kind === kind).length + 1; const name = `${inc.caseNo} ${kind} ${pad(n)}${f.tag ? ' ' + f.tag : ''}${ext}`; await writeFile(dir, name, f.file); inc.files.push({ name, kind, original: f.file.name, added: nowStamp() }); }
+  for (const f of newFiles) { if (f.done) continue; const ext = (f.file.name.match(/\.[A-Za-z0-9]{1,8}$/) || [''])[0].toLowerCase(); const kind = f.kind || (f.file.type.startsWith('image/') ? 'photo' : 'file'); const n = inc.files.filter(x => x.kind === kind).length + 1; const name = `${inc.caseNo} ${kind} ${pad(n)}${f.tag ? ' ' + f.tag : ''}${ext}`; await writeFile(dir, name, f.file); inc.files.push({ name, kind, original: f.file.name, added: nowStamp() }); f.done = true; }
   const copy = { ...inc }; delete copy.folder; copy.folderName = inc.folder;
-  await writeFile(dir, `${inc.caseNo} data.json`, JSON.stringify(copy, null, 2));
   await writeFile(dir, `${inc.caseNo} Incident Report.html`, reportDoc(inc, 'en'));
   if (inc.lang === 'es') await writeFile(dir, `${inc.caseNo} Informe de incidente.html`, reportDoc(inc, 'es'));
+  await writeFile(dir, `${inc.caseNo} data.json`, JSON.stringify(copy, null, 2));   // written last: the tool only counts a case once this file is there, so "not saved" is true whenever a step above fails
   return rebuildLog(inc.year, inc.type, quiet);
 }
 const logName = (y, type = 'EI') => `${y} ${TYPES[type].dir} Log.xlsx`;
@@ -779,20 +833,29 @@ function voidSheet(list) {
     rows.push([inc.caseNo, inc.data[T.dateField], priv ? 'Privacy case' : T.who(inc.data), v.at.slice(0, 10), v.by, v.why, priv && !inc.folder.endsWith('Privacy Case') ? 'Privacy case' : inc.folder]); }
   return [{ name: 'Voided', rows, head: [1], bold: [0], widths: [14, 14, 26, 12, 20, 44, 34] }];
 }
-const buildLog = (year, type, list) => { XTRA = voidSheet(list.filter(isVoid)); try { return ({ EI: buildWorkbook, VA: buildWorkbookVA, PD: buildWorkbookPD, TP: buildWorkbookTP })[type](year, list.filter(i => !isVoid(i))); } finally { XTRA = []; } };
+let XWARN = '';   // first line of every sheet when a case folder could not be read or is there twice
+/* Logs that could not be rewritten (most often because the file is open in Excel) are listed in a small file, so the next save or the next time the folder is opened tries again. */
+let PENDLOG = new Set();
+async function loadPend() { try { const a = JSON.parse(await readText(ROOT, 'logs-to-update.json')); PENDLOG = new Set(Array.isArray(a) ? a.filter(k => /^\d{4}\|[A-Z]{2}$/.test(k) && TYPES[k.slice(5)]) : []); } catch { PENDLOG = new Set(); } }
+async function savePend() { try { if (PENDLOG.size) await writeFile(ROOT, 'logs-to-update.json', JSON.stringify([...PENDLOG])); else if (await fileExists(ROOT, 'logs-to-update.json')) await ROOT.removeEntry('logs-to-update.json'); } catch (e) { console.warn(e); } }
+async function retryPend() { let left = 0; for (const k of [...PENDLOG]) if (!await rebuildLog(+k.slice(0, 4), k.slice(5), true)) left++; return left; }
+const pendHtml = () => PENDLOG.size ? `<div class="note bad noprint" id="pendLog" role="alert"><p style="margin-top:0"><b>${esc(t('pendT'))}</b> ${esc(t('pendP'))}</p><ul>${[...PENDLOG].sort().map(k => `<li>${esc(logName(+k.slice(0, 4), k.slice(5)))}</li>`).join('')}</ul><button class="primary" id="pendGo">${esc(t('pendGo'))}</button></div>` : '';
+function bindPend() { if ($('#pendGo')) $('#pendGo').onclick = async () => { $('#pendGo').disabled = true; const left = await retryPend(); toast(t(left ? 'logBusy' : 'logOk'), left ? 9000 : 4000); render(); }; }
+const buildLog = (year, type, list) => { XTRA = voidSheet(list.filter(isVoid)); const own = !XWARN; if (own) XWARN = loadWarnText(list); try { return ({ EI: buildWorkbook, VA: buildWorkbookVA, PD: buildWorkbookPD, TP: buildWorkbookTP })[type](year, list.filter(i => !isVoid(i))); } finally { XTRA = []; if (own) XWARN = ''; } };
 async function rebuildLog(year, type, quiet) {
-  const all = await loadYear(year, type), list = all.filter(i => !isVoid(i));
-  try { const td = await typeDir(type, year, true); await writeFile(td, logName(year, type), buildLog(year, type, all));
+  const all = await loadYear(year, type), list = all.filter(i => !isVoid(i)), key = year + '|' + type;
+  try { XWARN = loadWarnText(all); const td = await typeDir(type, year, true); await writeFile(td, logName(year, type), buildLog(year, type, all));
     if (type === 'EI') {   // the two confidential files are also rewritten when they exist already, so they never hold old data
       if (list.some(i => i.data.privacy === 'yes') || await fileExists(td, namePriv(year))) await writeFile(td, namePriv(year), buildPrivacyList(year, list));
       if (list.some(i => i.data.recordable === 'yes') || await fileExists(td, name301(year))) await writeFile(td, name301(year), build301Data(year, list)); }
+    XWARN = ''; if (PENDLOG.delete(key)) await savePend();
     if (!quiet) toast(t('logOk')); return true;
-  } catch (e) { console.warn(e); toast(t('logBusy'), 9000); return false; }
+  } catch (e) { console.warn(e); XWARN = ''; if (!PENDLOG.has(key)) { PENDLOG.add(key); await savePend(); } toast(t('logBusy'), 9000); return false; }
 }
 
 /* Day counts on open cases grow every day. When the folder is opened, the logs and saved reports of open cases are brought up to today. */
 async function refreshOpenLogs() {
-  if (!ROOT || !SETTINGS) return 0; let n = 0;
+  if (!ROOT || !SETTINGS) return 0; let n = 0; await loadPend(); if (PENDLOG.size) await retryPend();
   for (const y of await listYears()) { const list = await loadYear(y, 'EI'), open = list.filter(i => !isVoid(i) && countDays(i).open); if (!open.length) continue;
     try { const td = await typeDir('EI', y, false);
       for (const inc of open) { const dir = await td.getDirectoryHandle(inc.folder); await writeFile(dir, `${inc.caseNo} Incident Report.html`, reportDoc(inc, 'en')); if (inc.lang === 'es') await writeFile(dir, `${inc.caseNo} Informe de incidente.html`, reportDoc(inc, 'es')); n++; }
@@ -814,26 +877,28 @@ function timeline(inc, all) {   // all: voided case updates too, for the history
 function countDays(inc, asOf = today()) {
   const ev = timeline(inc), inj = dayNum(inc.data.injuryDate), now = dayNum(asOf);
   const dth = inc.data.death === 'yes' && inc.data.deathDate && !badDate(inc.data.deathDate) ? dayNum(inc.data.deathDate) : null;   // no days are counted from the date of death on
-  let away = 0, restr = 0, est = false, hadRestr = false, lastKind = '';
+  let away = 0, restr = 0, est = false, lastKind = '', overdue = false, left = null;
   ev.forEach((e, i) => {
-    if (e.status === 'left_related' && +e.estDays > 0 && lastKind) { if (lastKind === 'away') away += +e.estDays; else restr += +e.estDays; est = true; }
+    if (e.status === 'left_related') left = { e, kind: e.estKind === 'away' || e.estKind === 'restricted' ? e.estKind : (lastKind || 'away') };   // older records have no kind: the status just before decides, and days away when there was none
     if (e.status !== 'away' && e.status !== 'restricted') return;
-    lastKind = e.status; if (e.status === 'restricted') hadRestr = true;
+    lastKind = e.status;
     const start = Math.max(dayNum(e.effective), inj + 1), nx = ev[i + 1]; let end;
     if (nx) end = dayNum(nx.effective) - 1;
-    else { end = now; if (e.expected && dayNum(e.expected) - 1 > now) end = dayNum(e.expected) - 1; }
+    else { end = now; const x = e.expected && !badDate(e.expected) ? dayNum(e.expected) : null; if (x !== null && x - 1 > now) end = x - 1; else if (x !== null) overdue = true; }
     if (dth !== null) end = Math.min(end, dth - 1);
     if (end > now && end >= start) est = true;   // days that have not happened yet are an estimate
     const n = Math.max(0, end - start + 1);
     if (e.status === 'away') away += n; else restr += n;
   });
-  if (hadRestr && restr === 0 && ev.some(e => e.status === 'permanent')) restr = 1;
+  if (left && +left.e.estDays > 0) { if (left.kind === 'away') away += Math.floor(+left.e.estDays); else restr += Math.floor(+left.e.estDays); est = true; }   // one estimate, from the last "left because of the injury" update, 29 CFR 1904.7(b)(3)(viii)
+  if (restr === 0 && ev.some(e => e.status === 'permanent')) restr = 1;   // a permanent job change counts at least one day, 29 CFR 1904.7(b)(4)(xi)
   let capped = false;
   if (away + restr > 180) { capped = true; away = Math.min(away, 180); restr = Math.min(restr, 180 - away); }
   const last = ev[ev.length - 1];
   const current = inc.data.death === 'yes' ? 'deceased' : (last ? last.status : 'full');
   const lastUpdate = liveUps(inc).reduce((m, u) => u.date > m ? u.date : m, (inc.createdAt || '').slice(0, 10));
-  return { away, restr, est, capped, current, lastUpdate, open: (current === 'away' || current === 'restricted') && !capped };
+  const out = current === 'away' || current === 'restricted';
+  return { away, restr, est, capped, current, lastUpdate, open: out && !capped, stale: out && (capped || overdue), overdue: out && overdue };   // stale: still off work or restricted on paper, but the expected date has passed or the 180 day cap is reached, so the case needs an update
 }
 /* Work statuses on a case update that are a recordable outcome by themselves, 29 CFR 1904.7(b)(1). */
 const LOGSTAT = ['away', 'restricted', 'permanent', 'left_related', 'deceased'];
@@ -873,8 +938,8 @@ function missing301(inc) {   // Form 301 items left blank
 function classify(inc, c = countDays(inc)) { // most serious outcome, one of G H I J
   if (inc.data.recordable !== 'yes') return '';
   if (c.current === 'deceased' || inc.data.death === 'yes') return 'G';
-  if (c.away > 0 || inc.data.daysAway === 'yes') return 'H';
-  if (c.restr > 0 || inc.data.restricted === 'yes') return 'I';
+  if (c.away > 0 || c.current === 'away') return 'H';   // the box always agrees with the day columns
+  if (c.restr > 0 || c.current === 'restricted') return 'I';
   return 'J';
 }
 const CLASS_LABEL = { G: 'Death', H: 'Days away from work', I: 'Job transfer or restriction', J: 'Other recordable case', '': 'Not on OSHA log' };
@@ -883,6 +948,7 @@ function colF(inc) { const d = inc.data; const side = d.side && d.side !== 'na' 
   return `${en(inc, 'injuryDesc')}; ${side}${optLabel(BODY, d.bodyPart, 'en').toLowerCase()}${obj ? '; ' + obj : ''}`; }
 function voidBannerHtml(inc, lang = LANG) { if (!isVoid(inc)) return ''; const v = inc.voids[inc.voids.length - 1];
   return `<div class="note bad" id="voidBanner" style="background:#fbe9ea;border:1px solid #e6a5a9;border-radius:8px;padding:10px 12px;margin:10px 0"><b>${esc(L(UI.voidBanner, lang))}</b> ${esc(v.at.slice(0, 10))} · ${esc(v.by)}: ${esc(v.why)}<div class="small">${esc(L(UI.voidOut, lang))}</div></div>`; }
+const safeImg = v => typeof v === 'string' && /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(v) ? v : '';   // anything else in a case file is not put on the page
 const logNameOf = inc => inc.data.privacy === 'yes' ? 'Privacy case' : inc.data.empName;
 
 /* =====================================================================
@@ -905,14 +971,14 @@ function zip(files) {
   e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, csize, true); e.setUint32(16, off, true);
   return new Blob([...chunks, ...central, new Uint8Array(e.buffer)], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
 }
-const xesc = s => String(s).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g, '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const xesc = s => String(s).slice(0, 32000).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g, '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const colLetter = i => { let s = ''; i++; while (i) { s = String.fromCharCode(65 + (i - 1) % 26) + s; i = Math.floor((i - 1) / 26); } return s; };
 /* sheets: [{name, rows:[[cell]], widths:[n], head:[rowIndex]}]  cell = string | number | null */
 const XFOOT = 'Not legal advice. Made with Incident Intake, a free, open source tool based on federal OSHA rules. Some states have different or additional requirements. Check every entry before you rely on this file or hand it over.';
 const XSAMPLE = 'SAMPLE. Made up data, not a real record.';
 function xlsx(sheets) {
-  sheets = [...sheets, ...XTRA].map(s => { const demo = MODE === 'demo', up = demo ? 1 : 0;   // every sheet ends with the footer line; demo sheets also start with SAMPLE
-    return { ...s, rows: [...(demo ? [[XSAMPLE]] : []), ...s.rows, [], [(demo ? XSAMPLE + ' ' : '') + XFOOT]], head: (s.head || []).map(i => i + up), bold: [...(demo ? [0] : []), ...(s.bold || []).map(i => i + up), s.rows.length + up + 1] }; });
+  sheets = [...sheets, ...XTRA].map(s => { const demo = MODE === 'demo', pre = [...(demo ? [[XSAMPLE]] : []), ...(XWARN ? [[XWARN]] : [])], up = pre.length;   // every sheet ends with the footer line; demo sheets also start with SAMPLE; a warning about unreadable folders goes on top
+    return { ...s, rows: [...pre, ...s.rows, [], [(demo ? XSAMPLE + ' ' : '') + XFOOT]], head: (s.head || []).map(i => i + up), bold: [...pre.map((_, i) => i), ...(s.bold || []).map(i => i + up), s.rows.length + up + 1] }; });
   const X = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
   const files = [
     { name: '[Content_Types].xml', data: X + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' + sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('') + '</Types>' },
@@ -931,6 +997,11 @@ function xlsx(sheets) {
   return zip(files);
 }
 
+/* Wording from OSHA's Form 300A, shared by the Excel sheet and the on screen form so the two can't drift apart. 29 CFR 1904.32(b)(2)(iii), (b)(3). */
+const A300 = { all: 'All establishments covered by Part 1904 must complete this Summary page, even if no work-related injuries or illnesses occurred during the year. Remember to review the Log to verify that the entries are complete and accurate before completing this summary.',
+  access: "Employees, former employees, and their representatives have the right to review the OSHA Form 300 in its entirety. They also have limited access to the OSHA Form 301 or its equivalent. See 29 CFR Part 1904.35, in OSHA's recordkeeping rule, for further details on the access provisions for these forms.",
+  fals: 'Knowingly falsifying this document may result in a fine.', cert: 'I certify that I have examined this document and that to the best of my knowledge the entries are true, accurate, and complete.',
+  post: 'Post this Summary page from February 1 to April 30 of the year following the year covered by the form.' };
 /* Totals shared by the Excel log and the 300A screen. */
 function totals(list) {
   const T = { G: 0, H: 0, I: 0, J: 0, K: 0, L: 0, M: { injury: 0, skin: 0, respiratory: 0, poisoning: 0, hearing: 0, other: 0 } };
@@ -956,20 +1027,21 @@ function buildWorkbook(year, list) {
   const s2bold = s2.length - 1; s2.push([THROUGH]);
   // Sheet 3: 300A
   const ye = (SETTINGS && SETTINGS.yearEnd && SETTINGS.yearEnd[year]) || {};
-  const s3 = [["Equivalent to OSHA's Form 300A: Summary of Work-Related Injuries and Illnesses"], [`Year: ${year}`], ['Item', 'Value'],
+  const s3 = [["Equivalent to OSHA's Form 300A: Summary of Work-Related Injuries and Illnesses"], [`Year: ${year}`], [A300.all], [A300.access], ['Item', 'Value'],
     ['Total number of deaths (G)', T.G], ['Total number of cases with days away from work (H)', T.H], ['Total number of cases with job transfer or restriction (I)', T.I], ['Total number of other recordable cases (J)', T.J], ['Total number of days away from work (K)', T.K], ['Total number of days of job transfer or restriction (L)', T.L],
     ['(M1) Injuries', T.M.injury], ['(M2) Skin disorders', T.M.skin], ['(M3) Respiratory conditions', T.M.respiratory], ['(M4) Poisonings', T.M.poisoning], ['(M5) Hearing loss', T.M.hearing], ['(M6) All other illnesses', T.M.other],
     ['Establishment name', biz.name || ''], ['Street', biz.street || ''], ['City, State, ZIP', [biz.city, biz.state, biz.zip].filter(Boolean).join(', ')], ['Industry description', biz.industry || ''], ['NAICS, if known', biz.naics || ''],
     ['Annual average number of employees', ye.avgEmp === undefined || ye.avgEmp === '' ? '' : +ye.avgEmp], ['Total hours worked by all employees last year', ye.hours === undefined || ye.hours === '' ? '' : +ye.hours],
-    ['Company executive', ye.exec || ''], ['Title', ye.execTitle || ''], ['Phone', ye.execPhone || ''],
-    ['Post this Summary page from February 1 to April 30 of the year following the year covered by the form.'], ['Knowingly falsifying this document may result in a fine.'], [THROUGH]];
+    [A300.fals], [A300.cert],
+    ['Company executive', ye.exec || ''], ['Title', ye.execTitle || ''], ['Phone', ye.execPhone || ''], ['Signature', ''], ['Date', ''],
+    [A300.post], [THROUGH]];
   // Sheet 4: case updates
   const s5 = [['Case no.', 'Employee', 'Update date', 'Work status', 'Effective date', 'Expected return or change (estimate)', 'Restriction details', 'Estimated remaining days', 'Notes', 'Updated by', 'Voided']];
   for (const inc of list) for (const e of timeline(inc, true)) s5.push([inc.caseNo, logNameOf(inc), e.date || (inc.createdAt || '').slice(0, 10), optLabel(WSTATUS, e.status, 'en'), e.effective, e.expected, e.restriction || (e.from === 'intake' && e.status === 'restricted' ? inc.data.restrictDetail : ''), e.estDays ? +e.estDays : '', e.from === 'intake' ? 'From the intake report' : e.notes, e.by || inc.data.reporterName, e.void ? `Voided ${e.void.at.slice(0, 10)} by ${e.void.by}: ${e.void.why}` : '']);
   return xlsx([
-    { name: 'Incident Log', rows: s1, head: [1], bold: [0], widths: [14, 11, 12, 12, 20, 18, 16, 22, 28, 14, 10, 20, 26, 20, 22, 10, 10, 10, 22, 10, 12, 10, 24, 12, 30, 12, 12, 18, 10, 10, 10, 34] },
+    { name: 'Incident Log', rows: s1, head: [1], bold: [0], widths: [14, 11, 12, 12, 20, 18, 16, 22, 28, 14, 10, 20, 26, 20, 22, 10, 10, 10, 22, 10, 12, 10, 24, 12, 30, 12, 12, 14, 12, 16, 18, 10, 10, 10, 34] },
     { name: 'OSHA 300', rows: s2, head: [3], bold: [0, 2, s2bold], widths: [14, 20, 18, 14, 24, 46, 8, 9, 10, 10, 9, 10, 8, 8, 10, 9, 8, 9] },
-    { name: 'OSHA 300A', rows: s3, head: [2], bold: [0, 1], widths: [58, 34] },
+    { name: 'OSHA 300A', rows: s3, head: [4], bold: [0, 1, s3.length - 2], widths: [58, 34] },
     { name: 'Case Updates', rows: s5, head: [0], widths: [14, 20, 12, 30, 12, 14, 28, 10, 34, 18, 40] },
   ]);
 }
@@ -1036,12 +1108,12 @@ function countsHtml(inc, lang = LANG) { const c = countDays(inc);
 function historyHtml(inc, lang = LANG, live) {   // live: the incident screen, where an update can be voided
   const ups = inc.type === 'EI' ? timeline(inc, true) : [], canVoid = live && !isVoid(inc), vd = e => e.void ? ' style="text-decoration:line-through;color:#5b6875"' : ''; let h = inc.type === 'EI' ? `<h3>${esc(L(UI.updates, lang))}</h3>` : '';
   if ((inc.linked || []).length) h += `<p><b>${esc(L(UI.linked, lang))}:</b> ${inc.linked.map(c => `<span data-link="${esc(c)}">${esc(c)}</span>`).join(', ')}</p>`;
-  if (inc.type === 'EI') h += ups.length ? `<table><tr><th>${esc(L(UI.uEff, lang))}</th><th>${esc(L(UI.status, lang))}</th><th>${esc(L(UI.uNotes, lang))}</th><th>${esc(L(UI.uBy, lang))}</th></tr>${ups.map(e => `<tr><td${vd(e)}>${esc(e.effective)}</td><td><span${vd(e)}>${esc(optLabel(WSTATUS, e.status, lang))}</span>${e.expected ? `<div class="small mute">${esc(L(UI.uExp, lang))}: ${esc(e.expected)}</div>` : ''}${e.void ? `<div class="small" data-voided><b>${esc(L(UI.voided, lang))}</b> ${esc(e.void.at.slice(0, 10))} · ${esc(e.void.by)}: ${esc(e.void.why)}</div>` : ''}</td><td${vd(e)}>${esc([e.restriction, e.notes].filter(Boolean).join(' · '))}</td><td>${esc(e.by || inc.data.reporterName)}${canVoid && !e.void && e.from !== 'intake' ? ` <button type="button" class="link noprint" data-voidu="${inc.updates.indexOf(e)}">${esc(L(UI.voidU, lang))}</button>` : ''}</td></tr>`).join('')}</table>` : `<p class="mute">${esc(L(UI.noUpd, lang))}</p>`;
+  if (inc.type === 'EI') h += ups.length ? `<table><tr><th>${esc(L(UI.uEff, lang))}</th><th>${esc(L(UI.status, lang))}</th><th>${esc(L(UI.uNotes, lang))}</th><th>${esc(L(UI.uBy, lang))}</th></tr>${ups.map(e => `<tr><td${vd(e)}>${esc(e.effective)}</td><td><span${vd(e)}>${esc(optLabel(WSTATUS, e.status, lang))}</span>${e.expected ? `<div class="small mute">${esc(L(UI.uExp, lang))}: ${esc(e.expected)}</div>` : ''}${e.status === 'left_related' && +e.estDays > 0 ? `<div class="small mute" data-est>${esc(L(UI.uEstShort, lang))}: ${esc(Math.floor(+e.estDays))}${e.estKind ? ' · ' + esc(optLabel(WSTATUS, e.estKind, lang)) : ''}</div>` : ''}${e.void ? `<div class="small" data-voided><b>${esc(L(UI.voided, lang))}</b> ${esc(e.void.at.slice(0, 10))} · ${esc(e.void.by)}: ${esc(e.void.why)}</div>` : ''}</td><td${vd(e)}>${esc([e.restriction, e.notes].filter(Boolean).join(' · '))}</td><td>${esc(e.by || inc.data.reporterName)}${canVoid && !e.void && e.from !== 'intake' ? ` <button type="button" class="link noprint" data-voidu="${inc.updates.indexOf(e)}">${esc(L(UI.voidU, lang))}</button>` : ''}</td></tr>`).join('')}</table>` : `<p class="mute">${esc(L(UI.noUpd, lang))}</p>`;
   if ((inc.amendments || []).length) h += `<h3>${esc(L(UI.amends, lang))}</h3><table><tr><th>${esc(L(UI.date, lang))}</th><th>${esc(L(UI.amendBy, lang))}</th><th>${esc(L(UI.amendWhy, lang))}</th><th>${esc(L(UI.field, lang))}</th></tr>${inc.amendments.map(a => `<tr><td>${esc(a.at.slice(0, 10))}</td><td>${esc(a.by)}</td><td>${esc(a.reason)}</td><td>${a.changes.map(c => `${esc(L((fieldsOf(inc.type).find(f => f.id === c.field) || {}).l || c.field, lang))}: <s>${esc(c.from)}</s> → ${esc(c.to)}`).join('<br>')}</td></tr>`).join('')}</table>`;
   if ((inc.logReviews || []).length) h += `<h3>${esc(L(UI.lrHist, lang))}</h3><table><tr><th>${esc(L(UI.date, lang))}</th><th>${esc(L(UI.lrBy, lang))}</th><th>${esc(L(UI.osha, lang))}</th><th>${esc(L(UI.lrWhy, lang))}</th></tr>${inc.logReviews.map(r => `<tr><td>${esc(r.at.slice(0, 10))}</td><td>${esc(r.by)}</td><td>${esc(L(r.decision === 'yes' ? UI.lrAdded : UI.lrKept, lang))}</td><td>${esc(r.why)}</td></tr>`).join('')}</table>`;
   if ((inc.voids || []).length) h += `<h3>${esc(L(UI.voidHist, lang))}</h3><table><tr><th>${esc(L(UI.date, lang))}</th><th>${esc(L(UI.voidAct, lang))}</th><th>${esc(L(UI.uBy, lang))}</th><th>${esc(L(UI.voidWhy, lang))}</th></tr>${inc.voids.map(v => `<tr><td>${esc(v.at.slice(0, 10))}</td><td>${esc(L(v.action === 'void' ? UI.voided : UI.restored, lang))}</td><td>${esc(v.by)}</td><td>${esc(v.why)}</td></tr>`).join('')}</table>`;
   if ((inc.files || []).length) h += `<h3>${esc(L(UI.files, lang))}</h3><ul>${inc.files.map(f => `<li>${esc(f.name)}</li>`).join('')}</ul>`;
-  const s = inc.signature; if (s) h += `<h3>${esc(L(UI.reviewT, lang))}</h3><p>${esc(L(UI.certify, lang))}<br><b>${esc(s.name)}</b>${s.title ? ', ' + esc(s.title) : ''}${s.phone ? ' · ' + esc(s.phone) : ''} · ${esc(stampText(s.at))}</p>${s.drawn ? `<img alt="signature" src="${s.drawn}" style="max-width:320px;border-bottom:1px solid #999">` : ''}`;
+  const s = inc.signature; if (s) h += `<h3>${esc(L(UI.reviewT, lang))}</h3><p>${esc(L(UI.certify, lang))}<br><b>${esc(s.name)}</b>${s.title ? ', ' + esc(s.title) : ''}${s.phone ? ' · ' + esc(s.phone) : ''} · ${esc(stampText(s.at))}</p>${safeImg(s.drawn) ? `<img alt="signature" src="${safeImg(s.drawn)}" style="max-width:320px;border-bottom:1px solid #999">` : ''}`;
   return h;
 }
 function reportDoc(inc, lang) {
@@ -1063,16 +1135,16 @@ function form300(year, list) {
 function form300A(year, list) {
   const biz = (SETTINGS && SETTINGS.business) || {}, ye = (SETTINGS && SETTINGS.yearEnd && SETTINGS.yearEnd[year]) || {}, T = totals(list), r = (a, b) => `<tr><td>${a}</td><td class="c"><b>${esc(b)}</b></td></tr>`;
   return `<div class="formdoc"><h2>Equivalent to OSHA's Form 300A: Summary of Work-Related Injuries and Illnesses</h2><p>Year <b>${year}</b></p>
-  <p class="small">All establishments covered by Part 1904 must complete this Summary page, even if no work-related injuries or illnesses occurred during the year. Remember to review the Log to verify that the entries are complete and accurate before completing this summary.</p>
-  <p class="small"><i>Employees, former employees, and their representatives have the right to review the OSHA Form 300 in its entirety. They also have limited access to the OSHA Form 301 or its equivalent. See 29 CFR Part 1904.35, in OSHA's recordkeeping rule, for further details on the access provisions for these forms.</i></p>
+  <p class="small">${esc(A300.all)}</p>
+  <p class="small"><i>${esc(A300.access)}</i></p>
   <h3>Number of Cases</h3><table>${r('Total number of deaths (G)', T.G)}${r('Total number of cases with days away from work (H)', T.H)}${r('Total number of cases with job transfer or restriction (I)', T.I)}${r('Total number of other recordable cases (J)', T.J)}</table>
   <h3>Number of Days</h3><table>${r('Total number of days away from work (K)', T.K)}${r('Total number of days of job transfer or restriction (L)', T.L)}</table>
   <h3>Injury and Illness Types</h3><table>${r('(1) Injuries', T.M.injury)}${r('(2) Skin disorders', T.M.skin)}${r('(3) Respiratory conditions', T.M.respiratory)}${r('(4) Poisonings', T.M.poisoning)}${r('(5) Hearing loss', T.M.hearing)}${r('(6) All other illnesses', T.M.other)}</table>
   <h3>Establishment information</h3><table>${r('Your establishment name', biz.name || '')}${r('Street', biz.street || '')}${r('City, State, ZIP', [biz.city, biz.state, biz.zip].filter(Boolean).join(', '))}${r('Industry description', biz.industry || '')}${r('North American Industrial Classification (NAICS), if known', biz.naics || '')}</table>
   <h3>Employment information</h3><table>${r('Annual average number of employees', ye.avgEmp ?? '')}${r('Total hours worked by all employees last year', ye.hours ?? '')}</table>
-  <h3>Sign here</h3><p><b>Knowingly falsifying this document may result in a fine.</b></p><p>I certify that I have examined this document and that to the best of my knowledge the entries are true, accurate, and complete.</p>
+  <h3>Sign here</h3><p><b>${esc(A300.fals)}</b></p><p>${esc(A300.cert)}</p>
   <table>${r('Company executive', ye.exec || '')}${r('Title', ye.execTitle || '')}${r('Phone', ye.execPhone || '')}${r('Signature and date', '')}</table>
-  <p><b>Post this Summary page from February 1 to April 30 of the year following the year covered by the form.</b></p>
+  <p><b>${esc(A300.post)}</b></p>
   <p class="small mute">Not legal advice. Made with Incident Intake and laid out to match OSHA's form. 29 CFR 1904.29(b)(4) and 1904.32(b)(2)(iii) allow an equivalent form. OSHA has not reviewed or approved this tool, so check every entry against your own records. These are federal rules; your state may differ. Day counts are through ${today()}.</p></div>`;
 }
 function form301(inc) {
@@ -1092,15 +1164,30 @@ let VIEW = { name: 'welcome' }, YEAR = new Date().getFullYear(), DRAFT = null, P
 const app = () => $('#app');
 function go(name, arg, extra) { VIEW = { name, arg, ...extra }; render(); window.scrollTo(0, 0); }
 /* Wraps a save button: a failed save says so in plain words and leaves the screen as it is. */
-const guarded = fn => async (...a) => { try { return await fn(...a); } catch (e) { console.warn(e); toast(t('saveErrT') + ' ' + t('saveErrP'), 15000); } };
-async function enterRoot(h, mode) { ROOT = h; MODE = mode; DRAFT = null; YEAR = new Date().getFullYear(); await loadSettings(); setBadge(); await refreshOpenLogs(); go(SETTINGS ? 'home' : 'setup'); }
+let SAVING = false;   // a second click while a save is running, or before the next screen is drawn, does nothing
+const guarded = fn => async (...a) => { if (SAVING) return; SAVING = true; try { return await fn(...a); } catch (e) { console.warn(e); toast(t('saveErrT') + ' ' + t('saveErrP'), 15000); } finally { RENDERING.then(() => { SAVING = false; }); } };
+async function enterRoot(h, mode) { ROOT = h; MODE = mode; DRAFT = null; PENDLOG = new Set(); YEAR = new Date().getFullYear(); await loadSettings(); setBadge(); await refreshOpenLogs(); go(SETTINGS ? 'home' : 'setup'); }
 async function pickFolder() { try { const h = await window.showDirectoryPicker({ mode: 'readwrite' }); await kvSet('root', h); await enterRoot(h, 'folder'); } catch (e) { if (e.name !== 'AbortError') toast(e.message); } }
 function leaveDemo() { if ('showDirectoryPicker' in window) return pickFolder(); ROOT = null; MODE = ''; SETTINGS = null; DRAFT = null; setBadge(); go('welcome'); }
-async function resumeDraft(o) { let inc = null; if (o.mode === 'amend') { inc = await findCase(o.caseNo); if (!inc || isVoid(inc)) { await dropDraft(); return render(); } }
-  DRAFT = { mode: inc ? 'amend' : 'new', type: o.type, step: Math.max(0, Math.min(+o.step || 0, wizOf(o.type).length - 1)), linkTo: o.linkTo || undefined, inc, data: o.data, files: [], sign: o.sign || {}, dirty: true }; go('wizard'); }
+/* An unfinished correction holds a full copy of the answers. The report may have changed since it was started (a case update, a log check, another correction). Only the answers the person changed in the correction are carried over; everything else comes from the report as it is now. Where both changed, the report's newer answer stays and the screen says so. */
+function mergeDraft(base, mine, now) {
+  const same = (a, b) => JSON.stringify(a ?? '') === JSON.stringify(b ?? ''), out = JSON.parse(JSON.stringify(now)), kept = [];
+  for (const k of new Set([...Object.keys(base), ...Object.keys(mine)])) { if (same(base[k], mine[k])) continue;
+    if (same(base[k], now[k]) || same(mine[k], now[k])) { if (mine[k] === undefined) delete out[k]; else out[k] = mine[k]; } else kept.push(k); }
+  return { data: out, kept };
+}
+async function resumeDraft(o) { let inc = null, data = o.data, note = '';
+  if (o.mode === 'amend') { inc = await findCase(o.caseNo); if (!inc || isVoid(inc)) { await dropDraft(); return render(); }
+    if (!o.base) { data = JSON.parse(JSON.stringify(inc.data)); note = t('draftOld'); }   // started by a version that kept no copy to compare with: start again from the report as it is
+    else { const m = mergeDraft(o.base, o.data, inc.data); data = m.data; if (m.kept.length) note = t('draftKeptNew') + ' ' + m.kept.map(k => L((fieldsOf(o.type).find(f => f.id === k) || {}).l || [k, k])).join('; '); } }
+  let saved; if (!inc && o.saved && o.saved.caseNo) { const s = await findCase(o.saved.caseNo); saved = s || o.saved; }   // a save that stopped halfway keeps its case number and folder
+  DRAFT = { mode: inc ? 'amend' : 'new', type: o.type, step: note ? 0 : Math.max(0, Math.min(+o.step || 0, wizOf(o.type).length - 1)), linkTo: o.linkTo || undefined, inc, data, base: inc ? JSON.parse(JSON.stringify(inc.data)) : undefined, saved, mergeNote: note, files: [], sign: o.sign || {}, dirty: true }; go('wizard'); }
 function draftNoteHtml(o) { return `<div class="note warn" id="draftNote"><b>${esc(t('draftT'))}:</b> ${esc(L(TYPES[o.type].t))}${o.caseNo ? ' · ' + esc(o.caseNo) + ' · ' + esc(t('amend')) : ''} · ${esc(t('draftSaved'))} ${esc(stampText(o.savedAt))}<div class="small">${esc(t('draftP'))}</div><div class="row" style="margin-top:8px"><button class="primary" id="dCont">${esc(t('draftCont'))}</button><button id="dDrop">${esc(t('draftDrop'))}</button></div></div>`; }
 function bindDraftNote(o) { if (!$('#dCont')) return; $('#dCont').onclick = () => resumeDraft(o); $('#dDrop').onclick = async () => { if (confirm(t('draftDropQ'))) { await dropDraft(); render(); } }; }
-function helpHtml(h) { return h ? `<span class="help"><button type="button" aria-label="Help">?</button><span role="note">${esc(L(h))}</span></span>` : ''; }
+/* Standing rule from the author: a note that can sway whether someone reports to OSHA or records a case always ends by saying to check with an attorney, the insurance carrier, or the claims administrator. */
+const ADVICE = new Set([H.firstaid, H.work, H.away, H.restr, H.sig, H.inpCare, H.sharps, H.recordable, H.amput, H.who, H.loc, HT.who]);
+const consultHtml = (k = 'consult') => `<div class="small" data-consult style="margin-top:6px">${esc(t(k))}</div>`;
+function helpHtml(h) { return h ? `<span class="help"><button type="button" aria-label="Help">?</button><span role="note">${esc(L(h) + (ADVICE.has(h) ? '\n' + t('consult') : ''))}</span></span>` : ''; }
 function inputHtml(f, d, errs = {}, g) {
   if (f.type === 'group') { const arr = d[f.id] && d[f.id].length ? d[f.id] : (d[f.id] = [{}]);
     return `<div class="full"><p class="mute small">${esc(L(f.help))}</p>${arr.map((it, i) => `<fieldset class="grp"><legend>${esc(L(f.l))} ${i + 1}</legend><div class="grid">${f.sub.map(sf => inputHtml(sf, it, {}, { name: f.id, i })).join('')}</div>${arr.length > 1 ? `<p style="margin:8px 0 0"><button type="button" class="link" data-del="${f.id}" data-i="${i}">${esc(t('remove'))}</button></p>` : ''}</fieldset>`).join('')}<button type="button" data-add="${f.id}">＋ ${esc(L(f.addL))}</button></div>`; }
@@ -1113,19 +1200,37 @@ function inputHtml(f, d, errs = {}, g) {
   else c = `<input type="${f.type === 'loc' ? 'text' : f.type}" id="${id}" ${da} value="${esc(v)}" placeholder="${esc(L(f.ph))}"${f.type === 'date' ? ' min="1900-01-01" max="2100-12-31"' : ''}>`;
   return `<div class="${f.type === 'long' || f.suggest || f.full ? 'full' : ''}">${lab}${c}${errs[f.id] ? `<div class="err">${esc(errs[f.id])}</div>` : ''}</div>`;
 }
+/* Date checks. A date of something that already happened can't be after today. A first day away or restricted may lie a little ahead (the doctor says "off from Monday"), and a due date may be any time. These catch typing mistakes such as a wrong year; they are not OSHA rules. */
+const DATE_AHEAD = { firstDayAway: 31, restrictStart: 31, caDue: Infinity };
+function dateErrs(type, d, fields) {
+  const e = {}, td = today(), DF = TYPES[type].dateField, inc = d[DF] && !badDate(d[DF]) ? d[DF] : '';
+  for (const f of fields) { const v = d[f.id]; if (f.type !== 'date' || !v || (f.showIf && !f.showIf(d))) continue;
+    if (badDate(v)) { e[f.id] = t('badDate'); continue; }
+    const ahead = DATE_AHEAD[f.id] || 0;
+    if (!ahead && v > td) e[f.id] = t('dateFuture'); else if (ahead !== Infinity && dayNum(v) - dayNum(td) > ahead) e[f.id] = t('dateSoon');
+    else if (inc && ['deathDate', 'firstDayAway', 'restrictStart', 'carrierDate'].includes(f.id) && v < inc) e[f.id] = t('dateBefore') + ' (' + inc + ')';
+    else if (inc && f.id === 'dob' && v >= inc) e[f.id] = t('dateAfter') + ' (' + inc + ')';
+    else if (inc && f.id === 'hireDate' && v > inc) e[f.id] = t('dateHire') + ' (' + inc + ')'; }
+  return e;
+}
 function bindInputs(root, d, rerender) {
   root.querySelectorAll('[data-f]').forEach(el => { const k = el.dataset.f;
     const h = () => { const tgt = el.dataset.g ? d[el.dataset.g][+el.dataset.i] : d; tgt[k] = el.type === 'checkbox' ? el.checked : el.value; if (el.dataset.re) rerender(); };
     el.addEventListener(el.dataset.re ? 'change' : 'input', h); });
 }
 function bannersHtml(d) { const sv = severe(d), line = k => `<div class="small" style="margin-top:6px">${esc(t(k))}</div>`;
-  return sv.length ? `<div class="note bad" role="alert" data-sev="${sv.join(' ')}"><b>⚠ ${sv.map(k => esc(t(k))).join('<br>⚠ ')}</b>${d.workRelated === 'no' || d.workRelated === 'unsure' ? line('sevWork') : ''}${d.cause === 'vehicle' ? line('sevRoad') : ''}${line('sevState')}</div>` : ''; }
+  return sv.length ? `<div class="note bad" role="alert" data-sev="${sv.join(' ')}"><b>⚠ ${sv.map(k => esc(t(k))).join('<br>⚠ ')}</b>${d.workRelated === 'no' || d.workRelated === 'unsure' ? line('sevWork') : ''}${d.cause === 'vehicle' ? line('sevRoad') : ''}${line('sevState')}${consultHtml('consultFast')}</div>` : ''; }
 function exemptHtml(year) {   // 29 CFR 1904.1: the size test looks at the whole company's peak headcount in the calendar year before
-  const pk = year - 1, n = SETTINGS && SETTINGS.peakEmp ? SETTINGS.peakEmp[pk] : undefined, fill = k => esc(t(k)).replace(/\{y\}/g, year).replace(/\{p\}/g, pk).replace(/\{n\}/g, n);
-  if (n === undefined || n === null || n === '') return `<div class="note warn small" id="exNote" data-ex="ask">${esc(t('exempt'))}${pk === new Date().getFullYear() - 1 ? ' ' + fill('exAsk') : ''}</div>`;
-  return `<div class="note small" id="exNote" data-ex="${n <= 10 ? 'small' : 'big'}">${fill(n <= 10 ? 'exSmall' : 'exBig')}</div>`;
+  const pk = year - 1, n = peakOf(year), fill = k => esc(t(k)).replace(/\{y\}/g, year).replace(/\{p\}/g, pk).replace(/\{n\}/g, n);
+  if (n === null) return `<div class="note warn small" id="exNote" data-ex="ask">${esc(t('exempt'))}${pk === new Date().getFullYear() - 1 ? ' ' + fill('exAsk') : ''}${consultHtml()}</div>`;
+  return `<div class="note small" id="exNote" data-ex="${n <= 10 ? 'small' : 'big'}">${fill(n <= 10 ? 'exSmall' : 'exBig')}${consultHtml()}</div>`;
 }
-function logReviewHtml(inc) { return needsLogReview(inc) ? `<div class="note bad noprint" id="lrNote" role="alert"><p style="margin-top:0"><b>${esc(t('lrT'))}.</b> ${esc(t('lrP'))}</p><button class="primary" id="lr">${esc(t('lrNow'))}</button></div>` : ''; }
+/* The headcount typed in setup for the year before, as a whole number, or null when it is missing or not a number. */
+function peakOf(year) { const raw = SETTINGS && SETTINGS.peakEmp ? SETTINGS.peakEmp[year - 1] : undefined; return raw === undefined || raw === null || raw === '' || !Number.isFinite(+raw) || +raw < 0 ? null : Math.floor(+raw); }
+const smallBiz = year => { const n = peakOf(year); return n !== null && n <= 10; };
+const smallNoteHtml = year => smallBiz(year) ? `<div class="note small" id="smallNote">${esc(t('smallNote').replace(/\{y\}/g, year))}${consultHtml()}</div>` : '';
+const sevenHtml = year => `<div class="note" id="seven" data-small="${smallBiz(year) ? 1 : 0}">${esc(smallBiz(year) ? t('sevenSmall').replace(/\{y\}/g, year) : t('seven'))}${consultHtml()}</div>`;
+function logReviewHtml(inc) { return needsLogReview(inc) ? `<div class="note bad noprint" id="lrNote" role="alert"><p style="margin-top:0"><b>${esc(t('lrT'))}.</b> ${esc(t('lrP'))}</p>${consultHtml()}<button class="primary" id="lr" style="margin-top:8px">${esc(t('lrNow'))}</button></div>` : ''; }
 
 const lastLocation = () => { const ls = (SETTINGS && SETTINGS.locations) || []; return ls.length === 1 ? ls[0] : ls.length ? '' : (store.get('ii_location') || ''); };   // one listed location, or the last one typed
 function startLinkedEI(src) { const d = src.data; startDraft('EI', { location: d.location, area: d.accidentPlace || d.area, injuryDate: d.incidentDate, timeEvent: d.incidentTime, timeUnknown: d.timeUnknown, empName: d.driverIsEmployee === 'yes' ? d.driverName : '', whatHappened: d.whatHappened, ...(src.type === 'VA' ? { cause: 'vehicle' } : {}) }, src.caseNo); }
@@ -1140,7 +1245,7 @@ const SCREENS = {
       <div class="card"><h3 style="margin-top:0">${esc(t('disclaimerT'))}</h3><div id="disc">${disclaimerHtml()}</div><p class="small"><button class="link" id="about">${esc(t('about'))}</button></p></div>`;
     if ($('#pick')) $('#pick').onclick = pickFolder;
     if ($('#re')) $('#re').onclick = async () => { try { if (await PENDING.requestPermission({ mode: 'readwrite' }) === 'granted') enterRoot(PENDING, 'folder'); } catch (e) { toast(e.message); } };
-    $('#demo').onclick = async () => { const m = new MemDir('Demo'); ROOT = m; MODE = 'demo'; SETTINGS = { business: { name: 'Acme Corporation (made up)', street: '123 Main Street', city: 'Anytown', state: 'XX', zip: '00000', industry: 'Amusement park (made up)', naics: '' }, locations: ['Main park', 'Front gate', 'Food court', 'Parking lot'], peakEmp: { [new Date().getFullYear() - 1]: 12 }, acceptedAt: nowStamp(), yearEnd: {} }; await saveSettings(); await loadDemo(); setBadge(); go('home'); };
+    $('#demo').onclick = async () => { const m = new MemDir('Demo'); ROOT = m; MODE = 'demo'; PENDLOG = new Set(); SETTINGS_BAD = false; SETTINGS = { business: { name: 'Acme Corporation (made up)', street: '123 Main Street', city: 'Anytown', state: 'XX', zip: '00000', industry: 'Amusement park (made up)', naics: '' }, locations: ['Main park', 'Front gate', 'Food court', 'Parking lot'], peakEmp: { [new Date().getFullYear() - 1]: 12 }, acceptedAt: nowStamp(), yearEnd: {} }; await saveSettings(); await loadDemo(); setBadge(); go('home'); };
     $('#about').onclick = () => go('about');
   },
   /* ---------- setup / settings ---------- */
@@ -1148,17 +1253,19 @@ const SCREENS = {
     const s = SETTINGS || { business: {}, locations: [], yearEnd: {} }, b = s.business, first = !SETTINGS, KEYS = ['name', 'street', 'city', 'state', 'zip', 'industry', 'naics'], LY = new Date().getFullYear() - 1;
     const F = VIEW.f || (VIEW.f = { ...b, locs: (s.locations || []).join('\n'), acc: !!s.acceptedAt, peak: (s.peakEmp && s.peakEmp[LY]) ?? '' });   // what is typed survives a language switch
     const inp = (k, lab, cls = '') => `<div class="${cls}"><label class="f" for="b_${k}">${esc(lab)}</label><input type="text" id="b_${k}" value="${esc(F[k] || '')}"></div>`;
-    app().innerHTML = `<div class="card"><h2>${esc(first ? t('setup') : t('settings'))}</h2><div class="grid">${inp('name', t('bizName') + ' *', 'full')}${inp('street', t('street'))}${inp('city', t('city'))}${inp('state', t('state'))}${inp('zip', t('zip'))}${inp('industry', t('industry'))}${inp('naics', t('naics'))}
-      <div class="full"><label class="f" for="locs">${esc(t('locations'))}</label><textarea id="locs">${esc(F.locs)}</textarea><div class="mute small">${esc(t('locationsH'))}</div><div class="note warn small" id="multiLoc" style="display:none">${esc(t('multiLoc'))}</div></div>
+    app().innerHTML = `<div class="card"><h2>${esc(first ? t('setup') : t('settings'))}</h2>${SETTINGS_BAD ? `<div class="note bad" id="setBad" role="alert"><b>${esc(t('setBadT'))}</b> ${esc(t('setBadP'))}</div>` : ''}<div class="grid">${inp('name', t('bizName') + ' *', 'full')}${inp('street', t('street'))}${inp('city', t('city'))}${inp('state', t('state'))}${inp('zip', t('zip'))}${inp('industry', t('industry'))}${inp('naics', t('naics'))}
+      <div class="full"><label class="f" for="locs">${esc(t('locations'))}</label><textarea id="locs">${esc(F.locs)}</textarea><div class="mute small">${esc(t('locationsH'))}</div><div class="note warn small" id="multiLoc" style="display:none">${esc(t('multiLoc'))}${consultHtml()}</div></div>
       <div class="full"><label class="f" for="peak">${esc(t('peakEmp').replace('{p}', LY))}</label><input type="number" min="0" step="1" id="peak" value="${esc(F.peak ?? '')}" style="max-width:180px"><div class="mute small">${esc(t('peakH'))}</div></div></div>
-      <div class="note warn small" id="exNote">${esc(t('exempt'))}</div><div class="note small" id="privNote">${esc(t('privacyP'))}</div>
+      <div class="note warn small" id="exNote">${esc(t('exempt'))}${consultHtml()}</div><div class="note small" id="privNote">${esc(t('privacyP'))}</div>
       <div class="note"><b>${esc(t('disclaimerT'))}</b><div id="disc">${disclaimerHtml()}</div><label style="margin-top:8px;display:block"><input type="checkbox" id="acc"${F.acc ? ' checked' : ''}> ${esc(t('accept'))}</label></div>
       <div class="row"><button class="primary" id="save">${esc(t('save'))}</button>${first ? '' : `<button id="cancel">${esc(t('cancel'))}</button>`}</div></div>`;
     for (const k of KEYS) $('#b_' + k).oninput = e => { F[k] = e.target.value; }; const many = () => { $('#multiLoc').style.display = F.locs.split('\n').filter(x => x.trim()).length > 1 ? '' : 'none'; }; many();
     $('#locs').oninput = e => { F.locs = e.target.value; many(); }; $('#peak').oninput = e => { F.peak = e.target.value; }; $('#acc').onchange = e => { F.acc = e.target.checked; };
     $('#save').onclick = guarded(async () => { const nb = {}; for (const k of KEYS) nb[k] = $('#b_' + k).value.trim();
       if (!nb.name || !$('#acc').checked) return toast(t('fixErrs'));
-      const pk = $('#peak').value.trim(), peakEmp = { ...(s.peakEmp || {}) }; if (pk === '' || !(+pk >= 0)) delete peakEmp[LY]; else peakEmp[LY] = Math.floor(+pk);
+      const pk = $('#peak').value.trim(), peakEmp = { ...(s.peakEmp || {}) }; if (pk !== '' && !/^\d{1,7}$/.test(pk)) return toast(t('peakBad'), 8000);   // 10.9 is not "10 or fewer"
+      if (pk === '') delete peakEmp[LY]; else peakEmp[LY] = +pk;
+      if (SETTINGS_BAD) { await keepBadSettings(); SETTINGS_BAD = false; }
       const next = { ...s, business: nb, locations: $('#locs').value.split('\n').map(x => x.trim()).filter(Boolean), peakEmp, acceptedAt: s.acceptedAt || nowStamp() }, old = SETTINGS;
       SETTINGS = next; try { await saveSettings(); } catch (e) { SETTINGS = old; throw e; } go('home'); });
     if ($('#cancel')) $('#cancel').onclick = () => go('home');
@@ -1168,16 +1275,16 @@ const SCREENS = {
     const years = await listYears(), cy = new Date().getFullYear(); for (const y of [YEAR, cy - 1, cy - 2, cy - 3, cy - 4, cy - 5]) if (!years.includes(y)) years.push(y);
     const list = await loadYear(YEAR), td = today(), dr = await readDraft();
     app().innerHTML = `<div class="card"><div class="row"><h2 style="margin:0">${esc(SETTINGS.business.name)}</h2><span class="sp" style="flex:1"></span><label>${esc(t('year'))} <select id="yr" style="width:auto">${years.sort((a, b) => b - a).map(y => `<option${y === YEAR ? ' selected' : ''}>${y}</option>`).join('')}</select></label></div>
-      <div class="row" style="margin-top:14px"><button class="primary" id="new">＋ ${esc(t('newInc'))}</button><button id="logs">${esc(t('logs'))}</button><button id="set">${esc(t('settings'))}</button><button id="about">${esc(t('about'))}</button></div>${MODE === 'demo' ? `<div class="note warn" id="demoNote">${esc(t('demoHome'))}<div style="margin-top:8px"><button id="leaveDemo">${esc(t('leaveDemo'))}</button></div></div>` : ''}${dr ? draftNoteHtml(dr) : ''}</div>
+      <div class="row" style="margin-top:14px"><button class="primary" id="new">＋ ${esc(t('newInc'))}</button><button id="logs">${esc(t('logs'))}</button><button id="set">${esc(t('settings'))}</button><button id="about">${esc(t('about'))}</button></div>${MODE === 'demo' ? `<div class="note warn" id="demoNote">${esc(t('demoHome'))}<div style="margin-top:8px"><button id="leaveDemo">${esc(t('leaveDemo'))}</button></div></div>` : ''}${dr ? draftNoteHtml(dr) : ''}${loadWarnHtml(list)}${pendHtml()}</div>
       <div class="card"><h3 style="margin-top:0">${esc(t('incidents'))} ${YEAR}</h3>${list.length ? `<div style="overflow:auto"><table><tr><th>${esc(t('caseNo'))}</th><th>${esc(t('type'))}</th><th>${esc(t('date'))}</th><th>${esc(t('who'))}</th><th>${esc(t('status'))}</th><th>${esc(t('lastUpd'))}</th><th>${esc(t('osha'))}</th></tr>
       ${list.map(i => { const T = TYPES[i.type];
         if (isVoid(i)) { const v = i.voids[i.voids.length - 1]; return `<tr class="mute"><td><button class="link" data-open="${esc(i.caseNo)}">${esc(i.caseNo)}</button></td><td>${esc(L(T.t))}</td><td>${esc(i.data[T.dateField])}</td><td>${esc(T.who(i.data))}</td><td colspan="3"><span class="badge bad" data-voidrow="${esc(i.caseNo)}">${esc(t('voided'))}</span> ${esc(v.at.slice(0, 10))} · ${esc(v.by)}</td></tr>`; }
         if (i.type !== 'EI') return `<tr><td><button class="link" data-open="${esc(i.caseNo)}">${esc(i.caseNo)}</button></td><td>${esc(L(T.t))}</td><td>${esc(i.data[T.dateField])}</td><td>${esc(T.who(i.data))}</td><td></td><td>${esc((i.amendments || []).reduce((m, a) => a.at.slice(0, 10) > m ? a.at.slice(0, 10) : m, (i.createdAt || '').slice(0, 10)))}</td><td></td></tr>`;
-        const c = countDays(i), ago = dayNum(td) - dayNum(c.lastUpdate || td); return `<tr><td><button class="link" data-open="${esc(i.caseNo)}">${esc(i.caseNo)}</button></td><td>${esc(L(T.t))}</td><td>${esc(i.data.injuryDate)}</td><td>${esc(i.data.empName)}${i.data.privacy === 'yes' ? ` <span class="badge">${esc(t('privacyCase'))}</span>` : ''}</td><td>${c.open ? `<span class="badge warn">${esc(optLabel(WSTATUS, c.current))}</span>` : esc(optLabel(WSTATUS, c.current))}${c.away || c.restr ? `<div class="small mute">${esc(t('daysA'))} <b data-away>${c.away}</b> · ${esc(t('daysR'))} <b data-restr>${c.restr}</b></div>` : ''}</td><td>${c.open ? `${ago} ${esc(t('daysAgo'))}` : esc(c.lastUpdate)}</td><td>${i.data.recordable === 'yes' ? `<span class="badge ok">${esc(t('onLog'))}</span>` : needsLogReview(i) ? `<span class="badge bad" data-check="${esc(i.caseNo)}">${esc(t('checkLog'))}</span>` : `<span class="mute">${esc(t('notOnLog'))}</span>`}</td></tr>`; }).join('')}</table></div>` : `<p class="mute">${esc(t('none'))}</p>`}</div>`;
+        const c = countDays(i), ago = dayNum(td) - dayNum(c.lastUpdate || td); return `<tr><td><button class="link" data-open="${esc(i.caseNo)}">${esc(i.caseNo)}</button></td><td>${esc(L(T.t))}</td><td>${esc(i.data.injuryDate)}</td><td>${esc(i.data.empName)}${i.data.privacy === 'yes' ? ` <span class="badge">${esc(t('privacyCase'))}</span>` : ''}</td><td>${c.open ? `<span class="badge warn">${esc(optLabel(WSTATUS, c.current))}</span>` : esc(optLabel(WSTATUS, c.current))}${c.stale ? ` <span class="badge bad" data-stale="${esc(i.caseNo)}">${esc(t('staleBadge'))}</span>` : ''}${c.away || c.restr ? `<div class="small mute">${esc(t('daysA'))} <b data-away>${c.away}</b> · ${esc(t('daysR'))} <b data-restr>${c.restr}</b></div>` : ''}</td><td>${c.open ? `${ago} ${esc(t('daysAgo'))}` : esc(c.lastUpdate)}</td><td>${i.data.recordable === 'yes' ? `<span class="badge ok">${esc(t('onLog'))}</span>` : needsLogReview(i) ? `<span class="badge bad" data-check="${esc(i.caseNo)}">${esc(t('checkLog'))}</span>` : `<span class="mute">${esc(t('notOnLog'))}</span>`}</td></tr>`; }).join('')}</table></div>` : `<p class="mute">${esc(t('none'))}</p>`}</div>`;
     $('#yr').onchange = e => { YEAR = +e.target.value; render(); };
     $('#new').onclick = () => go('type'); $('#logs').onclick = () => go('logs'); $('#set').onclick = () => go('setup'); $('#about').onclick = () => go('about');
     app().querySelectorAll('[data-open]').forEach(b => b.onclick = () => go('incident', b.dataset.open));
-    bindDraftNote(dr); if ($('#leaveDemo')) $('#leaveDemo').onclick = leaveDemo;
+    bindDraftNote(dr); bindPend(); if ($('#leaveDemo')) $('#leaveDemo').onclick = leaveDemo;
   },
   /* ---------- pick a type ---------- */
   async type() {
@@ -1195,21 +1302,22 @@ const SCREENS = {
     else if (sid === 'sign') {
       const fake = { type: W.type, data: d, updates: W.inc ? W.inc.updates : [], createdAt: nowStamp() };
       const fy = !amend && d[DF] && !badDate(d[DF]) ? +d[DF].slice(0, 4) : 0;
-      body = `<h2>${esc(amend ? t('amend') : t('reviewT'))}</h2>${bannersHtml(d)}${d.recordable === 'yes' ? `<div class="note">${esc(t('seven'))}</div>` : ''}${fy && fy !== new Date().getFullYear() ? `<div class="note warn" id="fileYear">${esc(t('fileYear'))} <b>${fy}</b>. ${esc(t('checkYear'))}</div>` : ''}<div class="card" style="background:#fafbfc">${summaryHtml(fake)}</div>` +
+      body = `<h2>${esc(amend ? t('amend') : t('reviewT'))}</h2>${bannersHtml(d)}${d.recordable === 'yes' ? sevenHtml(d[DF] && !badDate(d[DF]) ? +d[DF].slice(0, 4) : new Date().getFullYear()) : ''}${fy && fy !== new Date().getFullYear() ? `<div class="note warn" id="fileYear">${esc(t('fileYear'))} <b>${fy}</b>. ${esc(t('checkYear'))}</div>` : ''}<div class="card" style="background:#fafbfc">${summaryHtml(fake)}</div>` +
         (amend ? `<div class="grid"><div><label class="f" for="aBy">${esc(t('amendBy'))} *</label><input type="text" id="aBy" value="${esc(W.sign.by || '')}"></div><div class="full"><label class="f" for="aWhy">${esc(t('amendWhy'))} *</label><textarea id="aWhy">${esc(W.sign.why || '')}</textarea></div></div>`
           : `<div class="grid"><div class="full"><label class="f" for="sName">${esc(t('signName'))} *</label><input type="text" id="sName" value="${esc(W.sign.name ?? d.reporterName ?? '')}"></div><div><label class="f" for="sTitle">${esc(t('signTitle'))}</label><input type="text" id="sTitle" value="${esc(W.sign.title ?? d.reporterTitle ?? '')}"></div><div><label class="f" for="sPhone">${esc(t('signPhone'))}</label><input type="text" id="sPhone" value="${esc(W.sign.phone ?? d.reporterPhone ?? '')}"></div>
           <div class="full"><label><input type="checkbox" id="sCert"${W.sign.cert ? ' checked' : ''}> ${esc(t('certify'))} *</label></div><div class="full"><label class="f">${esc(t('drawn'))}</label><canvas class="sig" id="sig" width="420" height="120"></canvas><div><button type="button" class="link" id="sigClr">${esc(t('clear'))}</button></div></div></div>`);
     } else {
       const s = STEPS[W.step], ei = W.type === 'EI', inStep = sid === 'treatment' || sid === 'outcome'; body = `<h2>${esc(L(s.t))}</h2>`;
-      if (ei && W.step === 0 && !amend) body += `<div class="note warn" id="sevFirst">${esc(t('sevFirst'))}</div>`;
+      if (ei && W.step === 0 && !amend) body += `<div class="note warn" id="sevFirst">${esc(t('sevFirst'))}${consultHtml('consultFast')}</div>`;
       if (ei && !inStep) body += bannersHtml(d);   // on the two steps that set it off, the banner shows below the answers instead
+      if (ei && sid === 'outcome') body += smallNoteHtml(d.injuryDate && !badDate(d.injuryDate) ? +d.injuryDate.slice(0, 4) : new Date().getFullYear());
       if (sid === 'outcome') { const sg = suggestion(d, W.inc), sev = severe(d).length, ready = ['workRelated', 'death', 'daysAway', 'restricted', 'loc', 'significant', 'amputation', 'eyeLoss', 'sharps'].every(k => d[k]) && d.treatment;
         const key = sg === 'yes' ? 'sugYes' : sg === 'unsure' ? 'sugUnsure' : sev ? 'sugSevNo' : 'sugNo';
-        W.sug = ready ? `<div class="note ${sg === 'no' && !sev ? 'ok' : sg === 'unsure' ? '' : 'warn'}" id="sug" data-sug="${sg}"><b>${esc(t('sugT'))}:</b> ${esc(t(key))}${W.inc && tlOutcome(W.inc) ? ' ' + esc(t('sugTimeline')) : ''}${d.sharps === 'yes' ? `<div style="margin-top:6px">${esc(t('sugSharps'))}</div>` : ''}<div class="small" style="margin-top:6px">${esc(t('sugScope'))}</div></div>` : ''; }
+        W.sug = ready ? `<div class="note ${sg === 'no' && !sev ? 'ok' : sg === 'unsure' ? '' : 'warn'}" id="sug" data-sug="${sg}"><b>${esc(t('sugT'))}:</b> ${esc(t(key))}${W.inc && tlOutcome(W.inc) ? ' ' + esc(t('sugTimeline')) : ''}${d.sharps === 'yes' ? `<div style="margin-top:6px">${esc(t('sugSharps'))}</div>` : ''}<div class="small" style="margin-top:6px">${esc(t('sugScope'))}</div>${consultHtml()}</div>` : ''; }
       body += `<div class="grid">${s.fields.filter(f => !f.showIf || f.showIf(d)).map(f => (f.suggest ? `<div class="full">${bannersHtml(d)}${W.sug || ''}</div>` : '') + inputHtml(f, d, errs)).join('')}</div>`;
       if (sid === 'treatment') body += bannersHtml(d);
     }
-    app().innerHTML = `<div class="card"><div class="row small mute" style="margin-bottom:6px"><span>${esc(L(TYPES[W.type].t))}${amend ? ' · ' + esc(W.inc.caseNo) + ' · ' + esc(t('amend')) : ''}</span><span style="flex:1"></span><span>${esc(t('stepOf'))} ${W.step + 1} ${esc(t('of'))} ${WIZ.length}</span></div><div class="steps">${WIZ.map((_, i) => `<i class="${i <= W.step ? 'on' : ''}"></i>`).join('')}</div>${body}
+    app().innerHTML = `<div class="card"><div class="row small mute" style="margin-bottom:6px"><span>${esc(L(TYPES[W.type].t))}${amend ? ' · ' + esc(W.inc.caseNo) + ' · ' + esc(t('amend')) : ''}</span><span style="flex:1"></span><span>${esc(t('stepOf'))} ${W.step + 1} ${esc(t('of'))} ${WIZ.length}</span></div><div class="steps">${WIZ.map((_, i) => `<i class="${i <= W.step ? 'on' : ''}"></i>`).join('')}</div>${W.mergeNote ? `<div class="note warn" id="mergeNote" role="alert">${esc(W.mergeNote)}</div>` : ''}${body}
       ${Object.keys(errs).length ? `<div class="err" role="alert">${esc(t('fixErrs'))}</div>` : ''}${W.saveErr ? `<div class="note bad" id="saveErr" role="alert"><b>${esc(t('saveErrT'))}</b> ${esc(t('saveErrP'))}<div class="small mute">${esc(W.saveErr)}</div></div>` : ''}<div class="row" style="margin-top:16px"><button id="bk">${esc(W.step ? t('back') : t('cancel'))}</button><span style="flex:1"></span><button class="primary" id="nx">${esc(sid === 'sign' ? (amend ? t('saveAmend') : t('submit')) : t('next'))}</button></div></div>`;
     bindInputs(app(), d, () => { W.errs = null; const a = document.activeElement && document.activeElement.id; render().then(() => { if (a && document.getElementById(a)) document.getElementById(a).focus(); }); });
     app().querySelectorAll('[data-add]').forEach(b => b.onclick = () => { (d[b.dataset.add] = d[b.dataset.add] || []).push({}); W.dirty = true; queueDraft(); render(); });
@@ -1227,10 +1335,12 @@ const SCREENS = {
       const kept = await leaveDraft(); go(amend ? 'incident' : 'home', amend ? W.inc.caseNo : undefined); if (kept) toast(t('draftKept'), 7000); };
     $('#nx').onclick = async () => {
       const e = {}; W.saveErr = '';
-      if (STEPS[W.step]) { for (const f of STEPS[W.step].fields) { if (f.showIf && !f.showIf(d)) continue; if (f.req && !d[f.id]) e[f.id] = t('required'); else if (f.type === 'date' && badDate(d[f.id])) e[f.id] = t('badDate'); }
-        const td = today(), hasDF = STEPS[W.step].fields.some(f => f.id === DF); if (hasDF && d[DF] && !e[DF] && d[DF] > td) e[DF] = '≤ ' + td;
-        if (sid === 'outcome') { if (d.firstDayAway && d.daysAway === 'yes' && d.firstDayAway < d.injuryDate) e.firstDayAway = '≥ ' + d.injuryDate; if (d.restrictStart && d.restricted === 'yes' && d.restrictStart < d.injuryDate) e.restrictStart = '≥ ' + d.injuryDate; }
+      if (STEPS[W.step]) { for (const f of STEPS[W.step].fields) { if (f.showIf && !f.showIf(d)) continue; if (f.req && !d[f.id]) e[f.id] = t('required'); }
+        const de = dateErrs(W.type, d, STEPS[W.step].fields); for (const k in de) if (!e[k]) e[k] = de[k];
+        const hasDF = STEPS[W.step].fields.some(f => f.id === DF);
         if (amend && hasDF && d[DF] && !e[DF] && +d[DF].slice(0, 4) !== W.inc.year) e[DF] = t('yearLocked'); }
+      else if (sid === 'sign') { const de = dateErrs(W.type, d, fieldsOf(W.type)), bad = STEPS.findIndex(st => st.fields.some(f => de[f.id]));   // dates are checked against each other once more, since a date on one step can clash with one on another
+        if (bad >= 0) { W.step = bad; W.errs = de; render(); window.scrollTo(0, 0); return; } }
       if (Object.keys(e).length) { W.errs = e; render(); return; }
       W.errs = null;
       if (sid !== 'sign') { W.step++; queueDraft(); render(); window.scrollTo(0, 0); return; }
@@ -1239,33 +1349,33 @@ const SCREENS = {
       if (amend) { const by = $('#aBy').value.trim(), why = $('#aWhy').value.trim(); W.sign = { by, why }; if (!by || !why) { $('#nx').disabled = false; return toast(t('fixErrs')); }
         const inc = W.inc, changes = []; for (const f of fieldsOf(W.type)) { const a = valueText(f, inc, 'en'), b = valueText(f, { data: d }, 'en'); if (a !== b) changes.push({ field: f.id, from: a, to: b }); }
         const was = JSON.stringify(inc); inc.data = d; if (changes.length || W.files.length) { inc.amendments = inc.amendments || []; inc.amendments.push({ at: nowStamp(), by, reason: why, changes }); if (changes.some(c => freeOf(W.type).includes(c.field))) delete inc.translations; }
-        try { await saveIncident(inc, W.files); } catch (e2) { const folder = inc.folder; Object.assign(inc, JSON.parse(was)); inc.folder = folder; throw e2; }
+        try { await saveIncident(inc, W.files); } catch (e2) { const folder = inc.folder; Object.assign(inc, JSON.parse(was)); inc.folder = folder; W.files.forEach(f => { delete f.done; }); throw e2; }
         DRAFT = null; await dropDraft(); return go('incident', inc.caseNo); }
       const name = $('#sName').value.trim(), title = $('#sTitle').value.trim(), phone = $('#sPhone').value.trim(); Object.assign(W.sign, { name, title, phone });
       if (!name || !$('#sCert').checked) { $('#nx').disabled = false; return toast(t('fixErrs')); }
       store.set('ii_reporter', d.reporterName); store.set('ii_reporterTitle', d.reporterTitle || ''); store.set('ii_reporterPhone', d.reporterPhone || ''); store.set('ii_location', d.location || '');
       const inc = { schema: 1, tool: 'Incident Intake ' + VERSION, type: W.type, year: +d[DF].slice(0, 4), lang: LANG, createdAt: nowStamp(), data: d, linked: W.linkTo ? [W.linkTo] : [], updates: [], amendments: [], files: [], signature: { name, title, phone, at: nowStamp(), drawn: W.sign.drawn || '' } };
-      const prev = W.saved; if (prev && prev.year === inc.year) { inc.caseNo = prev.caseNo; inc.folder = prev.folder; inc.files = prev.files; }   // a second try after a failed save keeps the same case number
-      W.saved = inc; await saveIncident(inc, prev && prev.files.length ? [] : W.files);
+      const prev = W.saved; if (prev && prev.year === inc.year && prev.caseNo) { inc.caseNo = prev.caseNo; inc.folder = prev.folder; inc.files = prev.files || []; } else W.files.forEach(f => { delete f.done; });   // a second try after a failed save keeps the same case number, and sends only the files that were not written yet
+      W.saved = inc; await saveIncident(inc, W.files);
       if (W.linkTo) { const o = await findCase(W.linkTo); if (o) { o.linked = [...new Set([...(o.linked || []), inc.caseNo])]; await saveIncident(o, [], true); } }
       YEAR = inc.year; DRAFT = null; await dropDraft(); go('done', inc.caseNo);
-      } catch (err) { console.warn(err); if (DRAFT !== W) return; W.saveErr = String((err && err.message) || err); render(); }
+      } catch (err) { console.warn(err); if (DRAFT !== W) return; W.saveErr = String((err && err.message) || err); W.dirty = true; writeDraft(); render(); }
     };
   },
   /* ---------- after submit ---------- */
   async done() {
     const inc = await findCase(VIEW.arg), d = inc.data, needEI = inc.type !== 'EI' && d.empInjured === 'yes' && !(inc.linked || []).length;
-    app().innerHTML = `<div class="card">${MODE === 'demo' ? `<h2 id="doneDemoT">${esc(t('doneTDemo'))} · ${esc(inc.caseNo)}</h2><div class="note warn" id="doneDemo">${esc(t('doneDemo'))}<div style="margin-top:8px"><button id="leaveDemo">${esc(t('leaveDemo'))}</button></div></div>` : `<h2>✓ ${esc(t('doneT'))} · ${esc(inc.caseNo)}</h2><p>${esc(t('doneP'))}</p><p class="mute small">${esc(inc.year + ' / ' + TYPES[inc.type].dir + ' / ' + inc.folder)}</p>`}${bannersHtml(d)}${needEI ? `<div class="note warn"><p>${esc(t('linkedP'))}</p><button class="primary" id="lk">${esc(t('startLinked'))}</button></div>` : ''}<h3>${esc(t('nextT'))}</h3><ul>${(inc.type === 'EI' ? [...(d.reportedCarrier === 'yes' ? [] : ['n1EI']), 'n2', 'n3', 'n4'] : inc.type === 'TP' ? ['n1', 'n5', 'n3'] : ['n1', 'n3']).map(k => `<li>${esc(t(k))}</li>`).join('')}</ul><div class="row"><button class="primary" id="v">${esc(t('viewInc'))}</button><button id="h">${esc(t('home'))}</button></div></div>`;
-    $('#v').onclick = () => go('incident', inc.caseNo); $('#h').onclick = () => go('home');
+    app().innerHTML = `<div class="card">${MODE === 'demo' ? `<h2 id="doneDemoT">${esc(t('doneTDemo'))} · ${esc(inc.caseNo)}</h2><div class="note warn" id="doneDemo">${esc(t('doneDemo'))}<div style="margin-top:8px"><button id="leaveDemo">${esc(t('leaveDemo'))}</button></div></div>` : `<h2>✓ ${esc(t('doneT'))} · ${esc(inc.caseNo)}</h2>${PENDLOG.has(inc.year + '|' + inc.type) ? `<p id="doneLogBad"><b>${esc(t('doneLogBad'))}</b></p>${pendHtml()}` : `<p id="doneOk">${esc(t('doneP'))}</p>`}<p class="mute small">${esc(inc.year + ' / ' + TYPES[inc.type].dir + ' / ' + inc.folder)}</p>`}${bannersHtml(d)}${needEI ? `<div class="note warn"><p>${esc(t('linkedP'))}</p><button class="primary" id="lk">${esc(t('startLinked'))}</button></div>` : ''}<h3>${esc(t('nextT'))}</h3><ul>${(inc.type === 'EI' ? [...(d.reportedCarrier === 'yes' ? [] : ['n1EI']), 'n2', 'n3', 'n4'] : inc.type === 'TP' ? ['n1', 'n5', 'n3'] : ['n1', 'n3']).map(k => `<li>${esc(t(k))}</li>`).join('')}</ul><div class="row"><button class="primary" id="v">${esc(t('viewInc'))}</button><button id="h">${esc(t('home'))}</button></div></div>`;
+    $('#v').onclick = () => go('incident', inc.caseNo); $('#h').onclick = () => go('home'); bindPend();
     if ($('#lk')) $('#lk').onclick = () => startLinkedEI(inc); if ($('#leaveDemo')) $('#leaveDemo').onclick = leaveDemo;
   },
   /* ---------- one incident ---------- */
   async incident() {
     const inc = await findCase(VIEW.arg); if (!inc) return go('home');
-    const vd = isVoid(inc), hasTr = 'Translator' in self, ei = inc.type === 'EI', needEI = !vd && inc.type !== 'EI' && inc.data.empInjured === 'yes' && !(inc.linked || []).length;
+    const vd = isVoid(inc), hasTr = 'Translator' in self, ei = inc.type === 'EI', st = ei ? countDays(inc) : {}, needEI = !vd && inc.type !== 'EI' && inc.data.empInjured === 'yes' && !(inc.linked || []).length;
     app().innerHTML = `<div class="card"><div class="row noprint"><button id="h">← ${esc(t('home'))}</button><span style="flex:1"></span>${vd ? `<button id="p">${esc(t('printRep'))}</button><button id="rs">${esc(t('restore'))}</button>` : `${ei ? `<button class="primary" id="u">${esc(t('addUpd'))}</button>` : ''}<button id="a">${esc(t('amend'))}</button><label class="btn">${esc(t('addFiles'))}<input type="file" id="af" multiple hidden></label><button id="p">${esc(t('printRep'))}</button>${ei ? `<button id="p301">${esc(t('p301'))}</button>` : ''}<button id="vr">${esc(t('voidR'))}</button>`}</div>
       <p class="mute small" style="margin:14px 0 0">${esc(L(TYPES[inc.type].t))}</p><h2>${esc(inc.caseNo)} · ${esc(TYPES[inc.type].who(inc.data))} ${inc.data.privacy === 'yes' ? `<span class="badge">${esc(t('privacyCase'))}</span>` : ''} ${inc.lang === 'es' ? `<span class="badge warn">${esc(t('enteredEs'))}</span>` : ''}</h2>
-      ${voidBannerHtml(inc)}${VIEW.note ? `<div class="note warn noprint" id="vNote">${esc(VIEW.note)}</div>` : ''}${vd ? '' : bannersHtml(inc.data)}${logReviewHtml(inc)}${ei && !vd ? countsHtml(inc) : ''}${needEI ? `<div class="note warn noprint"><p>${esc(t('linkedP'))}</p><button class="primary" id="lk">${esc(t('startLinked'))}</button></div>` : ''}
+      ${voidBannerHtml(inc)}${VIEW.note ? `<div class="note warn noprint" id="vNote">${esc(VIEW.note)}</div>` : ''}${vd ? '' : bannersHtml(inc.data)}${logReviewHtml(inc)}${ei && !vd ? countsHtml(inc) + (st.stale ? `<div class="note warn noprint" id="staleNote">${esc(t(st.capped ? 'staleCap' : 'staleP'))}</div>` : '') : ''}${needEI ? `<div class="note warn noprint"><p>${esc(t('linkedP'))}</p><button class="primary" id="lk">${esc(t('startLinked'))}</button></div>` : ''}
       ${inc.lang === 'es' && !inc.translations && !vd ? `<div class="note noprint">${hasTr ? `<button id="tr">${esc(t('translate'))}</button>` : esc(t('noTr'))}</div>` : ''}
       ${summaryHtml(inc)}${historyHtml(inc, LANG, true)}<p class="mute small printonly" id="printFoot">Incident Intake ${VERSION}. ${esc(t('repFoot'))}</p></div>`;
     $('#h').onclick = () => go('home'); $('#p').onclick = () => window.print();
@@ -1276,7 +1386,7 @@ const SCREENS = {
     if (ei) { $('#u').onclick = () => go('update', inc.caseNo); $('#p301').onclick = () => go('form', { kind: '301', caseNo: inc.caseNo }); }
     if ($('#lk')) $('#lk').onclick = () => startLinkedEI(inc);
     if ($('#lr')) $('#lr').onclick = () => go('logReview', inc.caseNo);
-    $('#a').onclick = async () => { if (await readDraft() && !confirm(t('draftReplace'))) return; await dropDraft(); DRAFT = { mode: 'amend', type: inc.type, step: 0, inc, data: JSON.parse(JSON.stringify(inc.data)), files: [], sign: {} }; go('wizard'); };
+    $('#a').onclick = async () => { if (await readDraft() && !confirm(t('draftReplace'))) return; await dropDraft(); DRAFT = { mode: 'amend', type: inc.type, step: 0, inc, data: JSON.parse(JSON.stringify(inc.data)), base: JSON.parse(JSON.stringify(inc.data)), files: [], sign: {} }; go('wizard'); };
     $('#af').onchange = guarded(async e => { await saveIncident(inc, [...e.target.files].map(file => ({ file }))); render(); });
     if ($('#tr')) $('#tr').onclick = async () => { try { $('#tr').disabled = true; const tr = await self.Translator.create({ sourceLanguage: 'es', targetLanguage: 'en' }); const out = {}; for (const k of freeOf(inc.type)) if (inc.data[k]) out[k] = await tr.translate(inc.data[k]); inc.translations = out; inc.translatedAt = nowStamp(); await saveIncident(inc); toast(t('trDone')); render(); } catch (err) { console.warn(err); toast(t('noTr'), 8000); } };
   },
@@ -1291,7 +1401,7 @@ const SCREENS = {
       <div><label class="f" for="ue">${esc(t('uEff'))} *</label><input type="date" id="ue" data-f="effective" value="${esc(U.effective)}"></div>
       ${openSt ? `<div><label class="f" for="ux">${esc(t('uExp'))}</label><input type="date" id="ux" data-f="expected" value="${esc(U.expected || '')}"></div>` : ''}
       ${U.status === 'restricted' ? `<div class="full"><label class="f" for="ur">${esc(t('uRestr'))}</label><input type="text" id="ur" data-f="restriction" value="${esc(U.restriction || '')}"></div>` : ''}
-      ${U.status === 'left_related' ? `<div><label class="f" for="un">${esc(t('uEst'))} *</label><input type="number" min="0" id="un" data-f="estDays" value="${esc(U.estDays || '')}"></div>` : ''}
+      ${U.status === 'left_related' ? `<div><label class="f" for="un">${esc(t('uEst'))} *</label><input type="number" min="0" step="1" id="un" data-f="estDays" value="${esc(U.estDays ?? '')}"></div><div class="full"><label class="f">${esc(t('uEstKind'))}</label><div class="opts" role="radiogroup" id="uk">${WSTATUS.slice(0, 2).map(o => `<label><input type="radio" name="uk" data-f="estKind" value="${o[0]}"${U.estKind === o[0] ? ' checked' : ''}> ${esc(o[LANG === 'es' ? 2 : 1])}</label>`).join('')}</div></div>` : ''}
       <div class="full"><label class="f" for="uf">${esc(t('uFile'))}</label><input type="file" id="uf">${VIEW.file ? `<div class="small mute" id="ufName">${esc(VIEW.file.name)}</div>` : ''}</div>
       <div class="full"><label class="f" for="uno">${esc(t('uNotes'))}</label><textarea id="uno" data-f="notes">${esc(U.notes || '')}</textarea></div>
       <div><label class="f" for="ub">${esc(t('uBy'))} *</label><input type="text" id="ub" data-f="by" value="${esc(U.by || '')}"></div></div>
@@ -1300,9 +1410,15 @@ const SCREENS = {
     $('#uf').onchange = e => { VIEW.file = e.target.files[0] || VIEW.file; };   // the picked file survives a redraw
     $('#c').onclick = () => go('incident', inc.caseNo);
     $('#s').onclick = guarded(async () => { if (!U.status || !U.effective || !U.by) return toast(t('fixErrs'));
-      if (U.status === 'left_related' && !(String(U.estDays ?? '').trim() !== '' && +U.estDays >= 0)) return toast(t('uEstReq'), 9000);
+      if (U.status === 'left_related' && !/^\d{1,4}$/.test(String(U.estDays ?? '').trim())) return toast(t('uEstReq'), 9000);
+      if (U.status === 'left_related' && +U.estDays > 0 && U.estKind !== 'away' && U.estKind !== 'restricted') return toast(t('uEstKindReq'), 9000);
       if (badDate(U.effective) || badDate(U.date) || badDate(U.expected)) return toast(t('badDate'), 7000);
       if (U.effective < inc.data.injuryDate) return toast(t('uBefore') + ' (' + inc.data.injuryDate + ')', 7000);
+      const td = today(), open2 = U.status === 'away' || U.status === 'restricted';
+      if (U.date && U.date > td) return toast(t('uDate') + ': ' + t('dateFuture'), 8000);
+      if (U.status === 'deceased' ? U.effective > td : dayNum(U.effective) - dayNum(td) > 31) return toast(t('uEff') + ': ' + t(U.status === 'deceased' ? 'dateFuture' : 'dateSoon'), 8000);
+      if (open2 && U.expected && U.expected <= U.effective) return toast(t('uExpBad'), 8000);
+      if (!open2) delete U.expected; if (U.status !== 'restricted') delete U.restriction; if (U.status !== 'left_related') { delete U.estDays; delete U.estKind; }   // answers to boxes that are no longer on screen are not saved
       const f = $('#uf').files[0] || VIEW.file, was = JSON.stringify(inc);
       try { inc.updates = inc.updates || []; inc.updates.push({ ...U, at: nowStamp(), ...(U.status === 'deceased' ? { setDeath: inc.data.death !== 'yes' } : {}) }); if (U.status === 'deceased') { inc.data.death = 'yes'; inc.data.deathDate = inc.data.deathDate || U.effective; }
         await saveIncident(inc, f ? [{ file: f, kind: 'update', tag: U.effective }] : []); } catch (e) { const folder = inc.folder; Object.assign(inc, JSON.parse(was)); inc.folder = folder; throw e; }
@@ -1313,12 +1429,12 @@ const SCREENS = {
     const inc = await findCase(VIEW.arg); if (!inc || !needsLogReview(inc)) return go(inc ? 'incident' : 'home', inc && inc.caseNo);
     const prev = lastLogReview(inc), R = VIEW.r || (VIEW.r = { by: store.get('ii_reporter') || '', why: (prev && prev.decision === 'no' && prev.why) || '' });
     const d = inc.data, sg = suggestion(d, inc), f = fieldsOf('EI').find(x => x.id === 'recordable');
-    app().innerHTML = `<div class="card"><h2>${esc(t('lrT'))} · ${esc(inc.caseNo)}</h2><div class="note bad" role="alert">${esc(t('lrP'))}</div>${bannersHtml(d)}${countsHtml(inc)}
-      <div class="note ${sg === 'unsure' ? '' : 'warn'}" id="sug" data-sug="${sg}"><b>${esc(t('sugT'))}:</b> ${esc(t(sg === 'yes' ? 'sugYes' : sg === 'unsure' ? 'sugUnsure' : 'lrSugNo'))} ${esc(t('sugTimeline'))}<div class="small" style="margin-top:6px">${esc(t('sugScope'))}</div></div>
+    app().innerHTML = `<div class="card"><h2>${esc(t('lrT'))} · ${esc(inc.caseNo)}</h2><div class="note bad" role="alert">${esc(t('lrP'))}${consultHtml()}</div>${bannersHtml(d)}${countsHtml(inc)}
+      <div class="note ${sg === 'unsure' ? '' : 'warn'}" id="sug" data-sug="${sg}"><b>${esc(t('sugT'))}:</b> ${esc(t(sg === 'yes' ? 'sugYes' : sg === 'unsure' ? 'sugUnsure' : 'lrSugNo'))} ${esc(t('sugTimeline'))}<div class="small" style="margin-top:6px">${esc(t('sugScope'))}</div>${consultHtml()}</div>
       <div class="grid"><div class="full"><label class="f">${esc(t('lrQ'))} *${helpHtml(H.recordable)}</label><div class="opts" role="radiogroup">${YN.map(o => `<label><input type="radio" name="lrd" data-f="decision" data-re="1" value="${o[0]}"${R.decision === o[0] ? ' checked' : ''}> ${esc(o[LANG === 'es' ? 2 : 1])}</label>`).join('')}</div></div>
       <div><label class="f" for="lrb">${esc(t('lrBy'))} *</label><input type="text" id="lrb" data-f="by" value="${esc(R.by || '')}"></div>
       <div class="full"><label class="f" for="lrw">${esc(R.decision === 'no' ? t('lrWhyNo') + ' *' : t('lrWhy'))}</label><textarea id="lrw" data-f="why">${esc(R.why || '')}</textarea></div></div>
-      ${R.decision === 'yes' ? `<div class="note">${esc(t('seven'))}</div>` : ''}
+      ${R.decision === 'yes' ? sevenHtml(inc.year) : ''}
       <div class="row" style="margin-top:16px"><button id="c">${esc(t('lrLater'))}</button><span style="flex:1"></span><button class="primary" id="s">${esc(t('save'))}</button></div></div>`;
     bindInputs(app(), R, render);
     $('#c').onclick = () => go('incident', inc.caseNo);
@@ -1344,13 +1460,13 @@ const SCREENS = {
         const f = fieldsOf('EI').find(x => x.id === 'death'), from = valueText(f, inc, 'en'); inc.data.death = 'no'; delete inc.data.deathDate;
         inc.amendments = inc.amendments || []; inc.amendments.push({ at, by, reason: why, changes: [{ field: 'death', from, to: valueText(f, inc, 'en') }] }); }
       await saveIncident(inc);
-      go('incident', inc.caseNo, inc.data.recordable === 'yes' && suggestion(inc.data, inc) !== 'yes' ? { note: t('voidLogNote') } : {}); });
+      go('incident', inc.caseNo, inc.data.recordable === 'yes' && suggestion(inc.data, inc) !== 'yes' ? { note: t('voidLogNote') + ' ' + t('consult') } : {}); });
   },
   /* ---------- void or restore a whole report: nothing is deleted ---------- */
   async voidReport() {
     const inc = await findCase(VIEW.arg); if (!inc) return go('home');
     const vd = isVoid(inc), R = VIEW.r || (VIEW.r = { by: store.get('ii_reporter') || '', why: '' });
-    app().innerHTML = `<div class="card"><h2>${esc(t(vd ? 'restoreT' : 'voidRT'))} · ${esc(inc.caseNo)}</h2><p>${esc(t(vd ? 'restoreP' : 'voidRP'))}</p>${vd ? voidBannerHtml(inc) : `<p class="mute small">${esc(t('voidRCopyP'))}</p>`}
+    app().innerHTML = `<div class="card"><h2>${esc(t(vd ? 'restoreT' : 'voidRT'))} · ${esc(inc.caseNo)}</h2><p>${esc(t(vd ? 'restoreP' : 'voidRP'))}</p>${vd ? '' : consultHtml()}${vd ? voidBannerHtml(inc) : `<p class="mute small">${esc(t('voidRCopyP'))}</p>`}
       <div class="grid" style="margin-top:14px"><div><label class="f" for="vb">${esc(t('voidBy'))} *</label><input type="text" id="vb" data-f="by" value="${esc(R.by || '')}"></div><div class="full"><label class="f" for="vw">${esc(t('voidWhy'))} *</label><textarea id="vw" data-f="why">${esc(R.why || '')}</textarea></div></div>
       <div class="row" style="margin-top:16px"><button id="c">${esc(t('cancel'))}</button><span style="flex:1"></span>${vd ? '' : `<button id="s2">${esc(t('voidRCopy'))}</button>`}<button class="primary" id="s">${esc(t(vd ? 'restoreT' : 'voidRDo'))}</button></div></div>`;
     bindInputs(app(), R, render);
@@ -1364,15 +1480,15 @@ const SCREENS = {
   },
   /* ---------- logs ---------- */
   async logs() {
-    const list = (await loadYear(YEAR, 'EI')).filter(i => !isVoid(i)), YK = ['avgEmp', 'hours', 'exec', 'execTitle', 'execPhone'], recs = list.filter(i => i.data.recordable === 'yes');
+    const every = await loadYear(YEAR), list = every.filter(i => i.type === 'EI' && !isVoid(i)), YK = ['avgEmp', 'hours', 'exec', 'execTitle', 'execPhone'], recs = list.filter(i => i.data.recordable === 'yes');
     if (!VIEW.f || VIEW.fy !== YEAR) { VIEW.f = { ...((SETTINGS.yearEnd && SETTINGS.yearEnd[YEAR]) || {}) }; VIEW.fy = YEAR; } const ye = VIEW.f;   // what is typed survives a language switch
     const inp = (k, lab, type = 'text', help) => `<div><label class="f" for="y_${k}">${esc(lab)}${helpHtml(help)}</label><input type="${type}" id="y_${k}" value="${esc(ye[k] ?? '')}"></div>`;
-    app().innerHTML = `<div class="card"><div class="row"><button id="h">← ${esc(t('home'))}</button><h2 style="margin:0">${esc(t('logs'))} · ${YEAR}</h2></div>${exemptHtml(YEAR)}${(SETTINGS.locations || []).length > 1 ? `<div class="note small" id="multiLoc">${esc(t('multiLoc'))}</div>` : ''}
+    app().innerHTML = `<div class="card"><div class="row"><button id="h">← ${esc(t('home'))}</button><h2 style="margin:0">${esc(t('logs'))} · ${YEAR}</h2></div>${loadWarnHtml(every)}${pendHtml()}${exemptHtml(YEAR)}${(SETTINGS.locations || []).length > 1 ? `<div class="note small" id="multiLoc">${esc(t('multiLoc'))}${consultHtml()}</div>` : ''}
       <table style="margin-top:14px"><tr><th>${esc(t('log'))}</th><th></th></tr>${Object.keys(TYPES).map(ty => `<tr><td>${esc(L(TYPES[ty].t))}<div class="mute small">${esc(YEAR + ' / ' + TYPES[ty].dir + ' / ' + logName(YEAR, ty))}</div></td><td><button data-dl="${ty}">${esc(t('download'))}</button></td></tr>`).join('')}</table><p class="small mute">${esc(t('rbP'))} <button class="link" id="rbAll">${esc(t('rbAll'))}</button></p>
       <h3>${esc(t('oshaForms'))}</h3><div class="row"><button id="f300">${esc(t('v300'))}</button><button id="f300a">${esc(t('v300a'))}</button></div>
       <h3>${esc(t('p301'))}</h3>${recs.length ? `<ul>${recs.map(i => `<li><button class="link" data-301="${esc(i.caseNo)}">${esc(i.caseNo)} · ${esc(logNameOf(i))}</button></li>`).join('')}</ul><p><button id="dl301">${esc(t('dl301'))}</button></p>` : `<p class="mute">${esc(t('none'))}</p>`}<div class="note warn small" id="filesNote">${esc(t('filesNote'))}</div></div>
-      <div class="card"><h3 style="margin-top:0">${esc(t('yeT'))}</h3><div class="grid">${inp('avgEmp', t('avgEmp'), 'number')}${inp('hours', t('hours'), 'number')}${inp('exec', t('exec'), 'text', UI.execH)}${inp('execTitle', t('execTitle'))}${inp('execPhone', t('execPhone'))}</div><div class="note small">${esc(t('yeNote'))}</div><button class="primary" id="ys">${esc(t('save'))}</button></div>`;
-    $('#h').onclick = () => go('home'); $('#rbAll').onclick = async () => { const ks = Object.keys(TYPES); for (const ty of ks) if (!await rebuildLog(YEAR, ty, ty !== ks[ks.length - 1])) break; };
+      <div class="card"><h3 style="margin-top:0">${esc(t('yeT'))}</h3><div class="grid">${inp('avgEmp', t('avgEmp'), 'number')}${inp('hours', t('hours'), 'number')}${inp('exec', t('exec'), 'text', UI.execH)}${inp('execTitle', t('execTitle'))}${inp('execPhone', t('execPhone'))}</div><div class="note small" id="yeNote">${esc(t('yeNote'))}${consultHtml()}</div><button class="primary" id="ys">${esc(t('save'))}</button></div>`;
+    $('#h').onclick = () => go('home'); bindPend(); $('#rbAll').onclick = async () => { const ks = Object.keys(TYPES); for (const ty of ks) if (!await rebuildLog(YEAR, ty, ty !== ks[ks.length - 1])) break; render(); };
     app().querySelectorAll('[data-dl]').forEach(b => b.onclick = async () => { const ty = b.dataset.dl, a = document.createElement('a'); a.href = URL.createObjectURL(buildLog(YEAR, ty, await loadYear(YEAR, ty))); a.download = dlName(logName(YEAR, ty)); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); });
     if ($('#dl301')) $('#dl301').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(build301Data(YEAR, list)); a.download = dlName(name301(YEAR)); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); };
     $('#f300').onclick = () => go('form', { kind: '300' }); $('#f300a').onclick = () => go('form', { kind: '300A' });
@@ -1382,11 +1498,11 @@ const SCREENS = {
   },
   /* ---------- OSHA equivalent form view ---------- */
   async form() {
-    const a = VIEW.arg, year = a.caseNo ? +a.caseNo.slice(0, 4) : YEAR, list = (await loadYear(year, 'EI')).filter(i => !isVoid(i));
+    const a = VIEW.arg, year = a.caseNo ? +a.caseNo.slice(0, 4) : YEAR, every = await loadYear(year, 'EI'), list = every.filter(i => !isVoid(i));
     const one = a.kind === '301' ? list.find(i => i.caseNo === a.caseNo) : null, miss = one ? missing301(one) : [];
     const noEst = a.kind === '300A' ? list.filter(i => i.data.recordable === 'yes' && openNoEst(i)) : [];
     const doc = a.kind === '300' ? form300(year, list) : a.kind === '300A' ? form300A(year, list) : form301(one);
-    app().innerHTML = `<div class="row noprint" style="margin-bottom:12px"><button id="b">← ${esc(t('back'))}</button><button class="primary" id="p">${esc(t('print'))}</button></div><div class="note warn small noprint" id="formNote">${rich(UI.formNote)}</div>${miss.length ? `<div class="note bad small noprint" id="miss301"><b>${esc(t('miss301'))}</b> ${esc(miss.join('; '))}</div>` : ''}${noEst.length ? `<div class="note warn small noprint" id="openEst">${esc(t('openEst'))} ${noEst.map(i => `<button class="link" data-open="${esc(i.caseNo)}">${esc(i.caseNo)}</button>`).join(', ')}</div>` : ''}${doc}`;
+    app().innerHTML = `<div class="row noprint" style="margin-bottom:12px"><button id="b">← ${esc(t('back'))}</button><button class="primary" id="p">${esc(t('print'))}</button></div><div class="note warn small noprint" id="formNote">${rich(UI.formNote)}${consultHtml()}</div>${a.kind === '301' ? '' : loadWarnHtml(every)}${miss.length ? `<div class="note ${smallBiz(year) ? '' : 'bad '}small noprint" id="miss301" data-small="${smallBiz(year) ? 1 : 0}"><b>${esc(t(smallBiz(year) ? 'miss301Small' : 'miss301'))}</b> ${esc(miss.join('; '))}</div>` : ''}${noEst.length ? `<div class="note warn small noprint" id="openEst">${esc(t('openEst'))} ${noEst.map(i => `<button class="link" data-open="${esc(i.caseNo)}">${esc(i.caseNo)}</button>`).join(', ')}</div>` : ''}${doc}`;
     app().querySelectorAll('[data-open]').forEach(b => b.onclick = () => go('incident', b.dataset.open));
     $('#b').onclick = () => a.kind === '301' && a.from !== 'logs' ? go('incident', a.caseNo) : go('logs'); $('#p').onclick = () => window.print();
   },

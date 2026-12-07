@@ -26,7 +26,7 @@ flowchart TD
 
 ## Incident types
 
-Version 0.4.5 builds all four branches.
+Version 0.4.6 builds all four branches.
 
 ```mermaid
 flowchart LR
@@ -63,12 +63,12 @@ flowchart TD
 
 ## How the tool suggests recordability
 
-The tool suggests. The owner decides, and the tool never fills in the answer. Sources: 29 CFR 1904.4(a), 1904.5(a), 1904.7(a), 1904.8(a), 1904.29(b)(3), 1904.33(b)(1), 1904.39.
+The tool suggests. The owner decides, and the tool never fills in the answer. Every suggestion, deadline note and Help note that bears on reporting or recording ends with a line to check with an attorney, the insurance carrier, or the claims administrator (TPA). Sources: 29 CFR 1904.4(a), 1904.5(a), 1904.7(a), 1904.8(a), 1904.29(b)(3), 1904.33(b)(1), 1904.39.
 
 ```mermaid
 flowchart TD
     A{"Work related?"} -- No --> N["Suggest: not recordable. Still saved in the incident log"]
-    A -- Not sure --> Q["No suggestion. Ask the carrier, broker, or a safety professional"]
+    A -- Not sure --> Q["No suggestion. Check with your attorney, insurance carrier, or claims administrator (TPA)"]
     A -- Yes --> B{"Any of these? Death, days away, restriction or transfer, medical treatment beyond first aid, loss of consciousness, significant diagnosed injury, amputation, loss of an eye, admission for care, contaminated needlestick or sharp"}
     B -- No --> N
     B -- Yes --> R["Suggest: recordable"]
@@ -81,7 +81,7 @@ flowchart TD
 
 ## The OSHA call banner
 
-The banner does not depend on the work related answer. Sources: 29 CFR 1904.5(a), 1904.39.
+The banner does not depend on the work related answer. It ends by saying the final call is the owner's, to call the attorney, carrier or claims administrator right away when in doubt, and that the OSHA deadline keeps running. Sources: 29 CFR 1904.5(a), 1904.39.
 
 ```mermaid
 flowchart TD
@@ -120,7 +120,30 @@ flowchart TD
     E -- Discard --> G["draft.json removed"]
 ```
 
+A correction that was started before someone else changed the same report is merged with that change when it is continued, and the tool says which answers it kept.
+
 Attached files and the drawn signature are not kept in an unfinished report. In the demo it lasts only until the tab is closed or reloaded, and the home screen says so.
+
+## Saving a report
+
+A report is written in an order that leaves no half saved case behind. Source: general practice for record keeping, proposed during the build.
+
+```mermaid
+flowchart TD
+    A["Submit"] --> B{"Already saving?"}
+    B -- Yes --> B2["Second click ignored"]
+    B -- No --> C["Attached files written, each one once"]
+    C --> D["Printable report written"]
+    D --> E["Case data file written last. The case exists from here on"]
+    E --> F{"Excel log open in another program?"}
+    F -- No --> G["Log rewritten. Saved screen says so"]
+    F -- Yes --> H["Saved screen says the log was NOT updated. The year and log are remembered in logs-to-update.json"]
+    H --> I["Home and Logs screens show a warning with Update the logs now"]
+    C -- "A write fails" --> J["Plain message. Answers and files stay on screen. Same case number on the next try"]
+    D -- "A write fails" --> J
+```
+
+When the records folder is opened, the tool reads every case folder. A folder it can't read, or a second folder with the same case number, is listed on screen with its name, and is never silently dropped. A case number that was ever used in a folder name is not used again.
 
 ## Voiding a mistake
 
@@ -139,7 +162,7 @@ flowchart TD
 
 ## Do you need OSHA logs?
 
-Sources: 29 CFR 1904.1, 1904.2 and 1904.39. Setup asks for the headcount and the Logs screen shows the result.
+Sources: 29 CFR 1904.1, 1904.2 and 1904.39. Setup asks for the headcount and the Logs screen shows the result, with a line to check with an attorney, the insurance carrier, or the claims administrator (TPA) before deciding.
 
 ```mermaid
 flowchart TD
@@ -158,7 +181,7 @@ State plans can be stricter. A business with more than one establishment keeps a
 
 Sources: 29 CFR 1904.7(b)(3) and (b)(4).
 
-No days are counted from the date of death on. Days that have not happened yet, such as a return date still ahead, are marked as an estimate. When an employee leaves because of the injury, the tool asks for an estimate of the remaining days.
+No days are counted from the date of death on. Days that have not happened yet, such as a return date still ahead, are marked as an estimate. When an employee leaves because of the injury, the tool asks for an estimate of the remaining days and whether they are days away or days of restriction, and counts one estimate, from the latest such update. Days away and restrictions count as a doctor recommended them, whether or not the employee followed the recommendation. A permanent job change counts at least one restricted day. An open case whose expected return date has passed, or that has reached the 180 day cap, is flagged on the home screen until a case update says how it ended. The box marked in columns G to J of the log always follows the day counts.
 
 ```mermaid
 stateDiagram-v2

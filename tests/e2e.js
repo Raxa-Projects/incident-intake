@@ -63,6 +63,7 @@ const DUMP = async () => { const out = {}; async function walk(dir, p) { for awa
   await page.click('#f300'); await page.waitForSelector('.formdoc');
   const f300 = await page.innerText('.formdoc');
   ok((await page.innerText('#formNote')).includes('Some states have different or additional requirements'), 'OSHA form screen carries the state rules note');
+  ok(await page.locator('#formNote [data-consult]').count() === 1, 'OSHA form screen says to check with your attorney, carrier, or TPA');
   ok(f300.includes('Privacy case') && !f300.includes('Jane Roe'), '300 hides the name on a privacy case');
   ok(f300.includes('Not legal advice.') && f300.includes('Day counts are through'), '300 footer prints the not legal advice line and the counted through date');
   ok(f300.includes('OSHA has not reviewed or approved this tool') && !f300.includes('Printed from Incident Intake as an equivalent form under'), '300 footer says the tool is not reviewed by OSHA');
@@ -180,7 +181,7 @@ const DUMP = async () => { const out = {}; async function walk(dir, p) { for awa
     past: countDays(mk({ daysAway: 'yes', firstDayAway: '2026-03-11' }, [{ status: 'full', effective: '2026-03-31' }]), '2026-06-01'),
     noEst: (() => { const ago = n => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10), r = { injuryDate: ago(6), daysAway: 'yes', firstDayAway: ago(5) }; return [openNoEst(mk(r)), openNoEst(mk(r, [{ status: 'away', effective: ago(5), expected: ago(-20) }])), openNoEst(mk(r, [{ status: 'full', effective: ago(2) }])), openNoEst(mk({ daysAway: 'yes', firstDayAway: '2020-03-11', injuryDate: '2020-03-10' }))]; })(),
     opt: ['nature', 'cause'].map(id => !!STEPS_EI.flatMap(x => x.fields).find(f => f.id === id).req).join(),
-    cls: [classify(mk({ death: 'yes', daysAway: 'yes' })), classify(mk({ daysAway: 'yes' })), classify(mk({ restricted: 'yes' })), classify(mk({})), classify(mk({ recordable: 'no', daysAway: 'yes' }))],
+    cls: [classify(mk({ death: 'yes', daysAway: 'yes', firstDayAway: '2026-03-11' })), classify(mk({ daysAway: 'yes', firstDayAway: '2026-03-11' })), classify(mk({ restricted: 'yes', restrictStart: '2026-03-11' })), classify(mk({})), classify(mk({ recordable: 'no', daysAway: 'yes', firstDayAway: '2026-03-11' }))],
     prune: Object.keys(pruneHidden('EI', { death: 'no', deathDate: '2026-01-01', treatment: 'none', physician: 'Dr. X', facility: 'Clinic', facStreet: '1 Main', daysAway: 'yes', firstDayAway: '2026-01-02' })).join(),
     sug: [suggestion({ workRelated: 'yes', treatment: 'firstaid' }), suggestion({ workRelated: 'yes', treatment: 'medical' }), suggestion({ workRelated: 'no', treatment: 'medical' }), suggestion({ workRelated: 'unsure' }), suggestion({ workRelated: 'yes', treatment: 'none', loc: 'yes' }), suggestion({ workRelated: 'yes', treatment: 'firstaid', sharps: 'yes' }), suggestion({ workRelated: 'yes', treatment: 'firstaid', amputation: 'yes' }), suggestion({ workRelated: 'yes', treatment: 'none' }, { updates: [{ status: 'away' }] }), suggestion({ workRelated: 'yes', treatment: 'none' }, { updates: [{ status: 'full' }] })],
     sev: [severe({ death: 'yes' }), severe({ inpatient: 'yes', inpatientCare: 'no' }), severe({ inpatient: 'yes', inpatientCare: 'yes' }), severe({ amputation: 'yes' }), severe({ workRelated: 'no', death: 'yes' }), severe({ inpatient: 'no', inpatientCare: 'yes' })],
@@ -468,6 +469,128 @@ const DUMP = async () => { const out = {}; async function walk(dir, p) { for awa
   await page.click('#rs'); await page.waitForSelector('#vb'); await page.fill('#vb', 'Jane Doe'); await page.fill('#vw', 'Voided by mistake.'); await page.click('#s'); await page.waitForSelector('#a');
   ok(await page.evaluate(async no => { const i = await findCase(no); return !isVoid(i) && i.voids.length === 2; }, b3), 'a voided report can be restored, and both steps stay in its history');
   await page.click('#h'); await page.waitForSelector('#new');
+
+  // ---- Part 6c: review batch 5. Wrong numbers and lost records ----
+  const L5 = await page.evaluate(() => { const mk = (d, u) => ({ data: { injuryDate: '2026-03-10', recordable: 'yes', ...d }, updates: u || [], createdAt: '2026-03-10T00:00:00Z' }), A = '2026-06-01', ago = n => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);
+    const cd = (d, u) => { const i = mk(d, u), c = countDays(i, A); return [c.away, c.restr, classify(i, c), c.est].join(); };
+    return {
+      permFirst: cd({}, [{ status: 'permanent', effective: '2026-03-12' }]),
+      permAfterAway: cd({ daysAway: 'yes', firstDayAway: '2026-03-11' }, [{ status: 'permanent', effective: '2026-03-21' }]),
+      leftFirst: cd({}, [{ status: 'left_related', effective: '2026-03-12', estDays: '30', estKind: 'away' }]),
+      leftRestr: cd({ daysAway: 'yes', firstDayAway: '2026-03-11' }, [{ status: 'full', effective: '2026-03-17' }, { status: 'left_related', effective: '2026-03-20', estDays: '30', estKind: 'restricted' }]),
+      leftTwice: cd({ daysAway: 'yes', firstDayAway: '2026-03-11' }, [{ status: 'left_related', effective: '2026-03-16', estDays: '45', estKind: 'away' }, { status: 'left_related', effective: '2026-03-16', estDays: '45', estKind: 'away' }]),
+      leftOld: cd({}, [{ status: 'left_related', effective: '2026-03-12', estDays: '30' }]),
+      clsRestrSameDay: cd({ daysAway: 'yes', firstDayAway: '2026-03-11' }, [{ status: 'restricted', effective: '2026-03-11' }, { status: 'full', effective: '2026-03-21' }]),
+      clsNone: cd({ restricted: 'yes', restrictStart: '2026-03-11' }, [{ status: 'full', effective: '2026-03-11' }]),
+      stale: (() => { const r = { injuryDate: ago(20), daysAway: 'yes', firstDayAway: ago(19) }, f = (d, u) => { const c = countDays(mk(d, u)); return c.stale + '/' + c.open; }; return [f(r, [{ status: 'away', effective: ago(19), expected: ago(5) }]), f(r, [{ status: 'away', effective: ago(19), expected: ago(-5) }]), f(r), f({ injuryDate: '2020-03-10', daysAway: 'yes', firstDayAway: '2020-03-11' }), f(r, [{ status: 'full', effective: ago(3) }])].join(); })(),
+      merge: JSON.stringify([mergeDraft({ a: 1, b: 1, g: [{ x: 1 }] }, { a: 2, b: 1, g: [{ x: 1 }] }, { a: 1, b: 3, c: 'x', g: [{ x: 1 }] }), mergeDraft({ a: 1 }, { a: 2 }, { a: 3 }), mergeDraft({ a: 1, d: 'y' }, { a: 1 }, { a: 1, d: 'y' })]),
+      names: [safeName('2026-VA-001 2026-01-02 Unit 7.'), safeName('N.A. '), safeName('ok')].join('|'),
+      img: [safeImg('x" onerror="alert(1)'), safeImg('javascript:alert(1)'), safeImg('data:image/png;base64,iVBORw0KGgo=').length > 0].join(),
+      dates: (() => { const F = fieldsOf('EI'), e = d => Object.keys(dateErrs('EI', { injuryDate: ago(10), ...d }, F)).join('+'); return [e({ death: 'yes', deathDate: ago(-3) }), e({ death: 'yes', deathDate: ago(40) }), e({ death: 'yes', deathDate: ago(2) }), e({ dob: ago(-400) }), e({ hireDate: ago(2) }), e({ daysAway: 'yes', firstDayAway: ago(-60) }), e({ daysAway: 'yes', firstDayAway: ago(-1) }), e({ dateReported: ago(-2000) }), e({ caDue: ago(-200) }), e({ reportedCarrier: 'yes', carrierDate: ago(30) })].join(); })(),
+      cell: xesc('x'.repeat(40000)).length,
+      consult: [helpHtml(H.work).includes('attorney'), helpHtml(H.away).includes('claims administrator (TPA)'), helpHtml(H.personal).includes('attorney'), bannersHtml({ death: 'yes' }).includes('data-consult'), exemptHtml(new Date().getFullYear()).includes('data-consult'), helpHtml(HT.who).includes('attorney'), ADVICE.size].join(),
+      words: [H.away[0].includes('recommended days off, even if the employee came to work anyway'), H.restr[0].includes('"light duty"'), fieldsOf('EI').find(f => f.id === 'daysAway').l[0].includes('recommended by a doctor'), H.away[1].includes('recomendó'), H.restr[1].includes('trabajo liviano')].join(),
+      small: (() => { const y = new Date().getFullYear(), keep = SETTINGS.peakEmp; const a = [smallBiz(y), smallNoteHtml(y).includes('does not require'), sevenHtml(y).includes('data-small="1"') && sevenHtml(y).includes('data-consult')]; SETTINGS.peakEmp = { [y - 1]: 12 }; a.push(smallBiz(y), smallNoteHtml(y) === '', sevenHtml(y).includes('data-small="0"') && sevenHtml(y).includes('data-consult')); SETTINGS.peakEmp = { [y - 1]: '<img src=x onerror=alert(1)>' }; a.push(exemptHtml(y).includes('<img')); SETTINGS.peakEmp = keep; return a.join(); })(),
+    }; });
+  ok(L5.permFirst === '0,1,I,false', `a permanent job change with no earlier restriction counts one restricted day and goes in column I (got ${L5.permFirst})`);
+  ok(L5.permAfterAway === '10,1,H,false', `days away followed by a permanent job change: 10 away, 1 restricted (got ${L5.permAfterAway})`);
+  ok(L5.leftFirst === '30,0,H,true', `"left because of the injury" as the first status still counts its estimate (got ${L5.leftFirst})`);
+  ok(L5.leftRestr === '6,30,H,true', `the estimate goes in the column the person picked, not the last status (got ${L5.leftRestr})`);
+  ok(L5.leftTwice === '50,0,H,true', `two updates with an estimate count the estimate once: 5 away plus 45 (got ${L5.leftTwice})`);
+  ok(L5.leftOld === '30,0,H,true', `an older record with no column picked counts the estimate as days away (got ${L5.leftOld})`);
+  ok(L5.clsRestrSameDay === '0,10,I,false' && L5.clsNone === '0,0,J,false', `the box in columns G to J agrees with the day counts (got ${L5.clsRestrSameDay} and ${L5.clsNone})`);
+  ok(L5.stale === 'true/true,false/true,false/true,true/false,false/false', `a case past its expected return date, or at the 180 day cap, is flagged as needing an update (got ${L5.stale})`);
+  ok(L5.merge === '[{"data":{"a":2,"b":3,"c":"x","g":[{"x":1}]},"kept":[]},{"data":{"a":3},"kept":["a"]},{"data":{"a":1},"kept":[]}]', 'continuing an old correction carries over only what the person changed, and keeps the newer answer where both changed ' + L5.merge);
+  ok(L5.names === '2026-VA-001 2026-01-02 Unit 7|N.A|ok', `folder names never end in a dot or a space (got ${L5.names})`);
+  ok(L5.img === ',,true', 'a drawn signature from a case file is shown only if it is a PNG picture');
+  ok(L5.dates === 'deathDate,deathDate,,dob,hireDate,firstDayAway,,dateReported,,carrierDate', `dates are checked: not in the future, not before the injury, birth and hire before it (got ${L5.dates})`);
+  ok(L5.cell === 32000, 'a cell is cut off below the Excel limit of 32,767 characters');
+  ok(L5.consult === 'true,true,false,true,true,true,12', `notes that bear on reporting or recording end with "check with your attorney, carrier, or TPA" (got ${L5.consult})`);
+  ok(L5.words === 'true,true,true,true,true', 'the days away and restriction questions ask what a doctor recommended, in English and Spanish');
+  ok(L5.small === 'true,true,true,false,true,true,false', `with 10 or fewer employees the form says the log is not required and softens the 7 day line; a planted headcount is never put on the page as code (got ${L5.small})`);
+
+  // records on disk: a helper that saves a made up case without walking the form
+  const mkCase = (extra = {}, ups = []) => page.evaluate(async ([inj, extra, ups]) => { const inc = { schema: 1, tool: 'Incident Intake ' + VERSION, type: 'EI', year: +inj.slice(0, 4), lang: 'en', createdAt: nowStamp(), data: { dateReported: inj, reporterName: 'Jane Doe', location: 'Main park', area: 'Carousel', empName: 'John Doe', jobTitle: 'Ride operator', injuryDate: inj, injuryDesc: 'Sprain', bodyPart: 'ankle', workRelated: 'yes', death: 'no', daysAway: 'no', restricted: 'no', recordable: 'yes', category: 'injury', privacy: 'no', ...extra }, linked: [], updates: ups, amendments: [], files: [], signature: { name: 'Jane Doe', title: '', phone: '', at: nowStamp(), drawn: '' } }; await saveIncident(inc, [], true); return inc.caseNo; }, [inj, extra, ups]);
+  // double click on Save
+  const c5 = await mkCase({ daysAway: 'yes', firstDayAway: inj });
+  await page.evaluate(no => go('update', no), c5); await page.waitForSelector('#us'); await page.selectOption('#us', 'left_related'); await page.waitForSelector('#un');
+  await page.fill('#ue', iso(-4)); await page.fill('#un', '45'); await page.fill('#ub', 'Jane Doe'); await page.click('#s'); await page.waitForTimeout(300);
+  ok(await page.locator('#un').count() === 1 && await page.evaluate(async no => (await findCase(no)).updates.length, c5) === 0, 'an estimate is not saved until the person says which column it belongs in');
+  await page.check('input[name="uk"][value="away"]'); await page.fill('#ue', '2066-01-01'); await page.click('#s'); await page.waitForTimeout(300);
+  ok(await page.locator('#un').count() === 1 && await page.evaluate(async no => (await findCase(no)).updates.length, c5) === 0, 'a case update dated decades ahead is refused');
+  await page.fill('#ue', iso(-4)); await page.evaluate(() => { const b = document.querySelector('#s'); b.click(); b.click(); b.click(); }); await page.waitForSelector('#u');
+  const dbl = await page.evaluate(async no => { const i = await findCase(no), c = countDays(i); return [i.updates.length, c.away, i.updates[0].estKind].join(); }, c5);
+  ok(dbl === `1,${Math.max(0, Math.round((new Date(iso(-4)) - new Date(inj)) / 864e5) - 1) + 45},away`, `three fast clicks on Save add one case update, not three (got ${dbl})`);
+  ok((await page.innerText('[data-est]')).includes('45') && (await page.innerText('[data-est]')).includes('Days away from work'), 'the history shows the estimate and the column it counts in');
+  // an old unfinished correction can't undo what changed since
+  const c6 = await mkCase({ recordable: 'no' });
+  await page.evaluate(no => go('incident', no), c6); await page.waitForSelector('#a'); await page.click('#a'); await page.waitForSelector('[data-f="area"]'); await fill({ area: 'Carousel, east gate' }); await page.waitForTimeout(900);
+  await page.click('#homeLink'); await page.waitForSelector('#draftNote');
+  await page.evaluate(async no => { const i = await findCase(no); i.updates.push({ status: 'deceased', effective: today(), date: today(), by: 'Jane Doe', at: nowStamp(), setDeath: true }); i.data.death = 'yes'; i.data.deathDate = today(); i.data.recordable = 'yes'; await saveIncident(i, [], true); }, c6);
+  await page.click('#dCont'); await page.waitForSelector('[data-f="area"]');
+  const m6 = await page.evaluate(() => [DRAFT.data.area, DRAFT.data.death, DRAFT.data.recordable, !!DRAFT.mergeNote].join());
+  ok(m6 === 'Carousel, east gate,yes,yes,false', `continuing an old correction keeps the death and the log answer recorded since, and the person's own change (got ${m6})`);
+  await page.evaluate(() => { DRAFT.step = wizOf('EI').length - 1; return render(); }); await page.waitForSelector('#aBy');
+  await page.fill('#aBy', 'Jane Doe'); await page.fill('#aWhy', 'Better location.'); await page.click('#nx'); await page.waitForSelector('#a');
+  const s6 = await page.evaluate(async no => { const i = await findCase(no); return [i.data.area, i.data.death, i.data.recordable, classify(i), i.amendments[i.amendments.length - 1].changes.map(c => c.field).join('+')].join(); }, c6);
+  ok(s6 === 'Carousel, east gate,yes,yes,G,area', `after saving it the case is still a death on the OSHA log, and only the changed answer is in the change history (got ${s6})`);
+  // a correction started by an older version is reset, not applied blind
+  const old6 = await page.evaluate(async no => { const i = await findCase(no); await resumeDraft({ mode: 'amend', type: 'EI', caseNo: no, step: 3, data: { ...i.data, death: 'no', recordable: 'no' }, sign: {} }); await RENDERING; const r = [DRAFT.data.death, DRAFT.data.recordable, DRAFT.mergeNote.includes('older version'), DRAFT.step].join(); DRAFT = null; await dropDraft(); go('home'); return r; }, c6);
+  ok(old6 === 'yes,yes,true,0', `an unfinished correction with nothing to compare against starts again from the report as it is (got ${old6})`);
+  await page.waitForSelector('#new');
+  // unreadable and copied case folders
+  const yr5 = inj.slice(0, 4);
+  const w5 = await page.evaluate(async ([y, no]) => { const td = await typeDir('EI', +y, true);
+    const bad = await td.getDirectoryHandle(`${y}-EI-090 ${y}-01-02 Broken`, { create: true }); await writeFile(bad, `${y}-EI-090 data.json`, '{ "caseNo": "oops');
+    const src = await findCase(no), from = await td.getDirectoryHandle(src.folder), cp = await td.getDirectoryHandle(src.folder + ' - Copy', { create: true }); await writeFile(cp, `${no} data.json`, await readText(from, `${no} data.json`));
+    const list = await loadYear(+y, 'EI'), before = list.filter(i => i.caseNo === no).length; await rebuildLog(+y, 'EI', true);
+    return { n: before, bad: list.bad.map(b => b.folder).join(), dup: list.dup.map(d => d.caseNo + '>' + d.kept + '>' + d.extra).join(), ok: list.dup.length === 1 && list.dup[0].kept === src.folder, log: await (await (await td.getFileHandle(logName(+y, 'EI'))).getFile()).text() }; }, [yr5, c5]);
+  ok(w5.bad.includes('EI-090') && w5.n === 1 && w5.ok, `a case file that can't be read is reported, and a copied case folder is counted once (bad: ${w5.bad}; dup: ${w5.dup})`);
+  ok(w5.log.includes('WARNING. 1 case folder(s) could not be read and are NOT in this file') && w5.log.includes('more than one folder'), 'the Excel log says on its first line that a case is missing or doubled');
+  await page.evaluate(y => { YEAR = +y; go('home'); }, yr5); await page.waitForSelector('#loadWarn');
+  const lw = await page.innerText('#loadWarn');
+  ok(lw.includes('1 case folder(s) could not be read') && lw.includes('EI-090') && lw.includes('more than one folder') && lw.includes('- Copy'), 'the home screen shows a red box naming the unreadable folder and the copied one');
+  await page.click('#logs'); await page.waitForSelector('#f300a'); ok(await page.locator('#loadWarn').count() === 1, 'the Logs screen shows the same warning'); await page.click('#f300'); await page.waitForSelector('.formdoc'); ok(await page.locator('#loadWarn').count() === 1, 'so does the on screen 300'); await page.click('#homeLink'); await page.waitForSelector('#new');
+  const c7 = await mkCase();
+  ok(c7 === `${yr5}-EI-091`, `a new case never reuses the number of a folder that can't be read (got ${c7})`);
+  await page.evaluate(async ([y, no]) => { const td = await typeDir('EI', +y, true), src = await findCase(no); await td.removeEntry(`${y}-EI-090 ${y}-01-02 Broken`, { recursive: true }); await td.removeEntry(src.folder + ' - Copy', { recursive: true }); await rebuildLog(+y, 'EI', true); }, [yr5, c5]);
+  // a failed save: nothing half saved, no photo lost on the second try, and a locked Excel log is reported
+  const r5 = await page.evaluate(async inj => { const real = window.writeFile; let trip = true;
+    window.writeFile = async (dir, name, content) => { if (trip && name.includes('photo 02')) { trip = false; throw new Error('disk hiccup'); } return real(dir, name, content); };
+    const inc = { schema: 1, tool: 'x', type: 'EI', year: +inj.slice(0, 4), lang: 'en', createdAt: nowStamp(), data: { dateReported: inj, reporterName: 'Jane Doe', location: 'Main park', area: 'Carousel', empName: 'Sarah Smith', jobTitle: 'Greeter', injuryDate: inj, injuryDesc: 'Bruise', bodyPart: 'knee', workRelated: 'yes', death: 'no', daysAway: 'no', restricted: 'no', recordable: 'no', category: 'injury', privacy: 'no' }, linked: [], updates: [], amendments: [], files: [], signature: { name: 'Jane Doe', at: nowStamp() } };
+    const files = [1, 2, 3].map(n => ({ file: new File(['x' + n], `p${n}.png`, { type: 'image/png' }) })); let failed = false, onFile = true;
+    try { await saveIncident(inc, files, true); } catch { failed = true; onFile = !!(await findCase(inc.caseNo)); }
+    await saveIncident(inc, files, true); window.writeFile = real;
+    const saved = await findCase(inc.caseNo); return { failed, onFile, names: saved.files.map(f => f.name.replace(inc.caseNo + ' ', '')).join(), no: inc.caseNo }; }, inj);
+  ok(r5.failed && !r5.onFile, 'when a save stops partway, the case is not on file, so "not saved" is true');
+  ok(r5.names === 'photo 01.png,photo 02.png,photo 03.png', `the second try saves the photos that were left, once each (got ${r5.names})`);
+  const p5 = await page.evaluate(async no => { const real = window.writeFile; window.writeFile = async (dir, name, content) => { if (name.endsWith('Log.xlsx')) throw new Error('locked'); return real(dir, name, content); };
+    const i = await findCase(no); i.data.area = 'Carousel, north side'; const okLog = await saveIncident(i, [], true); window.writeFile = real;
+    const r = { okLog, pend: [...PENDLOG].join(), file: await fileExists(ROOT, 'logs-to-update.json'), saved: (await findCase(no)).data.area }; go('done', no); return r; }, r5.no);
+  await page.waitForSelector('#pendGo');
+  ok(p5.okLog === false && p5.pend === `${yr5}|EI` && p5.file && p5.saved === 'Carousel, north side' && await page.locator('#doneLogBad').count() === 1 && await page.locator('#doneOk').count() === 0, 'when the Excel log is locked, the saved screen says the log was NOT updated instead of saying it was');
+  await page.click('#pendGo'); await page.waitForSelector('#doneOk');
+  ok(await page.evaluate(async () => PENDLOG.size === 0 && !(await fileExists(ROOT, 'logs-to-update.json'))), '"Update the logs now" rewrites the log and clears the warning');
+  // a damaged settings file is not a first run
+  const set5 = await page.evaluate(async () => { const good = await readText(ROOT, 'settings.json'); await writeFile(ROOT, 'settings.json', '{ "business": '); await loadSettings(); const r = [SETTINGS === null, SETTINGS_BAD].join(); go('setup'); return { r, good }; });
+  await page.waitForSelector('#setBad');
+  ok(set5.r === 'true,true' && (await page.innerText('#setBad')).includes('could not be read'), 'a settings file that can\'t be read brings up a warning, not a blank first run');
+  await page.fill('#b_name', 'Acme Corporation (made up)'); await page.check('#acc'); await page.fill('#peak', '10.9'); await page.click('#save'); await page.waitForTimeout(300);
+  ok(await page.locator('#b_name').count() === 1 && await page.evaluate(() => SETTINGS === null), 'a headcount of 10.9 is refused, not rounded down to "10 or fewer"');
+  await page.fill('#peak', '9'); await page.click('#save'); await page.waitForSelector('#new');
+  const kept5 = await page.evaluate(async good => { let kept = ''; for await (const [n] of ROOT.entries()) if (n.startsWith('settings (damaged')) kept = await readText(ROOT, n); await writeFile(ROOT, 'settings.json', good); await loadSettings(); return [kept === '{ "business": ', SETTINGS_BAD, JSON.stringify(SETTINGS) === JSON.stringify(JSON.parse(good))].join(); }, set5.good);
+  ok(kept5 === 'true,false,true', `the damaged settings file is kept beside the new one (got ${kept5})`);
+  // the Excel 300A sheet and the flags on screen
+  const c8 = await mkCase({ daysAway: 'yes', firstDayAway: inj }, [{ status: 'away', effective: inj, expected: iso(-1), date: inj, by: 'Jane Doe', at: new Date().toISOString() }]);
+  const x5 = await page.evaluate(async y => { const td = await typeDir('EI', +y, false); return (await (await (await td.getFileHandle(logName(+y, 'EI'))).getFile()).text()); }, yr5), a5 = x5.split('xl/worksheets/sheet3.xml<?xml')[1].split('xl/worksheets/sheet4.xml<?xml')[0];
+  ok(a5.includes('I certify that I have examined this document') && a5.includes('have the right to review the OSHA Form 300 in its entirety') && a5.includes('Knowingly falsifying') && a5.includes('>Signature<') && a5.includes('Post this Summary page'), 'the Excel 300A sheet carries the access statement, the certification, and a signature line');
+  await page.evaluate(y => { YEAR = +y; go('home'); }, yr5); await page.waitForSelector(`[data-stale="${c8}"]`);
+  ok((await page.innerText(`[data-stale="${c8}"]`)).includes('Needs an update') && await page.locator('#loadWarn').count() === 0 && await page.locator('#pendLog').count() === 0, 'the home list flags a case whose expected return date has passed, and shows no warnings once the folder is clean');
+  await page.click(`[data-open="${c8}"]`); await page.waitForSelector('#staleNote');
+  ok((await page.innerText('#staleNote')).includes('expected return date has passed'), 'the incident screen says what to do about it');
+  await page.click('#p301'); await page.waitForSelector('#miss301');
+  ok((await page.getAttribute('#miss301', 'data-small')) === '1' && (await page.innerText('#miss301')).includes('not required for your business'), 'with 10 or fewer employees the blank 301 items are a plain note, not a red warning');
+  await page.click('#homeLink'); await page.waitForSelector('#new');
 
   // ---- Part 7: the clock moves forward five days; opening the folder brings open cases up to date ----
   await page.clock.setFixedTime(new Date(Date.now() + 5 * 864e5));

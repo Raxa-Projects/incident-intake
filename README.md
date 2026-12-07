@@ -7,7 +7,7 @@
   <img alt="Works offline" src="https://img.shields.io/badge/works-offline-0f5e75">
   <img alt="No outside libraries" src="https://img.shields.io/badge/outside%20libraries-none-0f5e75">
   <img alt="English and Spanish" src="https://img.shields.io/badge/languages-English%20%7C%20Espa%C3%B1ol-0f5e75">
-  <img alt="Status: early draft" src="https://img.shields.io/badge/status-early%20draft%20v0.4.5-8a5a00">
+  <img alt="Status: early draft" src="https://img.shields.io/badge/status-early%20draft%20v0.4.6-8a5a00">
 </p>
 
 Something happens at work. Somebody gets hurt, a truck gets hit, or a customer slips at the front door. Six months later the insurance company asks what day it was, and nobody remembers.
@@ -26,7 +26,7 @@ This is an early draft. Before you trust it with real records, these are still o
 | Opening the logs in Microsoft Excel | Opened with two other spreadsheet readers so far |
 | On-device translation button | Optional, and untested |
 | Spanish wording | Needs a fluent reviewer |
-| Outside review | Its fixes are in. The review has not been run again on the result |
+| Outside review | Run twice. The fixes from the first run are in, and so is the first batch from the second. The rest of the second run is still open |
 | Legal review | Planned |
 
 <p align="center">
@@ -50,7 +50,7 @@ Firefox, Safari, phones and tablets are not supported, because they can't save i
   <tr>
     <td width="50%" valign="top">
       <img src="assets/outcome.png" alt="The outcome step of the employee injury form, with a 24 hour OSHA reporting notice and a recordability suggestion">
-      <p><b>It suggests. You decide.</b><br>The form asks the OSHA questions in plain words, flags the 8 hour and 24 hour reporting rules, and suggests whether a case is recordable. It never fills in the answer. The final call is yours.</p>
+      <p><b>It suggests. You decide.</b><br>The form asks the OSHA questions in plain words, flags the 8 hour and 24 hour reporting rules, and suggests whether a case is recordable. It never fills in the answer. The final call is yours, and every note that bears on it says to check with your attorney, your insurance carrier, or your claims administrator (TPA).</p>
     </td>
     <td width="50%" valign="top">
       <img src="assets/vehicle.png" alt="The other parties step of the vehicle accident form, with fields for the other driver, vehicle and insurance">
@@ -106,6 +106,8 @@ Setup asks for the most employees your whole company had at any one time last ca
 | More than 10 at any time | Required, unless your establishment is in a low hazard industry OSHA lists as partly exempt (29 CFR 1904.2, Appendix A to Subpart B). The tool does not check that list |
 
 Every employer, at any size, still has to report a work-related death to OSHA within 8 hours, and an in-patient hospitalization, an amputation or the loss of an eye within 24 hours (29 CFR 1904.39). State plans can be stricter. The tool keeps the incident record and the log either way.
+
+This section is a guide, not a decision. Before you decide whether to report or record, check with your attorney, your insurance carrier, or your claims administrator (TPA).
 
 ## Incident types
 
