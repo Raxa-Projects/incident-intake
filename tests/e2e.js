@@ -18,7 +18,7 @@ const DUMP = async () => { const out = {}; async function walk(dir, p) { for awa
   let page = await browser.newPage({ acceptDownloads: true }); page.on('pageerror', e => errors.push(String(e))); page.on('console', m => m.type() === 'error' && errors.push(m.text())); page.on('dialog', d => d.accept());
   await page.goto('file://' + FILE);
   const disc = await page.innerText('#disc');
-  ok(disc.includes('Not legal advice.') && disc.includes('federal OSHA') && disc.includes('some states have different or additional requirements') && disc.includes('not for sale') && disc.includes('you may run into bugs'), 'welcome screen shows the full disclaimer');
+  ok(disc.includes('Not legal advice.') && disc.includes('federal OSHA') && disc.includes('some states have different or additional requirements') && !disc.includes('not for sale') && disc.includes('you may run into bugs'), 'welcome screen shows the full disclaimer');
   ok(await page.locator('#disc a[href="https://www.osha.gov/recordkeeping"]').count() === 1 && await page.locator('#disc a[href="https://www.osha.gov/stateplans"]').count() === 1 && await page.locator('#disc b').count() === 2, 'disclaimer links to osha.gov and shows the state note in bold');
   ok((await page.innerText('#privNote')).includes('OneDrive') && (await page.innerText('#privNote')).includes('sends nothing anywhere') && !(await page.innerText('#app')).includes('Nothing leaves your computer'), 'welcome screen says the tool sends nothing, and that a synced folder is copied to that service');
   ok((await page.innerText('#foot')).includes('Not legal advice.'), 'every screen carries a one line not legal advice footer');
