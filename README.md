@@ -54,7 +54,7 @@ The first day is the easy one. This is what the second day and the second year l
 | When | What to do |
 |---|---|
 | You open the file again | Click **Reconnect to folder**. The browser asks once more for permission to use your records folder. If it doesn't offer that, click **Pick my records folder** and choose the same folder. Nothing is lost, because everything lives in the folder |
-| A report has something open | The home list tags it **To do**, and the report has a To do box: the injury not yet reported to your workers' compensation carrier, a claim number still missing, an answer marked "Not known yet". The tag goes away when the item is filled in |
+| A report has something open | The home list tags an employee injury **To do** when the carrier report or its date is missing, or an answer is marked "Not known yet". The report's To do box also lists a missing claim number, but that alone does not trigger a home-list tag |
 | Someone is still off work or on light duty | The home list tags the case **Needs an update** once the expected return date has passed or the 180 day cap is reached. Add a short case update |
 | Back up | Copy the whole records folder somewhere safe, on a schedule you will keep. The tool does not back anything up |
 | A new computer | Copy the records folder and `incident-intake.html` over, open the file, and pick the folder |
