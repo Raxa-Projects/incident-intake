@@ -26,7 +26,7 @@ flowchart TD
 
 ## Incident types
 
-Version 0.4.8 builds all four branches.
+Version 0.4.9 builds all four branches.
 
 ```mermaid
 flowchart LR
@@ -46,14 +46,15 @@ flowchart LR
 
 ## Vehicle accident with an injured employee
 
-The property damage form works the same way: if an employee was hurt, it offers a linked employee injury report.
+The property damage form works the same way: if an employee was hurt, it shows the reporting note and offers a linked employee injury report. On the non-employee form, picking "They work for us" shows the same note and says to use the employee injury form.
 
 ```mermaid
 flowchart TD
     A["Vehicle accident report"] --> B{"Was one of your employees injured?"}
     B -- No --> C["Saved in the Vehicle Accident folder and log"]
     B -- Yes --> C
-    B -- Yes --> D["Tool offers a linked employee injury report"]
+    B -- Yes --> W["Red note under the answer: 8 hours for a death, 24 hours for an in-patient hospitalization, amputation or eye loss. Stays on the saved report until the linked report exists"]
+    W --> D["Tool offers a linked employee injury report"]
     D --> E["Date, place, driver, and description are copied over"]
     E --> F["Employee injury form asks the OSHA questions"]
     F --> G["Saved in the Employee Injury folder and log"]
@@ -72,6 +73,8 @@ flowchart TD
     A -- Yes --> B{"Any of these? Death, days away, restriction or transfer, medical treatment beyond first aid, loss of consciousness, significant diagnosed injury, amputation, loss of an eye, admission for care, contaminated needlestick or sharp"}
     B -- "No, and the treatment or the diagnosis is Not known yet" --> U["No suggestion. Come back within 7 calendar days of learning more. Listed in the To do box"]
     U --> O
+    B -- "No, but hospitalized overnight is Yes" --> K["No suggestion. Caution: the answers do not agree. Check them, and who to ask"]
+    K --> O
     B -- No --> N
     B -- Yes --> R["Suggest: recordable"]
     R --> O{"Owner picks Yes or No"}
@@ -107,10 +110,10 @@ Source: 29 CFR 1904.33(b)(1).
 
 ```mermaid
 flowchart TD
-    A["Case update saved"] --> B{"Case off the OSHA log, and the update shows days away, restriction or transfer, a death, an in-patient admission, an amputation, or the loss of an eye?"}
+    A["Case update saved"] --> B{"Case off the OSHA log, and the update shows days away, restriction or transfer, a death, an in-patient admission, an amputation, the loss of an eye, medical treatment beyond first aid, a significant diagnosis, or loss of consciousness?"}
     B -- No --> C["Back to the incident"]
     B -- Yes --> D["Log check screen with the tool's suggestion"]
-    D -- "Yes, with name" --> E["Case goes on the 300. A row in the change history records it"]
+    D -- "Yes, with name" --> E["The recordable answer changes to Yes and the case goes on the 300. The change history records every answer that changed"]
     D -- "No, with name and reason" --> F["Stays off the log. The decision is kept in the history"]
     D -- "Decide later" --> G["Warning on the incident, Check log flag on the home list"]
 ```
@@ -125,7 +128,7 @@ flowchart TD
     C -- "Tab closed, reload, or back to home" --> E["Home screen offers: Continue or Discard"]
     C -- "Save fails" --> F["Plain message, answers stay on screen, same case number on the next try"]
     E -- Continue --> A
-    E -- Discard --> G["draft.json removed"]
+    E -- Discard --> G["draft.json removed. A folder a failed save left half written, with no case file in it, is removed too"]
 ```
 
 A correction that was started before someone else changed the same report is merged with that change when it is continued, and the tool says which answers it kept.
@@ -140,9 +143,11 @@ A report is written in an order that leaves no half saved case behind. Source: g
 flowchart TD
     A["Submit"] --> B{"Already saving?"}
     B -- Yes --> B2["Second click ignored"]
-    B -- No --> C["Attached files written, each one once"]
+    B -- No --> R{"Report on disk newer than the one on screen? Another window or computer saved first"}
+    R -- Yes --> R2["Save refused, with a plain message. A correction is merged into the newer version and shown again"]
+    R -- No --> C["Attached files written, each one once"]
     C --> D["Printable report written"]
-    D --> E["Case data file written last. The case exists from here on"]
+    D --> E["Case data file written last, with the next revision number. The case exists from here on"]
     E --> F{"Excel log open in another program?"}
     F -- No --> G["Log rewritten. Saved screen says so"]
     F -- Yes --> H["Saved screen says the log was NOT updated. The year and log are remembered in logs-to-update.json"]
@@ -151,21 +156,25 @@ flowchart TD
     D -- "A write fails" --> J
 ```
 
-When the records folder is opened, the tool reads every case folder. A folder it can't read, or a second folder with the same case number, is listed on screen with its name, and is never silently dropped. A case number that was ever used in a folder name is not used again.
+When the records folder is opened, the tool reads every case folder. A folder it can't read, a case file that does not fit its folder (wrong type or year, no valid date), or a second folder with the same case number, is listed on screen with its name, and is never silently dropped or counted. A case number that was ever used in a folder name is not used again.
 
 ## Voiding a mistake
 
-Source: 29 CFR 1904.33(b)(1). Nothing is deleted.
+Source: 29 CFR 1904.33(b)(1). No saved report is deleted.
 
 ```mermaid
 flowchart TD
     A["Mistake found"] --> B{"What is wrong?"}
     B -- "One case update" --> C["Void the update, with a name and a reason"]
     C --> D["Lined out in the history. Day counts and the outcome are worked out without it"]
-    B -- "The whole report, or its year" --> E["Void the report, with a name and a reason"]
-    E --> F["Left out of the logs and OSHA forms. Listed on the Voided sheet. Folder and files stay"]
-    E -- "Start a corrected copy" --> G["New report with the same answers, linked to the voided one"]
-    F -- Restore --> H["Back on the logs. Both steps stay in the void history"]
+    B -- "The whole report, or its year" --> E["Void report screen, with a name and a reason"]
+    E -- "Void this report" --> F["Left out of the logs and OSHA forms. Listed on the Voided sheet. Folder and files stay"]
+    E -- "Start a corrected copy" --> G["New report with the same answers, case updates and log decisions. The original stays active for now"]
+    G --> G2["When the copy is signed and saved, the original is voided and the two are linked"]
+    G2 --> F
+    F -- Restore --> I{"Corrected copy still active?"}
+    I -- Yes --> I2["Restore is blocked, so the case is not counted twice"]
+    I -- No --> H["Back on the logs. Both steps stay in the void history"]
 ```
 
 ## Do you need OSHA logs?
@@ -189,7 +198,7 @@ State plans can differ, and the note starts with a link to the State Plan when t
 
 Sources: 29 CFR 1904.7(b)(3) and (b)(4).
 
-No days are counted from the date of death on. Days that have not happened yet, such as a return date still ahead, are marked as an estimate. When an employee leaves because of the injury, the tool asks for an estimate of the remaining days and whether they are days away or days of restriction, and counts one estimate, from the latest such update. Days away and restrictions count as a doctor recommended them, whether or not the employee followed the recommendation. A permanent job change counts at least one restricted day. An open case whose expected return date has passed, or that has reached the 180 day cap, is flagged on the home screen until a case update says how it ended. The box marked in columns G to J of the log always follows the day counts.
+No days are counted from the date of death on. Days that have not happened yet, such as a return date still ahead, are marked as an estimate. When an employee leaves because of the injury, the tool asks for an estimate of the remaining days and whether they are days away or days of restriction, and counts one estimate, from the latest such update. Days away and restrictions count as a doctor recommended them, whether or not the employee followed the recommendation. A permanent job change counts at least one restricted day. With an expected return date, the count ends the day before it. Once that date has passed the count is held there, not grown, and the case is flagged on the home screen until a case update says how it ended. A case that has reached the 180 day cap is flagged the same way, and the cap is applied in date order. Two statuses can't start on the same day without a question first. The box marked in columns G to J of the log always follows the day counts.
 
 ```mermaid
 stateDiagram-v2
@@ -232,7 +241,7 @@ flowchart TD
     B --> D["Typed answers, like the description"]
     C --> E["Saved as codes, not words"]
     E --> F["Logs and OSHA forms print in English automatically"]
-    D --> G["Saved exactly as typed, tagged: Entered in Spanish"]
+    D --> G["Saved exactly as typed. Tagged Entered in Spanish when typed while the screen was in Spanish"]
     G --> H{"Translate to English button"}
     H -- Browser translator available --> I["English copy saved next to the original, labeled machine translation"]
     H -- Not available --> J["Original stays, flagged for a person to translate"]

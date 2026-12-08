@@ -7,7 +7,7 @@
   <img alt="No server, no account" src="https://img.shields.io/badge/server-none-0f5e75">
   <img alt="No outside libraries" src="https://img.shields.io/badge/outside%20libraries-none-0f5e75">
   <img alt="English and Spanish" src="https://img.shields.io/badge/languages-English%20%7C%20Espa%C3%B1ol-0f5e75">
-  <img alt="Status: early draft" src="https://img.shields.io/badge/status-early%20draft%20v0.4.8-8a5a00">
+  <img alt="Status: early draft" src="https://img.shields.io/badge/status-early%20draft%20v0.4.9-8a5a00">
 </p>
 
 Something happens at work. Somebody gets hurt, a truck gets hit, or a customer slips at the front door. Six months later the insurance company asks what day it was, and nobody remembers.
@@ -29,7 +29,7 @@ Before you trust it with real records, these are still open, and the build log t
 | On-device translation button | Optional, and untested |
 | Spanish wording | Needs a fluent reviewer |
 | Review by people | None yet. No safety professional, attorney, or small business owner has reviewed it |
-| AI review | Run twice. Each time, five AI reviewers that had not seen the project read it as a business of about 10 employees would. The fixes from the first run are in. Three of the four fix batches from the second run are in, and one is open |
+| AI review | Run three times. Each time, five AI reviewers that had not seen the project read it cold. The fixes from the first run are in. The third run, on v0.4.8, found 5 blockers. The first of its three fix batches is in (v0.4.9), and two are open |
 | Legal review | Not done |
 
 <p align="center">
@@ -178,7 +178,9 @@ The yearly employee injury log holds no home addresses or birth dates. Those sit
 
 A report in progress is kept in the records folder as `draft.json`, so a closed tab or a reload does not lose it. The home screen offers to continue or discard it. Attached files are added again before submitting.
 
-Nothing is ever deleted by the tool. A case update or a whole report entered by mistake is voided with a name and a reason. A voided update stays in the history, lined out. A voided report leaves the logs and OSHA forms, moves to a Voided sheet in the yearly log, keeps its folder, and can be restored. A report filed under the wrong year is voided and a corrected copy started from the same answers.
+No saved report is ever deleted by the tool. A case update or a whole report entered by mistake is voided with a name and a reason. A voided update stays in the history, lined out. A voided report leaves the logs and OSHA forms, moves to a Voided sheet in the yearly log, keeps its folder, and can be restored. A report filed under the wrong year gets a corrected copy: the copy starts from the same answers and case updates, and the original is voided when the copy is saved. The one folder the tool removes is one a failed save left half written, with no case file in it, when you discard the unfinished report.
+
+Use one window at a time on a records folder. If a second window or computer changes the same report first, the tool refuses the save and says so, and a correction is merged into the newer version for you to check.
 
 Sample files, built from the made up demo data and marked SAMPLE, are in [samples/](samples/): the four yearly logs, the 301 data file, and a printed incident report.
 
