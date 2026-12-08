@@ -60,6 +60,8 @@ const DUMP = async () => { const out = {}; async function walk(dir, p) { for awa
   await dl3.saveAs(path.join(OUT, 'demo-property-log.xlsx'));
   const [dl4] = await Promise.all([page.waitForEvent('download'), page.click('[data-dl="TP"]')]);
   await dl4.saveAs(path.join(OUT, 'demo-non-employee-log.xlsx'));
+  const demoRep = await page.evaluate(async () => reportDoc((await loadYear(YEAR, 'EI'))[0], 'en')); fs.writeFileSync(path.join(OUT, 'demo-report.html'), demoRep);
+  ok(demoRep.includes('data-sample') && demoRep.includes('SAMPLE. Made up data') && demoRep.includes('data-conf') && demoRep.includes('John Smith') && demoLog.includes('Carrier report'), 'a report printed from the demo is marked SAMPLE and confidential, and the demo log has a To do column');
   await page.click('#f300'); await page.waitForSelector('.formdoc');
   const f300 = await page.innerText('.formdoc');
   ok((await page.innerText('#formNote')).includes('Some states have different or additional requirements'), 'OSHA form screen carries the state rules note');
@@ -77,7 +79,7 @@ const DUMP = async () => { const out = {}; async function walk(dir, p) { for awa
   ok((await page.innerText('.formdoc')).includes(String(new Date().getFullYear() - 3)) && await page.locator('#openEst').count() === 0, 'a 300A can be opened for a past year with no incidents');
   await page.click('#homeLink'); await page.waitForSelector('#yr'); await page.selectOption('#yr', String(new Date().getFullYear())); await page.waitForSelector('[data-open]');
   await page.click('#about'); await page.waitForSelector('table');
-  ok(await page.locator('details.src').count() === 4 && await page.locator('details.src[open]').count() === 0 && (await page.innerText('details.src summary >> nth=0')).includes('68'), 'the About screen folds the field tables away, one block per incident type');
+  ok(await page.locator('details.src').count() === 4 && await page.locator('details.src[open]').count() === 0 && (await page.innerText('details.src summary >> nth=0')).includes('71'), 'the About screen folds the field tables away, one block per incident type');
   fs.writeFileSync(path.join(OUT, 'sources.md'), await page.evaluate(() => sourcesMarkdown()));
   await page.close();
 
@@ -92,6 +94,8 @@ const DUMP = async () => { const out = {}; async function walk(dir, p) { for awa
   await page.fill('#locs', ''); ok(await page.isHidden('#multiLoc'), 'the note goes away again');
   ok((await page.innerText('#exNote')).includes('10 or fewer') && (await page.innerText('#exNote')).includes('Bureau of Labor Statistics') && (await page.innerText('#privNote')).includes('driver'), 'setup carries the small employer rule and the privacy note');
   await page.fill('#peak', '9');
+  await page.click('#save'); await page.waitForTimeout(300);
+  ok(await page.locator('label.needs:has(#acc)').count() === 1 && await page.locator('#b_name').count() === 1 && (await page.innerText('label:has(#acc)')).includes('*'), 'an unticked notice box in setup is outlined in red, has an asterisk, and nothing is saved');
   await page.check('#acc'); await page.click('#save'); await page.waitForSelector('#new');
   const ex9 = await page.evaluate(() => ({ html: exemptHtml(YEAR), pk: SETTINGS.peakEmp[new Date().getFullYear() - 1], old: exemptHtml(YEAR - 2) }));
   ok(ex9.pk === 9 && ex9.html.includes('data-ex="small"') && ex9.html.includes('1-800-321-OSHA') && ex9.old.includes('data-ex="ask"'), 'a peak headcount of 9 says OSHA logs are not required and what still must be reported; a year with no headcount gets the general rule');
@@ -104,12 +108,14 @@ const DUMP = async () => { const out = {}; async function walk(dir, p) { for awa
     if (tag.startsWith('SELECT')) await el.selectOption(v); else if (tag.endsWith(':radio')) await page.check(`[data-f="${k}"][value="${v}"]`); else if (tag.endsWith(':checkbox')) await el.check(); else await el.fill(v); } };
   await page.click('#nx'); ok(await page.locator('.err').count() > 0, 'required fields are enforced');
   ok((await page.innerText('#sevFirst')).includes('1-800-321-OSHA'), 'step 1 of an employee injury report says when to call OSHA');
-  await fill({ reporterName: 'Jane Doe', reporterTitle: 'Supervisora del parque', reporterPhone: '555-0101', location: 'Parque principal', area: 'Plataforma del carrusel' }); await page.click('#nx');
+  ok(await page.locator('[data-f="reporterName"]').count() === 0, 'step 1 no longer asks who is reporting; the signing step does');
+  await fill({ location: 'Parque principal', area: 'Plataforma del carrusel' }); await page.click('#nx');
   await fill({ empName: 'John Doe', jobTitle: 'Operador de juegos mecánicos', empStreet: '123 Main Street', empCity: 'Anytown', empState: 'XX', empZip: '00000', dob: '1988-01-01', hireDate: '2020-01-06', sex: 'male' }); await page.click('#nx');
   await fill({ injuryDate: inj, timeBegan: '07:00', timeEvent: '09:30', activityBefore: 'Ayudando a los visitantes a bajar del carrusel.', whatHappened: 'Se resbaló al bajar de la plataforma del carrusel y cayó sobre la muñeca.', injuryDesc: 'Fractura', bodyPart: 'wrist', side: 'right', object: 'piso de la plataforma', nature: 'fracture', cause: 'slip' }); await page.click('#nx');
   const faNote = await page.locator('#app').innerHTML();
   ok(faNote.includes('La lista de primeros auxilios de OSHA es completa') && faNote.includes('Protectores para dedos') && faNote.includes('Tomar líquidos por estrés de calor') && faNote.includes('puntos, grapas'), 'first aid help note carries the full OSHA list and medical treatment examples');
-  await fill({ treatment: 'medical' }); await fill({ physician: 'Dr. C. Example', facility: 'Hospital de Ejemplo', er: 'yes', inpatient: 'no', inpatientCare: 'no' });
+  await fill({ treatment: 'medical' }); ok(await page.locator('[data-f="er"]').count() === 0 && await page.locator('[data-f="inpatientCare"]').count() === 2, 'the emergency room and overnight questions wait for the one gate question; the admission question is always there');
+  await fill({ seen: 'yes' }); await fill({ physician: 'Dr. C. Example', facility: 'Hospital de Ejemplo (ficticio)', er: 'yes', inpatient: 'no', inpatientCare: 'no' });
   ok(await page.locator('[data-sev]').count() === 0, 'no OSHA call banner without an admission for care');
   await fill({ inpatientCare: 'yes' });
   ok((await page.getAttribute('[data-sev]', 'data-sev')) === 'sev24' && (await page.innerText('[data-sev]')).includes('fax o correo electrónico no cuenta'), 'admission for care of any length shows the 24 hour banner on the treatment step, with the voicemail warning');
@@ -134,6 +140,10 @@ const DUMP = async () => { const out = {}; async function walk(dir, p) { for awa
   await page.setInputFiles('#fi', { name: 'foto.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64') }); await page.click('#nx');
   ok((await page.innerText('#app')).includes('revise que cada dato esté correcto y completo') && (await page.locator('[data-sev]').count()) === 1, 'sign step repeats the banner and says to check the log entry, not that saving meets the 7 day rule');
   ok((await page.innerText('#nx')).includes('Firmar y guardar'), 'Spanish button says sign and save, not sign and send');
+  ok(await page.locator('canvas').count() === 0 && await page.inputValue('#sName') === '', 'the signing step has no drawing box, and asks for the name once');
+  await page.click('#nx'); await page.waitForTimeout(200);
+  ok((await page.locator('.needs').count()) === 2 && await page.evaluate(() => document.activeElement.id) === 'sName', 'a missing name and an unticked certify box are outlined in red, and the first one gets the cursor');
+  await page.fill('#sName', 'Jane Doe'); await page.fill('#sTitle', 'Supervisora del parque'); await page.fill('#sPhone', '555-0101');
   await page.check('#sCert'); await page.click('#nx'); await page.waitForSelector('#v');
   ok(!(await page.innerText('#app')).includes('compensación de trabajadores'), 'done screen skips the carrier reminder when the report says it was already reported');
   const caseNo = `${inj.slice(0, 4)}-EI-001`;
@@ -215,7 +225,7 @@ const DUMP = async () => { const out = {}; async function walk(dir, p) { for awa
   await fill({ incidentDate: inj, incidentTime: '15:20', accidentPlace: 'Main Street and 2nd Street, Anytown', weather: 'rain', road: 'wet', light: 'day', whatHappened: 'Our shuttle van was struck from behind while stopped at a light.' }); await page.click('#nx');
   await fill({ driverName: 'John Smith', driverIsEmployee: 'yes', onBusiness: 'yes', vehOwner: 'company', vehYear: '2020', vehMake: 'Example', vehModel: 'Shuttle Van', vehPlate: '0TST000 XX', vehUnit: '7', drivable: 'no' }); await fill({ towedTo: 'Example Tow, 555-0188' }); await page.click('#nx');
   await fill({ otherInvolved: 'yes' });
-  await page.fill('#f_otherParties0_name', 'John Q. Public'); await page.selectOption('#f_otherParties0_role', 'driver'); await page.fill('#f_otherParties0_insurer', 'Example Mutual (made up)'); await page.fill('#f_otherParties0_policy', 'EX-000001');
+  await page.fill('#f_otherParties0_name', 'John Q. Public'); await page.selectOption('#f_otherParties0_role', 'driver'); await page.fill('#f_otherParties0_insurer', 'Example Mutual (made up)'); await page.fill('#f_otherParties0_policy', 'EX-000000');
   await page.click('[data-add="otherParties"]'); await page.waitForSelector('#f_otherParties1_name');
   ok(await page.inputValue('#f_otherParties0_name') === 'John Q. Public', 'adding a second party keeps the first one');
   await page.fill('#f_otherParties1_name', 'Jane Q. Public'); await page.selectOption('#f_otherParties1_role', 'passenger');
@@ -236,7 +246,7 @@ const DUMP = async () => { const out = {}; async function walk(dir, p) { for awa
   await fill({ jobTitle: 'Shuttle driver' }); await page.click('#nx');
   ok(await page.inputValue('[data-f="injuryDate"]') === inj, 'linked report copies the date');
   await fill({ timeBegan: '07:00', activityBefore: 'Driving the guest shuttle van.', injuryDesc: 'Neck strain', bodyPart: 'neck', nature: 'sprain' }); await page.click('#nx');
-  await fill({ treatment: 'medical', er: 'no', inpatient: 'no', inpatientCare: 'no' }); await page.click('#nx');
+  await fill({ treatment: 'medical', seen: 'no', inpatientCare: 'no' }); await page.click('#nx');
   await fill({ workRelated: 'yes', death: 'no', daysAway: 'no', restricted: 'no', loc: 'no', significant: 'no', amputation: 'no', eyeLoss: 'no', sharps: 'no', privacy: 'no', recordable: 'yes' }); await page.click('#nx'); await page.click('#nx'); await page.click('#nx');
   await page.check('#sCert'); await page.click('#nx'); await page.waitForSelector('#v');
   const dump2 = await page.evaluate(async () => { const out = {}; async function walk(dir, p) { for await (const [n, h] of dir.entries()) { if (h.kind === 'directory') await walk(h, p + n + '/'); else { const f = await h.getFile(); out[p + n] = n.endsWith('.xlsx') ? Array.from(new Uint8Array(await f.arrayBuffer())) : n.endsWith('.json') ? await f.text() : f.size; } } } await walk(ROOT, ''); return out; });
@@ -350,11 +360,11 @@ const DUMP = async () => { const out = {}; async function walk(dir, p) { for awa
   await page.click('#homeLink'); await page.waitForSelector('#new');
 
   // ---- Part 6: a first aid case kept off the log, then case updates that change the outcome ----
-  await page.click('#new'); await page.click('[data-type="EI"]'); await page.waitForSelector('[data-f="reporterName"]');
-  await fill({ reporterName: 'Jane Doe', location: 'Front gate', area: 'Turnstile 1' }); await page.click('#nx');
+  await page.click('#new'); await page.click('[data-type="EI"]'); await page.waitForSelector('[data-f="area"]');
+  await fill({ location: 'Front gate', area: 'Turnstile 1' }); await page.click('#nx');
   await fill({ empName: 'Jane Roe', jobTitle: 'Greeter' }); await page.click('#nx');
   await fill({ injuryDate: inj, activityBefore: 'Handing out park maps.', whatHappened: 'Twisted the left ankle stepping off the curb.', injuryDesc: 'Sprain', bodyPart: 'ankle', nature: 'sprain', cause: 'slip' }); await page.click('#nx');
-  await fill({ treatment: 'firstaid', er: 'no', inpatient: 'no', inpatientCare: 'no' }); await page.click('#nx');
+  await fill({ treatment: 'firstaid', seen: 'no', inpatientCare: 'no' }); await page.click('#nx');
   await fill({ workRelated: 'yes', death: 'no', daysAway: 'no', restricted: 'no', loc: 'no', significant: 'no', amputation: 'no', eyeLoss: 'no', sharps: 'no', category: 'injury', privacy: 'no' });
   ok((await page.getAttribute('#sug', 'data-sug')) === 'no' && (await page.locator('#sug').getAttribute('class')).includes('ok'), 'first aid only case is suggested as not recordable');
   await fill({ recordable: 'no' }); await page.click('#nx'); await page.click('#nx'); await page.click('#nx');
@@ -400,8 +410,8 @@ const DUMP = async () => { const out = {}; async function walk(dir, p) { for awa
 
   // ---- Part 6b: not losing work. Dates, unfinished reports, failed saves, voiding ----
   await page.click('[data-lang="en"]'); await page.waitForFunction(() => document.querySelector('#new') && document.querySelector('#new').innerText.includes('New'));
-  await page.click('#new'); await page.waitForSelector('[data-type]'); await page.click('[data-type="EI"]'); await page.waitForSelector('[data-f="reporterName"]');
-  await fill({ reporterName: 'Jane Doe', location: 'Front gate', area: 'Turnstile 1' }); await page.click('#nx');
+  await page.click('#new'); await page.waitForSelector('[data-type]'); await page.click('[data-type="EI"]'); await page.waitForSelector('[data-f="area"]');
+  await fill({ location: 'Front gate', area: 'Turnstile 1' }); await page.click('#nx');
   await fill({ empName: 'John Roe', jobTitle: 'Greeter' }); await page.click('#nx');
   await fill({ injuryDate: '0026-11-10', activityBefore: 'Handing out park maps.', whatHappened: 'Rolled the right ankle on the curb.', injuryDesc: 'Sprain', bodyPart: 'ankle', nature: 'sprain', cause: 'slip' }); await page.click('#nx');
   ok((await page.innerText('#app')).includes('four digits') && await page.locator('[data-f="injuryDate"]').count() === 1, 'a date typed with a two digit year is refused on the step');
@@ -413,7 +423,7 @@ const DUMP = async () => { const out = {}; async function walk(dir, p) { for awa
   await page.click('#new'); await page.waitForSelector('#draftWarn'); await page.click('#dCont2'); await page.waitForSelector('[data-f="injuryDate"]');
   ok(await page.inputValue('[data-f="whatHappened"]') === 'Rolled the right ankle on the curb.', 'Continue opens the form on the same step with the answers in place');
   await fill({ injuryDate: inj }); await page.click('#nx');
-  await fill({ treatment: 'firstaid', er: 'no', inpatient: 'no', inpatientCare: 'no' }); await page.click('#nx');
+  await fill({ treatment: 'firstaid', seen: 'no', inpatientCare: 'no' }); await page.click('#nx');
   await fill({ workRelated: 'yes', death: 'no', daysAway: 'no', restricted: 'no', loc: 'no', significant: 'no', amputation: 'no', eyeLoss: 'no', sharps: 'no', category: 'injury', privacy: 'no' });
   await fill({ recordable: 'no' }); await page.click('#nx'); await page.click('#nx'); await page.click('#nx'); await page.waitForSelector('#sName');
   await page.fill('#sName', 'Jane Doe Typed'); await page.check('#sCert');
@@ -454,7 +464,7 @@ const DUMP = async () => { const out = {}; async function walk(dir, p) { for awa
   ok(dn.includes(b3) && await page.evaluate(() => readDraft()) === null, 'an unfinished amendment is offered on the home screen and can be discarded');
   // void a whole report and start a corrected copy
   await page.click(`[data-open="${b3}"]`); await page.waitForSelector('#vr'); await page.click('#vr'); await page.waitForSelector('#vb');
-  await page.fill('#vb', 'Jane Doe'); await page.fill('#vw', 'Filed under the wrong date.'); await page.click('#s2'); await page.waitForSelector('[data-f="reporterName"]');
+  await page.fill('#vb', 'Jane Doe'); await page.fill('#vw', 'Filed under the wrong date.'); await page.click('#s2'); await page.waitForSelector('[data-f="area"]');
   for (let i = 0; i < 9 && !(await page.locator('#sName').count()); i++) { await page.click('#nx'); await page.waitForTimeout(150); }
   await page.check('#sCert'); await page.click('#nx'); await page.waitForSelector('#v');
   const b4 = (await page.innerText('#app h2')).match(/\d{4}-EI-\d{3}/)[0];
@@ -625,7 +635,7 @@ const DUMP = async () => { const out = {}; async function walk(dir, p) { for awa
   ok(L6.naics === 'true,true,true,true', `over 10 employees, the note says what a NAICS code is and links the Census lookup and OSHA's partly exempt list (got ${L6.naics})`);
   ok(L6.ye === 'true,true,true,true,true', `the year end note covers where to post, zeros, and electronic submission with a link (got ${L6.ye})`);
   ok(L6.es === '', `every new note has its Spanish text (missing: ${L6.es})`);
-  ok(L6.rules === 'true,3,true,true' && L6.tags === 'P|,P|', `rules without a web source are listed as plain text, and the reporter title and phone are no longer tagged as OSHA fields (got ${L6.rules} and ${L6.tags})`);
+  ok(L6.rules === 'true,5,true,true' && L6.tags === 'P|,P|', `rules without a web source are listed as plain text, and the reporter title and phone are no longer tagged as OSHA fields (got ${L6.rules} and ${L6.tags})`);
   ok(L6.ev === 'yes|sev24|true|no|0|false|no|false|An amputation, including a surgical one; Loss of an eye', `an admission, amputation or eye loss on a case update feeds the banner, the suggestion and the log check, and a voided one does not (got ${L6.ev})`);
   // the case update form: the question, and the banner before Save
   const c9 = await mkCase({ recordable: 'no', treatment: 'firstaid' });
@@ -649,6 +659,99 @@ const DUMP = async () => { const out = {}; async function walk(dir, p) { for awa
   ok(dl6.suggestedFilename() === `${yr5} OSHA 300 only.xlsx` && (only.match(/xl\/worksheets\/sheet\d+\.xml<\?xml/g) || []).length === 1 && only.includes("Equivalent to OSHA's Form 300") && only.includes(c9) && !only.includes('Reported to workers') && !only.includes('Update date') && !only.includes('300A'), 'the 300 can be downloaded on its own, without the incident log, the 300A or the case updates');
   await page.evaluate(() => { SETTINGS.business.state = 'XX'; }); await page.click('#h'); await page.waitForSelector('#new');
 
+  // ---- Part 6e: review batch 7. Owner fit and Spanish ----
+  const LB7 = await page.evaluate(() => { const o = {}, F = fieldsOf('EI'), f = id => F.find(x => x.id === id);
+    o.prune = [pruneHidden('EI', { seen: 'no', er: 'yes', inpatient: 'yes', inpatientCare: 'no' }), pruneHidden('EI', { seen: 'unknown' }), pruneHidden('EI', { er: 'yes', inpatient: 'no' })].map(d => [d.er, d.inpatient].join('/')).join();
+    o.gate = [onForm(f('er'), {}), onForm(f('er'), { seen: 'yes' }), onForm(f('er'), { seen: 'no' }), onForm(f('er'), { er: 'no', inpatient: 'no' }), onForm(f('inpatientCare'), { seen: 'no' }), isReq(f('seen'), {}), isReq(f('seen'), { er: 'no' }), onForm(f('facStreet'), { seen: 'no', facility: 'x' })].join();
+    const b = { workRelated: 'yes', death: 'no', daysAway: 'no', restricted: 'no', loc: 'no', sharps: 'no', amputation: 'no', eyeLoss: 'no', inpatientCare: 'no', treatment: 'firstaid', significant: 'no' };
+    o.sug = [suggestion(b), suggestion({ ...b, treatment: 'unknown' }), suggestion({ ...b, significant: 'unknown' }), suggestion({ ...b, treatment: 'unknown', daysAway: 'yes' }), suggestion({ ...b, treatment: 'unknown', workRelated: 'no' }), suggestion({ ...b, treatment: 'unknown', workRelated: 'unsure' })].join();
+    o.later = [UI.sugLater[0].includes('7 calendar days'), UI.sugLater[1].includes('7 días calendario'), UI.sugLater[0].includes('1904.29(b)(3)')].join();
+    o.whelp = WSTATUS.every(s => WHELP[s[0]] && WHELP[s[0]][0] && WHELP[s[0]][1]);
+    o.sign = ['EI', 'VA', 'PD', 'TP'].map(ty => fieldsOf(ty).filter(x => x.sign).map(x => x.id).join('+')).join();
+    o.one = (() => { const keep = SETTINGS.locations, l = f('location'); SETTINGS.locations = ['Main park']; const r = [onForm(l, { location: 'Main park' }), onForm(l, { location: 'Old site' }), onForm(l, { location: '' })]; SETTINGS.locations = ['A', 'B']; r.push(onForm(l, { location: 'A' })); SETTINGS.locations = keep; return r.join(); })();
+    const pc = { data: { privacy: 'yes', empName: 'Jane Roe' } };
+    o.priv = [privBy(pc, ' jane roe '), privBy(pc, 'Sarah Smith'), privBy({ data: { privacy: 'no', empName: 'Jane Roe' } }, 'Jane Roe')].join();
+    o.anchor = ['2027-01-10', '2027-02-14', '2027-02-15', '2027-07-01'].map(d => demoAnchor(d).y).join() + ',' + (demoAnchor('2027-01-10').dn === dayNum('2026-12-31'));
+    o.cls = [classText('H', 'en'), classText('H', 'es'), classText('', 'en'), classText('', 'es')].join('|');
+    o.sendEs = [UI.voidRCopyP[1], UI.draftP[1], HV.empInj[1]].some(x => /env[ií]/.test(x));
+    o.miss = missing301({ data: { er: 'unknown', inpatient: 'no', reporterName: 'Jane Doe', reporterTitle: 'Owner' }, signature: {} }).filter(x => /^[89]\)|Completed|Title|Phone/.test(x)).join();
+    o.yn = [yn('unknown'), valueText(f('er'), { data: { er: 'unknown' } }, 'es'), optLabel(TREAT, 'unknown', 'en')].join();
+    o.hook = [...document.scripts].some(sc => sc.textContent.includes("location.hash === '#test-opfs' && /^(localhost|127"));
+    return o; });
+  ok(LB7.prune === 'no/no,unknown/unknown,yes/no', `"not seen anywhere" saves the emergency room and overnight questions as No, and "not known yet" as not known; an older report keeps its answers (got ${LB7.prune})`);
+  ok(LB7.gate === 'false,true,false,true,true,true,false,false', `the emergency room question shows only after the gate says Yes, the admission question always shows, and an older report is not made to answer the gate (got ${LB7.gate})`);
+  ok(LB7.sug === 'no,later,later,yes,no,unsure', `"Not known yet" on treatment or a significant diagnosis gives no Yes or No suggestion, unless another answer already decides it (got ${LB7.sug})`);
+  ok(LB7.later === 'true,true,true' && LB7.whelp, 'the "not known yet" note states the 7 calendar days with its citation in both languages, and every work status has a help line in both languages');
+  ok(LB7.sign === Array(4).fill('reporterName+reporterTitle+reporterPhone').join(), 'on all four forms the reporter name, title and phone are asked on the signing step only');
+  ok(LB7.one === 'false,true,true,true', `with one location listed the location question is skipped; it shows when the saved answer is something else or there are several (got ${LB7.one})`);
+  ok(LB7.priv === 'Privacy case,Sarah Smith,Jane Roe', `on a privacy case the employee's own name is not shown in the log's "Reported by" and "Updated by" columns (got ${LB7.priv})`);
+  ok(LB7.anchor === '2026,2026,2027,2027,true', `in the first weeks of a year the demo counts back from December 31 of the year before (got ${LB7.anchor})`);
+  ok(LB7.cls === 'Days away from work (column H)|Días fuera del trabajo (columna H)|Not on OSHA log|No está en el registro', `the log label says which column, in Spanish too (got ${LB7.cls})`);
+  ok(!LB7.sendEs && LB7.hook, 'the Spanish text no longer says "send" for saving, and the test entry only works when the file is served from this computer');
+  ok(LB7.miss === '8) Emergency room,Phone' && LB7.yn === 'Not known yet,Aún no se sabe,Not known yet', `a "not known yet" answer counts as blank on the 301, and the 301's "Completed by" reads the reporter answers (got ${LB7.miss}; ${LB7.yn})`);
+  // a report with "not known yet" answers, a No against the suggestion, and one answer typed in Spanish
+  await page.click('#new'); await page.waitForSelector('[data-type]'); await page.click('[data-type="EI"]'); await page.waitForSelector('[data-f="area"]');
+  await fill({ location: 'Front gate', area: 'Turnstile 3' }); await page.click('#nx');
+  await fill({ empName: 'Richard Roe', jobTitle: 'Greeter' }); await page.click('#nx');
+  await fill({ injuryDate: inj, activityBefore: 'Opening the gate.', whatHappened: 'Cut a hand on the gate latch.', injuryDesc: 'Cut', bodyPart: 'hand' }); await page.click('#nx');
+  ok(await page.locator('[data-hint]').count() === 1 && (await page.innerText('[data-hint]')).includes('rigid brace') && await page.locator('[data-hint] + [data-consult]').count() === 1, 'the treatment question says in one line where a brace falls, with the consult line');
+  await fill({ treatment: 'unknown', seen: 'yes' });
+  await page.locator('[data-f="facility"]').pressSequentially('Any'); await page.waitForSelector('[data-f="facStreet"]');
+  ok(await page.inputValue('[data-f="facility"]') === 'Any' && await page.evaluate(() => document.activeElement.dataset.f + document.activeElement.selectionStart) === 'facility3', 'the facility street and city boxes appear while the facility name is typed, and the cursor stays put');
+  await page.locator('[data-f="facility"]').pressSequentially('town Urgent Care (made up)');
+  await fill({ er: 'unknown', inpatient: 'no', inpatientCare: 'no' }); await page.click('#nx');
+  await fill({ workRelated: 'yes', death: 'no', daysAway: 'no', restricted: 'no', loc: 'no', significant: 'unknown', amputation: 'no', eyeLoss: 'no', sharps: 'no', category: 'injury', privacy: 'no' });
+  ok((await page.getAttribute('#sug', 'data-sug')) === 'later' && (await page.innerText('#sug')).includes('Not known yet') && await page.locator('#sug [data-consult]').count() === 1, 'with the treatment not known yet the tool makes no Yes or No suggestion and says to come back');
+  await fill({ significant: 'yes' }); await fill({ recordable: 'no' }); await page.waitForSelector('[data-f="recNoBy"]'); await page.click('#nx');
+  ok(await page.locator('[data-f="recNoBy"]').count() === 1 && await page.locator('.err').count() >= 3, 'answering No where the tool suggested Yes asks who decided and why, and both are required');
+  await fill({ recNoBy: 'Jane Doe', recNoWhy: 'Made up reason for the test.' }); await page.click('#nx'); await page.waitForSelector('[data-f="rootCause"]');
+  await page.click('[data-lang="es"]'); await page.waitForFunction(() => document.body.innerText.includes('Causa raíz'));
+  await page.locator('[data-f="rootCause"]').pressSequentially('Pestillo con filo.'); await page.click('[data-lang="en"]'); await page.waitForFunction(() => document.body.innerText.includes('Root cause'));
+  await page.click('#nx'); await page.click('#nx'); await page.waitForSelector('#sName');
+  ok((await page.inputValue('#sName')).length > 0 && (await page.innerText('#signNote')).includes('only place'), 'the signing step fills in the last reporter name and says it is the only place that asks');
+  await page.fill('#sName', 'Jane Doe'); await page.check('#sCert'); await page.click('#nx'); await page.waitForSelector('#v');
+  const caseB7 = (await page.innerText('h2')).match(/\d{4}-EI-\d{3}/)[0];
+  const savedB7 = await page.evaluate(async no => { const i = await findCase(no), d = i.data, x = todoOf(i); return [i.lang, (i.esFields || []).join(), 'drawn' in i.signature, d.reporterName, d.er, d.facility, x.n, x.car, x.pend.map(f => f.id).join('+'), keptOff(i)].join('|'); }, caseB7);
+  ok(savedB7 === 'es|rootCause|false|Jane Doe|unknown|Anytown Urgent Care (made up)|2|todoCarrier|treatment+er|Jane Doe: Made up reason for the test.', `an answer typed while the screen was in Spanish tags the report as Spanish even when signed in English; no drawn signature is saved; the open items are listed (got ${savedB7})`);
+  await page.click('#v'); await page.waitForSelector('#todo');
+  const todoB7 = await page.innerText('#todo');
+  ok(todoB7.includes('workers\' compensation carrier') && todoB7.includes('Treatment received') && await page.locator('#todo [data-consult]').count() === 1 && (await page.innerText('#app')).includes('Entered in Spanish'), 'the report keeps a "To do" box: the carrier report and the answers still not known');
+  ok((await page.innerText('[data-asfirst]')).includes('as reported on') && await page.locator('p.conf[data-conf]').count() === 1, 'the report says its answers are as first reported, and carries a confidential mark for printing');
+  await page.click('#car'); await page.waitForSelector('#cd'); await page.fill('#cb', ''); await page.click('#s'); await page.waitForTimeout(200);
+  ok(await page.locator('#cb.needs').count() === 1 && await page.locator('#cd').count() === 1, 'the carrier form outlines a missing name in red and does not save');
+  await page.fill('#cb', 'Jane Doe'); await page.fill('#cn', 'CLM-000007'); await page.click('#s'); await page.waitForSelector('#u');
+  const carB7 = await page.evaluate(async no => { const i = await findCase(no), d = i.data, a = i.amendments[i.amendments.length - 1]; return [d.reportedCarrier, d.carrierDate === today(), d.claimNo, a.by, a.reason, a.changes.map(c => c.field).join('+'), todoOf(i).n, !!document.querySelector('#todo [data-td="carrier"]'), !!document.querySelector('#todo [data-td="unknown"]')].join('|'); }, caseB7);
+  ok(carB7 === 'yes|true|CLM-000007|Jane Doe|Workers\' compensation carrier report added|reportedCarrier+carrierDate+claimNo|1|false|true', `the quick carrier form adds the date and claim number in one step and keeps it in the change history (got ${carB7})`);
+  await page.click('#u'); await page.waitForSelector('#us');
+  ok((await page.locator('#us option').allInnerTexts()).includes('Job transfer or restriction (light duty)') && await page.locator('#uHelp').count() === 0, 'the work status list calls a restriction light duty');
+  await page.selectOption('#us', 'restricted'); await page.waitForSelector('#uHelp');
+  ok((await page.innerText('#uHelp')).startsWith('Light duty.') && await page.locator('#uHelp [data-consult]').count() === 1, 'picking a work status shows what it means, with the consult line');
+  await page.fill('#ub', ''); await page.fill('#ue', ''); await page.click('#s'); await page.waitForTimeout(200);
+  ok((await page.locator('.needs').evaluateAll(a => a.map(x => x.id).join())) === 'ue,ub', 'the case update form outlines what is missing in red');
+  await page.click('#c'); await page.waitForSelector('#u'); await page.click('#h'); await page.waitForSelector('#new');
+  ok(await page.locator(`[data-todo="${caseB7}"]`).count() === 1 && (await page.innerText(`tr:has([data-open="${caseB7}"]) [data-recno]`)).includes('Jane Doe'), 'the home list flags the report as "To do" and shows who kept it off the log');
+  const dump7e = await page.evaluate(DUMP), n7e = Object.keys(dump7e), log7e = txt(dump7e[n7e.find(n => n.startsWith(yr5) && /\/\d{4} Employee Injury Log\.xlsx$/.test(n))]);
+  ok(log7e.includes('Kept off the OSHA log by, and why') && log7e.includes('Jane Doe: Made up reason for the test.') && log7e.includes('Not known yet: Treatment received'), 'the yearly log shows who kept the case off the OSHA log and why, and what is still not known');
+  const rep7e = dump7e[n7e.find(n => n.includes(caseB7) && n.endsWith('Incident Report.html'))];
+  ok(rep7e.includes('data-conf') && rep7e.includes('<b>Acme Corporation (made up)</b>') && rep7e.includes('data-asfirst') && !rep7e.includes('data-sample') && n7e.some(n => n.includes(caseB7) && n.endsWith('Informe de incidente.html')), 'the saved report has the business name, a confidential mark and the "as reported" line, and a Spanish copy is kept');
+  ok(['Vehicle Accident', 'Property Damage', 'Non-Employee Injury'].every(k => { const n = n7e.find(x => x.startsWith(yr5) && x.endsWith(`${k} Log.xlsx`)); return n && txt(dump7e[n]).includes(`Acme Corporation (made up), ${yr5}. This file is rebuilt`); }), 'the vehicle, property and non-employee logs start with the business name and the year');
+  // setup: duplicate locations, and one location skips the question
+  await page.click('#set'); await page.waitForSelector('#locs'); await page.fill('#locs', 'Main park\nMain park\n'); await page.click('#save'); await page.waitForSelector('#new');
+  ok(await page.evaluate(() => SETTINGS.locations.join('|')) === 'Main park', 'a location typed twice in setup is kept once');
+  await page.click('#new'); await page.waitForSelector('[data-type]'); await page.click('[data-type="PD"]'); await page.waitForSelector('[data-f="area"]');
+  ok(await page.locator('[data-f="location"]').count() === 0 && await page.evaluate(() => DRAFT.data.location) === 'Main park', 'with one location in setup the form fills it in and does not ask');
+  await page.click('#bk'); await page.waitForSelector('#new');
+  await page.evaluate(async () => { SETTINGS.locations = []; await saveSettings(); });
+  // year end numbers
+  await page.click('#logs'); await page.waitForSelector('#y_avgEmp'); await page.fill('#y_avgEmp', '-3'); await page.click('#ys'); await page.waitForTimeout(400);
+  ok(await page.evaluate(() => ((SETTINGS.yearEnd || {})[YEAR] || {}).avgEmp) !== '-3' && (await page.innerText('#toast')).includes('zero or more'), 'a negative number of employees is not saved for the 300A');
+  await page.fill('#y_avgEmp', ''); await page.click('#f300'); await page.waitForSelector('#scrollHint');
+  ok((await page.innerText('#scrollHint')).includes('18 columns'), 'the on screen 300 says to scroll sideways');
+  await page.click('[data-lang="es"]'); await page.waitForSelector('[data-formsen]');
+  ok((await page.innerText('[data-formsen]')).includes('en inglés'), 'in Spanish the form screen says the OSHA forms are shown in English');
+  await page.evaluate(() => go('about')); await page.waitForSelector('#rulesEn');
+  ok((await page.innerText('#rulesEn')).includes('inglés') && (await page.innerText('#aboutWho')).includes('0.4.8') && (await page.innerText('#aboutWho')).includes('2026-') && await page.locator('#aboutWho a[href^="mailto:"]').count() === 1, 'About gives the version, its date and where to ask for the current one, and says the rule list is in English');
+  await page.click('[data-lang="en"]'); await page.click('#h'); await page.waitForSelector('#new');
   // ---- Part 7: the clock moves forward five days; opening the folder brings open cases up to date ----
   await page.clock.setFixedTime(new Date(Date.now() + 5 * 864e5));
   const fut = await page.evaluate(() => today()), nOpen = await page.evaluate(() => refreshOpenLogs());
@@ -660,14 +763,15 @@ const DUMP = async () => { const out = {}; async function walk(dir, p) { for awa
   page = await browser.newPage({ viewport: { width: 1100, height: 900 } }); page.on('pageerror', e => errors.push(String(e))); page.on('console', m => m.type() === 'error' && errors.push(m.text())); page.on('dialog', d => d.accept());
   await page.goto(`http://localhost:${port}/`); await page.waitForSelector('#demo'); await page.click('[data-lang="en"]'); await page.click('#demo'); await page.waitForSelector('#demoNote');
   ok((await page.innerText('#demoNote')).includes('Nothing here is saved') && await page.locator('#leaveDemo').count() === 1, 'the demo home screen says nothing is saved and offers a way out');
-  await page.click('#new'); await page.waitForSelector('[data-type]'); await page.click('[data-type="EI"]'); await page.waitForSelector('[data-f="reporterName"]');
-  await fill({ reporterName: 'Jane Doe', location: 'Front gate', area: 'Turnstile 1' }); await page.click('#nx');
+  await page.click('#new'); await page.waitForSelector('[data-type]'); await page.click('[data-type="EI"]'); await page.waitForSelector('[data-f="area"]');
+  await fill({ location: 'Front gate', area: 'Turnstile 1' }); await page.click('#nx');
   await fill({ empName: 'John Doe', jobTitle: 'Greeter' }); await page.click('#nx');
   await fill({ injuryDate: iso(0), activityBefore: 'Handing out park maps.', whatHappened: 'Rolled the right ankle on the curb.', injuryDesc: 'Sprain', bodyPart: 'ankle', nature: 'sprain', cause: 'slip' }); await page.click('#nx');
-  await fill({ treatment: 'firstaid', er: 'no', inpatient: 'no', inpatientCare: 'no' }); await page.click('#nx');
+  await fill({ treatment: 'firstaid', seen: 'no', inpatientCare: 'no' }); await page.click('#nx');
   await fill({ workRelated: 'yes', death: 'no', daysAway: 'no', restricted: 'no', loc: 'no', significant: 'no', amputation: 'no', eyeLoss: 'no', sharps: 'no', category: 'injury', privacy: 'no' });
   await fill({ recordable: 'no' }); await page.click('#nx'); await page.click('#nx'); await page.click('#nx'); await page.waitForSelector('#sName');
-  await page.check('#sCert'); await page.click('#nx'); await page.waitForSelector('#doneDemo');
+  await page.fill('#sName', 'Jane Doe'); await page.check('#sCert'); await page.click('#nx'); await page.waitForSelector('#doneDemo');
+  ok(await page.evaluate(() => localStorage.getItem('ii_reporter')) === null, 'a name typed in the demo is not remembered by the browser');
   const doneTxt = await page.innerText('#app');
   ok(doneTxt.includes('nothing was saved') && doneTxt.includes('disappears') && !doneTxt.includes('The incident folder was created'), 'after a report in the demo, the screen no longer says it was saved');
   await page.evaluate(() => { window.showDirectoryPicker = async () => (await navigator.storage.getDirectory()).getDirectoryHandle('leave-demo-' + Date.now(), { create: true }); });
@@ -677,7 +781,8 @@ const DUMP = async () => { const out = {}; async function walk(dir, p) { for awa
   ok(errors.length === 0, 'no browser errors' + (errors.length ? ': ' + errors.join(' | ') : ''));
   // ---- Part 8: a time zone where the local date is not the UTC date ----
   const tz = new Date().getUTCHours() < 11 ? 'Pacific/Pago_Pago' : 'Pacific/Kiritimati';
-  const ctx = await browser.newContext({ timezoneId: tz }), p8 = await ctx.newPage(); await p8.goto('file://' + FILE);
+  const ctx = await browser.newContext({ timezoneId: tz }), p8 = await ctx.newPage(); await p8.goto('file://' + FILE + '#test-opfs'); await p8.waitForSelector('#demo');
+  ok(await p8.locator('#b_name').count() === 0, 'opening the file itself with the test address in the link still starts at the welcome screen');
   const st = await p8.evaluate(() => [nowStamp(), today(), new Date().toISOString(), stampText(nowStamp()), stampText('2026-03-10T12:00:00.000Z')]);
   ok(st[0].slice(0, 10) === st[1] && st[0].slice(0, 10) !== st[2].slice(0, 10) && !st[3].includes('UTC') && st[4].endsWith('UTC'), `in ${tz} a record is stamped with the local date ${st[1]}, not the UTC date ${st[2].slice(0, 10)}`);
   await ctx.close();

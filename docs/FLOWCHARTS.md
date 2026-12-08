@@ -13,10 +13,10 @@ flowchart TD
     D --> E["New incident"]
     D --> F["Open an incident / add a case update"]
     D --> G["Logs and printing"]
-    E --> H["Intake: date reported, location, reporter, incident type"]
+    E --> H["Intake: incident type, date reported, location"]
     H --> I["Questions for that type"]
     I --> J["Photos and files"]
-    J --> K["Review, sign, submit"]
+    J --> K["Review, type your name, title and phone, submit"]
     K --> L["Incident folder created"]
     K --> M["Yearly master log updated"]
     K --> N["Next steps checklist shown"]
@@ -26,7 +26,7 @@ flowchart TD
 
 ## Incident types
 
-Version 0.4.7 builds all four branches.
+Version 0.4.8 builds all four branches.
 
 ```mermaid
 flowchart LR
@@ -38,7 +38,7 @@ flowchart LR
     VA --> VA2["Driver, vehicles, other party, police, injuries"]
     PD --> PD2["What was damaged, cause, estimate, police or fire"]
     TP --> TP2["Injured person, what happened, conditions, first aid, witnesses"]
-    EI2 --> S["Photos, corrective action, sign, submit"]
+    EI2 --> S["Photos, corrective action, typed signature, submit"]
     VA2 --> S
     PD2 --> S
     TP2 --> S
@@ -70,6 +70,8 @@ flowchart TD
     A{"Work related?"} -- No --> N["Suggest: not recordable. Still saved in the incident log"]
     A -- Not sure --> Q["No suggestion. Check with your attorney, insurance carrier, or claims administrator (TPA)"]
     A -- Yes --> B{"Any of these? Death, days away, restriction or transfer, medical treatment beyond first aid, loss of consciousness, significant diagnosed injury, amputation, loss of an eye, admission for care, contaminated needlestick or sharp"}
+    B -- "No, and the treatment or the diagnosis is Not known yet" --> U["No suggestion. Come back within 7 calendar days of learning more. Listed in the To do box"]
+    U --> O
     B -- No --> N
     B -- Yes --> R["Suggest: recordable"]
     R --> O{"Owner picks Yes or No"}
@@ -77,6 +79,8 @@ flowchart TD
     Q --> O
     O -- Yes --> V["On the 300. Note: 7 calendar days from learning of the case, and check the entry"]
     O -- No --> W["Kept in the incident log only"]
+    O -- "No, where the tool suggested Yes" --> Y["Asks who decided and why. Shown on the yearly log"]
+    Y --> W
 ```
 
 ## The OSHA call banner
@@ -126,7 +130,7 @@ flowchart TD
 
 A correction that was started before someone else changed the same report is merged with that change when it is continued, and the tool says which answers it kept.
 
-Attached files and the drawn signature are not kept in an unfinished report. In the demo it lasts only until the tab is closed or reloaded, and the home screen says so.
+Attached files are not kept in an unfinished report. In the demo it lasts only until the tab is closed or reloaded, and the home screen says so.
 
 ## Saving a report
 

@@ -7,7 +7,7 @@
   <img alt="No server, no account" src="https://img.shields.io/badge/server-none-0f5e75">
   <img alt="No outside libraries" src="https://img.shields.io/badge/outside%20libraries-none-0f5e75">
   <img alt="English and Spanish" src="https://img.shields.io/badge/languages-English%20%7C%20Espa%C3%B1ol-0f5e75">
-  <img alt="Status: early draft" src="https://img.shields.io/badge/status-early%20draft%20v0.4.7-8a5a00">
+  <img alt="Status: early draft" src="https://img.shields.io/badge/status-early%20draft%20v0.4.8-8a5a00">
 </p>
 
 Something happens at work. Somebody gets hurt, a truck gets hit, or a customer slips at the front door. Six months later the insurance company asks what day it was, and nobody remembers.
@@ -29,7 +29,7 @@ Before you trust it with real records, these are still open, and the build log t
 | On-device translation button | Optional, and untested |
 | Spanish wording | Needs a fluent reviewer |
 | Review by people | None yet. No safety professional, attorney, or small business owner has reviewed it |
-| AI review | Run twice. Each time, five AI reviewers that had not seen the project read it as a business of about 10 employees would. The fixes from the first run are in. Two of the four fix batches from the second run are in, and two are open |
+| AI review | Run twice. Each time, five AI reviewers that had not seen the project read it as a business of about 10 employees would. The fixes from the first run are in. Three of the four fix batches from the second run are in, and one is open |
 | Legal review | Not done |
 
 <p align="center">
@@ -47,13 +47,27 @@ Before you trust it with real records, these are still open, and the build log t
 
 Firefox, Safari, phones and tablets are not supported, because they can't save into a folder on your computer.
 
+## Using it tomorrow
+
+The first day is the easy one. This is what the second day and the second year look like.
+
+| When | What to do |
+|---|---|
+| You open the file again | Click **Reconnect to folder**. The browser asks once more for permission to use your records folder. If it doesn't offer that, click **Pick my records folder** and choose the same folder. Nothing is lost, because everything lives in the folder |
+| A report has something open | The home list tags it **To do**, and the report has a To do box: the injury not yet reported to your workers' compensation carrier, a claim number still missing, an answer marked "Not known yet". The tag goes away when the item is filled in |
+| Someone is still off work or on light duty | The home list tags the case **Needs an update** once the expected return date has passed or the 180 day cap is reached. Add a short case update |
+| Back up | Copy the whole records folder somewhere safe, on a schedule you will keep. The tool does not back anything up |
+| A new computer | Copy the records folder and `incident-intake.html` over, open the file, and pick the folder |
+| A newer version of the tool | Replace `incident-intake.html` with the new file. Your records are in the folder and are not touched. The version and its date are under **About and sources** |
+| A shared computer | The browser remembers the last reporter name, title, phone and location to fill them in next time. Other HTML files opened from the same computer can read what a browser keeps for local files, so nothing else is kept there |
+
 ## What it does
 
 <table>
   <tr>
     <td width="50%" valign="top">
       <img src="assets/outcome.png" alt="The outcome step of the employee injury form, with a 24 hour OSHA reporting notice and a recordability suggestion">
-      <p><b>It suggests. You decide.</b><br>The form asks the OSHA questions in plain words, flags the 8 hour and 24 hour reporting rules, and suggests whether a case is recordable. It never fills in the answer. The final call is yours, and every note that bears on it says to check with your attorney, your insurance carrier, or your claims administrator (TPA).</p>
+      <p><b>It suggests. You decide.</b><br>The form asks the OSHA questions in plain words, flags the 8 hour and 24 hour reporting rules, and suggests whether a case is recordable. It never fills in the answer. When you answer No where it suggested Yes, it asks who decided and why, and keeps that on the log. The final call is yours, and every note that bears on it says to check with your attorney, your insurance carrier, or your claims administrator (TPA).</p>
     </td>
     <td width="50%" valign="top">
       <img src="assets/vehicle.png" alt="The other parties step of the vehicle accident form, with fields for the other driver, vehicle and insurance">
@@ -73,7 +87,7 @@ Firefox, Safari, phones and tablets are not supported, because they can't save i
   <tr>
     <td width="50%" valign="top">
       <img src="assets/spanish.png" alt="The same form shown in Spanish">
-      <p><b>English and Spanish.</b><br>One switch at the top. Logs and OSHA forms always print in English, and typed answers are kept exactly as written.</p>
+      <p><b>English and Spanish.</b><br>One switch at the top. Logs and OSHA forms always print in English, and typed answers are kept exactly as written. A report with an answer typed in Spanish is tagged, so whoever reads the log knows to have it translated.</p>
     </td>
     <td width="50%" valign="top">
       <img src="assets/form300.png" alt="An OSHA Form 300 equivalent built from the sample incidents, with a privacy case shown without a name">
@@ -89,7 +103,7 @@ flowchart LR
     A([Something happens]) --> B[Open the file]
     B --> C[Pick the incident type]
     C --> D[Answer the guided questions]
-    D --> E[Add photos, sign, submit]
+    D --> E[Add photos, type your name, submit]
     E --> F[(Report saved in your folder)]
     F --> G[Yearly Excel log rebuilt]
     F --> H[OSHA form equivalents ready to print]
@@ -134,7 +148,7 @@ Incident Records/
       2026 Employee Injury Log.xlsx
       2026 OSHA 301 Data (confidential).xlsx
       2026 Privacy Case List (confidential).xlsx
-      2026-EI-001 2026-03-10 Smith J/
+      2026-EI-001 2026-03-10 Doe J/
         2026-EI-001 Incident Report.html
         2026-EI-001 data.json
         2026-EI-001 photo 01.jpg
@@ -162,11 +176,11 @@ Reports are filed by the year the incident happened. The `data.json` files are t
 
 The yearly employee injury log holds no home addresses or birth dates. Those sit in the 301 data file, and names of privacy cases sit in the privacy case list. Both are marked confidential and saved as their own files. The yearly log still holds more than the 300, because the full incident log and the case updates are in it, so the Logs screen has a separate download with the 300 alone. A note there lists who can ask for which record and how fast (29 CFR 1904.35 and 1904.40). A privacy case's folder is named `Privacy Case` in place of the employee's name.
 
-A report in progress is kept in the records folder as `draft.json`, so a closed tab or a reload does not lose it. The home screen offers to continue or discard it. Attached files and the drawn signature are added again before submitting.
+A report in progress is kept in the records folder as `draft.json`, so a closed tab or a reload does not lose it. The home screen offers to continue or discard it. Attached files are added again before submitting.
 
 Nothing is ever deleted by the tool. A case update or a whole report entered by mistake is voided with a name and a reason. A voided update stays in the history, lined out. A voided report leaves the logs and OSHA forms, moves to a Voided sheet in the yearly log, keeps its folder, and can be restored. A report filed under the wrong year is voided and a corrected copy started from the same answers.
 
-Sample files, built from the made up demo data and marked SAMPLE, are in [samples/](samples/).
+Sample files, built from the made up demo data and marked SAMPLE, are in [samples/](samples/): the four yearly logs, the 301 data file, and a printed incident report.
 
 ## What it does not do
 
@@ -176,7 +190,7 @@ Sample files, built from the made up demo data and marked SAMPLE, are in [sample
 - It does not file a workers' compensation claim. The employee injury form reminds you to report to your carrier and keeps the date and the claim number.
 - It does not split one records folder into a log per location. OSHA wants a separate 300 and 300A for each establishment expected to operate a year or longer (29 CFR 1904.30), so use one records folder for each.
 - It does not decide whether a case is OSHA recordable. It suggests, you decide.
-- It does not send reminders.
+- It does not send reminders. The To do box and the tags on the home list show what is open, but only when you open the tool.
 - It does not replace a full risk management information system. If you have many locations or a dedicated claims person, you have outgrown this.
 
 ## Where the content comes from
@@ -189,7 +203,7 @@ Everything in this tool comes from public OSHA sources, general industry practic
 | [docs/BUILD-LOG.md](docs/BUILD-LOG.md) | A dated log of how the tool was built, including the AI assisted process |
 | [docs/FLOWCHARTS.md](docs/FLOWCHARTS.md) | The design, as diagrams |
 
-What "source" means depends on the item. The OSHA rules, and the 39 form fields that come from an OSHA form or rule, carry a citation you can look up. The other 183 fields are not OSHA fields: 51 are things the author asked the tool to capture, and 132 are common incident report questions proposed during the build. Those are labelled that way and carry no citation, because there is no single public document behind them.
+What "source" means depends on the item. The OSHA rules, and the 39 form fields that come from an OSHA form or rule, carry a citation you can look up. The other 186 fields are not OSHA fields: 51 are things the author asked the tool to capture, and 135 are common incident report questions proposed during the build. Those are labelled that way and carry no citation, because there is no single public document behind them.
 
 The same source list is inside the tool under **About and sources**. All demo, sample and test data is made up.
 

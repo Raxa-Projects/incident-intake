@@ -21,17 +21,22 @@ const OUT = path.resolve(__dirname, '..', 'assets'); fs.mkdirSync(OUT, { recursi
 
   // OSHA 300 equivalent, built from the sample incidents
   await page.click('#logs'); await page.click('#f300'); await page.waitForSelector('.formdoc');
+  // the 300 is wider than the screen column, so for this one picture the column is let out to show all 18 columns
+  await page.setViewportSize({ width: 1640, height: 760 });
+  const fits = await page.evaluate(() => { const st = document.createElement('style'); st.id = 'shotWide'; st.textContent = 'main{max-width:none}'; document.head.appendChild(st); const f = document.querySelector('.formdoc'); return f.scrollWidth <= f.clientWidth; });
+  if (!fits) throw new Error('the form 300 picture would be cut off');
   await shot('form300', true);
+  await page.evaluate(() => document.querySelector('#shotWide').remove()); await page.setViewportSize({ width: 1120, height: 760 });
   await page.click('#b'); await page.click('#homeLink'); await page.waitForSelector('#new');
 
   // Employee injury: stop on the outcome step, where the tool suggests and the owner decides
-  await page.click('#new'); await page.waitForSelector('[data-type]'); await page.click('[data-type="EI"]'); await page.waitForSelector('[data-f="reporterName"]');
-  await fill({ reporterName: 'Jane Doe', reporterTitle: 'Park supervisor', reporterPhone: '555-0101', location: 'Main park', area: 'Carousel platform' }); await page.click('#nx');
+  await page.click('#new'); await page.waitForSelector('[data-type]'); await page.click('[data-type="EI"]'); await page.waitForSelector('[data-f="area"]');
+  await fill({ location: 'Main park', area: 'Carousel platform' }); await page.click('#nx');
   await fill({ empName: 'John Doe', jobTitle: 'Ride operator', empStreet: '123 Main Street', empCity: 'Anytown', empState: 'XX', empZip: '00000', dob: '1988-01-01', hireDate: '2020-01-06', sex: 'male' }); await page.click('#nx');
   await fill({ injuryDate: '2026-11-18', timeBegan: '07:00', timeEvent: '09:30', activityBefore: 'Helping guests step off the carousel.', whatHappened: 'Slipped stepping down from the carousel platform and landed on the right wrist.', injuryDesc: 'Fracture', bodyPart: 'wrist', side: 'right', object: 'platform floor', nature: 'fracture', cause: 'slip' });
   await top(); await shot('wizard');
   await page.click('#nx');
-  await fill({ treatment: 'medical' }); await fill({ physician: 'Dr. C. Example', facility: 'Example Hospital', er: 'yes', inpatient: 'yes' }); await fill({ inpatientCare: 'yes' }); await page.click('#nx');
+  await fill({ treatment: 'medical' }); await fill({ seen: 'yes' }); await fill({ physician: 'Dr. C. Example', facility: 'Example Hospital (made up)', er: 'yes', inpatient: 'yes' }); await fill({ inpatientCare: 'yes' }); await page.click('#nx');
   await fill({ workRelated: 'yes', death: 'no', daysAway: 'yes' }); await fill({ firstDayAway: '2026-11-19', restricted: 'no', loc: 'no', significant: 'yes', amputation: 'no', eyeLoss: 'no', sharps: 'no', privacy: 'no', recordable: 'yes' });
   await top(); await shot('outcome', true);
 
@@ -43,17 +48,17 @@ const OUT = path.resolve(__dirname, '..', 'assets'); fs.mkdirSync(OUT, { recursi
   // Vehicle accident: other parties step
   await page.click('#homeLink'); await page.waitForSelector('#new');
   await page.click('#new'); await page.waitForSelector('[data-type]'); await page.click('[data-type="VA"]'); await page.waitForSelector('[data-f="location"]');
-  await fill({ reporterName: 'Jane Doe', reporterTitle: 'Park supervisor', reporterPhone: '555-0101', location: 'Parking lot' }); await page.click('#nx');
+  await fill({ location: 'Parking lot' }); await page.click('#nx');
   await fill({ incidentDate: '2026-11-20', incidentTime: '15:20', accidentPlace: 'Main Street and 2nd Street, Anytown', weather: 'rain', road: 'wet', light: 'day', whatHappened: 'Our shuttle van was struck from behind while stopped at a light.' }); await page.click('#nx');
   await fill({ driverName: 'John Smith', driverIsEmployee: 'yes', onBusiness: 'yes', vehOwner: 'company', vehYear: '2020', vehMake: 'Example', vehModel: 'Shuttle Van', vehPlate: '0TST000 XX', vehUnit: '7', drivable: 'no' }); await fill({ towedTo: 'Example Tow, 555-0188' }); await page.click('#nx');
   await fill({ otherInvolved: 'yes' });
-  await page.fill('#f_otherParties0_name', 'John Q. Public'); await page.selectOption('#f_otherParties0_role', 'driver'); await page.fill('#f_otherParties0_insurer', 'Example Mutual (made up)'); await page.fill('#f_otherParties0_policy', 'EX-000001');
+  await page.fill('#f_otherParties0_name', 'John Q. Public'); await page.selectOption('#f_otherParties0_role', 'driver'); await page.fill('#f_otherParties0_insurer', 'Example Mutual (made up)'); await page.fill('#f_otherParties0_policy', 'EX-000000');
   await top(); await shot('vehicle', true);
 
   // Property damage or loss: the what happened step, with a theft
   await page.click('#homeLink'); await page.waitForSelector('#new');
   await page.click('#new'); await page.waitForSelector('[data-type]'); await page.click('[data-type="PD"]'); await page.waitForSelector('[data-f="location"]');
-  await fill({ reporterName: 'Jane Doe', reporterTitle: 'Park supervisor', reporterPhone: '555-0101', location: 'Main park', area: 'Maintenance shed' }); await page.click('#nx');
+  await fill({ location: 'Main park', area: 'Maintenance shed' }); await page.click('#nx');
   await fill({ propType: 'equipment', ownership: 'leased' }); await fill({ ownerInfo: 'Example Rentals (made up), 555-0177', propDesc: 'One portable generator, serial EX-0001.' }); await page.click('#nx');
   await fill({ incidentDate: '2026-11-23', dateEstimated: 1, timeUnknown: 1, cause: 'theft' });
   await fill({ forcedEntry: 'yes', whatHappened: 'The generator was missing from the maintenance shed when the crew arrived. The padlock was cut.', foundBy: 'Jane Doe', foundDate: '2026-11-23', foundTime: '06:50', lastGood: 'The evening before at lock up, about 5:30 PM' });
@@ -63,7 +68,7 @@ const OUT = path.resolve(__dirname, '..', 'assets'); fs.mkdirSync(OUT, { recursi
   // Non-employee injury: the conditions step, with a guest who slipped at a ride exit
   await page.click('#homeLink'); await page.waitForSelector('#new');
   await page.click('#new'); await page.waitForSelector('[data-type]'); await page.click('[data-type="TP"]'); await page.waitForSelector('[data-f="location"]');
-  await fill({ reporterName: 'Jane Doe', reporterTitle: 'Park supervisor', reporterPhone: '555-0101', location: 'Main park', area: 'Water ride exit walkway' }); await page.click('#nx');
+  await fill({ location: 'Main park', area: 'Water ride exit walkway' }); await page.click('#nx');
   await fill({ personName: 'Jane Q. Public', personType: 'customer', personPhone: '555-0122' }); await page.click('#nx');
   await fill({ incidentDate: '2026-11-24', incidentTime: '10:40', activity: 'Walking off the water ride toward the exit.', whatHappened: 'The guest slipped on the wet walkway at the ride exit and landed on the right knee.' }); await page.click('#nx');
   await fill({ surface: 'wet', lighting: 'good', surfaceDetail: 'Concrete walkway, wet from ride splash. A wet floor sign was out.', outdoors: 'yes' }); await fill({ weather: 'clear', warnings: 'yes', footwear: 'Flip flops' });
