@@ -648,6 +648,17 @@ const DUMP = async () => { const out = {}; async function walk(dir, p) { for awa
   const ban24 = await page.locator('#uSev [data-stateplan="OR"]').count(); await page.uncheck('#u_evAmp'); await page.waitForFunction(() => !document.querySelector('#uSev [data-sev]'));
   await page.selectOption('#us', 'deceased'); await page.waitForSelector('#uSev [data-sev="sev8"]');
   ok(noBan === 0 && ban24 === 1 && await page.evaluate(async no => (await findCase(no)).updates.length, c9) === 0, 'the case update form shows the call OSHA banner as soon as an amputation is ticked or Deceased is picked, before anything is saved');
+  // a late-entered admission or death: the banner must not depend on the update's effective date, and the form never says no call is needed (outside review C1, Dec 12 2026)
+  const plusDays = (s, n) => { const x = new Date(s + 'T12:00:00'); x.setDate(x.getDate() + n); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; };
+  const noCallTxt = () => page.evaluate(() => /does not need a call|no requiere una llamada/i.test(document.querySelector('#app').innerText));
+  const lateEffs = [inj, plusDays(inj, 1), plusDays(inj, 3), await page.evaluate(() => today())], late = [];
+  for (const eff of lateEffs) { await page.fill('#ue', eff); await page.dispatchEvent('#ue', 'change'); await page.waitForTimeout(150); late.push(`8:${await page.locator('#uSev [data-sev="sev8"]').count()}:${await noCallTxt()}`); }
+  await page.selectOption('#us', 'full'); await page.waitForFunction(() => !document.querySelector('#uSev [data-sev]'));
+  await page.check('#u_evInp'); await page.waitForSelector('#uSev [data-sev="sev24"]');
+  for (const eff of lateEffs) { await page.fill('#ue', eff); await page.dispatchEvent('#ue', 'change'); await page.waitForTimeout(150); late.push(`24:${await page.locator('#uSev [data-sev="sev24"]').count()}:${await noCallTxt()}`); }
+  ok(late.join() === '8:1:false,8:1:false,8:1:false,8:1:false,24:1:false,24:1:false,24:1:false,24:1:false', `a death or hospital admission entered days after the injury still shows the call OSHA banner on the case update form, and never says no call is needed (got ${late.join()})`);
+  ok(await page.evaluate(() => JSON.stringify([severe({ inpatientCare: 'yes', injuryDate: '2026-01-05' }), severe({ amputation: 'yes', injuryDate: '2026-01-05' }), severe({ eyeLoss: 'yes', injuryDate: '2026-01-05' })])) === '[["sev24"],["sev24"],["sev24"]]', 'the 24 hour banner rule does not look at dates, so a late-entered admission, amputation or eye loss is never dropped');
+  await page.uncheck('#u_evInp'); await page.selectOption('#us', 'deceased'); await page.waitForSelector('#uSev [data-sev="sev8"]');
   await page.selectOption('#us', 'full'); await page.waitForFunction(() => !document.querySelector('#uSev [data-sev]')); await page.check('#u_evInp'); await page.waitForSelector('#uSev [data-sev]'); await page.fill('#ue', await page.evaluate(() => today())); await page.fill('#ub', 'Jane Doe'); await page.click('#s'); await page.waitForSelector('#lrb');
   ok((await page.getAttribute('#sug', 'data-sug')) === 'yes' && (await page.innerText('.note.bad')).includes('in-patient admission') && await page.locator('[data-sev="sev24"]').count() === 1, 'a later hospital admission on a case that is off the log opens the log check, with the banner');
   await page.check('input[name="lrd"][value="yes"]'); await page.fill('#lrb', 'Jane Doe'); await page.click('#s'); await page.waitForSelector('#u');
