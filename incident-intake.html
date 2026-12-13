@@ -89,8 +89,8 @@ fieldset.grp{border:1px solid var(--line);border-radius:8px;margin:0 0 12px;padd
 /* =====================================================================
    1. Small helpers
    ===================================================================== */
-const VERSION = '0.4.5';
-const RELEASE_DATE = '2026-12-02';
+const VERSION = '0.4.6';
+const RELEASE_DATE = '2026-12-06';
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const pad = n => String(n).padStart(2, '0');
@@ -182,9 +182,9 @@ const UI = {
   uAdmission: ["Since the last update, was the employee admitted to a hospital as an in-patient for care or treatment?","Desde la última actualización, ¿se internó al empleado en un hospital para recibir atención o tratamiento?"],
   uAmputation: ["Since the last update, did the employee have an amputation?","Desde la última actualización, ¿sufrió el empleado una amputación?"],
   uEyeLoss: ["Since the last update, did the employee lose an eye?","Desde la última actualización, ¿perdió el empleado un ojo?"],
-  uWithin24: ["If this happened within 24 hours of the work incident, report it to OSHA within 24 hours.","Si esto ocurrió dentro de las 24 horas posteriores al incidente de trabajo, repórtelo a OSHA en un plazo de 24 horas."],
-  uLate24: ["This happened more than 24 hours after the work incident, so OSHA does not need a call for it (29 CFR 1904.39(b)(6)). It still goes on your OSHA records if you keep them.","Esto ocurrió más de 24 horas después del incidente de trabajo, por lo que OSHA no requiere una llamada (29 CFR 1904.39(b)(6)). Aun así, inclúyalo en sus registros de OSHA si los lleva."],
-  uLateDeath: ["This death happened more than 30 days after the work incident, so OSHA does not need a call for it (29 CFR 1904.39(b)(6)). It still goes on your OSHA records if you keep them.","Esta muerte ocurrió más de 30 días después del incidente de trabajo, por lo que OSHA no requiere una llamada (29 CFR 1904.39(b)(6)). Aun así, inclúyala en sus registros de OSHA si los lleva."],
+  uReport24: ["If the in-patient admission, amputation or loss of an eye occurred within 24 hours of the work incident, OSHA requires reporting within 24 hours.", "Si la hospitalización, la amputación o la pérdida de un ojo ocurrió dentro de las 24 horas posteriores al incidente de trabajo, OSHA exige que se reporte en un plazo de 24 horas."],
+  uReportDeath: ["If the death occurred within 30 days of the work incident, OSHA requires reporting within 8 hours.", "Si la muerte ocurrió dentro de los 30 días posteriores al incidente de trabajo, OSHA exige que se reporte en un plazo de 8 horas."],
+  uTiming: ["The actual event date and time determine whether the reporting rule applies. The effective date here refers to the change in work status (29 CFR 1904.39(b)(6)).", "La fecha y la hora reales del suceso determinan si se aplica la norma de notificación. La fecha efectiva de este formulario corresponde al cambio de estado laboral (29 CFR 1904.39(b)(6))."],
   sevWork: ['You answered "No" or "Not sure" on work related. OSHA presumes an injury or illness is work related when it comes from an event or exposure in the work environment, unless a listed exception applies. A heart attack at work is still reported, and OSHA decides whether to look into it. If this happened at work, call OSHA and ask.', 'Respondió "No" o "No estoy seguro" sobre la relación con el trabajo. OSHA presume que una lesión o enfermedad está relacionada con el trabajo cuando viene de un evento o exposición en el ambiente de trabajo, salvo que aplique una excepción de la lista. Un ataque al corazón en el trabajo también se reporta, y OSHA decide si lo investiga. Si esto ocurrió en el trabajo, llame a OSHA y pregunte.'],
   sevFirst: ['A death, a hospital admission, an amputation, or the loss of an eye? OSHA has to be told fast: within 8 hours for a death, within 24 hours for the others. Call 1-800-321-OSHA (6742). Make that call before you finish this report.', '¿Una muerte, una admisión al hospital, una amputación o la pérdida de un ojo? Hay que avisar a OSHA rápido: dentro de 8 horas por una muerte, dentro de 24 horas por los demás. Llame al 1-800-321-OSHA (6742). Haga esa llamada antes de terminar este informe.'],
   sevState: ['Some states run their own OSHA plan with stricter or faster rules. Check your state.', 'Algunos estados tienen su propio plan de OSHA con reglas más estrictas o más rápidas. Verifique su estado.'],
@@ -222,6 +222,7 @@ const UI = {
   settingsNoBackup: ['A backup could not be made. The original settings will be kept.', 'No se pudo crear una copia de seguridad. Se conservará la configuración original.'],
   replaceSettings: ['Replace the damaged settings file with the settings entered here?', '¿Reemplazar el archivo de configuración dañado con los datos ingresados aquí?'],
   logBusy: ['The Excel log could not be saved. If it is open in Excel, close it and try again. Your incident data is safe.', 'No se pudo guardar el registro de Excel. Si está abierto en Excel, ciérrelo e intente de nuevo. Los datos del incidente están a salvo.'],
+  logUnreadable: ['The yearly log was not updated, because these case folders could not be read. Repair or move them, then reopen the records folder:', 'El registro anual no se actualizó porque estas carpetas de caso no se pudieron leer. Repárelas o muévalas y vuelva a abrir la carpeta de registros:'],
   logOk: ['Excel log saved.', 'Registro de Excel guardado.'],
   through: ['Days counted through', 'Días contados hasta'],
   daysPending: ["Days not counted yet","Aún no se han contado los días"],
@@ -887,7 +888,13 @@ class MemDir { constructor(n) { this.kind = 'directory'; this.name = n; this.kid
   async *entries() { for (const e of this.kids) yield e; } }
 
 let ROOT = null, MODE = '', SETTINGS = null;
-async function writeFile(dir, name, content) { const h = await dir.getFileHandle(name, { create: true }); const w = await h.createWritable(); await w.write(content); await w.close(); }
+/* One writer at a time. createWritable() defaults to mode "siloed", where two overlapping writes both succeed and the last one to close silently replaces the other. A failed write is aborted so the lock is released and the previous file stays as it was. */
+async function writeFile(dir, name, content) {
+  const h = await dir.getFileHandle(name, { create: true });
+  const w = await h.createWritable({ mode: 'exclusive' });
+  try { await w.write(content); await w.close(); }
+  catch (error) { try { await w.abort(); } catch { } throw error; }
+}
 async function readText(dir, name) { const h = await dir.getFileHandle(name); return (await h.getFile()).text(); }
 const safeName = s => String(s).replace(/[\\/:*?"<>|\x00-\x1f]/g, '').replace(/\s+/g, ' ').trim().slice(0, 60).replace(/[. ]+$/, '');
 
@@ -1011,6 +1018,13 @@ function pruneHidden(type, d) {
   return d;
 }
 const fileExists = async (dir, name) => { try { await dir.getFileHandle(name); return true; } catch { return false; } };
+/* Same size is not the same file: compare the bytes before the original folder is removed. */
+async function sameBytes(a, b) {
+  if (a.size !== b.size) return false;
+  const x = new Uint8Array(await a.arrayBuffer()), y = new Uint8Array(await b.arrayBuffer());
+  for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) return false;
+  return true;
+}
 /* Copy a case folder under a new name, check every copy, then remove the old one. Used when a case becomes a privacy case. */
 async function moveFolder(td, from, to) {
   let made = false;
@@ -1018,7 +1032,7 @@ async function moveFolder(td, from, to) {
     const src = await td.getDirectoryHandle(from); let clash = true; try { await td.getDirectoryHandle(to); } catch { clash = false; } if (clash) return false;
     const items = []; for await (const e of src.entries()) items.push(e); if (items.some(([, h]) => h.kind !== 'file')) return false;
     const dst = await td.getDirectoryHandle(to, { create: true }); made = true;
-    for (const [n, h] of items) { const f = await h.getFile(); await writeFile(dst, n, f); if ((await (await dst.getFileHandle(n)).getFile()).size !== f.size) throw new Error('Copy check failed: ' + n); }
+    for (const [n, h] of items) { const f = await h.getFile(); await writeFile(dst, n, f); if (!await sameBytes(f, await (await dst.getFileHandle(n)).getFile())) throw new Error('Copy check failed: ' + n); }
     await td.removeEntry(from, { recursive: true }); return true;
   } catch (e) { console.warn(e); if (made) { try { await td.removeEntry(to, { recursive: true }); } catch { } } return false; }
 }
@@ -1041,8 +1055,10 @@ async function saveIncident(inc, newFiles = [], quiet) {
       if (!inc.files.some(entry => entry.name === f.written.entry.name)) inc.files.push(f.written.entry);
       continue;
     }
-    const ext = (f.file.name.match(/\.[A-Za-z0-9]{1,8}$/) || [''])[0].toLowerCase(); const kind = f.kind || (f.file.type.startsWith('image/') ? 'photo' : 'file'); const n = inc.files.filter(x => x.kind === kind).length + 1; const name = `${inc.caseNo} ${kind} ${pad(n)}${f.tag ? ' ' + f.tag : ''}${ext}`; await writeFile(dir, name, f.file); const entry = { name, kind, original: f.file.name, added: nowStamp() };
-    inc.files.push(entry); f.written = { caseNo: inc.caseNo, entry };
+    const ext = (f.file.name.match(/\.[A-Za-z0-9]{1,8}$/) || [''])[0].toLowerCase(); const kind = f.kind || (f.file.type.startsWith('image/') ? 'photo' : 'file'); const n = inc.files.filter(x => x.kind === kind).length + 1; const name = `${inc.caseNo} ${kind} ${pad(n)}${f.tag ? ' ' + f.tag : ''}${ext}`; const entry = { name, kind, original: f.file.name, added: nowStamp() };
+    inc.files.push(entry);   // the name is taken before the write, so a second save in flight cannot pick the same one and overwrite this file
+    try { await writeFile(dir, name, f.file); } catch (error) { inc.files.splice(inc.files.lastIndexOf(entry), 1); throw error; }
+    f.written = { caseNo: inc.caseNo, entry };
   }
   const copy = { ...inc }; delete copy.folder; copy.folderName = inc.folder;
   await writeFile(dir, `${inc.caseNo} data.json`, JSON.stringify(copy, null, 2));
@@ -1065,8 +1081,19 @@ function voidSheet(list) {
   return [{ name: 'Voided', rows, head: [1], bold: [0], widths: [14, 14, 26, 12, 20, 44, 34] }];
 }
 const buildLog = (year, type, list) => { XTRA = voidSheet(list.filter(isVoid)); try { return ({ EI: buildWorkbook, VA: buildWorkbookVA, PD: buildWorkbookPD, TP: buildWorkbookTP })[type](year, list.filter(i => !isVoid(i))); } finally { XTRA = []; } };
+let LOG_W = Promise.resolve();   // one rebuild at a time, so two saves can never write the log from different snapshots
 async function rebuildLog(year, type, quiet) {
-  const all = await loadYear(year, type), list = all.filter(i => !isVoid(i));
+  const run = LOG_W.then(() => doRebuild(year, type, quiet), () => doRebuild(year, type, quiet));
+  LOG_W = run.then(() => {}, () => {});
+  return run;
+}
+async function doRebuild(year, type, quiet) {
+  const issues = {}, all = await loadYear(year, type, issues), list = all.filter(i => !isVoid(i));
+  if (issues.unreadable?.length) {   // a case that cannot be read must never be written out of the log: refuse, and say which folders
+    console.warn('Log not rebuilt, unreadable cases:', issues.unreadable);
+    if (!quiet) toast(t('logUnreadable') + ' ' + issues.unreadable.join(', '), 15000);
+    return false;
+  }
   try { const td = await typeDir(type, year, true); await writeFile(td, logName(year, type), buildLog(year, type, all));
     if (type === 'EI') {   // the two confidential files are also rewritten when they exist already, so they never hold old data
       if (list.some(i => i.data.privacy === 'yes') || await fileExists(td, namePriv(year))) await writeFile(td, namePriv(year), buildPrivacyList(year, list));
@@ -1672,20 +1699,20 @@ function statePlanHtml() {
   const state = String(SETTINGS?.business?.state || '').replaceAll('.', '').trim().toLowerCase();
   return PRIVATE_STATE_PLANS.has(state) ? `<p class="statePlan"><strong>${rich(UI.statePlan)}</strong></p>${attorneyHtml()}` : '';
 }
-function bannersHtml(d, sv = severe(d), intro = '') { const line = k => `<div class="small" style="margin-top:6px">${esc(t(k))}</div>`;
+function bannersHtml(d, sv = severe(d), isUpdate = false) { const line = k => `<div class="small" style="margin-top:6px">${esc(t(k))}</div>`;
   const plan = statePlanHtml();
-  const deadlines = sv.map(k => t(k).split(k === 'sev8' ? ',' : ':')[0]);
-  return sv.length ? `<div class="note bad" role="alert" data-sev="${sv.join(' ')}">${deadlines.map(deadline => `<div><b>⚠ ${esc(deadline)} · 1-800-321-OSHA (6742)</b></div>`).join('')}${plan}<details><summary>${esc(L(['Details and exceptions', 'Detalles y excepciones']))}</summary>${intro ? `<p><b>${esc(t(intro))}</b></p>` : ''}<b>⚠ ${sv.map(k => esc(t(k))).join('<br>⚠ ')}</b>${d.workRelated === 'no' || d.workRelated === 'unsure' ? line('sevWork') : ''}${d.cause === 'vehicle' ? line('sevRoad') : ''}${plan ? '' : line('sevState')}</details></div>` : ''; }
+  const deadlines = sv.map(k => {
+    if (isUpdate) return t(k === 'sev8' ? 'uReportDeath' : 'uReport24');
+    return t(k).split(k === 'sev8' ? ',' : ':')[0];
+  });
+  return sv.length ? `<div class="note bad" role="alert" data-sev="${sv.join(' ')}">${deadlines.map(deadline => `<div><b>⚠ ${esc(deadline)} · 1-800-321-OSHA (6742)</b></div>`).join('')}${plan}<details><summary>${esc(L(['Details and exceptions', 'Detalles y excepciones']))}</summary>${isUpdate ? line('uTiming') : ''}<b>⚠ ${sv.map(k => esc(t(k))).join('<br>⚠ ')}</b>${d.workRelated === 'no' || d.workRelated === 'unsure' ? line('sevWork') : ''}${d.cause === 'vehicle' ? line('sevRoad') : ''}${plan ? '' : line('sevState')}</details></div>` : ''; }
 const UPDATE_EVENTS = ['uAdmission', 'uAmputation', 'uEyeLoss'];
 function updateAlerts(d, update) {
-  if (!d.injuryDate || !update.effective || dateError('effective', update.effective, d.injuryDate)) return '';
-  const elapsed = dayNum(update.effective) - dayNum(d.injuryDate);
-  const death = update.status === 'deceased', other = UPDATE_EVENTS.some(k => update[k] === 'yes');
-  const calls = [], later = [];
-  if (death) (elapsed <= 30 ? calls : later).push(elapsed <= 30 ? 'sev8' : 'uLateDeath');
-  if (other) (elapsed <= 1 ? calls : later).push(elapsed <= 1 ? 'sev24' : 'uLate24');
-  return bannersHtml(d, calls, calls.includes('sev24') ? 'uWithin24' : '') +
-    later.map(k => `<div class="note warn">${calls.length ? '' : statePlanHtml()}${esc(t(k))}</div>`).join('');
+  // The first day of a work status does not establish when the event occurred.
+  const calls = [];
+  if (update.status === 'deceased') calls.push('sev8');
+  if (UPDATE_EVENTS.some(key => update[key] === 'yes')) calls.push('sev24');
+  return bannersHtml(d, calls, true);
 }
 function smallEmployer(year) {
   const n = SETTINGS?.peakEmp?.[year - 1];
@@ -1835,7 +1862,8 @@ const SCREENS = {
   },
   /* ---------- the form ---------- */
   async wizard() {
-    const W = DRAFT, d = W.data, WIZ = wizOf(W.type), STEPS = stepsOf(W.type), DF = TYPES[W.type].dateField, sid = WIZ[W.step], errs = W.errs || {}, amend = W.mode === 'amend';
+    const W = DRAFT; if (!W) return go(ROOT && SETTINGS ? 'home' : 'welcome');   // a redraw can land after the report was submitted
+    const d = W.data, WIZ = wizOf(W.type), STEPS = stepsOf(W.type), DF = TYPES[W.type].dateField, sid = WIZ[W.step], errs = W.errs || {}, amend = W.mode === 'amend';
     if (!amend && !d.location && (SETTINGS?.locations || []).length <= 1) d.location = lastLocation();
     const caseYear = Number((d[DF] || today()).slice(0, 4));
     const sizeNote = W.type === 'EI' && smallEmployer(caseYear) ? '<div class="note" id="smallEmployer">' + esc(t('smallEmployer')) + attorneyHtml() + '</div>' : '';
@@ -1930,7 +1958,7 @@ const SCREENS = {
         const inc = W.inc, changes = []; for (const f of fieldsOf(W.type)) { const a = valueText(f, inc, 'en'), b = valueText(f, { data: d }, 'en'); if (a !== b) changes.push({ field: f.id, from: a, to: b }); }
         const was = JSON.stringify(inc); if (!inc.firstReported && !inc.amendments?.length) inc.firstReported = structuredClone(inc.data); inc.data = d; if (changes.length || W.files.length) { inc.amendments = inc.amendments || []; inc.amendments.push({ at: nowStamp(), by, reason: why, changes }); if (changes.some(c => freeOf(W.type).includes(c.field))) delete inc.translations; }
         try { await saveIncident(inc, W.files); } catch (e2) { const folder = inc.folder; Object.assign(inc, JSON.parse(was)); inc.folder = folder; throw e2; }
-        DRAFT = null; await dropDraft(); return go('incident', inc.caseNo); }
+        VIEW = { name: 'incident', arg: inc.caseNo }; DRAFT = null; await dropDraft(); render(); window.scrollTo(0, 0); return; }
       const name = $('#sName').value.trim(), title = $('#sTitle').value.trim(), phone = $('#sPhone').value.trim(); Object.assign(W.sign, { name, title, phone });
       if (!name || !$('#sCert').checked) { $('#nx').disabled = false; return flagRequired(name ? $('#sCert') : $('#sName')); }
       Object.assign(d, { reporterName: name, reporterTitle: title, reporterPhone: phone });
@@ -1945,6 +1973,7 @@ const SCREENS = {
       if (existing && existing.year !== year) throw Error(t('yearLocked'));
       if (!existing && W.submissionYear !== year) { W.submissionYear = year; await writeDraft(); }
       const inc = existing || { submissionId: W.submissionId, schema: 1, tool: 'Incident Intake ' + VERSION, type: W.type, year: +d[DF].slice(0, 4), lang: LANG, createdAt: nowStamp(), firstReported: structuredClone(d), data: d, linked: W.linkTo ? [W.linkTo] : [], updates: [], amendments: [], files: [], signature: { name, title, phone, at: nowStamp() } };
+      if (existing) { inc.data = d; inc.signature = { name, title, phone, at: nowStamp() }; }   // a second try after a save that failed part way keeps the answers just entered, not the ones already on disk
       const prev = W.saved; if (!existing && prev && prev.year === inc.year) { inc.caseNo = prev.caseNo; inc.folder = prev.folder; inc.files = prev.files; }   // a second try after a failed save keeps the same case number
       W.saved = inc; const logUpdated = await saveIncident(inc, W.files);
       if (MODE !== 'demo') {
@@ -1954,7 +1983,7 @@ const SCREENS = {
         store.set('ii_location', d.location || '');
       }
       if (W.linkTo) { const o = await findCase(W.linkTo); if (o) { o.linked = [...new Set([...(o.linked || []), inc.caseNo])]; await saveIncident(o, [], true); } }
-      YEAR = inc.year; DRAFT = null; await dropDraft(); go('done', inc.caseNo, { logUpdated });
+      YEAR = inc.year; VIEW = { name: 'done', arg: inc.caseNo, logUpdated }; DRAFT = null; await dropDraft(); render(); window.scrollTo(0, 0);
       } catch (err) { console.warn(err); if (DRAFT !== W) return; W.saveErr = String((err && err.message) || err); render(); }
     };
   },
@@ -2031,8 +2060,8 @@ const SCREENS = {
     if ($('#lk')) $('#lk').onclick = () => startLinkedEI(inc);
     if ($('#lr')) $('#lr').onclick = () => go('logReview', inc.caseNo);
     $('#a').onclick = async () => { if (await readDraft() && !confirm(t('draftReplace'))) return; await dropDraft(); beginCorrection(inc); };
-    $('#af').onchange = guarded(async e => { await saveIncident(inc, [...e.target.files].map(file => ({ file }))); render(); });
-    if ($('#tr')) $('#tr').onclick = async () => { try { $('#tr').disabled = true; const tr = await self.Translator.create({ sourceLanguage: 'es', targetLanguage: 'en' }); const out = {}; for (const k of freeOf(inc.type)) if (inc.data[k] && answerLanguage(inc, inc.data, k) === 'es') out[k] = await tr.translate(inc.data[k]); inc.translations = out; inc.translatedAt = nowStamp(); await saveIncident(inc); toast(t('trDone')); render(); } catch (err) { console.warn(err); toast(t('noTr'), 8000); } };
+    $('#af').onchange = guardCaseSave(async e => { await saveIncident(inc, [...e.target.files].map(file => ({ file }))); render(); });
+    if ($('#tr')) $('#tr').onclick = guardCaseSave(async () => { try { $('#tr').disabled = true; const tr = await self.Translator.create({ sourceLanguage: 'es', targetLanguage: 'en' }); const out = {}; for (const k of freeOf(inc.type)) if (inc.data[k] && answerLanguage(inc, inc.data, k) === 'es') out[k] = await tr.translate(inc.data[k]); inc.translations = out; inc.translatedAt = nowStamp(); await saveIncident(inc); toast(t('trDone')); render(); } catch (err) { console.warn(err); toast(t('noTr'), 8000); } });
   },
   /* ---------- case update ---------- */
   async update() {
@@ -2053,7 +2082,6 @@ const SCREENS = {
       <div><label class="f" for="ub">${esc(t('uBy'))} *</label><input type="text" id="ub" data-f="by" value="${esc(U.by || '')}"></div></div>
       <div class="row" style="margin-top:16px"><button id="c">${esc(t('cancel'))}</button><span style="flex:1"></span><button class="primary" id="s">${esc(t('save'))}</button></div></div>`;
     bindInputs(app(), U, render);
-    $('#ue').addEventListener('input', () => { $('#updateAlerts').innerHTML = updateAlerts(inc.data, U); });
     $('#uf').onchange = e => { VIEW.file = e.target.files[0] || VIEW.file; };   // the picked file survives a redraw
     $('#c').onclick = () => go('incident', inc.caseNo);
     $('#s').onclick = guardCaseSave(async () => { if (!U.status || !U.effective || !U.by) return flagRequired(!U.status ? $('#us') : !U.effective ? $('#ue') : $('#ub'));
@@ -2087,7 +2115,7 @@ const SCREENS = {
       const at = nowStamp(), from = valueText(f, inc, 'en');
       inc.logReviews = [...(inc.logReviews || []), { at, by, decision: R.decision, why }];
       if (R.decision === 'yes') { inc.data.recordable = 'yes'; inc.amendments = inc.amendments || []; inc.amendments.push({ at, by, reason: why || L(UI.lrAuto, 'en'), changes: [{ field: 'recordable', from, to: valueText(f, inc, 'en') }] }); }
-      await saveIncident(inc); go('incident', inc.caseNo); });
+      const logUpdated = await saveIncident(inc); go('incident', inc.caseNo, logUpdated ? {} : { note: t('logNotUpdated') }); });
   },
   /* ---------- void a case update: it stays in the history, lined out, and stops counting. 29 CFR 1904.33(b)(1) ---------- */
   async voidUpdate() {
@@ -2104,8 +2132,8 @@ const SCREENS = {
       if (u.status === 'deceased' && u.setDeath !== false && inc.data.death === 'yes' && !liveUps(inc).some(x => x.status === 'deceased')) {   // the death answer came from this update, so it goes back
         const f = fieldsOf('EI').find(x => x.id === 'death'), from = valueText(f, inc, 'en'); inc.data.death = 'no'; delete inc.data.deathDate;
         inc.amendments = inc.amendments || []; inc.amendments.push({ at, by, reason: why, changes: [{ field: 'death', from, to: valueText(f, inc, 'en') }] }); }
-      await saveIncident(inc);
-      go('incident', inc.caseNo, inc.data.recordable === 'yes' && suggestion(inc.data, inc) !== 'yes' ? { note: t('voidLogNote') } : {}); });
+      const logUpdated = await saveIncident(inc);
+      go('incident', inc.caseNo, !logUpdated ? { note: t('logNotUpdated') } : inc.data.recordable === 'yes' && suggestion(inc.data, inc) !== 'yes' ? { note: t('voidLogNote') } : {}); });
   },
   /* ---------- void or restore a whole report: nothing is deleted ---------- */
   async voidReport() {
@@ -2118,8 +2146,8 @@ const SCREENS = {
     $('#c').onclick = () => go('incident', inc.caseNo);
     const save = copy => guardCaseSave(async () => { const by = (R.by || '').trim(), why = (R.why || '').trim(); if (!by || !why) return toast(t('fixErrs'));
       if (copy && await readDraft() && !confirm(t('draftReplace'))) return;
-      inc.voids = [...(inc.voids || []), { action: vd ? 'restore' : 'void', at: nowStamp(), by, why }]; await saveIncident(inc);
-      if (!copy) return go('incident', inc.caseNo);
+      inc.voids = [...(inc.voids || []), { action: vd ? 'restore' : 'void', at: nowStamp(), by, why }]; const logUpdated = await saveIncident(inc);
+      if (!copy) return go('incident', inc.caseNo, logUpdated ? {} : { note: t('logNotUpdated') });
       await dropDraft(); DRAFT = { mode: 'new', type: inc.type, step: 0, linkTo: inc.caseNo, data: JSON.parse(JSON.stringify(inc.data)), files: [], sign: {}, dirty: true }; queueDraft(); go('wizard'); });
     $('#s').onclick = save(false); if ($('#s2')) $('#s2').onclick = save(true);
   },

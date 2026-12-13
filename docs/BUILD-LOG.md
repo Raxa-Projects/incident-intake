@@ -61,6 +61,8 @@ No employer or client data, forms, or proprietary material was given to the assi
 | 2026-12-02 | Repository | Author asks, assistant does | Author made the repository public, including for use as a portfolio piece. The author's attorney was asked to review it the same day; that review has not been completed. | Author's request |
 | 2026-12-03 | Batch 7b | AI coding assistant | Updated the English and Spanish form wording, grouped optional answers in reports and added a bilingual feature gallery. | Made up data only |
 | 2026-12-03 | Batch 8 | AI coding assistant | Shortened setup and all four forms. The first-time employee first-aid report takes 18 answers through signature and certification, down from 27. Older answers remain available in the case and printed report. | Made up data only |
+| 2026-12-06 | Fix | AI coding assistant | Review of the published tool found four ways records could be lost or misreported, now fixed. A case folder that could not be read no longer drops out of the yearly log: the rebuild is refused and the folders are named, instead of writing a log that silently leaves the case out. Every file write now takes one writer at a time, and a failed write is aborted, so two overlapping saves can no longer replace each other or leave a stale log. Attaching files and the translation button now go through the same one-save-at-a-time guard as the other case saves, and an attachment's name is taken before its write. A second try after a save that failed part way keeps the answers just entered instead of writing back the ones already on disk. Voiding, restoring and log review say so on the case screen when the log could not be updated. The privacy rename compares copied files by content, not by size. A redraw landing after a report was submitted no longer shows an error. Version 0.4.6. | Code review of the published repository. Made up data only |
+| 2026-12-12 | Fix | AI coding assistant | Case updates now show the OSHA reporting conditions for a death, in-patient admission, amputation or loss of an eye regardless of the work status date. English and Spanish tests cover late and blank dates, combined events and cleared answers. | [29 CFR 1904.39(b)(6) to (8)](https://www.osha.gov/laws-regs/regulations/standardnumber/1904/1904.39) |
 
 ## What the source check changed
 
@@ -100,7 +102,7 @@ Checking the brief against osha.gov on 2026-11-30 confirmed the rules and added 
 | Excel log was opened with LibreOffice and a Python reader, not Microsoft Excel itself | Needs a check in Excel |
 | On-device translation button is untested | The test browser has no built in translator |
 | Spanish wording is unreviewed | Needs a fluent reviewer |
-| Two rounds of AI review | The second round led to the batch 5 and batch 6 fixes. Human and legal review are still pending |
+| Two rounds of AI review, then a code review | The second round led to the batch 5 and batch 6 fixes. A code review on 2026-12-06 found four ways records could be lost or misreported; all four are fixed and covered by tests. Human and legal review are still pending |
 | The headcount note covers the size test only | It does not check a NAICS code against OSHA's list of partly exempt industries. It points to the list |
 | One log per records folder | A business with more than one establishment uses one records folder for each. The tool does not split the forms by location |
 | The workers' comp fields are a reminder and a place to keep the date and claim number | The tool does not know any state's deadline and does not file a claim |

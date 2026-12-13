@@ -2,7 +2,7 @@
   <img src="assets/banner.png" alt="Incident Intake. A free incident form for small businesses. One file you double click. No install, no account, no cloud." width="100%">
 </p>
 
-<p align="center">License: MIT · Works offline / Funciona sin conexión · No outside libraries / Sin bibliotecas externas · English / Español · Early draft / Borrador v0.4.5</p>
+<p align="center">License: MIT · Works offline / Funciona sin conexión · No outside libraries / Sin bibliotecas externas · English / Español · Early draft / Borrador v0.4.6</p>
 
 Something happens at work. Somebody gets hurt, a truck gets hit, or a customer slips at the front door. Six months later the insurance company asks what day it was, and nobody remembers.
 

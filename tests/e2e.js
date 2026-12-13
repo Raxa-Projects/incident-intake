@@ -507,19 +507,24 @@ const DUMP = async () => { const out = {}; async function walk(dir, p) { for awa
   await page.click('#leaveDemo'); await page.waitForSelector('#b_name');
   ok(await page.evaluate(() => MODE === 'folder' && !(ROOT instanceof MemDir)) && await page.locator('#modeBadge .badge.warn').count() === 0, '"Leave the demo and pick my records folder" switches to a real folder');
 
-  ok(errors.length === 0, 'no browser errors' + (errors.length ? ': ' + errors.join(' | ') : ''));
   // ---- Part 8: a time zone where the local date is not the UTC date ----
   const tz = new Date().getUTCHours() < 11 ? 'Pacific/Pago_Pago' : 'Pacific/Kiritimati';
   const ctx = await browser.newContext({ timezoneId: tz }), p8 = await ctx.newPage(); await p8.goto('file://' + FILE);
   const st = await p8.evaluate(() => [nowStamp(), today(), new Date().toISOString(), stampText(nowStamp()), stampText('2026-03-10T12:00:00.000Z')]);
   ok(st[0].slice(0, 10) === st[1] && st[0].slice(0, 10) !== st[2].slice(0, 10) && !st[3].includes('UTC') && st[4].endsWith('UTC'), `in ${tz} a record is stamped with the local date ${st[1]}, not the UTC date ${st[2].slice(0, 10)}`);
   await ctx.close();
-  await require('./batch5')(browser, ok);
-  await require('./batch6')(browser, ok);
-  await require('./batch7')(browser, ok, port);
-  await require('./batch7b')(browser, ok);
-  await require('./batch8')(browser, ok);
-  await require('./batch8b')(browser, ok);
+  // Every page the batch files open is watched too, so an uncaught error in the newest code cannot pass unnoticed.
+  let stage = 'batch';
+  const openPage = browser.newPage.bind(browser);
+  browser.newPage = async (...args) => { const p = await openPage(...args); p.on('pageerror', e => errors.push(stage + ': ' + String(e.stack || e))); p.on('console', m => m.type() === 'error' && errors.push(stage + ': ' + m.text())); return p; };
+  stage = 'batch5'; await require('./batch5')(browser, ok);
+  stage = 'batch6'; await require('./batch6')(browser, ok);
+  stage = 'batch7'; await require('./batch7')(browser, ok, port);
+  stage = 'batch7b'; await require('./batch7b')(browser, ok);
+  stage = 'batch8'; await require('./batch8')(browser, ok);
+  stage = 'batch8b'; await require('./batch8b')(browser, ok);
+  stage = 'batch9'; await require('./batch9')(browser, ok, port);
+  ok(errors.length === 0, 'no browser errors' + (errors.length ? ': ' + errors.join(' | ') : ''));
   await browser.close(); srv.close();
   console.log(fails ? `\n${fails} FAILED` : '\nALL PASSED'); process.exit(fails ? 1 : 0);
 })();

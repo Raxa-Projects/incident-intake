@@ -74,21 +74,37 @@ checks['2M11'] = async page => {
     assert.equal(await page.locator('#app input[type=radio]:checked').count(), 0);
     assert.match(await page.evaluate(() => L(H.amput)), lang === 'en' ? /medical amputation/ : /amputación médica/);
     await page.selectOption('#us','full');
+    const alert = page.locator('#updateAlerts [data-sev]');
+    const assertAlert = async (severity, timing) => {
+      await page.evaluate(() => RENDERING);
+      assert.equal(await alert.getAttribute('data-sev', { timeout: 2000 }), severity);
+      const visible = await alert.innerText();
+      assert.match(visible, timing);
+      assert.match(visible, /1-800-321-OSHA \(6742\)/);
+      assert.doesNotMatch(visible, /does not need a call|no requiere una llamada/);
+    };
+    const withinDay = lang === 'en' ? /within 24 hours of the work incident/ : /24 horas posteriores al incidente de trabajo/;
+    const withinMonth = lang === 'en' ? /within 30 days of the work incident/ : /30 días posteriores al incidente de trabajo/;
     for (const event of ['uAdmission','uAmputation','uEyeLoss']) {
-      await page.fill('#ue','2025-01-02');
+      // The work status can start days after an event, or still be blank.
+      await page.fill('#ue','2025-01-04');
       await page.check('[data-f="'+event+'"][value=yes]');
-      await page.waitForSelector('#updateAlerts [data-sev="sev24"]');
-      await page.click('#updateAlerts details summary');
-      assert.match(await page.innerText('#updateAlerts'), lang === 'en' ? /If this happened within 24 hours/ : /Si esto ocurrió dentro de las 24 horas/);
-      await page.fill('#ue','2025-01-03');
-      assert.match(await page.innerText('#updateAlerts'),lang === 'en' ? /more than 24 hours/ : /más de 24 horas/);
+      await assertAlert('sev24', withinDay);
+      await page.fill('#ue','');
+      await assertAlert('sev24', withinDay);
+      await page.fill('#ue','2025-01-02');
+      await assertAlert('sev24', withinDay);
       await page.check('[data-f="'+event+'"][value=no]');
+      await page.evaluate(() => RENDERING);
+      assert.equal(await alert.count(), 0);
     }
-    await page.fill('#ue','2025-01-31'); await page.selectOption('#us','deceased');
-    await page.waitForSelector('#updateAlerts [data-sev="sev8"]');
     await page.fill('#ue','2025-02-01');
-    assert.match(await page.innerText('#updateAlerts'),lang === 'en' ? /more than 30 days/ : /más de 30 días/);
-    await page.check('[data-f="uEyeLoss"][value=yes]'); await page.evaluate(() => RENDERING);
+    await page.selectOption('#us','deceased');
+    await assertAlert('sev8', withinMonth);
+    await page.check('[data-f="uEyeLoss"][value=yes]');
+    await assertAlert('sev8 sev24', withinDay);
+    assert.match(await alert.innerText(), withinMonth);
+    assert.equal(await alert.locator('details').count(), 1);
     await page.fill('#ub','Sarah Smith');
     await page.click('#s'); await page.waitForSelector('#u');
     const values = await page.evaluate(async id => {
