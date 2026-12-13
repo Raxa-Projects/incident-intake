@@ -24,10 +24,10 @@ This is an early draft. Before you trust it with real records, these are still o
 | Legal review | Requested, not completed yet |
 
 <p align="center">
-  <img src="assets/home.png" alt="The home screen with seven made up sample incidents, their work status, days away and days restricted" width="820">
+  <img src="assets/home.png" alt="The redesigned case list shows seven sample incidents, four marked for review, work status and OSHA log details. La lista muestra siete incidentes de ejemplo, cuatro por revisar, el estado laboral y el registro de OSHA." width="820">
 </p>
 
-<p align="center"><sub>Every name, business and number in these pictures is made up.</sub></p>
+<p align="center"><sub>Choose <b>Needs review</b> to see cases with pending tasks. All case data shown here is fictional.<br><em lang="es">Elija <b>Por revisar</b> para ver los casos con tareas pendientes. Todos los datos de los casos son ficticios.</em></sub></p>
 
 ## Try it in two minutes
 
@@ -136,7 +136,7 @@ In the records folder, open the year, then the incident type. Each case has its 
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <img src="assets/spanish.png" alt="The same form shown in Spanish">
+      <img src="assets/spanish.png" alt="The first step of the employee injury report in Spanish. Primer paso del reporte de lesión de un empleado en español.">
       <p><b>English and Spanish.</b><br>One switch at the top. Typed answers stay in the language in which they were entered. / Las respuestas escritas se conservan en el idioma original.</p>
     </td>
     <td width="50%" valign="top">

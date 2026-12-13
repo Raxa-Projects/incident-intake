@@ -51,12 +51,12 @@ async function capture(browser) {
     }, [type, id, { ...samples[type].data, ...changes }]);
   }
 
-  await show('home'); await shot('home');
+  await show('home'); await shot('home', true);
   await show('logs'); await page.click('#f300'); await page.waitForSelector('.formdoc'); await shot('form300', true);
   await step('EI', 'event'); await shot('wizard');
   const severe = { inpatientCare: 'yes', inpatient: 'yes', recordable: '' };
   await step('EI', 'outcome', severe); await shot('outcome', true);
-  await language('es'); await shot('spanish'); await language('en');
+  await language('es'); await step('EI', 'basics'); await shot('spanish', true); await language('en');
   await step('VA', 'others'); await shot('vehicle', true);
   await step('PD', 'event', { cause: 'theft', forcedEntry: 'yes', whatHappened: 'A sample generator was missing from the maintenance shed. The padlock was cut.' });
   await shot('property', true);
