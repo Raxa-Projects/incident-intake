@@ -67,6 +67,298 @@ table{border-collapse:collapse;width:100%;font-size:14px}th,td{border:1px solid 
 .formdoc table{font-size:12px}.formdoc h2{font-size:17px}
 .c{text-align:center}
 fieldset.grp{border:1px solid var(--line);border-radius:8px;margin:0 0 12px;padding:10px 14px 12px}fieldset.grp legend{font-weight:600;font-size:14.5px;padding:0 6px}
+/* Case workspace */
+@media screen {
+  body {background:#f6f8fa;color:#18293a;--mute:#57697b;--brand:#095e61;--line:#dce3e9}
+  header.top {background:white;color:var(--ink);border-bottom:1px solid var(--line);padding:14px max(24px,calc((100% - 1136px)/2));gap:18px}
+  #homeLink {display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.55px;font-size:19px}
+  #homeLink:before {content:"";width:30px;height:30px;border-radius:8px;background:linear-gradient(white,white) 8px 8px/14px 2px no-repeat,linear-gradient(white,white) 8px 14px/14px 2px no-repeat,linear-gradient(#8cd7c7,#8cd7c7) 8px 20px/8px 2px no-repeat,#113c42}
+  .lang {background:#f1f4f6;border:1px solid #e5eaee;padding:3px;border-radius:9px;gap:2px}
+  .lang button {font-size:13px;color:#536577;border-radius:6px}
+  .lang [aria-pressed=true] {background:white;color:#122a39;box-shadow:0 1px 3px #1d364526}
+  #modeBadge {min-width:0}
+  body:has(.case-home #demoNote) #modeBadge {display:none}
+  #modeBadge .badge {white-space:normal;overflow-wrap:anywhere;background:#eff5f5;color:#315f60}
+  main:has(.case-home),#foot {max-width:1184px;padding:0 24px}
+  #foot {font-size:12px;padding-bottom:22px}
+  .case-home {margin:30px 0 18px}
+  .case-home button,.case-home select {font-size:14px;font-weight:550;transition:background .15s,color .15s}
+  .case-home button:hover {background:#edf3f4}
+  .case-home #new {display:flex;align-items:center;gap:9px;background:#095e61;border:1px solid #085356;color:white;box-shadow:0 2px 4px #113c4214;padding:10px 17px}
+  .case-home #new:hover {background:#06484b}
+  .case-home #new span {font:22px/1 system-ui}
+  .case-heading,.case-actions,.case-tools,.case-tabs,.case-title,.case-meta {display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .case-heading,.case-tools {justify-content:space-between}
+  .case-heading {margin-bottom:20px;gap:18px}
+  .case-meta {font-size:13px;color:var(--mute);font-weight:550;overflow-wrap:anywhere;margin-bottom:4px}
+  .case-title {gap:14px}
+  .case-title h2 {font-size:34px;line-height:1.2;margin:0;letter-spacing:-1.25px;font-weight:680}
+  .case-title select {width:auto;background:white;border-color:#d8e0e6;border-radius:7px;padding:6px 8px}
+  .case-actions {align-self:end}
+  .case-actions button {padding:10px 14px;min-height:44px}
+  .case-home #demoNote {display:flex;align-items:center;gap:14px;justify-content:space-between;color:#3f5965;background:#eaf1f5;border-radius:8px;padding:11px 16px;font-size:13px;margin:0 0 20px}
+  .case-home #leaveDemo {color:var(--brand);background:transparent;border:0;font-size:13px;text-decoration:underline;text-underline-offset:3px;padding:3px 0;flex:none;max-width:38%;text-align:left}
+  .case-panel {border:1px solid var(--line);background:white;box-shadow:0 2px 5px #24384906;border-radius:13px}
+  .case-tools {padding:0 22px;border-bottom:1px solid var(--line);gap:0}
+  .case-tabs {gap:24px}
+  .case-tabs button,.case-links button {display:inline-flex;align-items:center;gap:8px;background:transparent;border:0;border-radius:0;color:var(--mute);padding:16px 0}
+  .case-tabs button {border-bottom:2px solid transparent}
+  .case-tabs button[aria-pressed=true] {border-color:var(--brand);color:var(--brand);font-weight:650}
+  .case-tabs span {padding:1px 7px;border-radius:6px;font-size:12px;background:#edf1f4;color:#4d5c6b;font-variant-numeric:tabular-nums}
+  .case-tabs [aria-pressed=true] span {color:var(--brand);background:#e2f2ef}
+  .case-links {display:flex;gap:20px}
+  .case-links button {font-size:13px;padding:10px 0}
+  .case-tabs button:hover,.case-links button:hover {color:var(--brand);background:transparent}
+  .case-table,.case-table tbody,.case-table thead {display:block}
+  .case-table tr {position:relative;display:grid;grid-template-columns:1.05fr 2.05fr 1.65fr 1.45fr 1fr;grid-template-areas:"date kind work log updated" "id who work log updated";gap:4px 20px;padding:17px 42px 17px 22px;align-items:center;border-bottom:1px solid #e7ecf0}
+  .case-table[hidden],.case-table tr[hidden] {display:none}
+  .case-table td,.case-table th {padding:0;background:transparent;border:0;overflow-wrap:anywhere;min-width:0}
+  .case-table tr>*:nth-child(1) {grid-area:id}
+  .case-table tr>*:nth-child(2) {grid-area:kind}
+  .case-table tr>*:nth-child(3) {grid-area:date}
+  .case-table tr>*:nth-child(4) {grid-area:who}
+  .case-table tr>*:nth-child(5) {grid-area:work}
+  .case-table tr>*:nth-child(6) {grid-area:updated}
+  .case-table tr>*:nth-child(7) {grid-area:log}
+  .case-table thead tr {background:#f8fafb;padding-block:10px;grid-template-areas:"date kind work log updated";font-size:12px;color:var(--mute)}
+  .case-table th {font-weight:550}
+  .case-table th:nth-child(1),.case-table th:nth-child(4) {position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden;white-space:nowrap}
+  .case-table tbody tr {cursor:pointer}
+  .case-table tbody tr:focus-within [data-open],.case-table tbody tr:hover [data-open] {color:var(--brand);text-decoration:underline;text-underline-offset:3px}
+  .case-table tbody tr:last-child {border-bottom:none;border-radius:0 0 13px 13px}
+  .case-table tbody tr:hover,.case-table tbody tr:focus-within {background:#f4f9f9}
+  .case-table tbody tr:after {content:"";position:absolute;right:21px;top:calc(50% - 4px);width:6px;height:6px;border-top:1.5px solid #7e909e;border-right:1.5px solid #7e909e;transform:rotate(45deg)}
+  .case-table td:nth-child(2) {font-size:15px;font-weight:620;letter-spacing:-.2px;align-self:end}
+  .case-table td:nth-child(3) {font-weight:550;font-variant-numeric:tabular-nums;align-self:end}
+  .case-table td:nth-child(1),.case-table td:nth-child(4) {align-self:start;color:var(--mute);font-size:13px}
+  .case-table td:nth-child(6),.case-table .small {font-size:13px;color:var(--mute)}
+  .case-table [data-open] {font:12px/1.6 ui-monospace,Consolas,monospace;text-decoration:none;color:#456574;text-align:left;overflow-wrap:anywhere}
+  .case-table [data-open]:hover {text-decoration:underline}
+  .case-table .badge {white-space:normal;font-size:12px;border-radius:5px;padding:2px 7px;line-height:1.45;font-weight:550}
+  .case-table .badge.ok {font-size:13px;background:transparent;color:#23634f;padding:0}
+  .case-table .badge.ok span {font-size:12px;display:block;color:var(--mute);font-weight:400}
+  .case-table td:nth-child(5) .small {margin-top:4px}
+  .case-table td[colspan] {grid-column:3/-1}
+  .case-table td:nth-child(4) {position:relative}
+  .case-table .help {position:static}
+  .case-table .help>span {left:0;top:100%;width:min(340px,70vw)}
+  .case-table .help:focus-within>span {outline:2px solid white}
+  .case-empty {text-align:center;padding:44px 16px;margin:0;color:var(--mute)}
+  @media(max-width:960px) {
+    .case-table tr {grid-template-columns:1fr 1.7fr 1.5fr 1.35fr;grid-template-areas:"date kind work log" "id who work log" "updated updated updated updated";column-gap:14px}
+    .case-table thead tr {grid-template-areas:"date kind work log"}
+    .case-table th:nth-child(6) {position:absolute;clip-path:inset(50%)}
+    .case-table td:nth-child(6):not(:empty):before {content:attr(data-label) " · "}
+    .case-table td:nth-child(6) {margin-top:3px}
+    #modeBadge {order:2;flex-basis:100%}
+    header.top {gap:9px}
+  }
+  @media(max-width:740px) {
+    header.top,main:has(.case-home) {padding-inline:16px}
+    .case-home {margin-top:20px}
+    .case-title h2 {font-size:29px}
+    .case-actions {width:100%;gap:8px;align-items:stretch}
+    .case-actions button,.case-home #new {flex:1 1 130px;align-items:center;justify-content:center;padding:9px 8px;font-size:13px}
+    .case-home #demoNote {display:block;padding:12px 14px}
+    .case-home #leaveDemo {display:block;max-width:none;margin-top:4px}
+    .case-tools {padding:0 14px}
+    .case-tabs {gap:15px}
+    .case-tabs button {font-size:13px}
+    .case-links {width:100%;gap:16px;border-top:1px solid #edf1f4}
+    .case-table thead {position:absolute;clip-path:inset(50%);width:1px;overflow:hidden}
+    .case-table tbody tr {grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"kind date" "who who" "id id" "work work" "log log" "updated updated";gap:0 12px;padding:16px 32px 16px 14px}
+    .case-table td:nth-child(3) {font-size:12px;align-self:start;color:var(--mute)}
+    .case-table td:nth-child(4) {margin:3px 0}
+    .case-table td:nth-child(5):not(:empty),.case-table td:nth-child(7):not(:empty) {margin-top:8px;font-size:13px}
+    .case-table .badge.ok span {display:inline}
+    .case-table tbody tr:after {right:14px;top:23px}
+    .case-table td[colspan] {grid-column:1/-1}
+    .case-table .help>span {width:100%}
+    .lang button {padding:6px 7px;font-size:12px}
+    #homeLink {font-size:17px;gap:7px}
+  }
+}
+/* Shared workspace and workflow screens */
+@media screen {
+  body {--ink:#18293a;--brand2:#edf5f5;--warnbg:#fff6e4;--warn:#805217;--okbg:#e8f5ee;--badbg:#fff0ef}
+  header.top #homeLink:focus-visible {outline:3px solid #76bdb7;outline-offset:4px;border-radius:5px}
+  header.top .lang button:hover {color:var(--brand)}
+  header.top .lang button:focus-visible {outline-offset:-2px}
+  #app:not(:has(.case-home)) {max-width:1000px;padding:30px 24px 6px}
+  #app[data-screen="welcome"],#app[data-screen="incident"],#app[data-screen="logs"],#app[data-screen="form"] {max-width:1184px}
+  #app[data-screen="type"],#app[data-screen="done"],#app[data-screen="voidReport"],#app[data-screen="voidUpdate"] {max-width:860px}
+  .card {border-color:var(--line);padding:clamp(20px,3vw,34px);border-radius:14px;margin-bottom:20px;box-shadow:0 2px 5px #24384906;min-width:0;overflow-wrap:anywhere}
+  .card .card {padding:20px;box-shadow:none}
+  .card h2 {font-size:clamp(24px,3vw,30px);line-height:1.2;letter-spacing:-.85px;font-weight:680;margin-bottom:12px}
+  .card h3 {font-size:18px;letter-spacing:-.32px;margin:26px 0 13px}
+  .card p,.card li {line-height:1.58}
+  .card p:last-child {margin-bottom:0}
+  .card li+li {margin-top:6px}
+  .card :is(button,.btn):not(.link,.help>button,[data-type]) {padding:10px 15px;font-size:14px;font-weight:580;line-height:1.4;min-height:42px;border-radius:8px;box-shadow:0 1px 2px #2438490b}
+  .card :is(button,.btn):not(.primary,.link,.help>button,[data-type]):hover {border-color:#b4c7cc;background:#f4f8f8}
+  .card :is(button,.btn) {max-width:100%;overflow-wrap:anywhere}
+  .card button.primary {border-color:#085356;box-shadow:0 2px 4px #113c4214}
+  .card button.primary:hover {background:#06494c}
+  .card button:disabled {cursor:default;opacity:.55}
+  .card :is(a,.link) {color:var(--brand);text-underline-offset:3px;text-decoration-thickness:1px}
+  .card button.link {font-size:inherit;text-align:left}
+  .card :is(a,.link):hover {color:#073d4b}
+  .card #h,.card #back {color:var(--brand)}
+  .card .note {font-size:14px;line-height:1.55;padding:14px 17px;border-radius:9px;margin:14px 0;color:#23474e}
+  .card .note.warn {color:#654718;background:#fff7e8;border-left:3px solid #d79b37}
+  .card .note.ok {color:#1a563d}
+  .card .note.bad {color:#892127;border:1px solid #eac5c4;border-left:4px solid #b83338}
+  .card .note[data-sev] {font-size:16px;padding:16px 18px}
+  .card .note[data-sev] details {font-size:14px;margin:10px 0 0}
+  .card .note[data-sev] summary {color:inherit}
+  .card .note[data-sev] .statePlan {margin:9px 0}
+  .card .note.small,.card .attorney-note {font-size:13.5px}
+  .card .attorney-note {margin-top:10px}
+  .card details:not(.note details) {margin:14px 0;padding:13px 16px;border:1px solid var(--line);border-radius:9px}
+  .card summary {color:var(--brand);font-size:14px;font-weight:600;cursor:pointer}
+  .card details[open]>summary {margin-bottom:14px}
+  .card .badge {white-space:normal;border-radius:6px;padding:3px 8px;letter-spacing:normal}
+  .card .grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 24px;margin-top:20px}
+  .card .grid>* {min-width:0}
+  .card label.f {font-size:14px;font-weight:600;margin-bottom:7px;line-height:1.5}
+  .card :is(input[type=text],input[type=date],input[type=time],input[type=number],select,textarea) {max-width:100%;min-width:0;min-height:44px;padding:10px 12px;font-size:15px;line-height:1.4;color:#172c3c;border:1px solid #bfcbd4;border-radius:8px;box-shadow:0 1px 2px #26374508}
+  .card :is(input,select,textarea):focus-visible {outline:3px solid #c9e8e4;outline-offset:0;border-color:#167573}
+  .card [aria-invalid=true] {border-color:var(--bad)}
+  .card textarea {min-height:102px}
+  .card :is(input,textarea)::placeholder {color:#697988}
+  .card input[type=file]:not([hidden]) {font:inherit;font-size:14px;width:100%;padding:18px;border:1px dashed #9bb2bc;background:#f7fafb;border-radius:9px}
+  .card input::file-selector-button {background:white;border:1px solid #c3d0d8;border-radius:7px;padding:9px 13px;color:var(--brand);font-weight:600;cursor:pointer;margin-right:10px}
+  .card input:is([type=checkbox],[type=radio]) {width:17px;height:17px;accent-color:var(--brand);margin:0 4px 0 0;vertical-align:-3px;flex:none;cursor:pointer}
+  .card .opts {gap:8px}
+  .card .opts label {min-height:40px;padding:8px 14px;cursor:pointer;border:1px solid #ced8de;border-radius:8px;font-size:14px;line-height:1.4}
+  .card .opts label:hover,.outcome-option:hover {background:#f6f9fa}
+  .card .opts label:has(:checked),.card .outcome-option:has(:checked) {background:#eaf6f3;color:#095e61;border-color:#4c9690}
+  .card .grp {border-radius:10px;min-inline-size:0;padding:16px;margin:6px 0 12px}
+  .card .grp .grid {margin-top:4px}
+  .card .outcome-option {gap:8px;padding:10px 12px;border-radius:7px;border:1px solid transparent}
+  .card .outcome-option label.f {margin:0;display:flex;align-items:baseline;gap:6px;cursor:pointer;font-weight:500}
+  .card .outcome-option input {align-self:flex-start;margin-top:2px}
+  .help>button {height:20px;width:20px;font-size:12px;background:#f1f6f7;border:1px solid #b7d1d4;color:#23646a}
+  .help>span {background:#162f3c;line-height:1.55;border-radius:9px;padding:13px 15px;max-width:calc(100vw - 40px)}
+  .card .help a,.card .help a:hover {color:#fff}
+  .card .help>span {left:var(--help-left,-8px)}
+  .card .help:hover>button,.card .help:focus-within>button {background:var(--brand);color:white}
+  .card .row:has(>#bk,>#save,>#s,>#v) {border-top:1px solid #e6ecef;padding-top:20px;margin-top:26px!important}
+  .card :is(#nx,#save,#s) {min-width:105px}
+  #app[data-screen=wizard] .steps {margin:12px 0 26px;gap:5px}
+  .steps i {height:5px;background:#e4ebee}
+  .steps .on {background:var(--brand)}
+  #app[data-screen=wizard] .row:first-child {font-size:13px;font-weight:600;color:#3f5966}
+  #app[data-screen=wizard] .row:first-child span:last-child {color:var(--brand)}
+  #app[data-screen=wizard] h2+p.small {margin:0 0 20px}
+  #app[data-screen=wizard] h2 {margin-bottom:6px}
+  #app[data-screen=wizard] .grid>.full:empty {display:none}
+  #app[data-screen=wizard] #sug {margin-top:0}
+  #app[data-screen=welcome] {display:grid;grid-template-columns:minmax(0, .97fr) minmax(0, 1.03fr);gap:22px;align-items:start}
+  .welcome-start h2 {font-size:clamp(30px,3.2vw,38px);letter-spacing:-1.25px;margin-bottom:15px;max-width:18em}
+  .welcome-start h2+p {color:#465b6b;margin-bottom:24px}
+  .welcome-start .row {align-items:stretch;gap:10px}
+  .welcome-start .row button {display:flex;align-items:center;gap:10px;justify-content:center}
+  .welcome-start #privNote {margin:22px 0 0}
+  .welcome-start .mute {margin:16px 0 0!important}
+  .welcome-legal #disc {font-size:14px;line-height:1.55;color:#384c5c}
+  .welcome-legal #disc p {margin:0 0 13px}
+  .welcome-legal #about {margin-top:6px;font-weight:600}
+  .welcome-legal h3 {font-size:21px}
+  .screen-icon {display:inline-block;vertical-align:middle;flex:none;width:20px;height:20px}
+  .type-list {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:24px 0}
+  .type-list button {padding:20px;text-align:left;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px;font-size:16px;font-weight:600;min-height:112px;line-height:1.4;border-radius:11px}
+  .type-list .screen-icon {width:46px;height:46px;padding:10px;background:#e8f4f2;color:var(--brand);border-radius:12px}
+  .type-list button:after {content:"";width:7px;height:7px;border-top:1.5px solid #637b89;border-right:1.5px solid #637b89;transform:rotate(45deg)}
+  .type-list button:hover {background:#f7fbfa;border-color:#619f9a;box-shadow:0 3px 8px #24474c0a}
+  .card .kv {margin:10px 0 20px;gap:0;grid-template-columns:minmax(190px,38%) minmax(0,1fr);font-size:14px}
+  .card .kv>* {padding:9px 0;border-bottom:1px solid #e9eef1}
+  .card .kv dt {padding-right:24px}
+  .card .kv dd {font-weight:500}
+  .card .kv :is(dt,dd):nth-last-child(-n+2) {border:0}
+  .case-profile {margin:20px 0 0}
+  .case-profile p {font-weight:600;margin:0 0 6px;color:#416171}
+  .case-profile h2 {margin:0}
+  .record-toolbar {border-bottom:1px solid #e2e9ed;padding:0 0 18px;gap:8px}
+  #app .record-toolbar :is(button,.btn):not(.help>button) {font-size:13px;padding:9px 12px;min-height:38px}
+  #app .record-toolbar #vr {color:#9c373c;border-color:#ebd5d6}
+  #caseActions {display:contents}
+  #moreCaseActions {display:none}
+  .record-toolbar .void-action {display:inline-flex;align-items:center}
+  .card #carrierTodo ul {margin:7px 0 0;padding-left:20px}
+  .card #carrierForm button {margin-top:16px}
+  .card :is(#u,#nx,#v,#save,#ys,#s) {font-weight:600}
+  .card table:not(.formdoc table) {font-size:14px;line-height:1.5}
+  .card table:not(.formdoc table) :is(th,td) {border:0;border-bottom:1px solid var(--line);padding:13px 14px;vertical-align:middle;overflow-wrap:anywhere}
+  .card table:not(.formdoc table) th {background:#f4f7f9;color:#43586a;font-size:13px;font-weight:600}
+  .log-files td:first-child {font-size:15px;font-weight:600}
+  .log-files .mute {font-size:12.5px;font-weight:400;margin-top:4px}
+  .log-files td:last-child {text-align:right}
+  .log-files button {margin:3px 0 3px 6px;color:var(--brand)}
+  .log-files+p {margin:15px 0 24px}
+  #app[data-screen=logs] .row:first-child {margin-bottom:20px}
+  #app[data-screen=logs] .row:has(#f300) button {font-size:15px;color:var(--brand);background:#f5faf9;border-color:#bbd8d5}
+  #app[data-screen=logs] ul:has([data-301]) {list-style:none;padding:0}
+  #app[data-screen=logs] [data-301] {font-size:14px;padding:5px 0}
+  #recordAccess {margin-top:24px;border-top:1px solid var(--line)}
+  #recordAccess p {font-size:14px;max-width:90ch}
+  #app[data-screen=form] .formdoc {padding:24px;border-radius:10px;margin-top:12px}
+  #app[data-screen=about] table {table-layout:fixed}
+  #app[data-screen=about] th:first-child {width:65%}
+  #toast {font-size:14px;padding:12px 18px;box-shadow:0 5px 18px #162c3c22}
+}
+@media screen and (max-width:900px) {
+  #app[data-screen=welcome] {display:block;max-width:740px}
+  .type-list {grid-template-columns:1fr}
+  .type-list button {min-height:78px;padding:14px 17px}
+  .record-toolbar>span[style] {display:none}
+  .card .log-files td button {font-size:13px}
+}
+@media screen and (max-width:740px) {
+  #app:not(:has(.case-home)) {padding:18px 12px 2px}
+  #app>.card {padding:20px 16px;margin-bottom:14px;border-radius:11px}
+  .card .card,.card .grp {padding:12px}
+  .card .grid {grid-template-columns:minmax(0,1fr);gap:17px}
+  .card .note {padding:12px}
+  .card .row {gap:8px}
+  .card .row>*,.card .opts>*,.card .grid>* {min-width:0}
+  .card :is(input,textarea,select):not([type=radio],[type=checkbox]) {font-size:16px}
+  .card .kv {display:block}
+  .card .kv dt {border-bottom:0;padding:10px 0 3px;font-size:13px}
+  .card .kv dd {padding:0 0 10px}
+  .card .kv dt:first-child {padding-top:0}
+  .card .help>span {position:fixed;inset:auto 12px 12px;width:auto;max-width:none;max-height:46vh;z-index:12}
+  .card .opts label {min-height:43px;padding:8px 12px}
+  .card .outcome-option {padding:10px 4px}
+  .card .outcome-option label.f {font-size:14px}
+  .type-list {gap:10px;margin-top:18px}
+  .type-list button {grid-template-columns:auto minmax(0,1fr) auto;gap:12px;font-size:15px;padding:14px 12px}
+  .type-list .screen-icon {width:40px;height:40px;padding:8px}
+  .welcome-start .row button {width:100%}
+  .welcome-start h2 {font-size:29px;letter-spacing:-.85px}
+  .card .log-files,.log-files tbody,.log-files tr,.log-files td {display:block}
+  .log-files tr:first-child {display:flex;background:#f4f7f9}
+  .card table.log-files tr td:first-child {border-bottom:none;padding:16px 0 4px}
+  .card table.log-files tr td:last-child {padding:5px 0 14px;text-align:left}
+  .log-files button {margin-left:0;width:100%}
+  #app[data-screen=logs] .row:first-child {align-items:start;flex-direction:column;gap:16px}
+  #app[data-screen=logs] .row:has(#f300) button {width:100%}
+  #app[data-screen=form] .formdoc {padding:12px}
+  #app[data-screen=about] table :is(td,th) {padding:9px 6px;font-size:13px}
+  .record-toolbar {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:stretch}
+  #moreCaseActions {display:block}
+  .record-toolbar:has(#u) #moreCaseActions {grid-column:1/-1}
+  #moreCaseActions[aria-expanded=false]+#caseActions {display:none}
+  #moreCaseActions:after {content:"";display:inline-block;width:6px;height:6px;border-right:1.5px solid;border-bottom:1.5px solid;margin:0 0 3px 9px;transform:rotate(45deg)}
+  #moreCaseActions[aria-expanded=true]:after {transform:rotate(225deg);margin-bottom:0}
+  .record-toolbar .void-action {display:flex;align-items:center;justify-content:center}
+  .record-toolbar #vr {flex:1;height:100%}
+  .card .steps {gap:3px}
+  .card .row:has(#bk) {justify-content:space-between}
+  .card .row:has(#bk)>span {display:none}
+  .card .row:has(#bk)>button {min-width:0;max-width:100%}
+  #toast {max-width:calc(100vw - 24px);width:max-content}
+}
 .printonly{display:none}
 @media print{header.top,.noprint,#toast{display:none!important}.printonly{display:block!important}body[data-demo]:not([data-demo=""])::before{content:attr(data-demo);display:block;font-weight:700;border:2px solid #000;padding:6px 10px;margin-bottom:10px;text-align:center}body{background:#fff}main{max-width:none;padding:0}.card{border:0;padding:0}.formdoc{border:0;padding:0;overflow:visible}@page{margin:10mm}}
 </style>
@@ -113,7 +405,7 @@ function toast(msg, ms = 4200) { const t = $('#toast'); t.textContent = msg; t.s
    ===================================================================== */
 const UI = {
   demo: ['Demo mode: nothing is saved to your computer', 'Modo de demostración: no se guarda nada en su computadora'],
-  welcome: ['Welcome', 'Bienvenido'],
+  welcome: ['Incident reports and logs', 'Reportes y registros de incidentes'],
   welcomeP: ['Report an incident, save it to a folder on your own computer, and keep your yearly logs up to date. The tool itself sends nothing anywhere.', 'Reporte un incidente, guárdelo en una carpeta de su propia computadora y mantenga sus registros anuales al día. La herramienta en sí no envía nada a ningún lugar.'],
   unsupported: ['This browser can\'t save to a folder. Please open this file in Google Chrome or Microsoft Edge on a computer. Firefox, Safari, phones and tablets are not supported. You can still try the demo.', 'Este navegador no puede guardar en una carpeta. Abra este archivo en Google Chrome o Microsoft Edge en una computadora. Firefox, Safari, teléfonos y tabletas no son compatibles. Aún puede probar la demostración.'],
   pick: ['Pick my records folder', 'Elegir mi carpeta de registros'],
@@ -141,6 +433,8 @@ const UI = {
   save: ['Save', 'Guardar'], back: ['Back', 'Atrás'], next: ['Next', 'Siguiente'], cancel: ['Cancel', 'Cancelar'], print: ['Print', 'Imprimir'], open: ['Open', 'Abrir'],
   home: ['Home', 'Inicio'], newInc: ['New incident', 'Nuevo incidente'], logs: ['Logs and OSHA forms', 'Registros y formularios OSHA'], settings: ['Settings', 'Configuración'], about: ['About and sources', 'Acerca de y fuentes'],
   year: ['Year', 'Año'], incidents: ['Incidents', 'Incidentes'], none: ['No incidents for this year yet.', 'Aún no hay incidentes para este año.'],
+  allCases: ['All cases', 'Todos los casos'], reviewCases: ['Needs review', 'Por revisar'],
+  reviewEmpty: ['No cases need review for this year.', 'No hay casos pendientes de revisión para este año.'],
   loadDemo: ['Load made up sample incidents', 'Cargar incidentes de ejemplo ficticios'],
   caseNo: ['Case no.', 'Caso n.º'], date: ['Date', 'Fecha'], employee: ['Employee', 'Empleado'], status: ['Work status', 'Estado laboral'], daysA: ['Days away', 'Días fuera'], daysR: ['Days restricted', 'Días restringidos'], lastUpd: ['Last update', 'Última actualización'], osha: ['OSHA log', 'Registro OSHA'],
   daysAgo: ['days ago', 'días atrás'], onLog: ['On log', 'En el registro'], notOnLog: ['Not on log', 'No está en el registro'], privacyCase: ['Privacy case', 'Caso de privacidad'],
@@ -1766,6 +2060,96 @@ function bindAnnualDetails() {
     VIEW.dirty = false; await render();
   });
 }
+function caseListItem(incident, todayDate, dateFormat) {
+  const { data, type, caseNo } = incident;
+  const definition = TYPES[type];
+  const voided = isVoid(incident);
+  const counts = type === 'EI' && !voided ? countDays(incident) : null;
+  const checkLog = needsLogReview(incident);
+  const review = !voided && (!data.carrierDate || checkLog || (counts && (
+    counts.overdue || counts.pendingDays || hasUnknown(data) || (counts.departure && !counts.departureKind)
+  )));
+  const date = data[definition.dateField];
+  const shortDate = /^\d{4}-\d{2}-\d{2}$/.test(date) && Number.isFinite(Date.parse(date))
+    ? dateFormat.format(new Date(date)) : date;
+  const privacy = counts && data.privacy === 'yes'
+    ? ` <span class="badge">${esc(t('privacyCase'))}</span>${helpHtml(GLOSS.privacy)}` : '';
+  const start = `<tr${voided ? ' class="mute"' : ''}${review ? ' data-review' : ''}>
+    <td><button class="link" data-open="${esc(caseNo)}">${esc(caseNo)}</button></td>
+    <td>${esc(L(definition.t))}</td>
+    <td><time datetime="${esc(date)}" title="${esc(date)}">${esc(shortDate)}</time></td>
+    <td>${esc(definition.who(data))}${privacy}${voided ? '' : todoFlag(data)}</td>`;
+  if (voided) {
+    const last = incident.voids.at(-1);
+    return { review, html: `${start}<td colspan="3"><span class="badge bad" data-voidrow="${esc(caseNo)}">${esc(t('voided'))}</span> ${esc(last.at.slice(0, 10))} · ${esc(last.by)}</td></tr>` };
+  }
+  let status = '', log = '';
+  let updated = (incident.amendments || []).reduce((last, item) => item.at.slice(0, 10) > last ? item.at.slice(0, 10) : last, (incident.createdAt || '').slice(0, 10));
+  if (counts) {
+    const { current, open, departure, departureKind, pendingDays, overdue, away, restr, lastUpdate } = counts;
+    const work = esc(optLabel(WSTATUS, current));
+    status = open ? `<span class="badge warn">${work}</span>` : work;
+    if (pendingDays) status += `<div class="small">${esc(t('daysPending'))}</div>`;
+    if (departure) {
+      const kind = departureKind ? esc(optLabel(WSTATUS, departureKind))
+        : `<button class="link" data-estimate-case="${esc(caseNo)}">${esc(t('classifyEstimate'))}</button>`;
+      status += `<div class="small">${esc(estimateDaysText(departure.estDays))} · ${kind}</div>`;
+    }
+    if (overdue) status += ` <span class="badge bad">${esc(t('needsUpdate'))}</span>`;
+    if (away || restr) status += `<div class="small">${esc(t('daysA'))} <b data-away>${away}</b> · ${esc(t('daysR'))} <b data-restr>${restr}</b></div>`;
+    updated = open ? `${dayNum(todayDate) - dayNum(lastUpdate || todayDate)} ${t('daysAgo')}` : lastUpdate;
+    log = unknownFlag(data) + decisionFlag(data);
+    if (data.recordable === 'yes') {
+      const classification = (LANG === 'es' ? CLASS_ES : CLASS_LABEL)[classify(incident, counts)];
+      log += `<span class="badge ok"><span>${esc(t('logAs'))}: </span>${esc(classification)}</span>`;
+    } else if (checkLog) {
+      log += `<span class="badge bad" data-check="${esc(caseNo)}">${esc(t('checkLog'))}</span>`;
+    } else {
+      log += `<span class="mute">${esc(t('notOnLog'))}</span>`;
+    }
+  }
+  return { review, html: `${start}<td>${status}</td><td data-label="${esc(t('lastUpd'))}">${esc(updated)}</td><td>${log}</td></tr>` };
+}
+
+function filterCases(reviewOnly) {
+  VIEW.reviewOnly = reviewOnly;
+  $('#allCases').setAttribute('aria-pressed', String(!reviewOnly));
+  $('#reviewCases').setAttribute('aria-pressed', String(reviewOnly));
+  const rows = app().querySelectorAll('.case-table tbody tr');
+  let visible = 0;
+  for (const row of rows) {
+    row.hidden = reviewOnly && !row.hasAttribute('data-review');
+    if (!row.hidden) visible++;
+  }
+  $('.case-table').hidden = !visible;
+  $('#caseEmpty').hidden = !!visible;
+  $('#caseEmpty').textContent = t(rows.length ? 'reviewEmpty' : 'none');
+}
+
+// Keep help text inside the viewport, including fields in the right column.
+function positionFieldHelp(event) {
+  const help = event.target.closest('.card .help');
+  if (!help || help.contains(event.relatedTarget) || window.innerWidth <= 740) return;
+  const panel = help.querySelector('[role="note"]');
+  if (!panel) return;
+  const rightSpace = document.documentElement.clientWidth - help.getBoundingClientRect().left - 16;
+  panel.style.setProperty('--help-left', Math.min(-8, rightSpace - panel.offsetWidth) + 'px');
+}
+app().addEventListener('mouseover', positionFieldHelp);
+app().addEventListener('focusin', positionFieldHelp);
+
+function screenIcon(name) {
+  const paths = {
+    folder: 'M3 6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z M3 10h18',
+    demo: 'M5 3h14v18H5z M9 8h6 M9 12h6 M9 16h3',
+    EI: 'M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2 M5 7h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z M12 11v6 M9 14h6',
+    VA: 'M3 11l2.5-6h13l2.5 6v7H3z M3 11h18 M6 14.5h2 M16 14.5h2 M5 18v2 M19 18v2',
+    PD: 'M3 21V8l9-5 9 5v13H3z M7 21V11h10v10 M7 14h10 M7 17h10',
+    TP: 'M15 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0z M3 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1 M19 5v6 M16 8h6'
+  };
+  return `<svg class="screen-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[name]}"/></svg>`;
+}
+
 const SCREENS = {
   async correctionConflict() {
     const { draft, current } = VIEW.arg, original = draft.baseline;
@@ -1786,10 +2170,10 @@ const SCREENS = {
   /* ---------- welcome ---------- */
   async welcome() {
     const ok = 'showDirectoryPicker' in window;
-    app().innerHTML = `<div class="card"><h2>${esc(t('welcome'))}</h2><p>${esc(t('welcomeP'))}</p>${ok ? '' : `<div class="note warn">${esc(t('unsupported'))}</div>`}
-      <div class="row" style="margin-top:14px">${PENDING ? `<button class="primary" id="re">${esc(t('reconnect'))}: ${esc(PENDING.name)}</button>` : ''}${ok ? `<button class="${PENDING ? '' : 'primary'}" id="pick">${esc(t('pick'))}</button>` : ''}<button id="demo">${esc(t('tryDemo'))}</button></div>
+    app().innerHTML = `<div class="card welcome-start"><h2>${esc(t('welcome'))}</h2><p>${esc(t('welcomeP'))}</p>${ok ? '' : `<div class="note warn">${esc(t('unsupported'))}</div>`}
+      <div class="row" style="margin-top:14px">${PENDING ? `<button class="primary" id="re">${esc(t('reconnect'))}: ${esc(PENDING.name)}</button>` : ''}${ok ? `<button class="${PENDING ? '' : 'primary'}" id="pick">${screenIcon('folder')}${esc(t('pick'))}</button>` : ''}<button id="demo">${screenIcon('demo')}${esc(t('tryDemo'))}</button></div>
       <p class="mute small" style="margin-top:10px">${esc(t('pickP'))}</p><div class="note small" id="privNote">${esc(t('privacyP'))}</div></div>
-      <div class="card"><h3 style="margin-top:0">${esc(t('disclaimerT'))}</h3><div id="disc">${disclaimerHtml()}</div><p class="small"><button class="link" id="about">${esc(t('about'))}</button></p></div>`;
+      <div class="card welcome-legal"><h3 style="margin-top:0">${esc(t('disclaimerT'))}</h3><div id="disc">${disclaimerHtml()}</div><p class="small"><button class="link" id="about">${esc(t('about'))}</button></p></div>`;
     if ($('#pick')) $('#pick').onclick = pickFolder;
     if ($('#re')) $('#re').onclick = async () => { try { if (await PENDING.requestPermission({ mode: 'readwrite' }) === 'granted') enterRoot(PENDING, 'folder'); } catch (e) { toast(e.message); } };
     $('#demo').onclick = async () => { const m = new MemDir('Demo'); ROOT = m; MODE = 'demo'; settingsDamage = null; SETTINGS = { business: { name: 'Acme Corporation (made up)', street: '123 Main Street', city: 'Anytown', state: 'XX', zip: '00000', industry: 'Amusement park (made up)', naics: '' }, locations: ['Main park', 'Front gate', 'Food court', 'Parking lot'], peakEmp: { [new Date().getFullYear() - 1]: 12 }, acceptedAt: nowStamp(), yearEnd: {} }; await saveSettings(); await loadDemo(); setBadge(); go('home'); };
@@ -1839,15 +2223,50 @@ const SCREENS = {
     }
     const years = await listYears(), cy = new Date().getFullYear(); for (const y of [YEAR, cy - 1, cy - 2, cy - 3, cy - 4, cy - 5]) if (!years.includes(y)) years.push(y);
     const issues = {}, list = await loadYear(YEAR, undefined, issues), td = today(), dr = await readDraft();
-    app().innerHTML = `<div class="card"><div class="row"><h2 style="margin:0">${esc(SETTINGS.business.name)}</h2><span class="sp" style="flex:1"></span><label>${esc(t('year'))} <select id="yr" style="width:auto">${years.sort((a, b) => b - a).map(y => `<option${y === YEAR ? ' selected' : ''}>${y}</option>`).join('')}</select></label></div>
-      <div class="row" style="margin-top:14px"><button class="primary" id="new">＋ ${esc(t('newInc'))}</button><button id="logs">${esc(t('logs'))}</button><button id="set">${esc(t('settings'))}</button><button id="about">${esc(t('about'))}</button></div>${MODE === 'demo' ? `<div class="note warn" id="demoNote">${esc(t('demoHome'))}<div style="margin-top:8px"><button id="leaveDemo">${esc(t('leaveDemo'))}</button></div></div>` : ''}${dr ? draftNoteHtml(dr) : ''}${issues.duplicates ? `<div class="note warn" id="duplicates">${esc(t('duplicateCases'))}<ul>${issues.duplicates.map(names => '<li>' + names.map(esc).join(' / ') + '</li>').join('')}</ul></div>` : ''}${issues.unreadable ? `<div id="unreadable" class="note bad" role="alert">${issues.unreadable.length} ${esc(t(issues.unreadable.length === 1 ? 'unreadOne' : 'unreadMany'))}<ul>${issues.unreadable.map(n => '<li>' + esc(n) + '</li>').join('')}</ul></div>` : ''}</div>
-      <div class="card"><h3 style="margin-top:0">${esc(t('incidents'))} ${YEAR}</h3>${list.length ? `<div style="overflow:auto"><table><tr><th>${esc(t('caseNo'))}</th><th>${esc(t('type'))}</th><th>${esc(t('date'))}</th><th>${esc(t('who'))}</th><th>${esc(t('status'))}</th><th>${esc(t('lastUpd'))}</th><th>${esc(t('osha'))}</th></tr>
-      ${list.map(i => { const T = TYPES[i.type];
-        if (isVoid(i)) { const v = i.voids[i.voids.length - 1]; return `<tr class="mute"><td><button class="link" data-open="${esc(i.caseNo)}">${esc(i.caseNo)}</button></td><td>${esc(L(T.t))}</td><td>${esc(i.data[T.dateField])}</td><td>${esc(T.who(i.data))}</td><td colspan="3"><span class="badge bad" data-voidrow="${esc(i.caseNo)}">${esc(t('voided'))}</span> ${esc(v.at.slice(0, 10))} · ${esc(v.by)}</td></tr>`; }
-        if (i.type !== 'EI') return `<tr><td><button class="link" data-open="${esc(i.caseNo)}">${esc(i.caseNo)}</button>${todoFlag(i.data)}</td><td>${esc(L(T.t))}</td><td>${esc(i.data[T.dateField])}</td><td>${esc(T.who(i.data))}</td><td></td><td>${esc((i.amendments || []).reduce((m, a) => a.at.slice(0, 10) > m ? a.at.slice(0, 10) : m, (i.createdAt || '').slice(0, 10)))}</td><td></td></tr>`;
-        const c = countDays(i), ago = dayNum(td) - dayNum(c.lastUpdate || td); return `<tr><td><button class="link" data-open="${esc(i.caseNo)}">${esc(i.caseNo)}</button>${todoFlag(i.data)}</td><td>${esc(L(T.t))}</td><td>${esc(i.data.injuryDate)}</td><td>${esc(i.data.empName)}${i.data.privacy === 'yes' ? ` <span class="badge">${esc(t('privacyCase'))}</span>${helpHtml(GLOSS.privacy)}` : ''}</td><td>${c.open ? `<span class="badge warn">${esc(optLabel(WSTATUS, c.current))}</span>` : esc(optLabel(WSTATUS, c.current))}${c.pendingDays ? `<div class="small">${esc(t('daysPending'))}</div>` : ''}${c.departure ? `<div class="small">${esc(estimateDaysText(c.departure.estDays))} · ${c.departureKind ? esc(optLabel(WSTATUS, c.departureKind)) : `<button class="link" data-estimate-case="${esc(i.caseNo)}">${esc(t('classifyEstimate'))}</button>`}</div>` : ''}${c.overdue ? `<span class="badge bad">${esc(t('needsUpdate'))}</span>` : ''}${c.away || c.restr ? `<div class="small mute">${esc(t('daysA'))} <b data-away>${c.away}</b> · ${esc(t('daysR'))} <b data-restr>${c.restr}</b></div>` : ''}</td><td>${c.open ? `${ago} ${esc(t('daysAgo'))}` : esc(c.lastUpdate)}</td><td>${unknownFlag(i.data)}${decisionFlag(i.data)}${i.data.recordable === 'yes' ? `<span class="badge ok">${esc(t('logAs'))}: ${esc((LANG === 'es' ? CLASS_ES : CLASS_LABEL)[classify(i, c)])}</span>` : needsLogReview(i) ? `<span class="badge bad" data-check="${esc(i.caseNo)}">${esc(t('checkLog'))}</span>` : `<span class="mute">${esc(t('notOnLog'))}</span>`}</td></tr>`; }).join('')}</table></div>` : `<p class="mute">${esc(t('none'))}</p>`}</div>`;
+    const dateFormat = new Intl.DateTimeFormat(LANG, { month: 'short', day: 'numeric', timeZone: 'UTC' });
+    const items = list.map(incident => caseListItem(incident, td, dateFormat));
+    const reviewCount = items.filter(item => item.review).length;
+    const options = years.sort((a, b) => b - a).map(y => `<option${y === YEAR ? ' selected' : ''}>${y}</option>`).join('');
+    const columns = ['caseNo', 'type', 'date', 'who', 'status', 'lastUpd', 'osha'];
+    app().innerHTML = `<div class="case-home">
+      <div class="case-heading">
+        <div>
+          <div class="case-meta">${esc(SETTINGS.business.name)}</div>
+          <div class="case-title"><h2 id="caseTitle">${esc(t('incidents'))}</h2>
+            <select id="yr" aria-label="${esc(t('year'))}">${options}</select>
+          </div>
+        </div>
+        <div class="case-actions">
+          <button id="logs">${esc(t('logs'))}</button>
+          <button class="primary" id="new"><span aria-hidden="true">+</span> ${esc(t('newInc'))}</button>
+        </div>
+      </div>
+      ${MODE === 'demo' ? `<div class="note" id="demoNote"><span>${esc(t('demoHome'))}</span><button id="leaveDemo">${esc(t('leaveDemo'))}</button></div>` : ''}
+      ${dr ? draftNoteHtml(dr) : ''}${issues.duplicates ? `<div class="note warn" id="duplicates">${esc(t('duplicateCases'))}<ul>${issues.duplicates.map(names => '<li>' + names.map(esc).join(' / ') + '</li>').join('')}</ul></div>` : ''}${issues.unreadable ? `<div id="unreadable" class="note bad" role="alert">${issues.unreadable.length} ${esc(t(issues.unreadable.length === 1 ? 'unreadOne' : 'unreadMany'))}<ul>${issues.unreadable.map(n => '<li>' + esc(n) + '</li>').join('')}</ul></div>` : ''}
+      <div class="case-panel">
+        <div class="case-tools">
+          <div class="case-tabs" role="group" aria-labelledby="caseTitle">
+            <button id="allCases">${esc(t('allCases'))} <span>${items.length}</span></button>
+            <button id="reviewCases">${esc(t('reviewCases'))} <span>${reviewCount}</span></button>
+          </div>
+          <div class="case-links"><button id="set">${esc(t('settings'))}</button><button id="about">${esc(t('about'))}</button></div>
+        </div>
+        <table class="case-table" aria-labelledby="caseTitle">
+          <thead><tr>${columns.map(key => `<th scope="col">${esc(t(key))}</th>`).join('')}</tr></thead>
+          <tbody>${items.map(item => item.html).join('')}</tbody>
+        </table>
+        <p class="case-empty" id="caseEmpty" role="status"></p>
+      </div>
+    </div>`;
+    filterCases(!!VIEW.reviewOnly);
+    $('#allCases').onclick = () => filterCases(false);
+    $('#reviewCases').onclick = () => filterCases(true);
+    $('.case-table tbody').onclick = event => {
+      if (event.target.closest('button, a, .help') || window.getSelection()?.toString()) return;
+      event.target.closest('tr')?.querySelector('[data-open]')?.click();
+    };
     app().querySelectorAll('[data-estimate-case]').forEach(b => b.onclick = () => go('incident', b.dataset.estimateCase));
-    $('#yr').onchange = e => { YEAR = +e.target.value; render(); };
+    $('#yr').onchange = e => { YEAR = +e.target.value; VIEW.reviewOnly = false; render(); };
     $('#new').onclick = () => go('type'); $('#logs').onclick = () => go('logs'); $('#set').onclick = () => go('setup'); $('#about').onclick = () => go('about');
     app().querySelectorAll('[data-open]').forEach(b => b.onclick = () => go('incident', b.dataset.open));
     bindDraftNote(dr); if ($('#leaveDemo')) $('#leaveDemo').onclick = leaveDemo;
@@ -1855,7 +2274,9 @@ const SCREENS = {
   /* ---------- pick a type ---------- */
   async type() {
     const dr = await readDraft();
-    app().innerHTML = `<div class="card"><h2>${esc(t('typeT'))}</h2>${dr ? `<div class="note warn" id="draftWarn">${esc(t('draftWarn'))} <button class="link" id="dCont2">${esc(t('draftCont'))}</button></div>` : ''}<div class="grid"><button class="primary" data-type="EI" style="padding:18px">${esc(t('tEI'))}</button><button class="primary" data-type="VA" style="padding:18px">${esc(t('tVA'))}</button><button class="primary" data-type="PD" style="padding:18px">${esc(t('tPD'))}</button><button class="primary" data-type="TP" style="padding:18px">${esc(t('tTP'))}</button></div><p style="margin-top:14px"><button id="back">${esc(t('back'))}</button></p></div>`;
+    app().innerHTML = `<div class="card"><h2>${esc(t('typeT'))}</h2>${dr ? `<div class="note warn" id="draftWarn">${esc(t('draftWarn'))} <button class="link" id="dCont2">${esc(t('draftCont'))}</button></div>` : ''}<div class="type-list">
+        ${Object.entries(TYPES).map(([type, def]) => `<button data-type="${type}">${screenIcon(type)}<span>${esc(L(def.t))}</span></button>`).join('')}
+      </div><p style="margin-top:14px"><button id="back">${esc(t('back'))}</button></p></div>`;
     app().querySelectorAll('[data-type]').forEach(b => b.onclick = () => startDraft(b.dataset.type));
     if ($('#dCont2')) $('#dCont2').onclick = () => resumeDraft(dr);
     $('#back').onclick = () => go('home');
@@ -2000,8 +2421,20 @@ const SCREENS = {
     const counts = inc.type === 'EI' && !isVoid(inc) ? countDays(inc) : null;
     const pending = counts?.departure && !counts.departureKind ? counts.departure : null;
     const vd = isVoid(inc), hasTr = 'Translator' in self, ei = inc.type === 'EI', needEI = !vd && inc.type !== 'EI' && inc.data.empInjured === 'yes' && !(inc.linked || []).length;
-    app().innerHTML = `<div class="card"><div class="row noprint"><button id="h">← ${esc(t('home'))}</button><span style="flex:1"></span>${vd ? `<button id="p">${esc(t('printRep'))}</button><button id="rs">${esc(t('restore'))}</button>` : `${ei ? `<button class="primary" id="u">${esc(t('addUpd'))}</button>` : ''}<button id="a">${esc(t('amend'))}</button><label class="btn">${esc(t('addFiles'))}<input type="file" id="af" multiple hidden></label><button id="p">${esc(t('printRep'))}</button>${ei ? `<button id="p301">${esc(t('p301'))}</button>` : ''}<button id="vr">${esc(t('voidR'))}</button>${helpHtml(GLOSS.void)}`}</div>
-      <p class="mute small" style="margin:14px 0 0">${esc(L(TYPES[inc.type].t))}</p><h2>${esc(inc.caseNo)} · ${esc(TYPES[inc.type].who(inc.data))} ${inc.data.privacy === 'yes' ? `<span class="badge">${esc(t('privacyCase'))}</span>${helpHtml(GLOSS.privacy)}` : ''} ${spanishAnswers(inc) ? `<span class="badge warn">${esc(t('enteredEs'))}</span>` : ''}</h2>
+    const actions = vd
+      ? `<button id="p">${esc(t('printRep'))}</button><button id="rs">${esc(t('restore'))}</button>`
+      : `${ei ? `<button class="primary" id="u">${esc(t('addUpd'))}</button>` : ''}
+         <button id="moreCaseActions" aria-expanded="false" aria-controls="caseActions">${esc(L(['More actions','Más acciones']))}</button>
+         <div id="caseActions">
+           <button id="a">${esc(t('amend'))}</button>
+           <button id="addCaseFiles">${esc(t('addFiles'))}</button><input type="file" id="af" multiple hidden>
+           <button id="p">${esc(t('printRep'))}</button>
+           ${ei ? `<button id="p301">${esc(t('p301'))}</button>` : ''}
+           <span class="void-action"><button id="vr">${esc(t('voidR'))}</button>${helpHtml(GLOSS.void)}</span>
+         </div>`;
+    app().innerHTML = `<div class="card"><div class="row noprint record-toolbar">
+      <button id="h">← ${esc(t('home'))}</button><span style="flex:1"></span>${actions}</div>
+      <div class="case-profile"><p class="mute small">${esc(L(TYPES[inc.type].t))}</p><h2>${esc(inc.caseNo)} · ${esc(TYPES[inc.type].who(inc.data))} ${inc.data.privacy === 'yes' ? `<span class="badge">${esc(t('privacyCase'))}</span>${helpHtml(GLOSS.privacy)}` : ''} ${spanishAnswers(inc) ? `<span class="badge warn">${esc(t('enteredEs'))}</span>` : ''}</h2></div>
       ${vd ? '' : carrierPanel(inc)}${unknownFlag(inc.data)}${decisionFlag(inc.data)}${voidBannerHtml(inc)}${VIEW.note ? `<div class="note warn noprint" id="vNote">${esc(VIEW.note)}</div>` : ''}${vd ? '' : bannersHtml(inc.data)}${logReviewHtml(inc)}${pending ? `<div class="note warn" id="departureReview"><b>${esc(estimateDaysText(pending.estDays))}</b> · ${esc(pending.effective)}<p>${esc(t('estUncounted'))}</p>
         <label class="f" for="departureKind">${esc(t('uEstKind'))}</label><select id="departureKind"><option value="">${esc(t('choose'))}</option>${['away','restricted'].map(kind => `<option value="${kind}">${esc(optLabel(WSTATUS, kind))}</option>`).join('')}</select>
         <button id="saveDepartureKind" disabled>${esc(t('save'))}</button></div>` : ''}${counts ? countsHtml(inc, LANG, counts) : ''}${needEI ? `<div class="note warn noprint"><p>${esc(t('linkedP'))}</p><button class="primary" id="lk">${esc(t('startLinked'))}</button></div>` : ''}
@@ -2060,6 +2493,9 @@ const SCREENS = {
     if ($('#lk')) $('#lk').onclick = () => startLinkedEI(inc);
     if ($('#lr')) $('#lr').onclick = () => go('logReview', inc.caseNo);
     $('#a').onclick = async () => { if (await readDraft() && !confirm(t('draftReplace'))) return; await dropDraft(); beginCorrection(inc); };
+    const more = $('#moreCaseActions');
+    more.onclick = () => more.setAttribute('aria-expanded', String(more.getAttribute('aria-expanded') !== 'true'));
+    $('#addCaseFiles').onclick = () => $('#af').click();
     $('#af').onchange = guardCaseSave(async e => { await saveIncident(inc, [...e.target.files].map(file => ({ file }))); render(); });
     if ($('#tr')) $('#tr').onclick = guardCaseSave(async () => { try { $('#tr').disabled = true; const tr = await self.Translator.create({ sourceLanguage: 'es', targetLanguage: 'en' }); const out = {}; for (const k of freeOf(inc.type)) if (inc.data[k] && answerLanguage(inc, inc.data, k) === 'es') out[k] = await tr.translate(inc.data[k]); inc.translations = out; inc.translatedAt = nowStamp(); await saveIncident(inc); toast(t('trDone')); render(); } catch (err) { console.warn(err); toast(t('noTr'), 8000); } });
   },
@@ -2157,7 +2593,7 @@ const SCREENS = {
     if (!VIEW.f || VIEW.fy !== YEAR) { VIEW.f = { ...((SETTINGS.yearEnd && SETTINGS.yearEnd[YEAR]) || {}) }; VIEW.fy = YEAR; } const ye = VIEW.f;   // what is typed survives a language switch
     const inp = (k, lab, type = 'text', help) => `<div><label class="f" for="y_${k}">${esc(lab)}${helpHtml(help)}</label><input type="${type}" id="y_${k}"${type === 'number' ? ' min="0" step="1"' : ''} value="${esc(ye[k] ?? '')}"></div>`;
     app().innerHTML = `<div class="card"><div class="row"><button id="h">← ${esc(t('home'))}</button><h2 style="margin:0">${esc(t('logs'))} · ${YEAR}</h2></div>${smallEmployer(YEAR) ? `<p id="smallEmployerLine">${esc(L(['With 10 or fewer employees, OSHA logs may be optional. OSHA still requires employers to report severe incidents (29 CFR 1904.39).', 'Con 10 empleados o menos, los registros de OSHA pueden ser opcionales. OSHA aún exige que los empleadores reporten los incidentes graves (29 CFR 1904.39).']))}</p>${attorneyHtml()}` : exemptHtml(YEAR)}${statePlanHtml()}${(SETTINGS.locations || []).length > 1 ? `<div class="note small" id="multiLoc">${esc(t('multiLoc'))}${helpHtml(GLOSS.establishment)}</div>` : ''}
-      <table style="margin-top:14px"><tr><th>${esc(t('log'))}</th><th></th></tr>${Object.keys(TYPES).map(ty => `<tr><td>${esc(L(TYPES[ty].t))}<div class="mute small">${esc(YEAR + ' / ' + TYPES[ty].dir + ' / ' + logName(YEAR, ty))}</div></td><td><button data-dl="${ty}">${esc(t('download'))}</button>${ty === 'EI' ? ` <button id="only300">${esc(t('only300'))}</button>` : ''}</td></tr>`).join('')}</table><p class="small mute">${esc(t('rbP'))} <button class="link" id="rbAll">${esc(t('rbAll'))}</button></p>
+      <table class="log-files" style="margin-top:14px"><tr><th scope="col">${esc(t('log'))}</th><th></th></tr>${Object.keys(TYPES).map(ty => `<tr><td>${esc(L(TYPES[ty].t))}<div class="mute small">${esc(YEAR + ' / ' + TYPES[ty].dir + ' / ' + logName(YEAR, ty))}</div></td><td><button data-dl="${ty}">${esc(t('download'))}</button>${ty === 'EI' ? ` <button id="only300">${esc(t('only300'))}</button>` : ''}</td></tr>`).join('')}</table><p class="small mute">${esc(t('rbP'))} <button class="link" id="rbAll">${esc(t('rbAll'))}</button></p>
       ${smallEmployer(YEAR) ? `<details id="foldedForms"><summary>${esc(L(['OSHA forms', 'Formularios de OSHA']))}</summary>${exemptHtml(YEAR)}` : `<h3>${esc(t('oshaForms'))}</h3>`}<div class="row"><button id="f300">${esc(t('v300'))}</button><button id="f300a">${esc(t('v300a'))}</button></div>
       <h3>${esc(t('p301'))}</h3>${recs.length ? `<ul>${recs.map(i => `<li><button class="link" data-301="${esc(i.caseNo)}">${esc(i.caseNo)} · ${esc(i.data.privacy === 'yes' ? t('privacyCase') : logNameOf(i))}</button></li>`).join('')}</ul><p><button id="dl301">${esc(t('dl301'))}</button></p>` : `<p class="mute">${esc(t('none'))}</p>`}${smallEmployer(YEAR) ? '</details>' : ''}<div class="note warn small" id="filesNote">${esc(t('filesNote'))}</div><section id="recordAccess"><h3>${esc(t('accessTitle'))}</h3>${['access1','access2','access3','access4','access5'].map(k => `<p class="small">${rich(UI[k])}</p>`).join('')}${attorneyHtml()}</section></div>
       <div class="card"><h3 style="margin-top:0">${esc(t('yeT'))}</h3><div class="grid">${inp('avgEmp', t('avgEmp'), 'number')}${inp('hours', t('hours'), 'number')}${inp('exec', t('exec'), 'text', UI.execH)}${inp('execTitle', t('execTitle'))}${inp('execPhone', t('execPhone'))}</div><div class="note small" id="yeNote">${t('yeNote').split('\n').map(line => `<p>${rich(line)}</p>`).join('')}</div><button class="primary" id="ys">${esc(t('save'))}</button></div>`;
@@ -2196,7 +2632,7 @@ const SCREENS = {
   },
 };
 let RENDERING = Promise.resolve();   // one screen is drawn at a time, so a slow redraw can't land on top of a newer screen
-function render() { return RENDERING = RENDERING.then(async () => { document.documentElement.lang = LANG; document.body.dataset.demo = MODE === 'demo' ? t('sampleMark') : ''; document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === LANG)); try { await SCREENS[VIEW.name](); keepHighestPriorityAttorneyNote(); } catch (e) { console.error(e); toast(e.message || String(e), 9000); } $('#foot').textContent = t('footLine'); }); }
+function render() { return RENDERING = RENDERING.then(async () => { document.documentElement.lang = LANG; document.body.dataset.demo = MODE === 'demo' ? t('sampleMark') : ''; document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === LANG)); try { app().dataset.screen = VIEW.name; await SCREENS[VIEW.name](); keepHighestPriorityAttorneyNote(); } catch (e) { console.error(e); toast(e.message || String(e), 9000); } $('#foot').textContent = t('footLine'); }); }
 function setBadge() { $('#modeBadge').innerHTML = MODE === 'demo' ? `<span class="badge warn">${esc(t('demo'))}</span>` : ROOT ? `<span class="badge">📁 ${esc(ROOT.name)}</span>` : ''; }
 
 /* Markdown list of every field and rule with its source. Used to write docs/SOURCES.md. */
