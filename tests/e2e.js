@@ -20,7 +20,7 @@ const DUMP = async () => { const out = {}; async function walk(dir, p) { for awa
   await page.clock.setFixedTime(fixtureDate);
   await page.goto('file://' + FILE);
   const disc = await page.innerText('#disc');
-  ok(disc.includes('Not legal advice.') && disc.includes('federal OSHA') && disc.includes('some states have different or additional requirements') && disc.includes('not for sale') && disc.includes('you may run into bugs'), 'welcome screen shows the full disclaimer');
+  ok(disc.includes('Not legal advice.') && disc.includes('federal OSHA') && disc.includes('some states have different or additional requirements') && !disc.includes('not for sale') && disc.includes('you may run into bugs'), 'welcome screen shows the full disclaimer');
   ok(await page.locator('#disc a[href="https://www.osha.gov/recordkeeping"]').count() === 1 && await page.locator('#disc a[href="https://www.osha.gov/stateplans"]').count() === 1 && await page.locator('#disc b').count() === 2, 'disclaimer links to osha.gov and shows the state note in bold');
   ok((await page.innerText('#privNote')).includes('OneDrive') && (await page.innerText('#privNote')).includes('sends nothing anywhere') && !(await page.innerText('#app')).includes('Nothing leaves your computer'), 'welcome screen says the tool sends nothing, and that a synced folder is copied to that service');
   ok((await page.innerText('#foot')).includes('Not legal advice.'), 'every screen carries a one line not legal advice footer');
@@ -233,6 +233,7 @@ const DUMP = async () => { const out = {}; async function walk(dir, p) { for awa
   ok(logic.cls.join() === 'G,H,I,J,', 'most serious outcome picked for columns G to J');
   ok(logic.sug.join() === 'no,yes,no,unsure,yes,yes,yes,yes,no', 'recordability suggestion, including contaminated sharps, amputation and case updates');
   ok(JSON.stringify(logic.sev) === '[["sev8"],[],["sev24"],["sev24"],["sev8"],["sev24"]]', 'severe event banner rules, whatever the work related answer');
+  ok(await page.evaluate(() => JSON.stringify([severe({ inpatientCare: 'yes', injuryDate: '2026-01-05' }), severe({ amputation: 'yes', injuryDate: '2026-01-05' }), severe({ eyeLoss: 'yes', injuryDate: '2026-01-05' })])) === '[["sev24"],["sev24"],["sev24"]]', 'the 24 hour banner rule does not look at dates, so a late-entered admission, amputation or eye loss is never dropped');
   ok(logic.prune === 'death,treatment,daysAway,firstDayAway', 'answers to questions that are no longer shown are dropped, including ones that depend on a dropped answer (got ' + logic.prune + ')');
   ok(logic.ban.join() === 'true,false,true', 'road exception only on vehicle cases; presumption note when work related is not Yes');
   ok(logic.rev.join() === 'true,false,false,false,true', 'log check is needed after an away, restricted or death update on an off log case, until someone decides');
