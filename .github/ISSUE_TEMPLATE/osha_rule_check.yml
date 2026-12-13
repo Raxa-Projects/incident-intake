@@ -1,0 +1,38 @@
+name: OSHA rule check
+description: A rule, deadline, or help note that looks wrong, outdated, or unclear.
+labels: ["osha-wording"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Safety, HR, and claims folks: this is where your eyes help most. Please point to the rule if you can, so we can check it against osha.gov.
+  - type: input
+    id: where
+    attributes:
+      label: Where in the tool?
+      placeholder: "Employee injury form, outcome step, recordability note"
+    validations:
+      required: true
+  - type: textarea
+    id: says
+    attributes:
+      label: What does it say now?
+    validations:
+      required: true
+  - type: textarea
+    id: should
+    attributes:
+      label: What should it say, and why?
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Source
+      placeholder: "29 CFR 1904.7(b)(5), or a link to osha.gov"
+  - type: checkboxes
+    id: state
+    attributes:
+      label: State plans
+      options:
+        - label: This is about a state plan rule, not federal OSHA

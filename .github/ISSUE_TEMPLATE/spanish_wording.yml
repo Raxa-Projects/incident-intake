@@ -1,0 +1,33 @@
+name: Spanish wording / Redacción en español
+description: Spanish text that sounds wrong, unnatural, or confusing. Puede escribir en español.
+labels: ["spanish", "good first issue"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Gracias por ayudar. Open the tool, switch to Español, and tell us what to fix. / Abra la herramienta, cambie a Español y díganos qué corregir.
+  - type: input
+    id: where
+    attributes:
+      label: Where? / ¿Dónde?
+      placeholder: "Formulario de lesión de empleado, paso 3"
+    validations:
+      required: true
+  - type: textarea
+    id: now
+    attributes:
+      label: What it says now / Lo que dice ahora
+    validations:
+      required: true
+  - type: textarea
+    id: better
+    attributes:
+      label: Better wording / Mejor redacción
+    validations:
+      required: true
+  - type: input
+    id: region
+    attributes:
+      label: Your Spanish / Su variante del español
+      description: Optional. Helps us pick wording most workers understand.
+      placeholder: "México, Centroamérica, Caribe, ..."
