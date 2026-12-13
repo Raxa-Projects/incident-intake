@@ -262,13 +262,17 @@ This tool is free and open source, provided as is, with no warranty of any kind.
 
 It does not report anything to OSHA, your insurance carrier, or anyone else. Your business owns and is responsible for its records, their accuracy, their security, and meeting every federal, state, and local requirement. When in doubt, talk to your attorney, insurance carrier, or a safety professional.
 
-This tool is not for sale. If you would like help setting it up or tailoring it to your business, reach out at [info@raxarisk.com](mailto:info@raxarisk.com).
+If you would like help setting it up or tailoring it to your business, reach out at [info@raxarisk.com](mailto:info@raxarisk.com).
 
 These records hold medical details, birth dates, home addresses and driver's license numbers. Keep the folder somewhere only the right people can open, and back it up. The tool sends nothing anywhere, but a records folder inside OneDrive, iCloud, Dropbox, Google Drive or a shared drive is copied to that service and to anyone who shares the folder.
 
 ## Change it
 
 MIT licensed. Use it, change it, have your developer tailor it. The whole tool is one readable HTML file with no outside libraries.
+
+The MIT license lets anyone use, copy, change and share this tool, as long as the copyright and license notice stay with it. See [LICENSE](LICENSE).
+
+The license covers the code, not the RaxaRisk name. Please don't present this tool as your own original work, and don't use the RaxaRisk, LLC name or logo to say or suggest that you work for, partner with, or are endorsed by RaxaRisk. If you share a changed version, label it as your version.
 
 | Command | What it does |
 |---|---|
