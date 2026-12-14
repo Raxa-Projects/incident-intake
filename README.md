@@ -59,7 +59,7 @@ The first day is the easy one. This is what the second day and the second year l
 | Back up | Copy the whole records folder somewhere safe, on a schedule you will keep. The tool does not back anything up |
 | A new computer | Copy the records folder and `incident-intake.html` over, open the file, and pick the folder |
 | A newer version of the tool | Replace `incident-intake.html` with the new file. Your records are in the folder and are not touched. The version and its date are under **About and sources** |
-| A shared computer | The browser remembers the last reporter name, title, phone and location to fill them in next time. Other HTML files opened from the same computer can read what a browser keeps for local files, so nothing else is kept there |
+| A shared computer | The browser remembers the last reporter name, title, phone and location to fill them in next time. Other HTML files opened from the same computer can read what a browser keeps for local files, so the records folder is remembered only if you tick "Remember my records folder on this computer" on the welcome screen. Leave it off on a shared computer. An attached file that a browser would open as a web page, such as .html or .svg, is saved with .txt added |
 
 ## What it does
 

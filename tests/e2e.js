@@ -22,6 +22,7 @@ const DUMP = async () => { const out = {}; async function walk(dir, p) { for awa
   ok(await page.locator('#disc a[href="https://www.osha.gov/recordkeeping"]').count() === 1 && await page.locator('#disc a[href="https://www.osha.gov/stateplans"]').count() === 1 && await page.locator('#disc b').count() === 2, 'disclaimer links to osha.gov and shows the state note in bold');
   ok((await page.innerText('#privNote')).includes('OneDrive') && (await page.innerText('#privNote')).includes('sends nothing anywhere') && !(await page.innerText('#app')).includes('Nothing leaves your computer'), 'welcome screen says the tool sends nothing, and that a synced folder is copied to that service');
   ok((await page.innerText('#foot')).includes('Not legal advice.'), 'every screen carries a one line not legal advice footer');
+  ok(await page.locator('#remF').count() === 1 && !(await page.isChecked('#remF')) && await page.evaluate(() => !rememberFolder()), 'the records folder is not remembered on this computer unless the box is ticked (outside review M7)');
   await page.click('[data-lang="es"]'); await page.waitForFunction(() => document.querySelector('#disc').innerText.includes('No es asesoría legal.'));
   ok(!(await page.innerText('#disc')).includes('{') && (await page.innerText('#disc')).includes('algunos estados tienen requisitos diferentes'), 'disclaimer renders in Spanish');
   await page.click('[data-lang="en"]'); await page.waitForFunction(() => document.querySelector('#disc').innerText.includes('Not legal advice.'));
@@ -67,6 +68,7 @@ const DUMP = async () => { const out = {}; async function walk(dir, p) { for awa
   ok((await page.innerText('#formNote')).includes('Some states have different or additional requirements'), 'OSHA form screen carries the state rules note');
   ok(await page.locator('#formNote [data-consult]').count() === 1, 'OSHA form screen says to check with your attorney, carrier, or TPA');
   ok(f300.includes('Privacy case') && !f300.includes('Jane Roe'), '300 hides the name on a privacy case');
+  ok(f300.includes('Puncture wound, treated by a doctor') && !f300.includes('Needlestick'), '300 column F shows the general description on a privacy case, not the full one (29 CFR 1904.29(b)(9))');
   ok(f300.includes('Not legal advice.') && f300.includes('Day counts are through'), '300 footer prints the not legal advice line and the counted through date');
   ok(f300.includes('OSHA has not reviewed or approved this tool') && !f300.includes('Printed from Incident Intake as an equivalent form under'), '300 footer says the tool is not reviewed by OSHA');
   ok(!f300.includes('Richard Roe'), '300 leaves out the first aid only case');
@@ -397,13 +399,14 @@ const DUMP = async () => { const out = {}; async function walk(dir, p) { for awa
   await page.click('#homeLink'); await page.waitForSelector('#new');
   // the case becomes a privacy case through an amendment
   await page.click(`[data-open="${ei3}"]`); await page.waitForSelector('#a'); await page.click('#a');
-  for (let i = 0; i < 7; i++) { if (i === 4) await fill({ privacy: 'yes' }); await page.click('#nx'); }
+  for (let i = 0; i < 7; i++) { if (i === 4) { await fill({ privacy: 'yes' }); await fill({ privDesc: 'Sprain from a fall, treated by a doctor' }); } await page.click('#nx'); }
   await page.fill('#aBy', 'Jane Doe'); await page.fill('#aWhy', 'Employee asked for privacy.'); await page.click('#nx'); await page.waitForSelector('#u');
   const dump6 = await page.evaluate(DUMP), n6 = Object.keys(dump6).sort();
   const privDir = `${inj.slice(0, 4)}/Employee Injury/${ei3} ${inj} Privacy Case/`;
   ok(n6.includes(privDir + `${ei3} data.json`) && n6.includes(privDir + `${ei3} Incident Report.html`) && !n6.some(n => n.includes(`${ei3} ${inj} Roe J/`)), 'a case that becomes a privacy case gets its folder renamed, with every file moved');
   const log6 = txt(dump6[n6.find(n => /\/\d{4} Employee Injury Log\.xlsx$/.test(n))]);
   const ctx6 = ['Jane Roe', 'Roe J'].map(w => { const i = log6.indexOf(w); return i < 0 ? '' : log6.slice(Math.max(0, i - 160), i + 60).replace(/[^\x20-\x7e]/g, ''); }).filter(Boolean).join(' || ');
+  ok(log6.includes('Sprain from a fall, treated by a doctor'), 'a privacy case puts its short general description in 300 column F');
   ok(!log6.includes('Jane Roe') && !log6.includes('Roe J') && log6.includes('Privacy case'), 'the yearly log no longer shows the name anywhere, including the folder column' + (ctx6 ? ' :: ' + ctx6 : ''));
   ok(txt(dump6[n6.find(n => n.endsWith('OSHA 301 Data (confidential).xlsx'))]).includes('Jane Roe') && txt(dump6[n6.find(n => n.endsWith('Privacy Case List (confidential).xlsx'))]).includes('Jane Roe'), 'the name stays in the two confidential files');
   await page.click('#h'); await page.waitForSelector('#new');
@@ -648,6 +651,13 @@ const DUMP = async () => { const out = {}; async function walk(dir, p) { for awa
   const ban24 = await page.locator('#uSev [data-stateplan="OR"]').count(); await page.uncheck('#u_evAmp'); await page.waitForFunction(() => !document.querySelector('#uSev [data-sev]'));
   await page.selectOption('#us', 'deceased'); await page.waitForSelector('#uSev [data-sev="sev8"]');
   ok(noBan === 0 && ban24 === 1 && await page.evaluate(async no => (await findCase(no)).updates.length, c9) === 0, 'the case update form shows the call OSHA banner as soon as an amputation is ticked or Deceased is picked, before anything is saved');
+  // outside review majors, Dec 14 2026: M1 numbering, M3 injury-day-only days, M6 privacy column F, M7 risky attachments
+  const sameTime = await Promise.all([mkCase({ empName: 'Ann Alpha', recordable: 'no', treatment: 'firstaid' }), mkCase({ empName: 'Bob Beta', recordable: 'no', treatment: 'firstaid' }), mkCase({ empName: 'Cy Gamma', recordable: 'no', treatment: 'firstaid' })]);
+  ok(new Set(sameTime).size === 3 && await page.evaluate(async y => { const l = await loadYear(+y, 'EI'); return l.dup.length === 0; }, inj.slice(0, 4)), `three reports saved at the same moment get three different case numbers (got ${sameTime.join(', ')})`);
+  const MJ = await page.evaluate(i => { const base = { workRelated: 'yes', death: 'no', loc: 'no', significant: 'no', amputation: 'no', eyeLoss: 'no', sharps: 'no', inpatientCare: 'no', treatment: 'firstaid', injuryDate: i }, nx = n => { const x = new Date(i + 'T12:00:00'); x.setDate(x.getDate() + n); return x.toISOString().slice(0, 10); };
+    const r = { ...base, daysAway: 'no', restricted: 'yes', restrictStart: i }, up = (s, e) => ({ status: s, effective: e, date: e, at: nowStamp(), by: 'Jane Doe' });
+    return [suggestion(r), suggestion(r, { type: 'EI', data: r, updates: [up('full', nx(1))] }), suggestion(r, { type: 'EI', data: r, updates: [up('full', nx(3))] }), colF({ data: { privacy: 'yes', privDesc: 'Cut from a sharp object', injuryDesc: 'Intimate detail', bodyPart: 'finger' } }), RISKY_EXT.test('.html') && RISKY_EXT.test('.svg') && !RISKY_EXT.test('.jpg')].join('|'); }, inj);
+  ok(MJ === 'yes|no|yes|Cut from a sharp object|true', `restriction that ends on the injury day stops suggesting Yes, a privacy case uses its short text in column F, and web page attachments are flagged (got ${MJ})`);
   // a late-entered admission or death: the banner must not depend on the update's effective date, and the form never says no call is needed (outside review C1, Dec 12 2026)
   const plusDays = (s, n) => { const x = new Date(s + 'T12:00:00'); x.setDate(x.getDate() + n); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; };
   const noCallTxt = () => page.evaluate(() => /does not need a call|no requiere una llamada/i.test(document.querySelector('#app').innerText));
