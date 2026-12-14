@@ -81,7 +81,7 @@ const DUMP = async () => { const out = {}; async function walk(dir, p) { for awa
   ok((await page.innerText('.formdoc')).includes(String(new Date().getFullYear() - 3)) && await page.locator('#openEst').count() === 0, 'a 300A can be opened for a past year with no incidents');
   await page.click('#homeLink'); await page.waitForSelector('#yr'); await page.selectOption('#yr', String(new Date().getFullYear())); await page.waitForSelector('[data-open]');
   await page.click('#about'); await page.waitForSelector('table');
-  ok(await page.locator('details.src').count() === 4 && await page.locator('details.src[open]').count() === 0 && (await page.innerText('details.src summary >> nth=0')).includes('71'), 'the About screen folds the field tables away, one block per incident type');
+  ok(await page.locator('details.src').count() === 4 && await page.locator('details.src[open]').count() === 0 && (await page.innerText('details.src summary >> nth=0')).includes('72'), 'the About screen folds the field tables away, one block per incident type');
   fs.writeFileSync(path.join(OUT, 'sources.md'), await page.evaluate(() => sourcesMarkdown()));
   await page.close();
 
