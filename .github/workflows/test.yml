@@ -1,0 +1,31 @@
+# Runs the end to end check (npm test) in headless Chromium on every pull request,
+# and on demand from the Actions tab. Synthetic data only; nothing leaves the runner
+# except the screenshots, which are kept for 14 days.
+name: Tests
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: lts/*
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run the tests
+        run: npm test
+      - name: Keep the screenshots
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v5
+        with:
+          name: test-screenshots
+          path: tests/out/
+          retention-days: 14
