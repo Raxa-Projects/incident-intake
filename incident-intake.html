@@ -86,6 +86,18 @@ textarea{min-height:76px;resize:vertical}
 .help:hover>span,.help:focus-within>span{display:block}
 .steps{display:flex;gap:4px;margin:0 0 14px}.steps i{flex:1;height:6px;border-radius:3px;background:var(--line)}.steps i.on{background:var(--brand)}
 .note{border-radius:8px;padding:10px 12px;margin:10px 0;background:var(--brand2)}
+.voice{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:6px}
+.voice > button{display:inline-flex;align-items:center;gap:6px;padding:6px 12px}
+.voice > button.recording{border-color:#b3261e;color:#b3261e}
+.voice .vstatus{flex-basis:100%}
+.voice .vstatus.bad{color:#b3261e}.voice .vstatus.warn{color:#7a5200}
+.voice .vnotes{flex-basis:100%;margin:4px 0 0;padding-left:18px}
+.voice .vnotes li{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:2px 0}
+.voice audio{height:32px}
+.voice + p, .voice p{flex-basis:100%;margin:0}
+.howto{margin-top:12px}.howto h3{margin:0 0 6px}.howto ol{margin:0;padding-left:22px}.howto li{margin:4px 0}
+textarea::placeholder{color:#7b8792;opacity:1;line-height:1.5}
+.card textarea.w5{min-height:150px}
 .note.warn{background:var(--warnbg)}.note.bad{background:var(--badbg);border:1px solid #e6a5a9}.note.ok{background:var(--okbg)}
 table{border-collapse:collapse;width:100%;font-size:14px}th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}th{background:#eef1f4}
 .kv{display:grid;grid-template-columns:minmax(150px,34%) 1fr;gap:4px 12px;font-size:14.5px}.kv dt{color:var(--mute)}.kv dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
@@ -441,6 +453,26 @@ const UI = {
   reconnect: ['Reconnect to folder', 'Reconectar a la carpeta'],
   remF: ['Remember my records folder on this computer. Leave this off on a shared computer: any web page file opened from this computer in the same browser could then ask to use the folder.', 'Recordar mi carpeta de registros en esta computadora. Déjelo desactivado en una computadora compartida: cualquier archivo de página web abierto desde esta computadora en el mismo navegador podría pedir usar la carpeta.'],
   tryDemo: ['Try the demo first', 'Probar primero la demostración'],
+  howT: ['New to this? It works in 3 steps', '¿Es nuevo en esto? Funciona en 3 pasos'],
+  how1: ['Pick a folder on this computer. Your reports are saved there, like a filing cabinet.', 'Elija una carpeta en esta computadora. Sus reportes se guardan ahí, como en un archivero.'],
+  how2: ['Answer the questions one screen at a time. Gray hints in each box tell you what to write. You can talk instead of typing.', 'Conteste las preguntas una pantalla a la vez. Las pistas grises en cada casilla le dicen qué escribir. Puede hablar en lugar de escribir.'],
+  how3: ['Save. The tool fills in your yearly logs for you, and you can print any report.', 'Guarde. La herramienta llena sus registros anuales por usted, y puede imprimir cualquier reporte.'],
+  voiceTalk: ['Talk to type', 'Hablar para escribir'],
+  voiceStop: ['Stop', 'Detener'],
+  voiceRecord: ['Record a voice note', 'Grabar una nota de voz'],
+  voiceStopRec: ['Stop recording', 'Detener la grabación'],
+  voiceAllow: ['Your browser will ask to use the microphone. Choose Allow.', 'Su navegador le pedirá usar el micrófono. Elija Permitir.'],
+  voiceListening: ['Listening. Talk now, then press Stop. Check the words before you save.', 'Escuchando. Hable ahora y luego oprima Detener. Revise las palabras antes de guardar.'],
+  voiceRecording: ['Recording. Press Stop recording when you are done.', 'Grabando. Oprima Detener la grabación cuando termine.'],
+  voiceInstallP: ['First time only: your browser downloads a speech pack so it can turn your words into text on this computer. Your voice is not sent anywhere.', 'Solo la primera vez: su navegador descarga un paquete de voz para convertir sus palabras en texto en esta computadora. Su voz no se envía a ningún lado.'],
+  voiceInstall: ['Download speech pack', 'Descargar paquete de voz'],
+  voiceInstalling: ['Downloading the speech pack. This can take a minute.', 'Descargando el paquete de voz. Puede tardar un minuto.'],
+  voiceInstallFail: ['The speech pack did not download. Try again later, or record a voice note.', 'El paquete de voz no se descargó. Intente más tarde o grabe una nota de voz.'],
+  voiceNoLocal: ['Talk to type is off in this browser, because it would send your voice online. Record a voice note instead.', 'Hablar para escribir está desactivado en este navegador, porque enviaría su voz por internet. Grabe una nota de voz.'],
+  voiceBlocked: ['The microphone is blocked. Click the icon at the left of the address bar, allow the microphone, and try again.', 'El micrófono está bloqueado. Haga clic en el ícono a la izquierda de la barra de direcciones, permita el micrófono e intente de nuevo.'],
+  voiceNoMic: ['No microphone was found. Plug one in, or type your answer.', 'No se encontró un micrófono. Conecte uno o escriba su respuesta.'],
+  voiceNote: ['Voice note', 'Nota de voz'],
+  voiceKept: ['Voice notes are saved in the incident folder when you save the report. An unfinished draft does not keep them.', 'Las notas de voz se guardan en la carpeta del incidente cuando guarda el reporte. Un borrador sin terminar no las conserva.'],
   setup: ["Initial setup","Configuración inicial del establecimiento"],
   bizName: ['Business name', 'Nombre del negocio'], street: ['Street', 'Calle'], city: ['City', 'Ciudad'], state: ['State', 'Estado'], zip: ['ZIP', 'Código postal'],
   industry: ['Industry description', 'Descripción de la industria'], naics: ['NAICS code, if known', 'Código NAICS, si lo conoce'],
@@ -760,7 +792,7 @@ const STEPS_EI = [
     { id: 'timeEvent', type: 'time', l: ['Time of event', 'Hora del evento'], showIf: d => !d.timeUnknown, src: 'O|Form 301 item 13' },
     { id: 'timeUnknown', type: 'check', l: ['Time cannot be determined', 'No se puede determinar la hora'], src: 'O|Form 301 item 13' },
     { id: 'activityBefore', type: 'long', free: 1, l: ['What was the employee doing just before the incident?', '¿Qué estaba haciendo el empleado justo antes del incidente?'], ph: ['Describe the activity and the tools, equipment, or material being used.', 'Describa la actividad y las herramientas, equipo o material que usaba.'], help: H.nopii, req: 1, src: 'O|Form 301 item 14' },
-    { id: 'whatHappened', type: 'long', free: 1, l: ['What happened? How did the injury occur?', '¿Qué pasó? ¿Cómo ocurrió la lesión?'], help: H.nopii, req: 1, src: 'O|Form 301 item 15' },
+    { id: 'whatHappened', type: 'long', free: 1, l: ['What happened? How did the injury occur?', '¿Qué pasó? ¿Cómo ocurrió la lesión?'], ph: ['Who: the employee, a coworker (no names in this box)\nWhat: what happened, step by step\nWhen: the time, and what was going on\nWhere: the exact spot\nWhy: what led up to it (facts, not blame)', 'Quién: el empleado, un compañero (sin nombres en esta casilla)\nQué: lo que pasó, paso a paso\nCuándo: la hora y lo que estaba pasando\nDónde: el lugar exacto\nPor qué: lo que llevó a esto (hechos, no culpas)'], help: H.nopii, req: 1, src: 'O|Form 301 item 15' },
     { id: 'injuryDesc', type: 'text', free: 1, l: ['What was the injury or illness?', '¿Cuál fue la lesión o enfermedad?'], ph: ['Example: strained back; chemical burn', 'Ejemplo: distensión de espalda; quemadura química'], req: 1, src: 'O|Form 301 item 16; Form 300 column F' },
     { id: 'bodyPart', type: 'select', opts: BODY, l: ['Body part affected', 'Parte del cuerpo afectada'], req: 1, src: 'R|Also feeds Form 300 column F' },
     { id: 'side', type: 'select', opts: SIDE, l: ['Side of body', 'Lado del cuerpo'], src: 'P|' },
@@ -854,7 +886,7 @@ const STEPS_VA = [
     { id: 'road', legacy: true, type: 'select', opts: ROAD, l: ['Road conditions', 'Condiciones del camino'], src: 'P|' },
     { id: 'light', legacy: true, type: 'select', opts: LIGHT, l: ["Lighting conditions","Condiciones de iluminación"], src: 'P|' },
     { id: 'direction', legacy: true, type: 'text', l: ["Direction of travel of the company vehicle","Sentido de circulación del vehículo de la empresa"], ph: ['Example: north on Main Street', 'Ejemplo: hacia el norte por Main Street'], src: 'P|' },
-    { id: 'whatHappened', type: 'long', free: 1, l: ["Describe what happened.","Describa lo ocurrido."], help: HV.facts.map((v, i) => v + ' ' + ['Include each vehicle’s direction of travel.', 'Incluya el sentido de circulación de cada vehículo.'][i]), req: 1, src: 'R|' },
+    { id: 'whatHappened', type: 'long', free: 1, l: ["Describe what happened.","Describa lo ocurrido."], ph: ['Who: each driver, passenger or person involved\nWhat: what happened, in order, and each vehicle\u2019s direction\nWhen: the time, and the road and light\nWhere: the street, intersection or lot\nWhy: what led up to it (facts, not blame)', 'Quién: cada conductor, pasajero o persona involucrada\nQué: lo que pasó, en orden, y el sentido de cada vehículo\nCuándo: la hora, el camino y la luz\nDónde: la calle, el cruce o el estacionamiento\nPor qué: lo que llevó a esto (hechos, no culpas)'], help: HV.facts.map((v, i) => v + ' ' + ['Include each vehicle’s direction of travel.', 'Incluya el sentido de circulación de cada vehículo.'][i]), req: 1, src: 'R|' },
   ] },
   { id: 'ours', t: ["Driver and vehicle information","Información del conductor y del vehículo"], fields: [
     { id: 'driverName', type: 'text', l: ['Driver\'s full name', 'Nombre completo del conductor'], req: 1, src: 'R|' },
@@ -957,7 +989,7 @@ const STEPS_PD = [
     { id: 'timeUnknown', type: 'check', l: ['Time cannot be determined', 'No se puede determinar la hora'], src: 'P|' },
     { id: 'cause', type: 'select', opts: PCAUSE, l: ['Cause', 'Causa'], req: 1, full: 1, src: 'P|' },
     { id: 'forcedEntry', type: 'ynu', l: ["Were there signs of forced entry?","¿Había indicios de entrada forzada?"], showIf: d => d.cause === 'theft' || d.cause === 'vandalism', src: 'P|' },
-    { id: 'whatHappened', type: 'long', free: 1, l: ["Describe what happened.","Describa lo ocurrido."], help: HP.facts, req: 1, src: 'R|' },
+    { id: 'whatHappened', type: 'long', free: 1, l: ["Describe what happened.","Describa lo ocurrido."], ph: ['Who: who found it or saw it happen\nWhat: what happened, in order\nWhen: when it happened or was found\nWhere: the exact spot\nWhy: what led up to it (facts only, no guessing at blame)', 'Quién: quién lo encontró o lo vio pasar\nQué: lo que pasó, en orden\nCuándo: cuándo pasó o se encontró\nDónde: el lugar exacto\nPor qué: lo que llevó a esto (solo hechos, sin adivinar culpas)'], help: HP.facts, req: 1, src: 'R|' },
     { id: 'foundBy', type: 'text', l: ["Person who discovered the damage or loss","Persona que descubrió los daños o la pérdida"], src: 'P|' },
     { id: 'foundDate', type: 'date', l: ['Date found', 'Fecha en que se encontró'], src: 'P|' },
     { id: 'foundTime', legacy: true, type: 'time', l: ['Time found', 'Hora en que se encontró'], src: 'P|' },
@@ -1040,7 +1072,7 @@ const STEPS_TP = [
     { id: 'incidentTime', type: 'time', l: ["Time of incident","Hora del incidente"], showIf: d => !d.timeUnknown, src: 'P|' },
     { id: 'timeUnknown', type: 'check', l: ['Time cannot be determined', 'No se puede determinar la hora'], src: 'P|' },
     { id: 'activity', legacy: true, type: 'long', free: 1, l: ["What was the person doing immediately before the incident?","¿Qué hacía la persona inmediatamente antes del incidente?"], src: 'P|' },
-    { id: 'whatHappened', type: 'long', free: 1, l: ["Describe what happened.","Describa lo ocurrido."], help: HT.facts.map((v, i) => v + ' ' + ['Include what the person was doing just before. Describe any hazard on the walking surface.', 'Indique qué hacía la persona justo antes. Describa cualquier peligro en la superficie de tránsito peatonal.'][i]), req: 1, src: 'R|' },
+    { id: 'whatHappened', type: 'long', free: 1, l: ["Describe what happened.","Describa lo ocurrido."], ph: ['Who: the person hurt, and who saw it\nWhat: what happened, in order: what you saw, then what you were told\nWhen: the time\nWhere: the exact spot, and the floor or ground\nWhy: what led up to it (facts, not blame)', 'Quién: la persona lesionada y quién lo vio\nQué: lo que pasó, en orden: lo que usted vio y luego lo que le dijeron\nCuándo: la hora\nDónde: el lugar exacto y el piso o suelo\nPor qué: lo que llevó a esto (hechos, no culpas)'], help: HT.facts.map((v, i) => v + ' ' + ['Include what the person was doing just before. Describe any hazard on the walking surface.', 'Indique qué hacía la persona justo antes. Describa cualquier peligro en la superficie de tránsito peatonal.'][i]), req: 1, src: 'R|' },
     { id: 'theirWords', type: 'long', free: 1, l: ["The person's account of what happened, in their own words","Relato de lo ocurrido en palabras de la persona"], help: HT.words, src: 'P|' },
   ] },
   { id: 'conditions', t: ["Site conditions","Condiciones del lugar del incidente"], fields: [
@@ -1924,6 +1956,115 @@ function form301(inc) {
 }
 
 /* =====================================================================
+   9b. Voice: talk to type and voice notes.
+   Talk to type runs only when the browser can turn speech into text on this computer
+   (processLocally). It never falls back to an online speech service. A voice note is a
+   recording saved in the incident folder with the report, like a photo.
+   ===================================================================== */
+const SR = self.SpeechRecognition || self.webkitSpeechRecognition;
+const canLocalSpeech = () => !!(SR && typeof SR.available === 'function' && 'processLocally' in SR.prototype);
+const VOICE = { rec: null, stream: null, recog: null, box: null, off: false, t0: 0, timer: 0 };
+const voiceLang = () => LANG === 'es' ? 'es-US' : 'en-US';
+const micIcon = '<svg class="screen-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z M5 11a7 7 0 0 0 14 0 M12 18v3 M9 21h6"/></svg>';
+function voiceHtml(id, f, g) {
+  const key = (g ? g.name + g.i + '.' : '') + f.id, notes = (DRAFT?.files || []).filter(x => x.voiceFor === key);
+  return `<div class="voice" data-voice="${id}" data-key="${esc(key)}">
+    ${canLocalSpeech() && !VOICE.off ? `<button type="button" class="vtalk">${micIcon}${esc(t('voiceTalk'))}</button>` : ''}<button type="button" class="vrec">${micIcon}${esc(t('voiceRecord'))}</button>
+    <div class="vstatus small mute" role="status"></div>
+    ${notes.length ? `<ul class="vnotes small">${notes.map((n, i) => `<li><span>${esc(t('voiceNote'))} ${i + 1} (${esc(n.secs)})</span> <audio controls preload="none" src="${esc(n.url)}"></audio> <button type="button" class="link vdel" data-n="${DRAFT.files.indexOf(n)}">${esc(t('remove'))}</button></li>`).join('')}</ul><p class="small mute">${esc(t('voiceKept'))}</p>` : ''}
+  </div>`;
+}
+function voiceSay(box, msg, cls = 'mute') { const st = box && box.querySelector('.vstatus'); if (st) { st.className = 'vstatus small ' + cls; st.textContent = msg; } }
+/* Stop anything listening or recording. Called before every screen redraw so the microphone is never left on. */
+function voiceStopAll() {
+  if (VOICE.recog) { try { VOICE.recog.onend = null; VOICE.recog.stop(); } catch { } VOICE.recog = null; }
+  if (VOICE.rec && VOICE.rec.state !== 'inactive') { try { VOICE.rec.stop(); } catch { } }
+  clearInterval(VOICE.timer);
+}
+function micError(box, e) { const n = e && (e.name || e.error); voiceSay(box, t(n === 'NotFoundError' || n === 'audio-capture' ? 'voiceNoMic' : 'voiceBlocked'), 'bad'); }
+async function localSpeechStatus() {
+  if (!canLocalSpeech()) return 'unavailable';
+  try {
+    let s = await SR.available({ langs: [voiceLang()], processLocally: true, quality: 'dictation' });
+    if (s === 'unavailable') s = await SR.available({ langs: [voiceLang()], processLocally: true });
+    return s;
+  } catch { return 'unavailable'; }
+}
+function speechOff(box) { VOICE.off = true; box.querySelector('.vtalk')?.remove(); voiceSay(box, t('voiceNoLocal'), 'warn'); }
+async function voiceTalk(box, ta, btn) {
+  if (VOICE.recog) { voiceStopAll(); btn.lastChild.textContent = t('voiceTalk'); voiceSay(box, ''); return; }
+  voiceStopAll();
+  const status = await localSpeechStatus();
+  if (status === 'unavailable') return speechOff(box);
+  if (status !== 'available') {
+    const st = box.querySelector('.vstatus'); st.className = 'vstatus small note';
+    st.innerHTML = `${esc(t('voiceInstallP'))} <button type="button" class="vinstall">${esc(t('voiceInstall'))}</button>`;
+    st.querySelector('.vinstall').onclick = async () => {
+      voiceSay(box, t('voiceInstalling'));
+      let done = false; try { done = await SR.install({ langs: [voiceLang()], processLocally: true }); } catch { }
+      if (!done) return voiceSay(box, t('voiceInstallFail'), 'warn');
+      voiceTalk(box, ta, btn);
+    };
+    return;
+  }
+  const r = new SR();
+  r.processLocally = true;   // on this computer only; the browser refuses rather than sending audio away
+  r.lang = voiceLang(); r.continuous = true; r.interimResults = true;
+  r.onresult = ev => {
+    let interim = '';
+    for (let i = ev.resultIndex; i < ev.results.length; i++) {
+      const res = ev.results[i], words = res[0].transcript.trim();
+      if (!words) continue;
+      if (res.isFinal) { ta.value = (ta.value && !/\s$/.test(ta.value) ? ta.value + ' ' : ta.value) + words; ta.dispatchEvent(new Event('input', { bubbles: true })); }
+      else interim += words + ' ';
+    }
+    voiceSay(box, interim ? '… ' + interim.trim() : t('voiceListening'));
+  };
+  r.onerror = ev => {
+    if (ev.error === 'service-not-allowed' || ev.error === 'language-not-supported') speechOff(box);
+    else if (ev.error === 'not-allowed' || ev.error === 'audio-capture') micError(box, ev);
+  };
+  r.onend = () => { if (VOICE.recog === r) VOICE.recog = null; btn.lastChild.textContent = t('voiceTalk'); };
+  VOICE.recog = r;
+  voiceSay(box, t('voiceAllow'));
+  try { r.start(); btn.lastChild.textContent = t('voiceStop'); voiceSay(box, t('voiceListening')); }
+  catch (e) { VOICE.recog = null; micError(box, e); }
+}
+async function voiceRecord(box, btn) {
+  if (VOICE.rec && VOICE.rec.state === 'recording') { VOICE.rec.stop(); return; }
+  voiceStopAll();
+  if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') return voiceSay(box, t('voiceNoMic'), 'bad');
+  voiceSay(box, t('voiceAllow'));
+  let stream; try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { return micError(box, e); }
+  const chunks = [], rec = new MediaRecorder(stream), key = box.dataset.key, d = DRAFT;
+  VOICE.rec = rec; VOICE.stream = stream; VOICE.t0 = Date.now();
+  rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+  rec.onstop = () => {
+    stream.getTracks().forEach(tr => tr.stop());   // turns the microphone light off
+    clearInterval(VOICE.timer); VOICE.rec = null; VOICE.stream = null;
+    const secs = Math.max(1, Math.round((Date.now() - VOICE.t0) / 1000)), type = rec.mimeType || chunks[0]?.type || 'audio/webm';
+    if (!chunks.length || !d) return;
+    const ext = /ogg/.test(type) ? '.ogg' : /mp4|aac/.test(type) ? '.m4a' : '.webm', blob = new Blob(chunks, { type });
+    const file = new File([blob], 'voice note ' + key.replace(/[^A-Za-z0-9.]+/g, '') + ext, { type });
+    (d.files ||= []).push({ file, kind: 'audio', tag: key.replace(/[^A-Za-z0-9]+/g, ' ').trim(), voiceFor: key, secs: Math.floor(secs / 60) + ':' + String(secs % 60).padStart(2, '0'), url: URL.createObjectURL(blob) });
+    if (VIEW.name === 'wizard') render();
+  };
+  rec.start();
+  btn.lastChild.textContent = t('voiceStopRec'); btn.classList.add('recording');
+  const tick = () => { const s2 = Math.round((Date.now() - VOICE.t0) / 1000); voiceSay(box, t('voiceRecording') + ' ' + Math.floor(s2 / 60) + ':' + String(s2 % 60).padStart(2, '0'), 'bad'); };
+  tick(); VOICE.timer = setInterval(tick, 1000);
+}
+function bindVoice(root) {
+  root.querySelectorAll('.voice').forEach(box => {
+    const ta = document.getElementById(box.dataset.voice);
+    const talk = box.querySelector('.vtalk'), rec = box.querySelector('.vrec');
+    if (talk) talk.onclick = () => voiceTalk(box, ta, talk);
+    if (rec) rec.onclick = () => voiceRecord(box, rec);
+    box.querySelectorAll('.vdel').forEach(b => b.onclick = () => { const n = DRAFT.files[+b.dataset.n]; if (n?.url) URL.revokeObjectURL(n.url); DRAFT.files.splice(+b.dataset.n, 1); render(); });
+  });
+}
+
+/* =====================================================================
    10. Screens
    ===================================================================== */
 let VIEW = { name: 'welcome' }, YEAR = new Date().getFullYear(), DRAFT = null, PENDING = null;
@@ -2028,7 +2169,7 @@ function inputHtml(f, d, errs = {}, g) {
     return `<div class="full"><p class="mute small">${esc(L(f.help))}</p>${arr.map((it, i) => `<fieldset class="grp"><legend>${esc(L(f.l))} ${i + 1}</legend><div class="grid">${f.sub.filter(sf => !sf.legacy).map(sf => inputHtml(sf, it, {}, { name: f.id, i })).join('')}</div>${arr.length > 1 ? `<p style="margin:8px 0 0"><button type="button" class="link" data-del="${f.id}" data-i="${i}">${esc(t('remove'))}</button></p>` : ''}</fieldset>`).join('')}<button type="button" data-add="${f.id}">＋ ${esc(L(f.addL))}</button></div>`; }
   const v = (f.read ? f.read(d) : d[f.id]) ?? f.fallback?.(d, LANG) ?? '', id = 'f_' + (g ? g.name + g.i + '_' : '') + f.id, da = `data-f="${f.id}"` + (g ? ` data-g="${g.name}" data-i="${g.i}"` : ''), lab = `<label class="f" for="${id}">${esc(L(f.l))}${f.req ? ' <span class="req" title="' + esc(t('required')) + '">*</span>' : ''}${helpHtml(f.help)}</label>`;
   let c;
-  if (f.type === 'long') c = `<textarea id="${id}" ${da} placeholder="${esc(L(f.ph))}">${esc(v)}</textarea>`;
+  if (f.type === 'long') c = `<textarea id="${id}" ${da}${String(L(f.ph) || '').includes('\n') ? ' class="w5" rows="6"' : ''} placeholder="${esc(L(f.ph))}">${esc(v)}</textarea>${VIEW.name === 'wizard' ? voiceHtml(id, f, g) : ''}`;
   else if (f.type === 'select' || (f.type === 'loc' && SETTINGS && SETTINGS.locations && SETTINGS.locations.length)) { const opts = f.type === 'loc' ? SETTINGS.locations.map(x => [x, x, x]) : f.opts; c = `<select id="${id}" ${da} data-re="1"><option value="">${esc(t('choose'))}</option>${opts.map(o => `<option value="${esc(o[0])}"${o[0] === v ? ' selected' : ''}>${esc(o[LANG === 'es' ? 2 : 1])}</option>`).join('')}</select>`; }
   else if (f.type === 'yn' || f.type === 'ynu') c = `<div class="opts" id="${id}" role="radiogroup">${(f.opts || (f.type === 'yn' ? YN : YNU)).map(o => `<label><input type="radio" name="${id}" ${da} data-re="1" value="${o[0]}"${o[0] === v ? ' checked' : ''}> ${esc(o[LANG === 'es' ? 2 : 1])}</label>`).join('')}</div>`;
   else if (f.type === 'check') return `<div><label class="f" style="font-weight:400"><input type="checkbox" id="${id}" ${da} data-re="1"${v ? ' checked' : ''}> ${esc(L(f.l))}</label></div>`;
@@ -2240,7 +2381,7 @@ const SCREENS = {
     const ok = 'showDirectoryPicker' in window;
     app().innerHTML = `<div class="card welcome-start"><h2>${esc(t('welcome'))}</h2><p>${esc(t('welcomeP'))}</p>${ok ? '' : `<div class="note warn">${esc(t('unsupported'))}</div>`}
       <div class="row" style="margin-top:14px">${PENDING ? `<button class="primary" id="re">${esc(t('reconnect'))}: ${esc(PENDING.name)}</button>` : ''}${ok ? `<button class="${PENDING ? '' : 'primary'}" id="pick">${screenIcon('folder')}${esc(t('pick'))}</button>` : ''}<button id="demo">${screenIcon('demo')}${esc(t('tryDemo'))}</button></div>
-      <p class="mute small" style="margin-top:10px">${esc(t('pickP'))}</p>${ok ? `<label class="small" style="display:block;margin:0 0 10px;font-weight:400"><input type="checkbox" id="remF"${rememberFolder() ? ' checked' : ''}> ${esc(t('remF'))}</label>` : ''}<div class="note small" id="privNote">${esc(t('privacyP'))}</div></div>
+      <p class="mute small" style="margin-top:10px">${esc(t('pickP'))}</p>${ok ? `<label class="small" style="display:block;margin:0 0 10px;font-weight:400"><input type="checkbox" id="remF"${rememberFolder() ? ' checked' : ''}> ${esc(t('remF'))}</label>` : ''}<div class="howto" id="howto"><h3>${esc(t('howT'))}</h3><ol><li>${esc(t('how1'))}</li><li>${esc(t('how2'))}</li><li>${esc(t('how3'))}</li></ol></div><div class="note small" id="privNote">${esc(t('privacyP'))}</div></div>
       <div class="card welcome-legal"><h3 style="margin-top:0">${esc(t('disclaimerT'))}</h3><div id="disc">${disclaimerHtml()}</div><p class="small"><button class="link" id="about">${esc(t('about'))}</button></p></div>`;
     if ($('#pick')) $('#pick').onclick = pickFolder;
     if ($('#remF')) $('#remF').onchange = async e => { store.set('ii_rememberFolder', e.target.checked ? 'yes' : 'no'); if (!e.target.checked) { await kvDel('root'); PENDING = null; render(); } else if (ROOT && MODE === 'folder' && !(ROOT instanceof MemDir)) await kvSet('root', ROOT); };
@@ -2396,6 +2537,7 @@ const SCREENS = {
     app().innerHTML = `<div class="card"><div class="row small mute" style="margin-bottom:6px"><span>${esc(L(TYPES[W.type].t))}${amend ? ' · ' + esc(W.inc.caseNo) + ' · ' + esc(t('amend')) : ''}</span><span style="flex:1"></span><span>${esc(t('stepOf'))} ${W.step + 1} ${esc(t('of'))} ${WIZ.length}</span></div><div class="steps">${WIZ.map((_, i) => `<i class="${i <= W.step ? 'on' : ''}"></i>`).join('')}</div>${body}
       ${Object.keys(errs).length ? `<div class="err" role="alert">${esc(t('fixErrs'))}</div>` : ''}<div class="note bad" role="alert" id="draftWriteFailed"${failedDrafts.has(ROOT) ? '' : ' hidden'}>${esc(t('draftWriteFailed'))}</div>${W.saveErr ? `<div class="note bad" id="saveErr" role="alert"><b>${esc(t('saveErrT'))}</b> ${esc(t('saveErrP'))}<div class="small mute">${esc(W.saveErr)}</div></div>` : ''}<div class="row" style="margin-top:16px"><button id="bk">${esc(W.step ? t('back') : t('cancel'))}</button><span style="flex:1"></span><button class="primary" id="nx">${esc(sid === 'sign' ? (amend ? t('saveAmend') : t('submit')) : t('next'))}</button></div></div>`;
     bindInputs(app(), d, () => { W.errs = null; const a = document.activeElement && document.activeElement.id; render().then(() => { if (a && document.getElementById(a)) document.getElementById(a).focus(); }); });
+    bindVoice(app());
     app().querySelectorAll('[data-outcome]').forEach(el => el.onchange = async () => {
       changeOutcomes(d, el.dataset.outcome, el.checked);
       W.errs = null; W.dirty = true; queueDraft(); await render(); document.getElementById(el.id)?.focus();
@@ -2704,7 +2846,7 @@ const SCREENS = {
   },
 };
 let RENDERING = Promise.resolve();   // one screen is drawn at a time, so a slow redraw can't land on top of a newer screen
-function render() { return RENDERING = RENDERING.then(async () => { document.documentElement.lang = LANG; document.body.dataset.demo = MODE === 'demo' ? t('sampleMark') : ''; document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === LANG)); try { app().dataset.screen = VIEW.name; await SCREENS[VIEW.name](); keepHighestPriorityAttorneyNote(); } catch (e) { console.error(e); toast(e.message || String(e), 9000); } $('#foot').textContent = t('footLine'); }); }
+function render() { return RENDERING = RENDERING.then(async () => { voiceStopAll(); document.documentElement.lang = LANG; document.body.dataset.demo = MODE === 'demo' ? t('sampleMark') : ''; document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === LANG)); try { app().dataset.screen = VIEW.name; await SCREENS[VIEW.name](); keepHighestPriorityAttorneyNote(); } catch (e) { console.error(e); toast(e.message || String(e), 9000); } $('#foot').textContent = t('footLine'); }); }
 function setBadge() { $('#modeBadge').innerHTML = MODE === 'demo' ? `<span class="badge warn">${esc(t('demo'))}</span>` : ROOT ? `<span class="badge">📁 ${esc(ROOT.name)}</span>` : ''; }
 
 /* Markdown list of every field and rule with its source. Used to write docs/SOURCES.md. */
