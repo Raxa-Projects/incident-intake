@@ -2,6 +2,8 @@
   <img src="assets/banner.png" alt="Incident Intake. A free incident form for small businesses. One file you double click. No install, no account, no cloud." width="100%">
 </p>
 
+<p align="center"><a href="https://github.com/Raxa-Projects/incident-intake/actions/workflows/tests.yml"><img src="https://github.com/Raxa-Projects/incident-intake/actions/workflows/tests.yml/badge.svg" alt="Tests"></a> <a href="CONTRIBUTING.md"><img src="https://img.shields.io/badge/contributions-welcome-brightgreen" alt="Contributions welcome"></a> <a href="https://github.com/Raxa-Projects/incident-intake/issues?q=is%3Aopen+label%3A%22good+first+issue%22"><img src="https://img.shields.io/github/issues/Raxa-Projects/incident-intake/good%20first%20issue?label=good%20first%20issues" alt="Good first issues"></a></p>
+
 <p align="center">License: MIT · Works offline / Funciona sin conexión · No outside libraries / Sin bibliotecas externas · English / Español · Early draft / Borrador v0.4.6</p>
 
 Something happens at work. Somebody gets hurt, a truck gets hit, or a customer slips at the front door. Six months later the insurance company asks what day it was, and nobody remembers.
@@ -265,6 +267,26 @@ It does not report anything to OSHA, your insurance carrier, or anyone else. You
 If you would like help setting it up or tailoring it to your business, reach out at [info@raxarisk.com](mailto:info@raxarisk.com).
 
 These records hold medical details, birth dates, home addresses and driver's license numbers. Keep the folder somewhere only the right people can open, and back it up. The tool sends nothing anywhere, but a records folder inside OneDrive, iCloud, Dropbox, Google Drive or a shared drive is copied to that service and to anyone who shares the folder.
+
+## Help build it
+
+You don't need to code to help. Spanish reviewers, safety folks who can check a rule, and anyone who can open the sample logs in Excel are all needed right now.
+
+| I want to... | Start here |
+|---|---|
+| Report something confusing or broken | [Bug report](../../issues/new?template=bug_report.yml) |
+| Fix Spanish wording / Corregir el español | [Spanish wording](../../issues/new?template=spanish_wording.yml) |
+| Check an OSHA rule or help note | [OSHA rule check](../../issues/new?template=osha_rule_check.yml) |
+| Write code | [Good first issues](../../issues?q=is%3Aopen+label%3A%22good+first+issue%22) and [CONTRIBUTING.md](CONTRIBUTING.md) |
+| See what's next | [docs/ROADMAP.md](docs/ROADMAP.md) |
+
+Please be kind. See the [code of conduct](CODE_OF_CONDUCT.md). Found a privacy or security problem? See [SECURITY.md](SECURITY.md).
+
+### Contributors
+
+Thank you to everyone who has helped. Your name goes here when your first contribution is merged.
+
+<!-- contributors -->
 
 ## Change it
 

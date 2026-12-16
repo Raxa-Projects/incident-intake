@@ -1,0 +1,51 @@
+name: Bug report
+description: Something didn't work, looked wrong, or was confusing.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time. Please use made up data only. Never paste a real person's name, injury, or record.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we see it?
+      description: The steps you took. "Clicked Try the demo first, opened the vehicle form, ..." is perfect.
+    validations:
+      required: true
+  - type: dropdown
+    id: browser
+    attributes:
+      label: Browser
+      options:
+        - Chrome
+        - Edge
+        - Other
+    validations:
+      required: true
+  - type: dropdown
+    id: form
+    attributes:
+      label: Which part?
+      options:
+        - Setup
+        - Employee injury
+        - Vehicle accident
+        - Property damage or loss
+        - Non-employee injury
+        - Case updates
+        - Logs, Excel, or OSHA forms
+        - Spanish wording
+        - Something else
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else?
+      description: Screenshots of the demo are welcome.
