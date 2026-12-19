@@ -76,6 +76,7 @@ function checkGallery() {
   for (const [, alt, src] of readme.matchAll(/!\[([^\]]*)\]\(([^)]+)\)/g)) images.push({ src, alt });
   for (const { src, alt } of images) {
     assert.ok(src && alt?.trim(), 'Image needs a source and descriptive alt text: ' + src);
+    if (/^https:\/\//.test(src)) continue;   // a remote badge, such as the test status, has no file in the repo
     assert.ok(fs.statSync(path.resolve(root, decodeURIComponent(src))).isFile(), src);
   }
   const gallery = readme.split(/^## Features\r?$/m)[1]?.split(/^## /m)[0];
