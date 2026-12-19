@@ -55,6 +55,23 @@ module.exports = async function batch10(browser, ok) {
     } finally { await page.close(); }
   }
 
+  // ---- M7: the records folder is remembered only when the box is ticked, and page-like attachments are saved as text ----
+  {
+    const page = await browser.newPage();
+    try {
+      await page.goto(FILE);
+      await page.waitForSelector('#demo');
+      const r = await page.evaluate(() => ({ box: !!document.querySelector('#remF'), checked: !!document.querySelector('#remF')?.checked, remembered: rememberFolder(),
+        risky: ['.html', '.htm', '.svg', '.js'].every(x => RISKY_EXT.test(x)), safe: ['.jpg', '.png', '.pdf', '.docx'].some(x => RISKY_EXT.test(x)) }));
+      assert.equal(r.box, true, 'the welcome screen has the remember box');
+      assert.equal(r.checked, false, 'the box starts unticked');
+      assert.equal(r.remembered, false, 'the folder is not remembered by default');
+      assert.equal(r.risky, true, 'web page, drawing and script attachments are renamed');
+      assert.equal(r.safe, false, 'photos and documents keep their names');
+      ok(true, 'M7 the records folder is remembered only when the box is ticked, and page-like attachments are saved with .txt');
+    } finally { await page.close(); }
+  }
+
   // ---- M2: one date can't start both days away and restricted work ----
   {
     const page = await browser.newPage();
