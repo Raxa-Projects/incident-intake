@@ -117,6 +117,7 @@ const DUMP = async () => { const out = {}; async function walk(dir, p) { for awa
   await page.fill('#peak', '9');
   await page.check('#acc'); await page.click('#save'); await page.waitForSelector('#new');
   await page.click('#set'); await page.fill('#b_city', 'Anytown');
+  ok(await page.locator('#remF').count() === 1 && !(await page.isChecked('#remF')), 'settings keep the remember-folder box reachable once a folder is open, unticked by default (outside review M7)');
   ok(await page.isHidden('#multiLoc'), 'no location note with no locations listed');
   await page.fill('#locs', 'Main park\nWater park'); ok(await page.isVisible('#multiLoc'), 'two locations in setup bring up the one log per establishment note');
   await page.fill('#locs', ''); ok(await page.isHidden('#multiLoc'), 'the note goes away again');

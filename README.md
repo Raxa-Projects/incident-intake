@@ -40,7 +40,7 @@ This is an early draft. Before you trust it with real records, these are still o
 
 Firefox, Safari, phones and tablets are not supported, because they can't save into a folder on your computer.
 
-The browser remembers the last reporter’s name, title and phone for signing. A report uses the sole listed location automatically, or the business name if no location is listed. Local HTML files opened in the same browser can share browser storage, so keep the tool in its own folder.
+The browser remembers the last reporter’s name, title and phone for signing. A report uses the sole listed location automatically, or the business name if no location is listed. Other HTML files opened from the same computer can read what a browser keeps for local files, so the records folder is remembered only if you tick "Remember my records folder on this computer" on the welcome screen. Leave it off on a shared computer. An attached file that a browser would open as a web page, such as .html or .svg, is saved with .txt added.
 
 ## Features
 
@@ -107,7 +107,7 @@ Incident Intake gives general information based on OSHA's published rules. It is
 
 ## Using it tomorrow
 
-Double click `incident-intake.html` again. If the browser asks, click **Reconnect to folder** and allow access to the same records folder. Open a case from Home to add a carrier report date, claim number, or case update.
+Double click `incident-intake.html` again. Click **Pick my records folder** and choose the same records folder. If you ticked "Remember my records folder on this computer", click **Reconnect to folder** instead when the browser asks. Open a case from Home to add a carrier report date, claim number, or case update.
 
 In the records folder, open the year, then the incident type. Each case has its own folder with the printable report, its data file, and any attachments. To back up your records, copy the entire records folder to a secure backup location after saving. The tool rebuilds the yearly Excel logs. Make corrections in the tool so your changes survive the next rebuild.
 

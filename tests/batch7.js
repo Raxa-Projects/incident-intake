@@ -247,6 +247,7 @@ checks['m9'] = async (page, port) => {
   page.on('dialog', d=>d.accept());
   await page.evaluate(async () => {
     const dir=await (await navigator.storage.getDirectory()).getDirectoryHandle('example-records',{create:true});
+    localStorage.setItem('ii_rememberFolder','yes');   // this check is about a remembered folder, which is now opt-in (outside review M7)
     await kvSet('root', dir); await enterRoot(dir,'folder');
     SETTINGS={business:{name:'Acme Corporation (made up)'},locations:[],yearEnd:{}};
     await saveSettings(); await startDraft('EI'); await RENDERING;
