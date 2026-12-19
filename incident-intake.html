@@ -491,6 +491,9 @@ const UI = {
   sugYes: ['Based on your answers, this looks recordable on the OSHA log. You make the final call below.', 'Según sus respuestas, esto parece registrable en el registro de OSHA. Usted toma la decisión final abajo.'],
   sugNo: ['Based on your answers, this does not look recordable. It will still be saved in your incident log. You make the final call below.', 'Según sus respuestas, esto no parece registrable. De todos modos se guardará en su registro de incidentes. Usted toma la decisión final abajo.'],
   sugSevNo: ['You answered that this is not work related, so the tool is not suggesting it for the OSHA log. Because a death, a hospital admission, an amputation, or the loss of an eye is involved, check that answer against the Help note on the work related question before you decide. You make the final call below.', 'Respondió que esto no está relacionado con el trabajo, así que la herramienta no lo sugiere para el registro de OSHA. Como hay una muerte, una admisión al hospital, una amputación o la pérdida de un ojo, revise esa respuesta con la Nota de ayuda de la pregunta sobre relación con el trabajo antes de decidir. Usted toma la decisión final abajo.'],
+  sugHear: ['Hearing loss has its own OSHA rule (29 CFR 1904.10). Record it when a hearing test shows a work related Standard Threshold Shift (an average drop of 10 dB or more at 2000, 3000 and 4000 Hz from the baseline test) and the hearing level in that ear is 25 dB or more above audiometric zero. The answers above don\'t check that.', 'La pérdida auditiva tiene su propia regla de OSHA (29 CFR 1904.10). Regístrela cuando una prueba de audición muestre un cambio de umbral estándar relacionado con el trabajo (una baja promedio de 10 dB o más a 2000, 3000 y 4000 Hz frente a la prueba de referencia) y el nivel de audición en ese oído sea de 25 dB o más sobre el cero audiométrico. Las respuestas anteriores no revisan eso.'],
+  sugTB: ['If this is tuberculosis, OSHA has its own rule (29 CFR 1904.11): record it when the employee was exposed at work to someone with a known case of active TB and then has a positive skin test or a diagnosis from a doctor or other licensed health care professional. The answers above don\'t check that.', 'Si se trata de tuberculosis, OSHA tiene su propia regla (29 CFR 1904.11): regístrela cuando el empleado estuvo expuesto en el trabajo a alguien con un caso conocido de tuberculosis activa y luego tiene una prueba cutánea positiva o un diagnóstico de un médico u otro profesional de la salud con licencia. Las respuestas anteriores no revisan eso.'],
+  sameStart: ['A day counts as a day away or as a restricted day, never both. The first day away and the first day of transfer or restriction are the same date here. Enter the date each one really started. Light duty usually starts the day the employee comes back.', 'Un día cuenta como día fuera del trabajo o como día con restricción, nunca como ambos. Aquí el primer día fuera del trabajo y el primer día de traslado o restricción son la misma fecha. Indique la fecha en que realmente empezó cada uno. El trabajo liviano suele empezar el día en que el empleado regresa.'],
   sugScope: ['The suggestion checks OSHA\'s general recording criteria and contaminated sharps. It does not check the special rules for hearing loss, medical removal, or tuberculosis (29 CFR 1904.9 to 1904.11). Nothing is picked for you: choose Yes or No yourself. It also does not check whether this is a new case. If the employee already has a recorded injury or illness of the same type to the same part of the body and had not fully recovered, it is not a new case (29 CFR 1904.6).', 'La sugerencia revisa los criterios generales de registro de OSHA y los objetos filosos contaminados. No revisa las reglas especiales de pérdida de audición, retiro médico o tuberculosis (29 CFR 1904.9 a 1904.11). No se elige nada por usted: elija Sí o No usted mismo. Tampoco comprueba si este es un caso nuevo. Si el empleado ya tiene registrada una lesión o enfermedad del mismo tipo en la misma parte del cuerpo y aún no se había recuperado por completo, no es un caso nuevo (29 CFR 1904.6).'],
   sugSharps: ['OSHA requires every work related needlestick or cut from a sharp object contaminated with another person\'s blood or other potentially infectious material to be recorded. Enter it as an Injury and mark it a privacy case, so the name stays off the log.', 'OSHA exige registrar todo pinchazo o corte relacionado con el trabajo con un objeto filoso contaminado con sangre de otra persona u otro material potencialmente infeccioso. Anótelo como Lesión y márquelo como caso de privacidad, para que el nombre no aparezca en el registro.'],
   sugTimeline: ['The case updates on file show days away from work, a job transfer or restriction, or a death.', 'Las actualizaciones del caso muestran días fuera del trabajo, una transferencia o restricción de trabajo, o una muerte.'],
@@ -701,6 +704,7 @@ const H = {
   away: ["Count the recommended or required days even if the employee worked anyway. Include weekends and holidays. Exclude the day of injury. The tool counts days from your case updates.","Cuente los días recomendados o exigidos aunque el empleado haya trabajado de todos modos. Incluya los fines de semana y días festivos. Excluya el día de la lesión. La herramienta cuenta los días a partir de las actualizaciones del caso."],
   restr: ["Count the recommended or required transfer or restriction even if the employee performed their usual duties anyway. A transfer or restriction that covers only the day of the injury does not count.","Cuente la transferencia o restricción recomendada o exigida aunque el empleado haya realizado sus tareas habituales de todos modos. No cuente una transferencia o restricción que solo abarque el día de la lesión."],
   sig: ['Cancer, a chronic irreversible disease, a fractured or cracked bone, or a punctured eardrum, diagnosed by a doctor or other licensed health care professional.', 'Cáncer, una enfermedad crónica irreversible, un hueso fracturado o fisurado, o un tímpano perforado, diagnosticado por un médico u otro profesional de salud con licencia.'],
+  privDesc: ['On the 300 log, OSHA lets you describe a privacy case in general terms. Give enough to show what caused it and how serious it is, and leave out private or intimate details (29 CFR 1904.29(b)(9)). The full description stays in the report and on the confidential 301.', 'En el registro 300, OSHA le permite describir un caso de privacidad en términos generales. Dé lo suficiente para mostrar qué lo causó y qué tan grave es, y omita detalles privados o íntimos (29 CFR 1904.29(b)(9)). La descripción completa se queda en el informe y en el 301 confidencial.'],
   privacy: ['A case where the employee\'s name stays off the log. Only these: injury to an intimate body part or the reproductive system, sexual assault, mental illness, HIV, hepatitis, tuberculosis, a needlestick or cut from a sharp object contaminated with another person\'s blood, or another illness where the employee asks to keep their name off the log. The name stays off the OSHA 300.', 'Un caso en el que el nombre del empleado se mantiene fuera del registro. Solo estos: lesión en una parte íntima o el sistema reproductivo, agresión sexual, enfermedad mental, VIH, hepatitis, tuberculosis, un pinchazo o corte con un objeto filoso contaminado con sangre de otra persona, u otra enfermedad en la que el empleado pide que su nombre no aparezca. El nombre no aparece en el OSHA 300.'],
   category: ['Most cases are "Injury". Pick an illness category for things like a rash from chemicals, breathing problems from fumes, or work related hearing loss.', 'La mayoría de los casos son "Lesión". Elija una categoría de enfermedad para cosas como sarpullido por químicos, problemas respiratorios por vapores o pérdida de audición relacionada con el trabajo.'],
   inpatient: ['Formally admitted to the hospital, not just seen and sent home. OSHA\'s Form 301 asks this. It means formally admitted and kept overnight. An emergency room visit with same day release is not in-patient.', 'Admitido formalmente en el hospital, no solo atendido y enviado a casa. El Formulario 301 de OSHA pregunta esto. Significa admitido formalmente y que pasó la noche. Una visita a emergencias con alta el mismo día no es internación.'],
@@ -791,6 +795,7 @@ const STEPS_EI = [
     { id: 'sharps', type: 'yn', full: 1, l: ['Needlestick or cut from a sharp object contaminated with another person\'s blood or other potentially infectious material?', '¿Pinchazo o corte con un objeto filoso contaminado con sangre de otra persona u otro material potencialmente infeccioso?'], help: H.sharps, req: 1, src: 'O|29 CFR 1904.8(a)' },
     { id: 'category', type: 'select', opts: CATEGORY, l: ['Injury or illness category', 'Categoría de lesión o enfermedad'], help: H.category, req: 1, src: 'O|Form 300 column M (1) to (6)' },
     { id: 'privacy', type: 'yn', l: ["Is this a privacy concern case? (The employee's name is kept off the OSHA 300 log.)","¿Es este un caso de privacidad? (Se omite el nombre del empleado en el registro OSHA 300)."], help: H.privacy.map((note, i) => note + " " + attorneyNote[i]), req: 1, src: 'O|29 CFR 1904.29(b)(6) to (b)(8)' },
+    { id: 'privDesc', type: 'text', free: 1, full: 1, l: ['For the OSHA 300 log only: a short description without private details', 'Solo para el registro OSHA 300: una descripción breve sin detalles privados'], ph: ['Example: Cut from a sharp object, treated by a doctor', 'Ejemplo: Corte con un objeto filoso, atendido por un médico'], help: H.privDesc, showIf: d => d.privacy === 'yes', req: 1, src: 'O|29 CFR 1904.29(b)(9)' },
     { id: 'recordable', type: 'yn', l: ["Record this case on the OSHA 300 log?","¿Registrar este caso en el registro OSHA 300?"], help: H.recordable.map((note, i) => note + " " + attorneyNote[i]), req: 1, suggest: 1, src: 'O|29 CFR 1904.4(a), 1904.7(a), 1904.8(a); the owner makes the decision' },
     { id: 'logDecisionBy', type: 'text', l: ["Person who made the decision","Persona que tomó la decisión"], showIf: againstSuggestion, req: 1, src: 'P|' },
     { id: 'logDecisionWhy', type: 'long', free: 1, l: ["Reason for excluding the case from the OSHA 300 log","Motivo para excluir el caso del registro OSHA 300"], showIf: againstSuggestion, req: 1, src: 'P|' },
@@ -1358,14 +1363,33 @@ async function moveFolder(td, from, to) {
   } catch (e) { console.warn(e); if (made) { try { await td.removeEntry(to, { recursive: true }); } catch { } } return false; }
 }
 const findCase = async caseNo => (await loadYear(+caseNo.slice(0, 4), typeOfCase(caseNo))).find(i => i.caseNo === caseNo);
+/* A new case number is picked and its folder made in one step, under a lock, so two windows on this computer can't take the same number.
+   On a shared folder (OneDrive, a network drive), a folder that another computer made with the same number moves this case on to the next free number, so no case is hidden behind another. 29 CFR 1904.29(b)(1): one line for each case. */
+const numberLock = (key, fn) => navigator.locks && navigator.locks.request ? navigator.locks.request(key, fn) : fn();
+const caseNoOf = name => { const m = String(name).match(/^\d{4}-[A-Z]{2}-\d+/); return m ? m[0] : ''; };
+async function claimCaseNo(inc, td, T) {
+  return numberLock(`incident-intake-number-${inc.year}-${inc.type}`, async () => {
+    let n = 0;
+    for (let tries = 0; tries < 25; tries++) {
+      const all = await loadYear(inc.year, inc.type); let highest = Math.max(n, ...all.map(i => Number(i.caseNo.split('-')[2]) || 0));
+      for await (const [name, handle] of td.entries()) if (handle.kind === 'directory' && name.startsWith(inc.year + '-' + inc.type + '-')) {
+        const suffix = name.split('-')[2].match(/^\d+/); if (suffix) highest = Math.max(highest, Number(suffix[0]));   /* a number that already has a folder is never used again, even if that folder can't be read */
+      }
+      n = highest + 1;
+      const caseNo = `${inc.year}-${inc.type}-${String(n).padStart(3, '0')}`, folder = safeName(`${caseNo} ${inc.data[T.dateField]} ${T.label(inc.data)}`);
+      await td.getDirectoryHandle(folder, { create: true });
+      let twin = false; for await (const [name, handle] of td.entries()) if (handle.kind === 'directory' && name !== folder && caseNoOf(name) === caseNo) twin = true;
+      if (!twin) { inc.caseNo = caseNo; inc.folder = folder; return; }
+      try { await td.removeEntry(folder); } catch { }   // still empty: nothing was written to it yet
+      await new Promise(r => setTimeout(r, 40 + Math.random() * 160));   // two computers that met on one number don't step on the next one together
+    }
+    throw new Error('Could not get a free case number. Check the records folder, then try again.');
+  });
+}
 async function saveIncident(inc, newFiles = [], quiet) {
   if (!(inc.year >= 1900 && inc.year <= 2100)) throw new Error('Year out of range: ' + inc.year);
   const T = TYPES[inc.type], td = await typeDir(inc.type, inc.year, true);
-  if (!inc.caseNo) { const all = await loadYear(inc.year, inc.type); let highest = Math.max(0, ...all.map(i => Number(i.caseNo.split('-')[2]) || 0));
-    for await (const [name, handle] of td.entries()) if (handle.kind === 'directory' && name.startsWith(inc.year + '-' + inc.type + '-')) {
-      const suffix = name.split('-')[2].match(/^\d+/); if (suffix) highest = Math.max(highest, Number(suffix[0]));
-    }
-    const n = highest + 1; inc.caseNo = `${inc.year}-${inc.type}-${String(n).padStart(3, '0')}`; }
+  if (!inc.caseNo) await claimCaseNo(inc, td, T);
   const want = safeName(`${inc.caseNo} ${inc.data[T.dateField]} ${T.label(inc.data)}`);
   if (!inc.folder) inc.folder = want;
   else if (inc.type === 'EI' && inc.data.privacy === 'yes' && inc.folder !== want && !inc.folder.endsWith('Privacy Case')) { if (await moveFolder(td, inc.folder, want)) inc.folder = want; else toast(t('privFolder'), 14000); }
@@ -1518,12 +1542,24 @@ function carrierPanel(inc) {
 }
 function todoFlag(d) { return d.carrierDate ? '' : ' <span class="badge warn">' + esc(t('todo')) + '</span>'; }
 function decisionFlag(d) { return d.recordable === 'no' && d.logDecisionBy && d.logDecisionWhy ? '<span class="badge warn">' + esc(t('keptOff')) + '</span>' : ''; }
+/* Days away or restricted work count toward recording only when they run past the day of the injury, 29 CFR 1904.7(b)(3)(i) and (b)(4)(iii).
+   A status that is still open is taken to run on. Without case updates (a new report) the Yes answers stand, since nothing has ended yet. */
+function workDays(d, inc) {
+  const ups = inc ? liveUps(inc) : [];
+  if (!ups.length || !d.injuryDate || badDate(d.injuryDate)) return d.daysAway === 'yes' || d.restricted === 'yes' || ups.some(u => u.status === 'away' || u.status === 'restricted');
+  if ((d.daysAway === 'yes' && !d.firstDayAway) || (d.restricted === 'yes' && !d.restrictStart)) return true;   // a Yes without its date can't be checked, so it counts
+  const c = countDays({ ...inc, data: d }, today());
+  return c.away > 0 || c.restr > 0 || c.current === 'away' || c.current === 'restricted';
+}
+const OTHER_OUTCOME = ['permanent', 'left_related', 'deceased'];   // case update statuses that are a recordable outcome without any day count
 function suggestion(d, inc) {   // inc is passed when the case already has case updates
   if (d.workRelated === 'unsure') return hasUnknown(d) ? 'unknown' : 'unsure';
-  const crit = d.death === 'yes' || d.daysAway === 'yes' || d.restricted === 'yes' || d.treatment === 'medical' || d.loc === 'yes' || d.significant === 'yes'
-    || d.sharps === 'yes' || d.amputation === 'yes' || d.eyeLoss === 'yes' || d.inpatientCare === 'yes' || !!(inc && tlOutcome(inc));
+  const crit = d.death === 'yes' || workDays(d, inc) || d.treatment === 'medical' || d.loc === 'yes' || d.significant === 'yes'
+    || d.sharps === 'yes' || d.amputation === 'yes' || d.eyeLoss === 'yes' || d.inpatientCare === 'yes' || !!(inc && liveUps(inc).some(u => OTHER_OUTCOME.includes(u.status)));
   return d.workRelated === 'yes' && crit ? 'yes' : hasUnknown(d) ? 'unknown' : 'no';
 }
+/* Hearing loss and tuberculosis have their own recording rules that the general criteria don't check, 29 CFR 1904.10 and 1904.11. */
+const specialRule = d => d.category === 'hearing' ? 'sugHear' : d.category === 'respiratory' || d.category === 'other' ? 'sugTB' : '';
 /* The banner does not depend on the work related answer: OSHA presumes work relatedness, 29 CFR 1904.5(a). */
 function severe(d) {
   const out = []; if (d.death === 'yes' && !(d.deathDate && d.injuryDate && dayNum(d.deathDate) - dayNum(d.injuryDate) > 30)) out.push('sev8');
@@ -1594,7 +1630,7 @@ function classify(inc, c = countDays(inc)) { // most serious outcome, one of G H
 const CLASS_ES = { G: 'Muerte', H: 'Días fuera del trabajo', I: 'Transferencia o restricción de trabajo', J: 'Otro caso registrable', '': 'Fuera del registro de OSHA' };
 const CLASS_LABEL = { G: 'Death', H: 'Days away from work', I: 'Job transfer or restriction', J: 'Other recordable case', '': 'Not on OSHA log' };
 const en = (inc, id) => (inc.translations && inc.translations[id]) || inc.data[id] || '';   // English if a translation exists
-function colF(inc) { const d = inc.data; const side = d.side && d.side !== 'na' ? optLabel(SIDE, d.side, 'en').toLowerCase() + ' ' : ''; const obj = en(inc, 'object');
+function colF(inc) { const d = inc.data; if (d.privacy === 'yes' && d.privDesc) return en(inc, 'privDesc');   /* a privacy case: the general text, never the full description, 29 CFR 1904.29(b)(9) */ const side = d.side && d.side !== 'na' ? optLabel(SIDE, d.side, 'en').toLowerCase() + ' ' : ''; const obj = en(inc, 'object');
   return `${en(inc, 'injuryDesc')}; ${side}${optLabel(BODY, d.bodyPart, 'en').toLowerCase()}${obj ? '; ' + obj : ''}`; }
 function voidBannerHtml(inc, lang = LANG) { if (!isVoid(inc)) return ''; const v = inc.voids[inc.voids.length - 1];
   return `<div class="note bad" id="voidBanner" style="background:#fbe9ea;border:1px solid #e6a5a9;border-radius:8px;padding:10px 12px;margin:10px 0"><b>${esc(L(UI.voidBanner, lang))}</b> ${esc(v.at.slice(0, 10))} · ${esc(v.by)}: ${esc(v.why)}<div class="small">${esc(L(UI.voidOut, lang))}</div></div>`; }
@@ -2026,7 +2062,7 @@ function bannersHtml(d, sv = severe(d), isUpdate = false) { const line = k => `<
     if (isUpdate) return t(k === 'sev8' ? 'uReportDeath' : 'uReport24');
     return t(k).split(k === 'sev8' ? ',' : ':')[0];
   });
-  return sv.length ? `<div class="note bad" role="alert" data-sev="${sv.join(' ')}">${deadlines.map(deadline => `<div><b>⚠ ${esc(deadline)} · 1-800-321-OSHA (6742)</b></div>`).join('')}${plan}<details><summary>${esc(L(['Details and exceptions', 'Detalles y excepciones']))}</summary>${isUpdate ? line('uTiming') : ''}<b>⚠ ${sv.map(k => esc(t(k))).join('<br>⚠ ')}</b>${d.workRelated === 'no' || d.workRelated === 'unsure' ? line('sevWork') : ''}${d.cause === 'vehicle' ? line('sevRoad') : ''}${plan ? '' : line('sevState')}</details></div>` : ''; }
+  return sv.length ? `<div class="note bad" role="alert" data-sev="${sv.join(' ')}">${deadlines.map(deadline => `<div><b>⚠ ${esc(deadline)} · 1-800-321-OSHA (6742)</b></div>`).join('')}${plan}<details><summary>${esc(L(['Details and exceptions', 'Detalles y excepciones']))}</summary>${isUpdate ? line('uTiming') : ''}<b>⚠ ${sv.map(k => esc(t(k))).join('<br>⚠ ')}</b>${d.workRelated === 'no' || d.workRelated === 'unsure' ? line('sevWork') : ''}${line('sevRoad')}${plan ? '' : line('sevState')}</details></div>` : ''; }
 const UPDATE_EVENTS = ['uAdmission', 'uAmputation', 'uEyeLoss'];
 function updateAlerts(d, update) {
   // The first day of a work status does not establish when the event occurred.
@@ -2338,7 +2374,8 @@ const SCREENS = {
       if (ei && !inStep) body += bannersHtml(d);   // on the two steps that set it off, the banner shows below the answers instead
       if (sid === 'outcome') { const sg = suggestion(d, W.inc), sev = severe(d).length, ready = ['workRelated', 'death', 'daysAway', 'restricted', 'loc', 'significant', 'amputation', 'eyeLoss', 'sharps'].every(k => d[k]) && d.treatment;
         const key = sg === 'unknown' ? 'sugUnknown' : sg === 'yes' ? 'sugYes' : sg === 'unsure' ? 'sugUnsure' : sev ? 'sugSevNo' : 'sugNo';
-        W.sug = ready ? `<div class="note ${sg === 'no' && !sev ? 'ok' : sg === 'unsure' ? '' : 'warn'}" id="sug" data-sug="${sg}"><b>${esc(t('sugT'))}:</b> ${esc(t(key))}${helpHtml(GLOSS.recordable)}${W.inc && tlOutcome(W.inc) ? ' ' + esc(t('sugTimeline')) : ''}${d.sharps === 'yes' ? `<div style="margin-top:6px">${esc(t('sugSharps'))}</div>` : ''}<div class="small" style="margin-top:6px">${esc(t('sugScope'))}</div>${attorneyHtml()}</div>` : ''; }
+        const special = specialRule(d);
+        W.sug = ready ? `<div class="note ${sg === 'no' && !sev && !special ? 'ok' : sg === 'unsure' || (sg === 'no' && special) ? '' : 'warn'}" id="sug" data-sug="${sg}"${special ? ` data-special="${special}"` : ''}><b>${esc(t('sugT'))}:</b> ${esc(t(key))}${helpHtml(GLOSS.recordable)}${special ? `<div style="margin-top:6px">${esc(t(special))}</div>` : ''}${W.inc && tlOutcome(W.inc) ? ' ' + esc(t('sugTimeline')) : ''}${d.sharps === 'yes' ? `<div style="margin-top:6px">${esc(t('sugSharps'))}</div>` : ''}<div class="small" style="margin-top:6px">${esc(t('sugScope'))}</div>${attorneyHtml()}</div>` : ''; }
       if (ei && sid === 'investigation') body += `<h3>${esc(L(['Root cause and corrective action (optional)', 'Causa raíz y acción correctiva (opcional)']))}</h3><p><a href="https://www.osha.gov/incident-investigation" target="_blank" rel="noopener noreferrer">${esc(L(['OSHA strongly encourages investigating incidents to find root causes and corrective actions, not to find fault.', 'OSHA recomienda encarecidamente investigar los incidentes para identificar las causas raíz y las acciones correctivas, sin buscar culpables.']))}</a></p>`;
       body += `<div class="grid">${stepFields(s).map(f => {
         if (sid === 'outcome') {
@@ -2366,6 +2403,7 @@ const SCREENS = {
     $('#nx').onclick = async () => {
       const e = {}; W.saveErr = '';
       if (STEPS[W.step]) { for (const f of stepFields(STEPS[W.step])) { if (f.req && !String(d[f.id] ?? '').trim()) e[f.id] = t('required'); else if (f.type === 'date') { const message = dateError(f.id, d[f.id], d.injuryDate); if (message) e[f.id] = message; } }
+        if (W.type === 'EI' && d.daysAway === 'yes' && d.restricted === 'yes' && d.firstDayAway && d.firstDayAway === d.restrictStart && !e.firstDayAway && !e.restrictStart && stepFields(STEPS[W.step]).some(f => f.id === 'restrictStart')) e.restrictStart = t('sameStart');   /* one day can't be both, 29 CFR 1904.7(b)(3) and (b)(4) */
         const hasDF = STEPS[W.step].fields.some(f => f.id === DF);
         if (hasDF && d.dob && d.injuryDate && d.dob > d.injuryDate) e[DF] = t('birthAfter');
         if (amend && hasDF && d[DF] && !e[DF] && +d[DF].slice(0, 4) !== W.inc.year) e[DF] = t('yearLocked'); }
@@ -2565,7 +2603,7 @@ const SCREENS = {
     const prev = lastLogReview(inc), R = VIEW.r || (VIEW.r = { by: remembered('ii_reporter'), why: (prev && prev.decision === 'no' && prev.why) || '' });
     const d = inc.data, sg = suggestion(d, inc), f = fieldsOf('EI').find(x => x.id === 'recordable');
     app().innerHTML = `<div class="card"><h2>${esc(t('lrT'))} · ${esc(inc.caseNo)}</h2><div class="note bad" role="alert">${esc(t('lrP'))}</div>${bannersHtml(d)}${countsHtml(inc)}
-      <div class="note ${sg === 'unsure' ? '' : 'warn'}" id="sug" data-sug="${sg}"><b>${esc(t('sugT'))}:</b> ${esc(t(sg === 'unknown' ? 'sugUnknown' : sg === 'yes' ? 'sugYes' : sg === 'unsure' ? 'sugUnsure' : 'lrSugNo'))} ${esc(t('sugTimeline'))}<div class="small" style="margin-top:6px">${esc(t('sugScope'))}</div>${attorneyHtml()}</div>
+      <div class="note ${sg === 'unsure' ? '' : 'warn'}" id="sug" data-sug="${sg}"><b>${esc(t('sugT'))}:</b> ${esc(t(sg === 'unknown' ? 'sugUnknown' : sg === 'yes' ? 'sugYes' : sg === 'unsure' ? 'sugUnsure' : 'lrSugNo'))} ${esc(t('sugTimeline'))}${specialRule(d) ? `<div style="margin-top:6px">${esc(t(specialRule(d)))}</div>` : ''}<div class="small" style="margin-top:6px">${esc(t('sugScope'))}</div>${attorneyHtml()}</div>
       <div class="grid"><div class="full"><label class="f">${esc(t('lrQ'))} *${helpHtml(H.recordable)}</label><div class="opts" role="radiogroup">${YN.map(o => `<label><input type="radio" name="lrd" data-f="decision" data-re="1" value="${o[0]}"${R.decision === o[0] ? ' checked' : ''}> ${esc(o[LANG === 'es' ? 2 : 1])}</label>`).join('')}</div></div>
       <div><label class="f" for="lrb">${esc(t('lrBy'))} *</label><input type="text" id="lrb" data-f="by" value="${esc(R.by || '')}"></div>
       <div class="full"><label class="f" for="lrw">${esc(R.decision === 'no' ? t('lrWhyNo') + ' *' : t('lrWhy'))}</label><textarea id="lrw" data-f="why">${esc(R.why || '')}</textarea></div></div>
