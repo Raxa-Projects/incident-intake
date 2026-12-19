@@ -1846,7 +1846,7 @@ function historyHtml(inc, lang = LANG, live) {   // live: the incident screen, w
   if ((inc.amendments || []).length) h += `<h3>${esc(L(UI.amends, lang))}</h3><table><tr><th>${esc(L(UI.date, lang))}</th><th>${esc(L(UI.amendBy, lang))}</th><th>${esc(L(UI.amendWhy, lang))}</th><th>${esc(L(UI.field, lang))}</th></tr>${inc.amendments.map(a => `<tr><td>${esc(a.at.slice(0, 10))}</td><td>${esc(a.by)}</td><td>${esc(a.reason)}</td><td>${a.changes.map(c => `${esc(L((fieldsOf(inc.type).find(f => f.id === c.field) || {}).l || c.field, lang))}: <s>${esc(c.from)}</s> → ${esc(c.to)}`).join('<br>')}</td></tr>`).join('')}</table>`;
   if ((inc.logReviews || []).length) h += `<h3>${esc(L(UI.lrHist, lang))}</h3><table><tr><th>${esc(L(UI.date, lang))}</th><th>${esc(L(UI.lrBy, lang))}</th><th>${esc(L(UI.osha, lang))}</th><th>${esc(L(UI.lrWhy, lang))}</th></tr>${inc.logReviews.map(r => `<tr><td>${esc(r.at.slice(0, 10))}</td><td>${esc(r.by)}</td><td>${esc(L(r.decision === 'yes' ? UI.lrAdded : UI.lrKept, lang))}</td><td>${esc(r.why)}</td></tr>`).join('')}</table>`;
   if ((inc.voids || []).length) h += `<h3>${esc(L(UI.voidHist, lang))}</h3><table><tr><th>${esc(L(UI.date, lang))}</th><th>${esc(L(UI.voidAct, lang))}</th><th>${esc(L(UI.uBy, lang))}</th><th>${esc(L(UI.voidWhy, lang))}</th></tr>${inc.voids.map(v => `<tr><td>${esc(v.at.slice(0, 10))}</td><td>${esc(L(v.action === 'void' ? UI.voided : UI.restored, lang))}</td><td>${esc(v.by)}</td><td>${esc(v.why)}</td></tr>`).join('')}</table>`;
-  if ((inc.files || []).length) h += `<h3>${esc(L(UI.files, lang))}</h3><ul>${inc.files.map(f => `<li>${esc(f.name)}</li>`).join('')}</ul>`;
+  if ((inc.files || []).length) h += `<h3>${esc(L(UI.files, lang))}</h3><ul>${inc.files.map(f => `<li>${esc(f.name)}${f.original && f.original !== f.name ? ` (${esc(f.original)})` : ''}</li>`).join('')}</ul>`;
   const s = inc.signature; if (s) h += `<h3>${esc(L(UI.reviewT, lang))}</h3><p>${esc(L(UI.certify, lang))}<br><b>${esc(s.name)}</b>${s.title ? ', ' + esc(s.title) : ''}${s.phone ? ' · ' + esc(s.phone) : ''} · ${esc(stampText(s.at))}</p>`;
   return h;
 }
@@ -2244,7 +2244,7 @@ const SCREENS = {
       <div class="card welcome-legal"><h3 style="margin-top:0">${esc(t('disclaimerT'))}</h3><div id="disc">${disclaimerHtml()}</div><p class="small"><button class="link" id="about">${esc(t('about'))}</button></p></div>`;
     if ($('#pick')) $('#pick').onclick = pickFolder;
     if ($('#remF')) $('#remF').onchange = async e => { store.set('ii_rememberFolder', e.target.checked ? 'yes' : 'no'); if (!e.target.checked) { await kvDel('root'); PENDING = null; render(); } else if (ROOT && MODE === 'folder' && !(ROOT instanceof MemDir)) await kvSet('root', ROOT); };
-    if ($('#re')) $('#re').onclick = async () => { try { if (await PENDING.requestPermission({ mode: 'readwrite' }) === 'granted') enterRoot(PENDING, 'folder'); } catch (e) { toast(e.message); } };
+    if ($('#re')) $('#re').onclick = async () => { if (!rememberFolder() || !PENDING) { PENDING = null; return render(); } try { if (await PENDING.requestPermission({ mode: 'readwrite' }) === 'granted') enterRoot(PENDING, 'folder'); } catch (e) { toast(e.message); } };
     $('#demo').onclick = async () => { const m = new MemDir('Demo'); ROOT = m; MODE = 'demo'; settingsDamage = null; SETTINGS = { business: { name: 'Acme Corporation (made up)', street: '123 Main Street', city: 'Anytown', state: 'XX', zip: '00000', industry: 'Amusement park (made up)', naics: '' }, locations: ['Main park', 'Front gate', 'Food court', 'Parking lot'], peakEmp: { [new Date().getFullYear() - 1]: 12 }, acceptedAt: nowStamp(), yearEnd: {} }; await saveSettings(); await loadDemo(); setBadge(); go('home'); };
     $('#about').onclick = () => go('about');
   },
@@ -2257,7 +2257,7 @@ const SCREENS = {
       <div class="full"><label class="f" for="locs">${esc(t('locations'))}</label><textarea id="locs">${esc(F.locs)}</textarea><div class="mute small">${esc(t('locationsH'))}</div><div class="note warn small" id="multiLoc" style="display:none">${esc(t('multiLoc'))}${helpHtml(GLOSS.establishment)}</div></div>`}
       <div class="full"><label class="f" for="peak">${esc(t('peakEmp').replace('{p}', LY))}</label><input type="number" min="0" step="1" id="peak" value="${esc(F.peak ?? '')}" style="max-width:180px"><div class="mute small">${rich(UI.peakH)}</div><div class="err" id="peakError" role="alert" hidden>${esc(t('peakError'))}</div></div></div>
       <div class="note warn small" id="exNote">${esc(t('exempt'))}<div id="setupAttorney" hidden>${attorneyHtml()}</div></div><div class="note small" id="privNote">${esc(t('privacyP'))}</div>
-      <div class="note"><b>${esc(t('disclaimerT'))}</b><div id="disc">${disclaimerHtml()}</div><label style="margin-top:8px;display:block"><input type="checkbox" id="acc"${F.acc ? ' checked' : ''}> ${esc(t('accept'))} <span class="req">*</span></label></div>
+      ${!first && MODE === 'folder' ? `<label class="small" style="display:block;margin:0 0 10px;font-weight:400"><input type="checkbox" id="remF"${rememberFolder() ? ' checked' : ''}> ${esc(t('remF'))}</label>` : ''}<div class="note"><b>${esc(t('disclaimerT'))}</b><div id="disc">${disclaimerHtml()}</div><label style="margin-top:8px;display:block"><input type="checkbox" id="acc"${F.acc ? ' checked' : ''}> ${esc(t('accept'))} <span class="req">*</span></label></div>
       <div class="row"><button class="primary" id="save">${esc(t('save'))}</button>${first ? '' : `<button id="cancel">${esc(t('cancel'))}</button>`}</div></div>`;
     for (const k of KEYS) $('#b_' + k).oninput = e => { F[k] = e.target.value; }; const many = () => { $('#multiLoc').style.display = F.locs.split('\n').filter(x => x.trim()).length > 1 ? '' : 'none'; }; if (!first) many();
     const updateSetupAttorney = () => {
@@ -2266,6 +2266,7 @@ const SCREENS = {
     };
     updateSetupAttorney();
     if (!first) $('#locs').oninput = e => { F.locs = e.target.value; many(); }; $('#peak').oninput = e => { F.peak = e.target.value; updateSetupAttorney(); $('#peakError').hidden = true; }; $('#acc').onchange = e => { F.acc = e.target.checked; };
+    if ($('#remF')) $('#remF').onchange = async e => { store.set('ii_rememberFolder', e.target.checked ? 'yes' : 'no'); if (e.target.checked && ROOT && !(ROOT instanceof MemDir)) await kvSet('root', ROOT); else await kvDel('root'); };   // the remember choice stays reachable once a folder is open
     $('#save').onclick = guarded(async () => { const nb = {}; for (const k of KEYS) nb[k] = $('#b_' + k).value.trim();
       if (!nb.name) return flagRequired($('#b_name'));
       if (!$('#acc').checked) return flagRequired($('#acc'));
@@ -2819,7 +2820,7 @@ $('#homeLink').onclick = async () => { if (VIEW.dirty && !confirm(t('leaveQ'))) 
 (async function start() {
   LANG = store.get('ii_lang') === 'es' ? 'es' : 'en';
   if (!rememberFolder()) await kvDel('root');   // a folder remembered by an earlier version is forgotten unless the box is ticked
-  const h = 'showDirectoryPicker' in window ? await kvGet('root') : null;
+  const h = 'showDirectoryPicker' in window && rememberFolder() ? await kvGet('root') : null;
   if (h) { try { if (await h.queryPermission({ mode: 'readwrite' }) === 'granted') { ROOT = h; MODE = 'folder'; await loadSettings(); setBadge(); await refreshOpenLogs(); return go(SETTINGS ? 'home' : 'setup'); } PENDING = h; } catch { } }
   render();
 })();
