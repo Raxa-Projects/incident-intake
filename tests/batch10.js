@@ -71,8 +71,8 @@ module.exports = async function batch10(browser, ok) {
       });
       await page.click('#nx');
       await page.waitForFunction(() => DRAFT.errs && DRAFT.errs.restrictStart);
-      const msg = await page.evaluate(() => DRAFT.errs.restrictStart);
-      assert.equal(msg, t('sameStart'));
+      const [msg, want] = await page.evaluate(() => [DRAFT.errs.restrictStart, t('sameStart')]);
+      assert.equal(msg, want);
       ok(true, 'M2 the same first date for days away and restriction is flagged before the report moves on');
     } finally { await page.close(); }
   }
