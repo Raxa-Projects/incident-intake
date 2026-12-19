@@ -418,7 +418,7 @@ const DUMP = async () => { const out = {}; async function walk(dir, p) { for awa
   await page.click('#homeLink'); await page.waitForSelector('#new');
   // the case becomes a privacy case through an amendment
   await page.click(`[data-open="${ei3}"]`); await page.waitForSelector('#a'); await page.click('#a');
-  for (let i = 0; i < 7; i++) { if (i === 4) await fill({ privacy: 'yes' }); await page.click('#nx'); }
+  for (let i = 0; i < 7; i++) { if (i === 4) { await fill({ privacy: 'yes' }); await fill({ privDesc: 'Injury treated by a doctor' }); } await page.click('#nx'); }   // a privacy case asks for a short 300 description, 29 CFR 1904.29(b)(9)
   await page.fill('#aBy', 'Sarah Smith'); await page.fill('#aWhy', 'Employee asked for privacy.'); await page.click('#nx'); await page.waitForSelector('#u');
   const dump6 = await page.evaluate(DUMP), n6 = Object.keys(dump6).sort();
   const privDir = `${inj.slice(0, 4)}/Employee Injury/${ei3} ${inj} Privacy Case/`;

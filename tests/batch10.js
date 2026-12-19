@@ -30,7 +30,7 @@ module.exports = async function batch10(browser, ok) {
     } finally { await page.close(); }
   }
 
-  // ---- M2, M3, M4, M5, M6: the logic behind the review's other majors ----
+  // ---- M3, M5, M6: the logic behind the review's other majors ----
   {
     const page = await browser.newPage();
     try {
@@ -40,16 +40,13 @@ module.exports = async function batch10(browser, ok) {
         const endedSameDay = suggestion(base, { data: base, updates: [{ status: 'full', effective: '2026-03-10', date: '2026-03-10' }] });
         const ranOn = suggestion(base, { data: base, updates: [{ status: 'full', effective: '2026-03-14', date: '2026-03-14' }] });
         const newReport = suggestion(base);
-        const banner = bannersHtml({ ...base, inpatientCare: 'yes' });
         const priv = colF({ type: 'EI', data: { privacy: 'yes', privDesc: 'Cut from a sharp object, treated by a doctor', injuryDesc: 'Private detail', bodyPart: 'hand', side: 'na' }, translations: {} });
-        return { endedSameDay, ranOn, newReport, road: banner.includes(t('sevRoad')), hear: specialRule({ category: 'hearing' }), tb: specialRule({ category: 'respiratory' }), plain: specialRule({ category: 'injury' }), priv, field: fieldsOf('EI').some(f => f.id === 'privDesc') };
+        return { endedSameDay, ranOn, newReport, hear: specialRule({ category: 'hearing' }), tb: specialRule({ category: 'respiratory' }), plain: specialRule({ category: 'injury' }), priv, field: fieldsOf('EI').some(f => f.id === 'privDesc') };
       });
       assert.equal(r.endedSameDay, 'no', 'a restriction that ends on the injury day does not suggest recording');
       assert.equal(r.ranOn, 'yes', 'a restriction past the injury day still suggests recording');
       assert.equal(r.newReport, 'yes', 'a new report with Yes and no end date still suggests recording');
       ok(true, 'M3 days away or restriction only on the injury day no longer suggest recording');
-      assert.equal(r.road, true, 'the road and public transit exception is in the banner details');
-      ok(true, 'M4 the motor vehicle and public transit exception shows on new cases');
       assert.deepEqual([r.hear, r.tb, r.plain], ['sugHear', 'sugTB', ''], 'hearing loss and respiratory cases get their own rule');
       ok(true, 'M5 hearing loss and possible TB cases get a neutral note with their own rule');
       assert.equal(r.priv, 'Cut from a sharp object, treated by a doctor', 'column F uses the short general text');

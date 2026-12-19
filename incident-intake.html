@@ -2062,7 +2062,7 @@ function bannersHtml(d, sv = severe(d), isUpdate = false) { const line = k => `<
     if (isUpdate) return t(k === 'sev8' ? 'uReportDeath' : 'uReport24');
     return t(k).split(k === 'sev8' ? ',' : ':')[0];
   });
-  return sv.length ? `<div class="note bad" role="alert" data-sev="${sv.join(' ')}">${deadlines.map(deadline => `<div><b>⚠ ${esc(deadline)} · 1-800-321-OSHA (6742)</b></div>`).join('')}${plan}<details><summary>${esc(L(['Details and exceptions', 'Detalles y excepciones']))}</summary>${isUpdate ? line('uTiming') : ''}<b>⚠ ${sv.map(k => esc(t(k))).join('<br>⚠ ')}</b>${d.workRelated === 'no' || d.workRelated === 'unsure' ? line('sevWork') : ''}${line('sevRoad')}${plan ? '' : line('sevState')}</details></div>` : ''; }
+  return sv.length ? `<div class="note bad" role="alert" data-sev="${sv.join(' ')}">${deadlines.map(deadline => `<div><b>⚠ ${esc(deadline)} · 1-800-321-OSHA (6742)</b></div>`).join('')}${plan}<details><summary>${esc(L(['Details and exceptions', 'Detalles y excepciones']))}</summary>${isUpdate ? line('uTiming') : ''}<b>⚠ ${sv.map(k => esc(t(k))).join('<br>⚠ ')}</b>${d.workRelated === 'no' || d.workRelated === 'unsure' ? line('sevWork') : ''}${d.cause === 'vehicle' ? line('sevRoad') : ''}${plan ? '' : line('sevState')}</details></div>` : ''; }
 const UPDATE_EVENTS = ['uAdmission', 'uAmputation', 'uEyeLoss'];
 function updateAlerts(d, update) {
   // The first day of a work status does not establish when the event occurred.
