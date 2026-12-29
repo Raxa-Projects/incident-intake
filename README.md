@@ -12,24 +12,14 @@ Incident Intake is for the business that has no form for that. You double click 
 
 The tool sends nothing anywhere. There is no server, no account and no subscription. Where your records folder lives is up to you: a folder inside OneDrive, iCloud, Dropbox or Google Drive is copied to that service.
 
-## Not yet checked
-
-This is an early draft. Before you trust it with real records, these are still open, and the build log tracks them:
-
-| Open item | Note |
-|---|---|
-| Saving into a folder picked by a person | Tested through the browser's private test folder so far |
-| Opening the logs in Microsoft Excel | Opened with two other spreadsheet readers so far |
-| On-device translation button | Optional, and untested |
-| Spanish wording | Needs a fluent reviewer |
-| AI review | Two rounds of review by AI reviewers, the same kind of AI that built the tool, not people. Fixes from the second round are going in batch by batch. No human or legal review yet. |
-| Legal review | Requested, not completed yet |
-
 <p align="center">
   <img src="assets/home.png" alt="The redesigned case list shows seven sample incidents, four marked for review, work status and OSHA log details. La lista muestra siete incidentes de ejemplo, cuatro por revisar, el estado laboral y el registro de OSHA." width="820">
 </p>
 
 <p align="center"><sub>Choose <b>Needs review</b> to see cases with pending tasks. All case data shown here is fictional.<br><em lang="es">Elija <b>Por revisar</b> para ver los casos con tareas pendientes. Todos los datos de los casos son ficticios.</em></sub></p>
+
+> [!IMPORTANT]
+> This is an early draft. It has had no human or legal review yet. Read [what's not checked yet](#not-yet-checked) and the [disclaimer](#disclaimer) before you use it for real records.
 
 ## Try it in two minutes
 
@@ -40,11 +30,19 @@ This is an early draft. Before you trust it with real records, these are still o
 
 Firefox, Safari, phones and tablets are not supported, because they can't save into a folder on your computer.
 
-The browser remembers the last reporter’s name, title and phone for signing. A report uses the sole listed location automatically, or the business name if no location is listed. Other HTML files opened from the same computer can read what a browser keeps for local files, so the records folder is remembered only if you tick "Remember my records folder on this computer" on the welcome screen. Leave it off on a shared computer. An attached file that a browser would open as a web page, such as .html or .svg, is saved with .txt added.
-
 ## Features
 
 Incident Intake gives general information based on OSHA's published rules. It is not legal advice. If you're unsure how a rule applies to your business, consult an attorney.<br><em lang="es">Incident Intake ofrece información general basada en las normas publicadas por OSHA. No es asesoramiento legal. Si tiene dudas sobre cómo se aplica una norma a su negocio, consulte a un abogado.</em>
+
+- Four guided forms: employee injury, vehicle accident, property damage, and customer or visitor injury
+- Suggests whether a case is OSHA recordable. You make the call
+- Flags the 8 hour and 24 hour OSHA reporting rules
+- Counts days away and restricted days from short case updates
+- Keeps a yearly Excel log, plus equivalents of OSHA Forms 300, 300A and 301
+- Works in English and Spanish / Funciona en inglés y español
+
+<details>
+<summary><b>See all the screens / Ver las pantallas</b></summary>
 
 <table>
   <tr>
@@ -105,48 +103,7 @@ Incident Intake gives general information based on OSHA's published rules. It is
   </tr>
 </table>
 
-## Using it tomorrow
-
-Double click `incident-intake.html` again. Click **Pick my records folder** and choose the same records folder. If you ticked "Remember my records folder on this computer", click **Reconnect to folder** instead when the browser asks. Open a case from Home to add a carrier report date, claim number, or case update.
-
-In the records folder, open the year, then the incident type. Each case has its own folder with the printable report, its data file, and any attachments. To back up your records, copy the entire records folder to a secure backup location after saving. The tool rebuilds the yearly Excel logs. Make corrections in the tool so your changes survive the next rebuild.
-
-[Open a sample printed incident report made from the demo](samples/SAMPLE%20Employee%20Incident%20Report.html).
-
-## What it does
-
-<table>
-  <tr>
-    <td width="50%" valign="top">
-      <img src="assets/outcome.png" alt="The outcome step of the employee injury form, with a 24 hour OSHA reporting notice and a recordability suggestion">
-      <p><b>It suggests. You decide.</b><br>The form asks the OSHA questions in plain words, flags the 8 hour and 24 hour reporting rules, and suggests whether a case is recordable. It never fills in the answer. The final call is yours.</p>
-    </td>
-    <td width="50%" valign="top">
-      <img src="assets/vehicle.png" alt="The other parties step of the vehicle accident form, with fields for the other driver, vehicle and insurance">
-      <p><b>Vehicle accidents with as many other parties as you need.</b><br>Other drivers, their vehicles and their insurance, the police report, and a photo checklist. If an employee was hurt, one click starts a linked injury report.</p>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <img src="assets/property.png" alt="The what happened step of the property damage form, filled in with a made up theft of a rented generator">
-      <p><b>Property damage or loss.</b><br>Fire, water, weather, theft, vandalism and the rest. It asks who found it, when it was last known to be fine, what was done to stop more damage, and whether there is camera footage to save.</p>
-    </td>
-    <td width="50%" valign="top">
-      <img src="assets/visitor.png" alt="The conditions step of the non-employee injury form, filled in with a made up park guest who slipped on a wet walkway">
-      <p><b>Injured customers, visitors and vendors.</b><br>Who they are and why they were here, what happened in plain facts, the floor, lighting and warning signs, first aid offered, and whether they turned down help. Help notes distinguish observations from witness accounts.<br><em lang="es">Las notas de ayuda distinguen las observaciones de los relatos de los testigos.</em></p>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <img src="assets/spanish.png" alt="The first step of the employee injury report in Spanish. Primer paso del reporte de lesión de un empleado en español.">
-      <p><b>English and Spanish.</b><br>One switch at the top. Typed answers stay in the language in which they were entered. / Las respuestas escritas se conservan en el idioma original.</p>
-    </td>
-    <td width="50%" valign="top">
-      <img src="assets/form300.png" alt="An OSHA Form 300 equivalent built from the sample incidents, with a privacy case shown without a name">
-      <p><b>OSHA 300, 300A and 301 equivalents.</b><br>Built from your reports. Days away from work and days of job transfer or restriction are counted from short case updates, with the 180 day cap. Privacy cases keep the name off the log.</p>
-    </td>
-  </tr>
-</table>
+</details>
 
 ## How it works
 
@@ -163,72 +120,17 @@ flowchart LR
     I --> G
 ```
 
-More diagrams are in [docs/FLOWCHARTS.md](docs/FLOWCHARTS.md).
+[Read the full guide](docs/GUIDE.md) for each form, whether you need OSHA logs, and what gets saved where. More diagrams are in [docs/FLOWCHARTS.md](docs/FLOWCHARTS.md).
 
-## Do you need OSHA logs at all?
+## Using it tomorrow
 
-Setup asks for the most employees your whole company had at any one time last calendar year. The Logs screen then says what that means for you.
+Double click `incident-intake.html` again. Click **Pick my records folder** and choose the same records folder. If you ticked "Remember my records folder on this computer", click **Reconnect to folder** instead when the browser asks. Open a case from Home to add a carrier report date, claim number, or case update.
 
-| Your company | OSHA Forms 300, 300A and 301 |
-|---|---|
-| 10 or fewer employees at all times last calendar year | Not required, unless OSHA or the Bureau of Labor Statistics tells you in writing to keep them (29 CFR 1904.1) |
-| More than 10 at any time | Required, unless your establishment is in a low hazard industry OSHA lists as partly exempt (29 CFR 1904.2, Appendix A to Subpart B). The tool does not check that list |
+In the records folder, open the year, then the incident type. Each case has its own folder with the printable report, its data file, and any attachments. To back up your records, copy the entire records folder to a secure backup location after saving. The tool rebuilds the yearly Excel logs. Make corrections in the tool so your changes survive the next rebuild.
 
-OSHA requires employers of every size to report a work-related death within 8 hours, and an in-patient hospitalization, an amputation or the loss of an eye within 24 hours (29 CFR 1904.39). State plans can be stricter. The tool keeps the incident record and the log either way.
+[Open a sample printed incident report made from the demo](samples/SAMPLE%20Employee%20Incident%20Report.html).
 
-## Incident types
-
-| Type | Status |
-|---|---|
-| Employee injury or illness | Built |
-| Vehicle accident | Built |
-| Property damage or loss | Built |
-| Non-employee injury (customer, visitor, vendor) | Built |
-
-## What it saves
-
-```
-Incident Records/
-  settings.json
-  draft.json                 (only while a report is unfinished)
-  2026/
-    Employee Injury/
-      2026 Employee Injury Log.xlsx
-      2026 OSHA 301 Data (confidential).xlsx
-      2026 Privacy Case List (confidential).xlsx
-      2026-EI-001 2026-06-05 Smith J/
-        2026-EI-001 Incident Report.html
-        2026-EI-001 data.json
-        2026-EI-001 photo 01.jpg
-    Vehicle Accident/
-      2026 Vehicle Accident Log.xlsx
-      2026-VA-001 2026-06-25 Unit 3/
-        2026-VA-001 Incident Report.html
-        2026-VA-001 data.json
-        2026-VA-001 photo 01.jpg
-    Property Damage/
-      2026 Property Damage Log.xlsx
-      2026-PD-001 2026-06-30 Water/
-        2026-PD-001 Incident Report.html
-        2026-PD-001 data.json
-        2026-PD-001 photo 01.jpg
-    Non-Employee Injury/
-      2026 Non-Employee Injury Log.xlsx
-      2026-TP-001 2026-07-07 Public J/
-        2026-TP-001 Incident Report.html
-        2026-TP-001 data.json
-        2026-TP-001 photo 01.jpg
-```
-
-Reports are filed by the year the incident happened. The `data.json` files are the source of truth, and the Excel log is rebuilt from them every time something changes, so don't type in the log. Submitted reports lock. Changes go through **Correct or change**, which keeps a history of what changed, who changed it and why.
-
-The yearly employee injury log holds no home addresses or birth dates. Those sit in the 301 data file, and names of privacy cases sit in the privacy case list. Both are marked confidential and saved as their own files, so the log can be shared on its own. The Logs screen also has a download that holds only the 300, and a note on who can ask for records and how fast. A privacy case's folder is named `Privacy Case` in place of the employee's name.
-
-A report in progress is kept in the records folder as `draft.json`, so a closed tab or a reload does not lose it. The home screen offers to continue or discard it. Attached files are added again before submitting.
-
-Nothing is ever deleted by the tool. A case update or a whole report entered by mistake is voided with a name and a reason. A voided update stays in the history, lined out. A voided report leaves the logs and OSHA forms, moves to a Voided sheet in the yearly log, keeps its folder, and can be restored. A report filed under the wrong year is voided and a corrected copy started from the same answers.
-
-Sample files, built from the made up demo data and marked SAMPLE, are in [samples/](samples/).
+The browser remembers the last reporter’s name, title and phone for signing. A report uses the sole listed location automatically, or the business name if no location is listed. Other HTML files opened from the same computer can read what a browser keeps for local files, so the records folder is remembered only if you tick "Remember my records folder on this computer" on the welcome screen. Leave it off on a shared computer. An attached file that a browser would open as a web page, such as .html or .svg, is saved with .txt added.
 
 ## What it does not do
 
@@ -239,6 +141,19 @@ Sample files, built from the made up demo data and marked SAMPLE, are in [sample
 - It does not decide whether a case is OSHA recordable. It suggests, you decide.
 - It does not send reminders.
 - It does not replace a full risk management information system. If you have many locations or a dedicated claims person, you have outgrown this.
+
+## Not yet checked
+
+This is an early draft. Before you trust it with real records, these are still open, and the build log tracks them:
+
+| Open item | Note |
+|---|---|
+| Saving into a folder picked by a person | Tested through the browser's private test folder so far |
+| Opening the logs in Microsoft Excel | Opened with two other spreadsheet readers so far |
+| On-device translation button | Optional, and untested |
+| Spanish wording | Needs a fluent reviewer |
+| AI review | Two rounds of review by AI reviewers, the same kind of AI that built the tool, not people. Fixes from the second round are going in batch by batch. No human or legal review yet. |
+| Legal review | Requested, not completed yet |
 
 ## Where the content comes from
 
@@ -282,12 +197,6 @@ You don't need to code to help. Spanish reviewers, safety folks who can check a 
 
 Please be kind. See the [code of conduct](CODE_OF_CONDUCT.md). Found a privacy or security problem? See [SECURITY.md](SECURITY.md).
 
-### Contributors
-
-Thank you to everyone who has helped. Your name goes here when your first contribution is merged.
-
-<!-- contributors -->
-
 ## Change it
 
 MIT licensed. Use it, change it, have your developer tailor it. The whole tool is one readable HTML file with no outside libraries.
@@ -301,7 +210,6 @@ The license covers the code, not the RaxaRisk name. Please don't present this to
 | `npm install` | Gets Playwright, the browser test runner. Only needed for the two commands below |
 | `npm test` | Runs the automated check in a headless browser, on made up data |
 | `npm run screenshots` | Retakes the pictures in `assets/` from the demo |
-
 
 ## Author
 
